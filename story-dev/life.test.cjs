@@ -186,3 +186,33 @@ test('six different deep victories unlock one choice, not seven grants, includin
  assert(life.craft(p,0,9,'gear/'+other.gear.id));
  assert.equal(c.LeafEquipment.gradeOf(session.gear.inventory.at(-1)),2);
 });
+for(const job of ['warrior','archer','mage','fighter'])test(job+' • field set patterns never leak quest items or expedition gear',()=>{
+ const {c,p,life}=world();Object.assign(p,{job,level:23,secondJob:null,equipment:{weapon:null,armor:false}});
+ Object.assign(c,{maxHP:()=>500,maxMP:()=>500,currentWeapons:()=>({swordShield:{}}),refreshMenus(){}});
+ for(const n of ['model','ledger','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+n+'.js','utf8'),c);
+ const session=vm.runInContext('StoryLedger',c).session(p,0),F=c.LeafFirstJob;
+ const list=part=>life.recipes(p,part).filter(r=>r.gear);
+ for(const part of [2,3])assert.equal(list(part).length,0);
+ p.level=24;assert.equal(list(2).length,3);assert(!list(3).length);
+ for(const row of list(2))assert(row.gear.set==='rage'&&F.source(p,row.gear,true).includes('20~25'));
+ p.level=25;assert.equal(list(3).length,job==='warrior'?9:0);
+ if(job==='warrior'){
+  p.level=60;p.secondJob='paladin';assert.equal(list(3).length,9);
+  assert.equal(F.craftPool(p,60).length,7);
+ }
+ for(const part of [2,3])for(const row of list(part)){
+  p.story.materials=Object.fromEntries(row.cost);
+  assert(!life.craft(p,0,part,'gear/shared_vampire_cape'));
+  assert(!life.craft(p,0,part,'gear/shared_rabbit_gloves'));
+  const saved=c.save;c.save=()=>false;
+  assert(!life.craft(p,0,part,row.key));
+  assert(!session.gear.collection.includes(row.gear.id));
+  assert.deepEqual(Object.entries(p.story.materials),Array.from(row.cost,r=>Array.from(r)));
+  c.save=saved;
+  assert(life.craft(p,0,part,row.key),row.key);
+  assert(session.gear.collection.includes(row.gear.id));
+  assert(!life.craft(p,0,part,row.key));
+  assert.equal(F.usable(p,row.gear),!row.gear.kit||row.gear.kit==='swordShield');
+ }
+});

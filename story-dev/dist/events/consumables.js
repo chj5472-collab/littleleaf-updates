@@ -29,6 +29,9 @@ window.LeafConsumables=(()=>{
  function data(readOnly=false){
   let d=p.story.consumables||{version:1,counts:{},until:{},visited:{}};
   if(readOnly)d={...d,counts:{...d.counts},visited:{...d.visited}};
+  // Older inventories can predate visit stamps or the shared scroll timer.
+  // A preview must never repair the original ledger in place.
+  d.counts??={};d.visited??={};d.until??={};
   const c=d.counts,v=d.visited;
   if(valid(c.return_windvale)){
    c.return_windhaven=(c.return_windhaven||0)+c.return_windvale;
@@ -73,9 +76,13 @@ window.LeafConsumables=(()=>{
   if(target==='camp'&&map?.storyId==='camp')return 'camp';
   return null;
  }
- function stocked(id,at){
+ function stocked(id,at,d){
   if(!at)return false;
   const {town,group}=catalog[id];
+  // The outbound voyage is one way. A promoted visitor can buy the return
+  // scroll abroad, using the same destination check as the inventory.
+  if(town==='windhaven'&&(at==='caldeon'||at==='boriyeoul'||at==='road'||MAPS[p.map]?.finale?.stage===0))
+   return !!p.job&&p.level>=10&&destination(town,d)!=null;
   if(at==='caldeon')return group==='potion'||town==='caldeonCity'||town==='nearest';
   if(at==='camp')return group==='potion'||town==='windhaven'||town==='nearest';
   return !town||town==='nearest'||town===at;
@@ -83,7 +90,7 @@ window.LeafConsumables=(()=>{
  function snapshot(){
   if(!owner()||!started)return {slot:null,counts:{},remainingMs:{potion:0,scroll:0},shop:null,stock:[]};
   const d=data(),at=shop(),now=Date.now(),ids=Object.keys(catalog);
-  return {slot:activeCharacterSlot,coins:p.coins,shop:at,stock:ids.filter(id=>stocked(id,at)),
+  return {slot:activeCharacterSlot,coins:p.coins,shop:at,stock:ids.filter(id=>stocked(id,at,d)),
    counts:Object.fromEntries(ids.map(id=>[id,count(d,id)])),
    remainingMs:{potion:0,scroll:Math.max(0,(d.until.scroll||0)-now)}};
  }
@@ -104,9 +111,9 @@ window.LeafConsumables=(()=>{
   id=canonical(id);
   const invalid=check(id,slot);if(invalid)return invalid;
   if(!valid(n)||!n)return fail('quantity','수량을 확인해 주세요.');
-  const at=shop(),item=catalog[id];
-  if(!at||buy&&!stocked(id,at))return fail('shop','이곳에서는 거래할 수 없어요.');
-  const d=data(true),old=count(d,id),next=old+(buy?n:-n);
+  const at=shop(),item=catalog[id],d=data(true);
+  if(!at||buy&&!stocked(id,at,d))return fail('shop','이곳에서는 거래할 수 없어요.');
+  const old=count(d,id),next=old+(buy?n:-n);
 
   if(next<0||buy&&next>item.maxStack)return fail('stack','보유 수량과 최대 수량을 확인해 주세요.');
   if(!buy&&!next&&reserved(id))return fail('lesson','레온과 만나려면 주문서 한 장이 필요해요.');
@@ -168,7 +175,7 @@ window.LeafConsumables=(()=>{
   const here=MAPS[p.map],current=townAt(here);
   if(town!=='nearest'){
    if(current===town)return;
-   const target=town==='sunleaf'?Story.ids.village:town==='windhaven'?Story.ids.windhaven??Story.ids.windvale:Story.ids[town];
+   const target=town==='sunleaf'?Story.ids.village:town==='windhaven'?Story.ids?.windhaven??Story.ids?.windvale:Story.ids[town];
    if(townAt(MAPS[target])===town&&eligible(target,d))return target;
    return;
   }

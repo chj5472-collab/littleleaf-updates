@@ -18,10 +18,42 @@ function create(){
   vm.runInContext(fs.readFileSync(__dirname+'/'+file+'.js','utf8'),c,{filename:file});
  const [s,l]=vm.runInContext('[Story,StoryLedger]',c);
  l.session(p,0);c.LeafFinale.install(c.MAPS,s.ids);
- c.loadMap=i=>{p.map=i;c.LeafConsumables.arrive();c.LeafFinale.enter()};
+ c.loadMap=i=>{p.map=i;c.LeafConsumables.arrive();if(c.MAPS[i].finale)c.LeafFinale.enter()};
  const enter=(chapter,stage)=>{c.loadMap(s.ids['finale_'+chapter+'_'+stage]);return c.MAPS[p.map]};
  return {c,p,s,enter,advance:n=>now+=n};
 }
+test('second jobs retain their own regional workshop, still checking location and profession',()=>{
+ for(const [job,secondJob] of [['warrior','paladin'],['archer','shadowArcher'],['mage','druid'],['fighter','qigong']]){
+  const {c,p}=create();
+  const journey={i:0,job};
+  Object.assign(p,{job,secondJob,map:c.MAPS.push({journey})-1,x:330});
+  const visit=c.LeafFirstWorkshop.visit(330);
+  assert(visit?.current(),job);
+  p.x=413;assert(!visit.current());p.x=330;
+  assert(!c.LeafFirstWorkshop.visit(400));
+  journey.i=1;assert(!visit.current());journey.i=0;
+  journey.job=job==='mage'?'fighter':'mage';assert(!visit.current());
+  assert(!c.LeafFirstWorkshop.visit(330));
+ }
+});
+test('all six expedition stores and workshops offer the same Windhaven return route to a former visitor',()=>{
+ const {c,p,s,enter,advance}=create(),a=c.LeafConsumables,id='return_windhaven';
+ const mainland=s.ids.windhaven=c.MAPS.push({storyId:'windhaven',name:'바람결 마을'})-1;
+ for(let chapter=0;chapter<6;chapter++){
+  for(const x of [400,1530]){
+   p.x=x;enter(chapter,0);
+   const d=p.story.consumables;
+   delete d.visited.windhaven;
+   assert(!a.snapshot().stock.includes(id));assert.equal(a.buy(id,1,0).code,'shop');
+   d.visited.windhaven=true;
+   assert(a.snapshot().stock.includes(id));assert(a.snapshot().stock.includes('return_nearest'));
+   const balance=p.coins;
+   assert(a.buy(id,1,0).ok);assert.equal(p.coins,balance-15);
+   assert(a.use(id,0).ok);assert.equal(p.map,mainland);
+   assert.equal(a.snapshot().counts[id],0);advance(10000);
+  }
+ }
+});
 test('all six expedition counters support standard purchases and safe local return, including migrated characters',()=>{
  const {c,p,s,enter,advance}=create(),a=c.LeafConsumables;
  for(let chapter=0;chapter<6;chapter++){

@@ -12,3 +12,29 @@
  #game #questPanel,#game #questPanel[data-leaf-overlap="player"],
  #game #quickRack,#game #quickRack[data-leaf-overlap="player"]{transition:none}
 }
+
+/* Keep toastTimer's own opacity and horizontal transform. Translating the
+   notice independently also keeps its full text visible above the keys. */
+#game #toast{
+ translate:0 var(--leaf-notice-y,0px);
+ max-width:min(80vw,max(260px,42cqw));
+ overflow-wrap:anywhere;word-break:keep-all
+}
+/* The older whole-rack fade above remains available to engines without
+   alpha masks. A focused or pressed key always reveals its full icon. */
+@supports (mask-image:radial-gradient(ellipse 10px 10px at 0 0,#0002,#000)){
+ #game #quickRack[data-leaf-mask="player"],
+ #game #quickRack[data-leaf-mask="player"][data-leaf-overlap]{
+  opacity:1!important;
+  mask-image:radial-gradient(var(--leaf-cutout),rgba(0,0,0,.12) 0 61%,rgba(0,0,0,.52) 80%,black 100%);
+  mask-repeat:no-repeat
+ }
+ @media(hover:hover){
+  #game #quickRack[data-leaf-mask="player"]:hover{
+   opacity:1!important;
+   mask-image:radial-gradient(var(--leaf-cutout),rgba(0,0,0,.4) 0 60%,black 100%)
+  }
+ }
+ #game #quickRack[data-leaf-mask="player"]:active,
+ #game #quickRack[data-leaf-mask="player"]:has(:focus-visible){mask-image:none}
+}

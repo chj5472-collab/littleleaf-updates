@@ -1,0 +1,87 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'dist/gear/hud-overlap.js'),'utf8');
+const css=fs.readFileSync(path.join(__dirname,'dist/gear/hud-overlap.css'),'utf8');
+function fixture(width,height,rackWidth,rackHeight){
+ let reads=0,writes=0,time=0,resize;
+ function box(x,y,w,h){
+  const attrs={},values={};
+  return {x,y,w,h,attrs,values,
+   style:{setProperty(k,v){writes++;values[k]=v},removeProperty(k){writes++;delete values[k]}},
+   setAttribute(k,v){attrs[k]=v},removeAttribute(k){delete attrs[k]},addEventListener(){},
+   getBoundingClientRect(){
+    reads++;
+    const top=this.y+(parseFloat(values['--leaf-notice-y'])||0);
+    return {width:this.w,height:this.h,left:this.x,right:this.x+this.w,top,bottom:top+this.h};
+   }};
+ }
+ const world=box(0,0,width,height),toast=box(width/2-138,height-165,276,50);
+ const rack=box(width-15-rackWidth,height-38-rackHeight,rackWidth,rackHeight);
+ const nodes={world,toast,quickRack:rack,quickStack:{contains:n=>n===rack},
+  questPanel:box(width-263,85,235,165),kingHUD:box(0,0,0,0)};
+ const nav=box(width-540,24,512,42),logo=box(28,24,196,90);
+ const ctx={W:1280,H:720,menuOpen:false,performance:{now:()=>time},addEventListener(){},
+  ResizeObserver:class{constructor(cb){resize=cb}observe(){}},
+  document:{getElementById:id=>nodes[id],querySelector:sel=>({'.topnav':nav,'.location':logo})[sel],querySelectorAll:()=>[]}};
+ ctx.window=ctx;vm.runInNewContext(source,ctx);
+ const run=(x=512,y=574,dt=16)=>{time+=dt;ctx.LeafQuestOverlap(x,y,.85)};
+ const show=()=>{toast.textContent='첫 잎의 다리 · 새벽감시학 토벌';toast.style.opacity='1'};
+ const mask=()=>rack.values['--leaf-cutout'];
+ return {run,show,nodes,toast,rack,mask,ctx,resize,reads:()=>reads,writes:()=>writes};
+}
+test('960, 1280, 1920 · 가리는 위치에만 마스크를 두고 원래 키 크기와 사용 상태를 유지',()=>{
+ for(const [w,h,rw,rh] of [[960,540,509,173],[1280,720,528,179],[1920,1080,762,259]]){
+  const {run,mask,reads,writes,rack}=fixture(w,h,rw,rh);
+  rack.values['--ll-scale']='1.5';rack.values['--ll-bg-153']='.45';
+  run(320);assert(!mask());
+  run(1020);const first=mask();assert.match(first,/ellipse \d+px \d+px at/);
+  const [rx,ry,x,y]=first.match(/-?\d+/g).map(Number);
+  assert(rx*2<rw/2&&ry>=rx);
+  assert(Math.abs(x+rack.x-1020*w/1280)<1);
+  assert(Math.abs(y+rack.y-(574-67*.85-7)*h/720)<1);
+  const n=reads(),changes=writes();
+  run(1020);run(1020);assert.equal(reads(),n);assert.equal(writes(),changes);
+  run(1120);assert.notEqual(mask(),first);
+  run(320);assert(!mask());assert(!rack.attrs['data-leaf-mask']);
+  assert.equal(rack.values['--ll-scale'],'1.5');assert.equal(rack.values['--ll-bg-153'],'.45');
+ }
+ assert.match(css,/mask-image:radial-gradient\(var\(--leaf-cutout\)/);
+ assert.match(css,/focus-visible\)\{mask-image:none/);
+});
+test('목표 안내가 인물이나 퀵슬롯과 겹치면 위로 이동하며 측정할 때마다 떠오르지 않는다',()=>{
+ for(const [w,h,rw,rh] of [[960,540,509,173],[1280,720,528,179]]){
+  const {run,show,toast,rack,nodes,resize}=fixture(w,h,rw,rh);
+  show();run();
+  const anchor=toast.getBoundingClientRect();
+  assert(anchor.top>66);assert(anchor.bottom<rack.y);
+  for(let i=0;i<16;i++)run(512,574,300);
+  assert.deepEqual(toast.getBoundingClientRect(),anchor);
+  Object.assign(nodes.kingHUD,{x:w/2-194,y:78,w:388,h:70});resize();run();
+  assert(toast.getBoundingClientRect().top>=148);
+  run(640,260);const dodge=toast.getBoundingClientRect();
+  assert(dodge.bottom<(260-132*.85-30)*h/720||dodge.top>(260+6)*h/720);
+  assert.equal(toast.style.opacity,'1');
+  assert.equal(toast.textContent,'첫 잎의 다리 · 새벽감시학 토벌');
+ }
+});
+test('큰 화면에서 겹치지 않는 알림은 원래 자리, 화면 크기 변경 및 편집 화면에서 마스크 정리',()=>{
+ const {run,show,toast,mask,nodes,resize,ctx}=fixture(1920,1080,528,179);
+ show();run();assert(!toast.values['--leaf-notice-y']);
+ run(1120);assert(mask());
+ ctx.menuOpen='settings';run(1120);assert(!mask());
+ ctx.menuOpen=null;run(1120);assert(mask());
+ nodes.quickStack.contains=()=>false;run(1120);assert(!mask());
+ nodes.quickStack.contains=()=>true;nodes.quickRack.w=0;resize();run(1120);assert(!mask());
+ nodes.quickRack.w=528;resize();run(1120);assert(mask());
+ ctx.leafLoading=true;run(1120);assert(!mask());
+});
+test('같은 안내가 떠 있는 중에 전체 화면이 되면 새 화면에서 빈 기본 자리로 돌아간다',()=>{
+ const {run,show,toast,nodes,rack,resize}=fixture(960,540,509,173);
+ show();run();assert(toast.values['--leaf-notice-y']);
+ Object.assign(nodes.world,{w:1920,h:1080});
+ Object.assign(rack,{x:1368,y:863,w:528,h:179});
+ Object.assign(toast,{x:822,y:915});
+ resize();run();assert(!toast.values['--leaf-notice-y']);
+});

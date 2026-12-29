@@ -181,7 +181,9 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   const name=items[i].name,cell=btn('',e=>{
    if(!active()||e?.detail>1)return;
    if(player.coins<quoted)return update('코인이 부족해요.');
-   const used=window.LeafEquipment.bagUsage(player).used;
+   const {used,stored}=window.LeafEquipment.bagUsage(player);
+   if(player.job&&window.LeafEquipment.allIds.includes(itemId)&&stored>=capacity)
+    return update('모험가 장비를 한 칸 비워 주세요.');
    if(used>=capacity)return update('장비 가방을 한 칸 비워 주세요.');
    askTrade(name,quoted,glyph(i),true,()=>{
     if(host.price('buy',shop,itemId)!==quoted)return update('가격이 바뀌었어요. 다시 확인해 주세요.');
@@ -265,6 +267,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    if(!source||!player.gear.inventory.includes(source)||source.pending||uid===player.story?.forgeBladeUid)return '판매 불가';
    if(uid===window.LeafEquipment.lessonKnifeUid(player.story))return '던컨이 준 무쇠 단검을 먼저 착용해 주세요.';
    if(row.worn||Object.values(player.gear.equipped).includes(uid))return '착용 중';
+   if(player.gear.firstPresets?.some(group=>group?.pieces?.some(piece=>piece?.uid===uid)))return '프리셋에 등록된 장비예요.';
    if(organizer.protectedItem(player,slot,source))return '즐겨찾기 또는 판매 잠금';
    return '';
   };

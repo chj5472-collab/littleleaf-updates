@@ -422,7 +422,8 @@ window.LeafRoads=(()=>{
      music:'road_'+key+'_'+i,
      leafField:{draw,slime,images:()=>images(journey),enter(){},burst(){}}};
     if(!i){
-     const spring=map.spring={id:'spring_'+key,regionId:id,x:690,y:574,rangeX:100,rangeY:20,baseY:552,art:'roots',soundRangeX:740};
+     // New roadside floors start at the foot line. Legacy towns retain their inset plinths.
+     const spring=map.spring={id:'spring_'+key,regionId:id,x:690,y:574,rangeX:100,rangeY:20,baseY:rangeArt[key]?574:552,art:'roots',soundRangeX:740};
      Windhaven.data.springs[spring.id]=spring;
     }
     if(hunt){
@@ -644,6 +645,10 @@ window.LeafRoads=(()=>{
  }
  const smithX=330,rematchX=2225;
  function rematch(book){
+  // Arden belongs to the harvest journal. The retired ashgate chapter has
+  // no rows, so its completed() is never the receipt for this fight.
+  if(book?.key==='ashgate'&&window.LeafHarvestMaps)return p.job==='warrior'&&p.level>=25&&
+   [20,21,22].includes(p.story?.journal?.harvest?.i);
   return book?.job===p.job&&book.api.completed()&&p.level>=book.level+4;
  }
  function approach(){
@@ -689,6 +694,15 @@ window.LeafRoads=(()=>{
  function gateEnemies(dest){
   const names=books.get(dest.journey.key).plan.enemies;
   return [...new Set(dest.journey.hunt.slots.map(s=>s.name||names[s.monsterId]))];
+ }
+ // The shared town row runs from the smith through the spring and archive to the quest giver.
+ // Reserve the space above the 56px marker at y=343. Ease back down past either end.
+ function townGuideY(){
+  const map=current();
+  if(map?.journey?.i!==0||map.harvest||!rangeArt[map.journey.key])return;
+  // Keep the ascent between the left portal's text and the smith's name.
+  const gap=Math.max(0,smithX-52-p.x,p.x-actorX()-106);
+  if(gap<40)return 304+gap*2.5;
  }
  function guidance(){
   const m=current();
@@ -814,11 +828,16 @@ window.LeafRoads=(()=>{
   const order=((j?.style||0)+part+(j?.i??map.finale?.stage??map.ascent??0))%3;
   const fresh=extraField(map)||map.harvest;
   const used=[];
-  nodes=Object.freeze(Array.from({length:fresh?4:3},(_,i)=>{
-   const kind=i===3?3:(order+i)%3,ideal=Math.round(map.width*(fresh?[.17,.38,.60,.83][i]:.22+i*.28));
+  // The first three node IDs and their placement are also old-save cooldown keys.
+  // Fill a gap on the path before placing the remaining monsters around it.
+  nodes=Object.freeze(Array.from({length:4},(_,i)=>{
+   const kind=i===3?3:(order+i)%3;
+   const fraction=fresh?[.17,.38,.60,.83][i]:i===3?(order===1?.36:.64):.22+i*.28;
+   const ideal=Math.round(map.width*fraction);
    // Do not intercept a quest interaction, ladder or portal with a material.
    const blocked=x=>x<330||x>map.width-330||used.some(v=>Math.abs(x-v)<150)||
     map.traversal?.climbs?.some(v=>Math.abs(x-v.x)<85)||
+    !fresh&&i===3&&j?.hunt?.slots?.some(v=>v.y===GROUND&&Math.abs(x-v.x)<116)||
     map.harvest?.objects?.some(v=>Math.abs(x-v.x)<185)||
     map.finale?.stage===2&&[740,1590,2430].some(site=>Math.abs(x-site)<190)||
     map.npcs?.some(v=>Math.abs(x-v.x)<192);
@@ -944,11 +963,97 @@ window.LeafRoads=(()=>{
 
  // Main catalog remains unchanged (gear drop distribution depends on its 80 entries).
  let fieldBookRows,fieldBookIndex,fieldDrops,bookMapCount;
+ // The old map pack and catalog() still supply saved locations and art.
+ // Only monsters on a playable route count towards the current field guide.
+ const opening=[
+  ['grass_slime','풀방울','wind-forest/windleaf','농장에서는 당근을 노려요. 숲에서는 나뭇잎을 흔들며 뛰어와요.',[['farm',1],['hill',2],['wind',5]]],
+  ['mushroom_slime','버섯방울','sun-mushroom/redcap','빨간 갓에 빗물을 모아요. 몸을 낮추면 뛰어오를 준비가 끝난 거예요.',[['mushroom',5]]],
+  ['crystal_slime','수정방울','star-crystal/stardrop','뛰어다닐 때마다 등에 난 푸른 수정이 서로 부딪혀 맑은 소리를 내요.',[['crystal',6]]],
+  ['dewOtter','이슬꼬리 수달','ascent/dewOtter','꼬리에 물방울을 달고 몸을 둥글게 말아요. 구르기 시작하면 앞을 비켜 주세요.',[['mistVale',7]]],
+  ['mapleFawn','단풍뿔 사슴','ascent/mapleFawn','발굽으로 땅을 긁은 뒤 뿔을 낮춰 빠르게 달려들어요.',[['mapleDusk',8]]],
+  ['thornBoar','가시등 멧돼지','ascent/thornBoar','등에 얽힌 가시를 부채처럼 흩뿌려요. 날아오는 높이를 살펴보세요.',[['whisperWood',9]]],
+  ['blightGuard','침식된 석상병','ascent/blightGuard','잎맥처럼 번진 검은 틈에서 힘이 새어 나와요. 팔이 닿는 거리보다 멀리 물러나세요.',[['darkSanctum',10]]],
+  ['corrupted_crystal_slime','잠식된 이끼거북','crystal-heart/mossback','한때 숲을 지키던 거북이에요. 등껍질에 뿌리를 내린 잎이 땅을 뒤흔들어요.',[['cave',10]]]
+ ];
+ const east=[
+  ['cloverRabbit','세 잎 사이에 숨었다가 귀를 바짝 세우고 뛰어들어요.',3],
+  ['puffRabbit','바람만큼 가벼워요. 첫 번째 도약을 피했어도 바로 다시 달려들 수 있어요.',3],
+  ['dewFrog','연잎에 고인 이슬을 등에 지고 풀숲을 오가요.',4],
+  ['poppyFox','양귀비 사이로 꼬리를 흔들어요. 꽃이 바람과 반대로 움직이면 조심하세요.',4.5],
+  ['barleyPheasant','보리 이삭을 닮은 깃털을 펼쳐 무르익은 들녘에 몸을 숨겨요.',5]
+ ];
+ function firstFields(out){
+  for(const [species,[monsterId,name,art,description,places]] of opening.entries()){
+   const sources=places.flatMap(([id,level])=>{
+    const m=MAPS[Story.ids[id]];
+    return m?.storyId===id?[{id,level,name:m.name}]:[];
+   });
+   if(!sources.length)continue;
+   out.push(Object.freeze({id:'opening/'+monsterId,key:'opening',monsterId,name,job:null,species,
+    kind:monsterId==='corrupted_crystal_slime'?'boss':'field',description,sprite:'assets/story/'+art+'.webp',
+    sources:Object.freeze(sources)}));
+  }
+  for(const map of MAPS){
+   const mob=map?.rabbit||map?.prairie;
+   if(!mob)continue;
+   const species=east.findIndex(v=>v[0]===mob);
+   if(species<0)continue;
+   const [monsterId,description,rate]=east[species];
+   out.push(Object.freeze({id:'east/'+mob,key:'east',monsterId,job:'warrior',name:map.mob,kind:'field',species,
+    rate,description,sprite:'assets/story/ascent/'+mob+'.webp',sources:Object.freeze([{id:map.storyId,name:map.name,level:map.min}])}));
+  }
+ }
+ const seenRolls=new WeakSet();
+ // Spoils are what actually hit the ground. Picking them up still belongs to
+ // the inventory ledger. Separate storage survives later changes to kill counts.
+ function noteSpoils(m,pickups,firstDrop){
+  if(!started||!p?.story||m?.alive!==false||!m.monsterId||seenRolls.has(m)||!Number.isInteger(activeCharacterSlot)||
+    activeCharacterSlot<0||typeof StoryTrial!=='undefined'&&StoryTrial.active()||typeof secondJobTestVisit!=='undefined'&&secondJobTestVisit||m.source==='debug')return;
+  const map=current();
+  if(!map)return;
+  const key=m.finale?'finale':m.road?m.source:map.rabbit||map.prairie?'east':'opening';
+  if(m.finale||m.road){
+   if(!m.paid||!mobs.includes(m)||m.road&&(m.roadSlot!==activeCharacterSlot||m.roadMap!==map.storyId))return;
+  }else if(!m.storyMob||!['story','revisit'].includes(m.source)&&
+    !(m.source==='echo'&&m.paid&&m.storyBoss&&mobs.includes(m)&&window.LeafPerfect?.home()!=null))return;
+  const id=key+'/'+m.monsterId;
+  monsterBook();const row=fieldBookIndex?.get(id);
+  // The final five rabbits share a field before the warrior's first promotion.
+  const caravan=key==='east'&&row?.species<2&&map.rabbit&&m.site?.last;
+  if(!row||!caravan&&!row.sources.some(s=>s.id===map.storyId)||row.job&&row.job!==p.job&&
+     !(key==='east'&&row.species<2&&!p.job&&p.story.journal?.windhaven?.palaceStep===11))return;
+  const log=p.story.monsterBook??={version:1,entries:{}};
+  if(log.version!==1||!object(log.entries))return;
+  seenRolls.add(m);
+  if(key==='east'||key==='opening'){
+   const n=knowledge(p,id).kills;
+   log.entries[id]={...log.entries[id],seen:true,kills:Math.min(n+1,Number.MAX_SAFE_INTEGER)};
+  }
+  for(let i=firstDrop;i<pickups.length;i++){
+   const d=pickups[i];
+   if(d.slot!==activeCharacterSlot||d.map!==p.map)continue;
+   const item=d.type==='gear'?d.value?.itemId:d.type==='misc'||d.type==='quest'?d.value:null;
+   if(typeof item!=='string'||!item||item.length>96)continue;
+   const all=log.drops??={};if(!object(all))return;
+   const known=all[id]??=[];
+   if(Array.isArray(known)&&known.length<64&&!known.includes(item))known.push(item);
+  }
+ }
+ function lootNotes(hero,row){
+  const recorded=hero.story?.monsterBook?.drops?.[row.id];
+  if(!Array.isArray(recorded))return [];
+  return recorded.filter(id=>typeof id==='string').map(id=>window.LeafFirstJob?.piece?.(id)?.name||
+   window.LeafMaterials?.get?.(id)?.name||window.LeafQuestItems?.nameOf?.(id)).filter(Boolean);
+ }
+ function trackList(hero){
+  return monsterBook().filter(r=>r.key==='opening'||hero?.job&&(r.key==='finale'||r.job===hero.job));
+ }
  function monsterBook(){
   if(fieldBookRows&&bookMapCount===MAPS.length)return fieldBookRows;
   if(!books.size&&!MAPS.some(m=>m?.finale))return [];
   const out=[];
   for(const book of books.values()){
+   if(window.LeafHarvestMaps&&Story.ids.ag_roost!=null&&['stonewind','frostkeep'].includes(book.key))continue;
    const names=Object.entries(book.plan.enemies),maps=book.key==='ashgate'&&window.LeafHarvestMaps&&Story.ids.ag_roost!=null?
     LeafHarvestMaps.gateFields.map(id=>MAPS[Story.ids[id]]):book.hunts.map(h=>MAPS[index(h.id)]),
     bossMap=MAPS[index(book.areas[6])];
@@ -968,6 +1073,7 @@ window.LeafRoads=(()=>{
      kind:'field',sources:Object.freeze([{id:m.storyId,name:m.name,level}])}));
    }
   }
+  firstFields(out);
   // Expedition encounters are shared by all four classes. Reuse the save keys
   // written by LeafLife so existing kills and character switches need no migration.
   for(const m of MAPS){
@@ -983,8 +1089,19 @@ window.LeafRoads=(()=>{
   fieldBookRows=Object.freeze(out);fieldBookIndex=new Map(out.map(row=>[row.id,row]));return fieldBookRows;
  }
  function knowledge(hero,id){
-  const row=hero?.story?.monsterBook?.entries?.[id];
-  return {seen:row?.seen===true||Number.isSafeInteger(row?.kills)&&row.kills>0,kills:Number.isSafeInteger(row?.kills)&&row.kills>0?row.kills:0};
+  const story=hero?.story,row=story?.monsterBook?.entries?.[id];
+  const kills=Number.isSafeInteger(row?.kills)&&row.kills>0?row.kills:0;
+  let seen=row?.seen===true||kills>0;
+  // Completed, species-specific hunts prove a discovery in pre-guide saves.
+  // Their receipts cannot tell us the lifetime kill count, so leave it alone.
+  const field=fieldBookIndex?.get(id);
+  if(!seen&&story&&field?.key==='opening'){
+   const receipt=['windhaven:03','windhaven:training-05','windhaven:training-06','windhaven:training-07',
+    'windhaven:training-13','windhaven:training-14','windhaven:training-15','windhaven:sealed-guardian'][field.species];
+   seen=!!story.history?.[receipt]||story.journal?.windhaven?.history?.includes?.(receipt)===true||
+    field.kind==='boss'&&!!story.mossbackCleared;
+  }
+  return {seen,kills};
  }
  function noteMonster(m,kill=false){
   const map=current(),j=map?.journey;
@@ -1006,6 +1123,20 @@ window.LeafRoads=(()=>{
  function getFieldDrops(row){
   // The equipment pool depends on the active character's second job, never cache it by map.
   if(row.key==='finale')return (window.LeafFirstJob?.expeditionPool?.(p,row.chapter,row.stage)||[]).map(({id,name})=>({id,name}));
+  if(row.key==='opening'||row.key==='east'){
+   const first=window.LeafFirstJob,items=[];
+   if(row.key==='opening')for(const id of window.LeafEquipment?.allIds||[]){
+    const it=first?.piece?.(id);if(it)items.push({id,name:it.name});
+   }
+   if(row.key==='east'&&first){
+    for(const it of first.stock)if(it.level===10||row.monsterId==='barleyPheasant'&&it.level===15)items.push({id:it.id,name:it.name});
+    const extras=row.species<2?['shared_rabbit_hat','shared_rabbit_boots']:row.species===4?window.LeafFirstJobDrops.gateArmor:[];
+    for(const id of extras)items.push({id,name:first.get(id).name});
+   }
+   const material=window.LeafMaterials?.forMonster(row.monsterId);
+   if(material)items.push({id:material.id,name:material.name});
+   return items;
+  }
   if(!fieldDrops){
    const armor=window.LeafSharedArmor,weapon=window.LeafFirstWeapons,api=window.LeafFirstJobDrops;
    if(!armor||!weapon||!api)return [];
@@ -1036,6 +1167,17 @@ window.LeafRoads=(()=>{
  function dropGuide(row,items){
   const boss=row.kind==='boss',expedition=row.key==='finale';
   const first=window.LeafFirstJob,api=window.LeafFirstJobDrops;
+  if(row.key==='opening'){
+   const rates=row.sources.map(s=>window.LeafEquipment?.fieldLoot?.[s.id==='cave'?'darkSanctum':s.id]).filter(Number.isFinite);
+   const lines= rates.length?['모험가 장비 21종 중 1개 · 지역별 '+[...new Set(rates.map(n=>Math.round(n*100)+'%'))].join(' / ')]:[];
+   if(boss)lines.push('첫 처치 시 자수정 송곳니 · 15~25코인');
+   return lines;
+  }
+  if(row.key==='east'){
+   const lines=['Lv.10 민병대 장비 9종 중 1개 · 총 '+row.rate+'%'];
+   if(row.species===4)lines.push('Lv.15 사막 용병 장비 9종 중 1개 · 별도 6%');
+   return lines;
+  }
   const coins=row.coins??roadCoins(row.part,boss,false,row.sources[0]?.id);
   const lines=[coins+'코인'+(boss&&!expedition?' · 첫 승리 시 지급':'')];
   const ordinary=items.map(d=>first?.get?.(d.id)).filter(it=>it?.late||it?.roadBasic||it?.warriorBasic);
@@ -1054,13 +1196,100 @@ window.LeafRoads=(()=>{
  }
  function dropLabel(row,item){
   const api=window.LeafFirstJobDrops;
-  if(item.id===window.LeafMaterials?.forMonster(row.monsterId)?.id)return item.name+' · 40%';
+  if(item.id===window.LeafMaterials?.forMonster(row.monsterId)?.id){
+   const chance=row.key==='east'?(row.species?50:48):row.key==='opening'?([40,40,40,40,42,44,46,40][row.species]):40;
+   return item.name+' · '+chance+'%';
+  }
+  if(row.key==='east'&&!item.id.startsWith('warrior_basic_'))return item.name+' · 별도 0.5%';
   const definition=window.LeafFirstJob?.get?.(item.id);
   if(definition?.chapter||api?.gateArmor?.includes(item.id)){
    const source=api.get(definition,catalog())?.sources.find(s=>s.monsterId===row.monsterId&&row.sources.some(m=>m.id===s.mapId));
-   if(source)return item.name+' · 별도 '+Number((source.chance*100).toFixed(2))+'%';
+   if(source)return item.name+' · 별도 '+Number((source.chance*100).toFixed(2))+'%'+(definition.chapter==='ashgate'?' (재도전 포함)':'');
   }
   return item.name;
+ }
+ const harvestNotes={
+  seed:'보리 이삭을 입에 문 채 달아나요. 멈춰 서면 낟알을 쏠 참이에요.',
+  fan:'먹이를 빼앗길 것 같으면 몸을 부풀려 부채꼴로 공격해요.',
+  roll:'둥글게 몸을 말고 밀짚 더미처럼 굴러와요. 뛰어넘은 뒤 빈틈을 노리세요.',
+  slam:'높이 솟구쳐 뿔로 바닥을 찍어요. 착지 지점을 피해 옆으로 빠지세요.',
+  quills:'겁을 먹으면 몸을 웅크리고 밤송이 같은 가시를 세워요.',
+  rush:'갈기를 세운 뒤 앞발로 흙을 파헤쳐요. 보리밭을 가로지르는 돌진에 주의하세요.',
+  butt:'굽은 뿔을 낮추고 성벽 쪽으로 달려들어요. 뿔 끝이 닿기 전에 점프하세요.',
+  feather:'폐허에서 주운 투구를 쓰고 있어요. 날갯짓과 함께 날카로운 깃털을 날려요.',
+  lance:'녹슨 창을 앞으로 길게 내질러요. 한 걸음 물러났다가 반격하세요.',
+  saw:'권양기에서 떨어진 톱니를 등판에 꿰고 돌아다녀요. 바닥을 빠르게 훑어요.',
+  pounce:'재 속에서 사냥감을 기다려요. 낮게 웅크리면 덮칠 준비가 끝난 거예요.',
+  flail:'끊어진 고삐 대신 긴 사슬을 휘둘러요. 멀리 있어도 방심하지 마세요.',
+  gate:'관문을 지키던 기사의 맹세가 사슬이 되었어요. 임무를 보고한 뒤 성채로 돌아오면 다시 도전할 수 있어요.'
+ };
+ const fieldNotes={
+  D:'몸을 낮춘 다음 한 방향으로 돌진해요. 뛰어넘은 뒤 뒤를 노리세요.',
+  J:'뛰어올라 길을 막아요. 몸을 웅크리는 동안 착지 지점에서 벗어나세요.',
+  R:'멀리서도 사냥감을 발견해요. 발사체를 피한 다음 거리를 좁히세요.',
+  F:'공중을 맴돌며 틈을 엿봐요. 날아가는 높이에 맞춰 공격하세요.',
+  H:'발소리를 듣고 빠르게 따라와요. 발판 끝에 몰리지 않도록 조심하세요.',
+  G:'단단한 몸으로 길목을 지켜요. 좁은 발판에서는 한 마리씩 상대하세요.'
+ };
+ const expeditionNotes=[
+  '바라보는 쪽으로 달려들어요. 방향이 정해지면 등 뒤로 돌아가세요.',
+  '잠시 공격을 멈추고 방어막을 펼쳐요. 방어막이 꺼지는 순간을 노리세요.',
+  '사냥감이 가까이 다가올 때까지 기다렸다가 발밑을 노려요.',
+  '먹물을 뒤집어쓰면 MP가 6 줄어요. 발밑이 물들기 전에 빠져나오세요.',
+  '공중에 떠서 정면을 노려요. 날개 아래쪽도 안전하지 않아요.',
+  '가까이 있는 동료의 상처를 치료해요. 무리에서 가장 먼저 찾아보세요.',
+  '사냥감이 서 있는 자리를 겨눠요. 표식이 생기면 바로 이동하세요.',
+  '몸을 단단히 감싸고 있다가 주변을 휩쓸어요. 공격이 끝난 뒤 접근하세요.',
+  '발판 위를 낮게 날면서 앞쪽을 덮쳐요. 등 뒤가 안전해요.',
+  '거리를 좁힐 때까지 기다렸다가 주변을 한꺼번에 공격해요.',
+  '정면을 향해 쇄도해요. 바라보는 방향이 바뀌면 움직일 준비를 하세요.',
+  '발밑에 표적을 새겨요. 표적 밖으로 빠져나와 반격하세요.',
+  '시야에 들어와도 바로 공격하지 않아요. 다가가면 발밑을 조심하세요.',
+  '같은 발판에서 다친 동료를 찾아 체력을 회복시켜요.',
+  '두꺼운 방어막으로 길을 막아요. 빛이 사라진 뒤 공격하세요.',
+  '가까이 다가가면 양옆을 동시에 공격해요. 한발 물러났다가 파고드세요.',
+  '기억의 먹물을 흩뿌려요. 한 번 맞을 때마다 MP가 6 줄어요.',
+  '공중에서 사냥감이 있는 쪽을 덮쳐요. 정면을 벗어나세요.'
+ ];
+ function fieldDescription(row){
+  if(row.description)return row.description;
+  if(row.key==='finale')return row.kind==='boss'?
+   '이곳의 기억을 지키는 수호자예요. 체력이 3분의 2와 3분의 1 아래로 떨어질 때마다 공격 준비 시간이 짧아져요.':
+   expeditionNotes[row.chapter*3+row.stage-1];
+  const note=row.key==='ashgate'&&harvestNotes[window.LeafHarvestCombat?.spec?.[row.monsterId]?.move];
+  if(note)return note;
+  return row.kind==='boss'?'이 지역의 수문장이에요. 「'+powers[row.style*4+row.part]+'」의 예고를 보고 안전한 곳으로 이동하세요.':
+   fieldNotes[roleOf(row,row.species)];
+ }
+ // Use the native idle strip for each atlas, never the impact or death frames.
+ function showPortrait(row,portrait,serial,hero){
+  const boss=row.kind==='boss',harvest=row.key==='ashgate'&&window.LeafHarvestCombat?.spec?.[row.monsterId];
+  const cell=row.key==='finale'?(boss?288:192):(boss?320:144);
+  // width, height, columns, first pose, idle count, frames per second
+  const [w,h,cols,start,n,fps]=row.key==='opening'?
+   (boss?[320,320,3,0,2,2]:row.species<3?[128,128,4,0,4,4]:[160,96,10,0,36,24]):
+   row.key==='east'?[112,104,4,0,4,4]:row.key==='finale'?[cell,cell,4,8,4,3]:
+   harvest?[cell,cell,4,0,4,4]:[boss?192:112,boss?172:100,0,0,1,8];
+  const image=new Image(),scale=Math.min(132/w,116/h),dw=Math.round(w*scale),dh=Math.round(h*scale);
+  image.onload=()=>{
+   const g=portrait.getContext('2d');if(!g)return;
+   const animate=typeof requestAnimationFrame==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+   let last=-1;
+   function draw(t){
+    if(serial!==bookSerial||bookOwner?.hero!==hero||hero!==p||bookOwner.slot!==activeCharacterSlot)return;
+    const tick=Math.floor(t*fps/1000);
+    if(last!==tick){
+     last=tick;const f=start+tick%n;
+     const sx=cols?w*(f%cols):boss?672:112*row.species,sy=cols?h*Math.floor(f/cols):boss?0:72;
+     const y=120-dh+(cols?0:Math.round(1.5*Math.sin(t*.003)));
+     g.imageSmoothingEnabled=false;g.clearRect?.(0,0,142,126);
+     g.drawImage(image,sx,sy,w,h,Math.round((142-dw)/2),y,dw,dh);
+    }
+    if(animate)requestAnimationFrame(draw);
+   }
+   draw(0);
+  };
+  image.src=row.sprite||(harvest?'assets/story/harvest/'+row.monsterId+'.webp':'assets/story/roads30/cast-'+row.style+row.part+'.webp');
  }
  let bookButton=null,bookDialog=null,bookOwner=null,bookSerial=0;
  const jobLabels={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
@@ -1084,7 +1313,7 @@ window.LeafRoads=(()=>{
   if(!window.LeafWindows&&owner.hero===p&&owner.slot===activeCharacterSlot){Story.paused=false;if(typeof clearHeldInputs==='function')clearHeldInputs()}
  }
  function openFieldBook(){
-  if(bookOwner||!started||!p?.story?.chapter||!routes[p.job]||menuOpen||Story.paused||window.leafLoading)return false;
+  if(bookOwner||!started||!p?.story||menuOpen||Story.paused||window.leafLoading||!routes[p.job]&&!monsterBook().some(r=>r.key==='opening'))return false;
   if(typeof document==='undefined'||!document.createElement)return false;
   const element=(tag,text,css)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(css)n.style.cssText=css;return n};
   const makeButton=(text,onclick)=>{const b=element('button',text,'cursor:pointer;background:#203943;color:#ecf4e6;border:1px solid #59766e;border-radius:7px;padding:8px 12px;font:inherit');b.type='button';b.onclick=onclick;return b};
@@ -1103,7 +1332,7 @@ window.LeafRoads=(()=>{
   const filter=element('div',null,'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px');
   const select=(choices,value)=>{const s=element('select',null,'width:auto;font:inherit;background:#203943;color:#e6efe9;border:1px solid #6a8178;border-radius:6px;padding:7px');
    for(const [v,label] of choices){const o=element('option',label);o.value=v;s.append(o)}s.value=value;return s};
-  const job=select([['all','모든 직업'],...Object.entries(jobLabels)],p.job),kind=select([['all','모든 종류'],...Object.entries(kindLabels)],'all'),
+  const job=select([['all','모든 직업'],['opening','모험가'],...Object.entries(jobLabels)],routes[p.job]?p.job:'opening'),kind=select([['all','모든 종류'],...Object.entries(kindLabels)],'all'),
    status=select([['all','전체'],['seen','발견'],['unknown','미발견']],'all');
   job.setAttribute('aria-label','직업');kind.setAttribute('aria-label','몬스터 종류');status.setAttribute('aria-label','발견 상태');
   const search=element('input',null,'flex:1;min-width:120px;background:#0e2028;color:#fff;border:1px solid #59766e;border-radius:6px;padding:7px;font:inherit');
@@ -1118,26 +1347,15 @@ window.LeafRoads=(()=>{
    selected=row.id;for(const [id,b] of buttons){b.style.borderColor=id===selected?'#d7d99b':'#45645f';b.setAttribute('aria-pressed',String(id===selected))}
    const serial=++bookSerial,k=knowledge(hero,row.id),portrait=element('canvas',null,'width:min(38%,142px);height:auto;display:block;background:#11222a;border-radius:7px;image-rendering:pixelated');
    portrait.width=142;portrait.height=126;portrait.setAttribute('aria-label',row.name+' 외형');
-   const harvest=row.key==='ashgate'&&window.LeafHarvestCombat?.spec[row.monsterId];
-   const image=new Image();image.onload=()=>{
-    if(serial!==bookSerial||!bookOwner||bookOwner.hero!==hero)return;
-    const g=portrait.getContext('2d'),boss=row.kind==='boss',w=boss?192:112,h=boss?172:100,sx=boss?672:112*row.species,sy=boss?0:72;
-    if(!g)return;g.imageSmoothingEnabled=false;const scale=Math.min(130/w,112/h);
-    if(row.sprite){
-     const cell=boss?288:192;
-     g.drawImage(image,0,0,cell,cell,9,0,124,124);
-    }else if(harvest){
-     const cell=boss?320:144;
-     g.drawImage(image,0,0,cell,cell,9,0,124,124);
-    }else g.drawImage(image,sx,sy,w,h,(142-w*scale)/2,120-h*scale,w*scale,h*scale);
-   };image.src=row.sprite?row.sprite:harvest?'assets/story/harvest/'+row.monsterId+'.webp':'assets/story/roads30/cast-'+row.style+row.part+'.webp';
+   showPortrait(row,portrait,serial,hero);
    const levels=row.sources.map(v=>v.level),lo=Math.min(...levels),hi=Math.max(...levels);
    const name=element('h3',row.name,'margin:0 0 6px;text-align:center;color:#f1e6bc;font-size:19px');
-   const facts=element('p',(jobLabels[row.job]||'원정 공통')+' · '+kindLabels[row.kind]+' · Lv.'+lo+(hi===lo?'':'~'+hi)+' · '+(k.seen?'발견 완료':'미발견'),'text-align:center;color:#adc7be;margin:0 0 12px');
+   const facts=element('p',(row.key==='opening'?'모험가':jobLabels[row.job]||'원정 공통')+' · '+kindLabels[row.kind]+' · Lv.'+lo+(hi===lo?'':'~'+hi)+' · '+(k.seen?'발견 완료':'미발견'),'text-align:center;color:#adc7be;margin:0 0 12px');
    const tally=element('strong','누적 처치 '+k.kills.toLocaleString('ko')+'마리','display:block;text-align:center;color:#9be1b1;margin-bottom:12px');
    const heading=element('div',null,'display:flex;align-items:center;gap:12px');
    const stats=element('div',null,'flex:1;word-break:keep-all');
    stats.append(name,facts,tally);heading.append(portrait,stats);
+   const notes=element('p',fieldDescription(row),'color:#dceada;line-height:1.55;word-break:keep-all;margin:10px 0');
    const where=element('div',null,'margin-top:10px;color:#cfdfd9;word-break:keep-all');
    where.append(element('strong','서식지　','color:#dce6bd'),element('span',row.sources.map(s=>s.name+' Lv.'+s.level).join(' · ')));
    const drops=element('div',null,'margin-top:13px;border-top:1px solid #45645f;padding-top:10px');
@@ -1147,10 +1365,12 @@ window.LeafRoads=(()=>{
    const goods=element('div',null,'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:5px 10px;margin-top:8px;color:#d8e9e1;word-break:keep-all');
    for(const item of items)goods.append(element('div',dropLabel(row,item)));
    drops.append(goods);
-   detail.replaceChildren(heading,where,drops);detail.scrollTop=0;
+   const found=lootNotes(hero,row);
+   const ledger=element('p','발견한 전리품 · '+(found.join(', ')||'아직 기록된 전리품이 없어요.'),'color:#a7e1c1;line-height:1.5;word-break:keep-all');
+   detail.replaceChildren(heading,notes,where,ledger,drops);detail.scrollTop=0;
   }
   function render(){
-   const base=all.filter(r=>(job.value==='all'||r.key==='finale'||r.job===job.value)&&(kind.value==='all'||r.kind===kind.value));
+   const base=all.filter(r=>(job.value==='all'||r.key==='opening'||job.value!=='opening'&&(r.key==='finale'||r.job===job.value))&&(kind.value==='all'||r.kind===kind.value));
    const seen=base.filter(r=>knowledge(hero,r.id).seen).length;
    summary.textContent='발견 '+seen+' / '+base.length+'종 · 처치 '+base.reduce((n,r)=>n+knowledge(hero,r.id).kills,0).toLocaleString('ko')+'마리';
    const q=search.value.trim().toLocaleLowerCase('ko');
@@ -1611,6 +1831,7 @@ window.LeafRoads=(()=>{
   }
  }
  function eligibleHunter(book,map){
+  if(map.storyId==='ag_keep'&&rematch(book))return true;
   if(LeafJobChapters.eligible?.(book.key))return true;
   if(map.harvest&&map.journey.hunt)return p.job===book.job;
   if(book.key==='ashgate'&&window.LeafHarvest?.unlocked())return p.level>=map.min;
@@ -1705,7 +1926,7 @@ window.LeafRoads=(()=>{
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,current(),m);
   Story.scatter(m,{coins:roadCoins(j.part,m.roadBoss,m.roadRematch,m.roadMap),first});
   save();hud();
-  if(m.harvest)LeafHarvestMaps.defeated(m);
+  if(m.harvest&&!m.roadRematch)LeafHarvestMaps.defeated(m);
   if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
  }
  // Times are in simulation seconds. All positions are world coordinates.
@@ -2492,7 +2713,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,guidance,gatherHint});
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,guidance,townGuideY,gatherHint});
 })();
 
 

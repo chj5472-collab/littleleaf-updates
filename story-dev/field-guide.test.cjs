@@ -21,22 +21,27 @@ function fixture(){
  const map=c.MAPS.find(m=>m.journey.hunt&&m.journey.job==='warrior');pick(map);
  return {c,f,p,map,pick,advance(ms){now+=ms},step(n=120){for(let i=0;i<n;i++)f.tick(1/60)}};
 }
-test('192 gather points across 64 hunting maps; all twelve icons and stacks',()=>{
+test('all 64 original hunting layouts supply local herbs, ore, crystal, and a wood node',()=>{
  const {c,f}=fixture(),ids=new Set(),materials=new Set();
  for(const map of c.MAPS){
   const nodes=f.gatherNodes(map);
   if(!map.journey.hunt){assert.equal(nodes.length,0);continue}
-  assert.equal(nodes.length,3);assert.equal(new Set(nodes.map(n=>n.kind)).size,3);
+  assert.equal(nodes.length,4);assert.equal(new Set(nodes.map(n=>n.kind)).size,4);
+  assert.equal(nodes[3].id,map.storyId+':g3');
+  assert.equal(nodes[3].itemId,'gather_wood');
+  for(const v of nodes.slice(0,3))assert(Math.abs(v.x-nodes[3].x)>=150);
   for(const node of nodes){
    assert(!ids.has(node.id));ids.add(node.id);materials.add(node.itemId);
    assert(node.x>300&&node.x<map.width-300);
    assert(node.y===574);
    assert(!map.traversal?.climbs?.some(a=>Math.abs(a.x-node.x)<85));
-   assert(c.LeafMaterials.get(node.itemId).image.src.startsWith('data:image/png;base64,'));
+   const icon=c.LeafMaterials.get(node.itemId).image.src;
+   assert(icon.startsWith(node.kind===3?'data:image/svg+xml,':'data:image/png;base64,'));
+   if(node.kind===3)assert.match(decodeURIComponent(icon),/<svg .*<path/);
   }
-  assert.equal(new Set(nodes.map(n=>n.x)).size,3);
+  assert.equal(new Set(nodes.map(n=>n.x)).size,4);
  }
- assert.equal(ids.size,192);assert.equal(materials.size,12);
+ assert.equal(ids.size,256);assert.equal(materials.size,13);
 });
 test('collect, stack, persist, cooldown across travel/reload, and separate character slots',()=>{
  const {c,f,p,map,pick,advance,step}=fixture(),node=f.gatherNodes(map)[0];

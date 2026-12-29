@@ -327,7 +327,7 @@ window.LeafFinale=(()=>{
   const r=rows[c],s=a.step;
   if(s===0)return r.speaker[1]+' 만나기';
   if(s===1||s===3)return r.monsters[s-1]+' 토벌';
-  if(s===2)return relics[c]+' 조사';
+  if(s===2)return window.LeafEpisodes?.title(c,a)||relics[c]+' 조사';
   if(s===4)return p.level<min(c,4)?min(c,4)+'레벨 달성':r.monsters[3]+' 저지';
   return r.speaker[1]+'에게 보고';
  }
@@ -536,7 +536,7 @@ window.LeafFinale=(()=>{
    if(s.ended&&c===5)mark(265,GROUND-75,'에필로그 다시 보기');
   }else if(stage===2){
    if(a?.seals&&!a.posted)sites(map).forEach(([x,y],i)=>{if(!a.seals.includes(i))mark(x,y-45,letters[c][3])});
-   if(a?.step===2)pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,relics[c]+' 조사')});
+   if(a?.step===2)pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,stepHint(c,a))});
   }else if(stage===4&&!mobs.some(m=>m.alive)){
    mark(760,GROUND-175,a?.step>=5?'귀환 · '+r.places[0]:a?.step===4?min(c,4)+'레벨 필요':'앞선 의뢰를 마쳐 주세요');
    if(a?.boss)mark(1010,GROUND-175,'수호자 재도전');
@@ -571,7 +571,7 @@ window.LeafFinale=(()=>{
    }
    const result=await StoryEvents.play(steps);
    if(!['complete','skip'].includes(result)||p!==owner||activeCharacterSlot!==slot||p.map!==map||current()!==s)return;
-   commit();save();hud();
+   commit();save();hud();return true;
   }finally{
    card?.remove();
    if(pending===token){
@@ -580,6 +580,43 @@ window.LeafFinale=(()=>{
      leafSound.setTheme(map,now().music);
    }
   }
+ }
+ // Preserve the existing decision and its one-time XP. A paused investigation
+ // can be resumed from the final unclaimed site, even after a reload.
+ async function finishInvestigation(c,a,s,i,trace,claim){
+  const hero=p,slot=activeCharacterSlot,map=p.map,episode=a.episode,api=window.LeafEpisodes;
+  const scene=api?.spec(c,a);
+  const valid=()=>started&&p===hero&&slot===activeCharacterSlot&&p.map===map&&p.hp>0&&
+   !window.leafLoading&&current()===s&&s.chapter===c&&s.books[c]===a&&a.step===2&&
+   a.episode===episode&&a.clues.length===2&&!a.clues.includes(i);
+  if(scene){
+   if(!episode.discovered){
+    const ready=await play([trace,api.dialogue(c,scene.intro)],()=>{if(valid())episode.discovered=true});
+    if(!ready||!valid())return;
+   }
+   if(!episode.won){
+    const done=await api.open(c,a,valid,artFor(c,'horizon'));
+    if(!done||!valid()){
+     if(valid())msg('진행한 곳까지 기록했어요. 마지막 단서에서 이어 하세요.');
+     return;
+    }
+   }
+  }
+  let response;
+  const choice={...LastLeaf.choices[c],type:'choice',select:n=>{response=n}};
+  const discovery=dialogue(LastLeaf.discoveries[c]||memory(c,rows[c].clue));
+  // A cutscene skip must still show the player's decision. The separate
+  // decision panel retains its explicit "Esc 지나가기" control.
+  if(scene){
+   const viewed=await play([api.dialogue(c,scene.outro),discovery],()=>{});
+   if(!viewed||!valid())return;
+  }
+  const steps=scene?[choice]:[trace,discovery,choice];
+  await play(steps,()=>{
+   if(!valid()||scene&&!episode.won)return;
+   if(response===0||response===1)a.response=response;
+   claim();
+  });
  }
  function epilogue(){
   const written=current().books[5]?.response;
@@ -697,7 +734,11 @@ window.LeafFinale=(()=>{
    if(a.step===0){
     const prior=c?LastLeaf.news[c-1][s.books[c-1]?.response]:'나 '+origins[p.job];
     const briefing=[prior,r.begin,c<5?r.clue:null,r.guide+' '+warnings[c]].filter(Boolean);
-    void play([dialogue(briefing.join('|'))],()=>{a.patrols=true;next(s,c,a)});
+    void play([dialogue(briefing.join('|'))],()=>{
+     const episode=window.LeafEpisodes?.begin(c);
+     if(episode)a.episode=episode;
+     a.patrols=true;next(s,c,a);
+    });
    }else if(a.step===5){
     const final=c===5;
     const reply=LastLeaf.choices[c].replies[a.response];
@@ -723,6 +764,9 @@ window.LeafFinale=(()=>{
    if(i<0)return false;
    const claim=()=>{
     if(a.clues.includes(i))return;
+    // On returning from a scene the camera may reveal a monster exactly
+    // where the player is standing. Give one normal hit interval to move.
+    if(typeof immune==='number')immune=Math.max(immune,1.2);
     a.clues.push(i);
     const xp=Math.round(xpToNextLevel(r.level+2)*.12);
     if(a.clues.length===3)next(s,c,a,xp);
@@ -730,12 +774,7 @@ window.LeafFinale=(()=>{
    };
    const trace=dialogue(LastLeaf.traces[c][i]);
    if(a.clues.length===2){
-    let response;
-    const choice={...LastLeaf.choices[c],type:'choice',select:i=>{response=i}};
-    void play([trace,dialogue(LastLeaf.discoveries[c]||memory(c,r.clue)),choice],()=>{
-     if(response===0||response===1)a.response=response;
-     claim();
-    });
+    void finishInvestigation(c,a,s,i,trace,claim);
    }else void play([trace],claim);
    return true;
   }

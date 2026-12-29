@@ -11,6 +11,31 @@ function game(){
  c.window=c;vm.runInNewContext(read('dist/events/consumables.js'),c);c.api=c.LeafConsumables;c.api.arrive();return c;
 }
 const mixed='mixed_potion',small='small_hp_potion',scroll='return_nearest';
+test('overseas shops sell Windhaven scrolls only after promotion and a recorded visit',()=>{
+ const c=game(),a=c.api,p=c.p,id='return_windhaven',d=p.story.consumables;
+ c.LeafRoads={atSmith:()=>true};c.loadMap(1);
+ function denied(){
+  assert(!a.snapshot().stock.includes(id));
+  const balance=p.coins,qty=a.snapshot().counts[id];
+  assert.equal(a.buy(id,1,0).code,'shop');
+  assert.equal(p.coins,balance);assert.equal(a.snapshot().counts[id],qty);
+ }
+ p.level=10;p.job='mage';denied();
+ d.visited.windhaven=true;p.job=null;denied();
+ p.job='mage';p.level=9;denied();
+ p.level=10;assert(a.snapshot().stock.includes(id));
+ c.MAPS[3].closed=true;denied();delete c.MAPS[3].closed;
+ delete d.visited.windhaven;denied();
+ // Old spellings and pre-visit spring ledgers qualify without a new reward.
+ c.MAPS[3].spring={id:'spring_windhaven'};
+ p.story.springs={active:{spring_windhaven:true}};
+ assert(a.snapshot().stock.includes(id));delete p.story.springs;denied();
+ d.visited.windvale=true;
+ assert(a.buy('return_windvale',2,0).ok);assert.equal(p.coins,4970);
+ assert.equal(a.snapshot().counts[id],2);
+ assert.equal(a.previewReturn(id,0).map,3);
+ assert(a.use(id,0).ok);assert.equal(p.map,3);assert.equal(a.snapshot().counts[id],1);
+});
 test('inventory uses the original counter, actual healing, no double credit, ignore legacy potion timer after reload',()=>{
  const c=game(),a=c.api;assert.equal(Object.keys(a.catalog()).length,10);
  assert(a.buy(small,2,0).ok);assert(a.use(mixed,0).ok);assert.equal(c.p.hp,62);assert.equal(c.p.mp,100);
@@ -372,4 +397,22 @@ test('aborted and stale supply drags never overwrite another slot or skill',()=>
   const f=floatingSupply();invalidate(f);const before=f.c.controlOnKey('Digit5');f.drop();
   assert.equal(f.c.controlOnKey('Digit5'),before);assert.equal(f.c.refreshes,0);
  }
+});
+test('partial mainland ledgers survive return previews, restocking and real travel without losing old data',()=>{
+ const c=game(),a=c.api;
+ c.loadMap(1);c.Story.ids.windhaven=3;
+ c.p.story.consumables={counts:{return_windvale:2,hp_potion:7},boriyeoulGift:true};
+ c.p.story.journal={windhaven:{arrivedJob:'archer'}};
+ const before=JSON.stringify(c.p.story);
+ assert.equal(a.previewReturn('return_windhaven',0).map,3);
+ assert.equal(JSON.stringify(c.p.story),before);
+ assert.equal(a.snapshot().counts.return_windhaven,2);
+ assert(a.use('return_windhaven',0).ok);
+ assert.equal(c.p.map,3);
+ const d=c.p.story.consumables;
+ assert.equal(d.counts.return_windhaven,1);assert.equal(d.counts.hp_potion,7);
+ assert.equal(d.boriyeoulGift,true);assert.equal(d.visited.windhaven,true);
+ assert.equal(a.previewReturn('return_windhaven',0).code,'cooldown');
+ c.p.story.consumables={visited:{windvale:true}};a.arrive();
+ assert(a.buy('return_windhaven',1,0).ok);assert.equal(a.snapshot().counts.return_windhaven,1);
 });

@@ -1730,13 +1730,15 @@ test('expanded codex browses the four job catalogs, preserves real milestones an
   openCollection(c,click);
   const entries=bagCells(bag).filter(cell=>cell.dataset.catalogId);
   const ids=entries.map(cell=>cell.dataset.catalogId);
-  assert.equal(ids.length,job==='warrior'?63:job==='mage'?59:54);
+  assert.equal(ids.length,job==='warrior'?63:job==='mage'?53:48);
   const special=ids.map(id=>c.LeafFirstJob.get(id)).filter(it=>it.set&&!it.warriorBasic&&!it.roadBasic);
   assert.deepEqual([...new Set(special.map(it=>it.set))],
-   job==='warrior'?['rabbit','vampire','rage','lion']:['rabbit','vampire','rage']);
+   job==='warrior'?['rabbit','vampire','rage','lion']:['rage']);
   assert.equal(new Set(ids).size,ids.length);
   assert.equal(bagCells(bag).length,21+ids.length);
-  assert.ok(ids.includes('shared_rabbit_hat'));
+  assert.equal(ids.includes('shared_rabbit_hat'),job==='warrior');
+  assert.equal(ids.includes('shared_vampire_cape'),job==='warrior');
+  assert(!ids.some(id=>id==='mantle_stonewind'||id==='mantle_frostkeep'));
   assert.equal(ids.filter(id=>id.startsWith('warrior_basic_')).length,job==='warrior'?45:0);
   assert.equal(bag.querySelector('.lc-count strong').textContent,'7 / 21종');
   assert.equal(bag.querySelector('.lc-attack').textContent,'도감 공격력 +1%');
@@ -1748,6 +1750,17 @@ test('expanded codex browses the four job catalogs, preserves real milestones an
   search.value='';search.oninput();assert.equal(bagCells(bag).length,21+ids.length);
   assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
  }
+});
+test('a migrated non-warrior keeps collected designs without inheriting unavailable objectives',()=>{
+ const {c,m,bag,click}=catalogLab('mage');
+ m.receive('shared_rabbit_hat');
+ const before=JSON.stringify(c.p);
+ openCollection(c,click);
+ const ids=bagCells(bag).map(b=>b.dataset.catalogId);
+ assert(ids.includes('shared_rabbit_hat'));
+ assert(!ids.includes('shared_rabbit_boots'));
+ assert(!ids.includes('shared_vampire_cape'));
+ assert.equal(JSON.stringify(c.p),before);
 });
 test('catalog and hover use actual set thresholds even with every design registered',()=>{
  const {c,m,bag,click,body}=catalogLab('warrior'),F=c.LeafFirstJob;
@@ -2203,18 +2216,20 @@ test('travel supplies show each icon, name and unit price and retain their 1/5 p
  Object.assign(c,{GROUND:574,MAPS:[{journey:{job:'warrior',i:0}}],LeafRoads:{atSmith:()=>true},
   DEFAULT_BINDINGS:{},validKey:()=>true,ACTION_NAMES:{},controlArt:()=>({}),setInterval:()=>{},quickButtons:[],controlOnKey:()=>null,queueMicrotask:()=>{},msg(){}});
  Object.assign(c.p,{job:'warrior',level:15,x:330,y:574,map:0});
+ c.Story.ids={windhaven:c.MAPS.push({storyId:'windhaven'})-1};
+ c.p.story.consumables={counts:{},visited:{windhaven:true},until:{}};
  for(const name of ['market','supplies','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','first-workshop'])run(gear(name));
  c.LeafFirstWorkshop.open(330);
  const shop=body.querySelector('.lfw');assert.ok(shop.open);assert.equal(shop['aria-label'],'직업 장비 대장간');click(shop,'보급품');
  const rows=shop.querySelectorAll('.lfw-line'),ids=c.LeafConsumables.snapshot().stock;
- assert(ids.length>0);assert.equal(rows.length,ids.length);
+ assert(ids.includes('return_windhaven')&&ids.includes('return_nearest'));assert.equal(rows.length,ids.length);
  for(const [i,row] of rows.entries()){
   const item=c.LeafConsumables.catalog()[ids[i]],product=row.querySelector('.lfw-product');
   assert(product.children[0].matches('.lsu-icon'));
   assert.equal(product.querySelector('.lm-name-text').textContent,item.name);
   assert.equal(product.children[2].textContent,item.buy+' 코인');
   const effect=product.querySelector('.lfw-effect').textContent;
-  if(item.town)assert.match(effect,/가까운 마을로 귀환/);
+  if(item.town)assert.equal(effect,item.town==='windhaven'?'바람결 마을로 귀환':'가까운 마을로 귀환');
   if(item.hp)assert(effect.includes('HP +'+item.hp));
   if(item.mp)assert(effect.includes('MP +'+item.mp));
   assert.equal(row.querySelectorAll('button').length,2);
@@ -2532,4 +2547,87 @@ test('standalone shop grid shares the bag rim and glow selectors',()=>{
  const scope=':is(#menuBackdrop .ll-bag,.ll-shop .lm-inventory .lm-grid) button.ll-cell[data-rim-rank]';
  assert.ok(css.includes(scope+'{\n border:2px solid var(--rim)'));
  assert.ok(css.includes(scope+':not([data-rim-rank="1"]){'));
+});
+
+test('returning heroes can restock, trade adventurer gear and use the Windhaven smith after both promotions',()=>{
+ for(const [job,secondJob] of Object.entries({warrior:'paladin',mage:'druid',archer:'shadowArcher',fighter:'qigong'})){
+  const {c,run,dialog,click,m}=catalogLab(job);
+  Object.assign(c,{DEFAULT_BINDINGS:{},validKey:()=>true,ACTION_NAMES:{},controlArt:()=>({}),setInterval:()=>{},quickButtons:[],controlOnKey:()=>null,queueMicrotask:()=>{},msg(){},currentArmor:()=>null,currentWeapons:()=>({})});
+  run(gear('market'));run(gear('supplies'));
+  Object.assign(c.p,{map:0,level:15,potions:2,coins:300});
+  const counters=['general','weapon','armor','smith'].map(s=>({scene:'windhaven',name:s,target:'windhaven_'+s}));
+  c.MAPS=[{storyId:'windhaven',shops:counters}];
+  let here=counters[0];
+  c.Story.shopAt=()=>here;
+  const open=i=>{here=counters[i];assert(c.LeafGearUI.openShop(),job+' '+here.name);assert(dialog.open)};
+  const close=()=>{click(dialog,'닫기');assert(!dialog.open)};
+  for(const promoted of [false,true]){
+   if(promoted)Object.assign(c.p,{secondJob,level:60});
+   open(0);
+   const pot=dialog.querySelectorAll('.lm-buy').find(n=>n['aria-label'].includes('혼합 물약'));
+   const count=c.p.potions;
+   pot.onclick({detail:1});click(dialog.querySelector('.lm-quantity'),'구매하기');
+   assert.equal(c.p.potions,count+1);close();
+   for(const i of [1,2]){
+    open(i);
+    const list=dialog.querySelectorAll('.lm-buy');
+    assert.equal(list.length,i===1?2:12);
+    if(i===1&&promoted)assert.match(dialog['aria-label'],/착용 불가/);
+    const before=m.bag().length;
+    list[0].onclick({detail:1});click(dialog.querySelector('.lm-quantity'),'구매하기');
+    assert.equal(m.bag().length,before+1);assert(c.LeafEquipment.itemIds.includes(m.bag().at(-1).itemId));close();
+   }
+   open(3);c.LeafGearUI.near();assert.ok(dialog.open);
+   click(dialog,'옵션 재설정');assert.ok(dialog.open);click(dialog,'장비 강화');assert.ok(dialog.open);
+   here={...here};c.LeafGearUI.near();assert(!dialog.open);
+   assert(!c.LeafGearUI.openShop(),'a copied counter is not the physical Windhaven merchant');
+  }
+ }
+});
+test('Windhaven purchases respect the separate carried inventory without altering class capacity',()=>{
+ const {c,run,m,dialog}=catalogLab('mage');
+ run(gear('market'));
+ const counter={scene:'windhaven',target:'windhaven_armor',name:'방어구 상점'};
+ c.MAPS=[{storyId:'windhaven',shops:[counter]}];Object.assign(c.p,{map:0,coins:999});
+ c.Story.shopAt=()=>counter;
+ for(let i=0;i<m.capacity;i++)assert.ok(m.receive('straw_hat'));
+ assert.ok(c.LeafGearUI.openShop());
+ dialog.querySelector('.lm-buy').onclick({detail:1});
+ assert.match(dialog.querySelector('.lm-notice').textContent,/모험가 장비/);
+ assert(!m.buy('straw_hat',10));assert.equal(c.p.coins,999);
+ assert.equal(c.LeafEquipment.bagUsage(c.p).stored,m.capacity);
+ assert.equal(c.LeafEquipment.bagUsage(c.p).used,0);
+ assert.ok(m.receive('shared_rabbit_boots'));assert.equal(c.LeafEquipment.bagUsage(c.p).used,1);
+});
+
+test('job blacksmith icons follow the rolled grade in selection, detail and salvage views',()=>{
+ const {c,m,body,click}=workshopLab(),E=c.LeafEquipment;
+ const a=m.receive('warrior_basic_15_hat'),b=m.receive(a.itemId);
+ a.options=[{walkPct:1}];b.options=[{walkPct:1},{maxHp:5},{maxMp:5}];
+ c.LeafFirstWorkshop.open(330);
+ const root=body.querySelector('.lfw'),list=root.querySelector('.lfw-list');
+ function check(icon,rank){
+  assert.equal(icon['data-quality'],String(rank));
+  assert.equal(icon['aria-label'],E.gradeNames[rank-1]);
+  assert.equal(icon.style,'--rim:'+E.gradeColors[rank-1]);
+ }
+ const icons=list.querySelectorAll('canvas');
+ check(icons[0],1);check(icons[1],3);
+ icons[1].parentNode.onclick();check(root.querySelector('section').querySelector('canvas'),3);
+ click(root,'일괄 분해');check(list.querySelector('canvas'),1);
+});
+
+test('a Caldeon militia hat displays and pays the same workshop price in single and bulk sales',()=>{
+ const {c,m,body,click}=workshopLab(),id='warrior_basic_10_hat';
+ for(let i=0;i<3;i++)m.receive(id);
+ c.LeafFirstWorkshop.open(330);
+ const root=body.querySelector('.lfw'),before=c.p.coins;
+ click(root,'판매 · 158 코인');click(root,'이 장비 판매 확정');
+ assert.equal(c.p.coins,before+158);assert.equal(m.bag().length,2);
+ const pick=name=>{
+  const b=root.all().find(n=>n.tag==='button'&&n.textContent?.startsWith(name));
+  assert(b&&!b.disabled,name);b.onclick({detail:1});
+ };
+ pick('일괄 판매');pick('중복만 선택');pick('판매 검토');pick('일괄 판매 확정');
+ assert.equal(c.p.coins,before+316);assert.equal(m.bag().length,1);
 });

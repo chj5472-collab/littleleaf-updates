@@ -69,6 +69,11 @@ window.LeafGearUI=(()=>{
  ];
  const originalIcon=typeof gearIcon==='function'?gearIcon:null;
  function kitIcon(id){
+  if(id==='broom'&&window.LeafFirstJob?.broomArt){
+   const image=el('img','gear-icon ll-icon');
+   image.alt='';image.src=window.LeafFirstJob.broomArt;image.style.backgroundImage='none';
+   return image;
+  }
   const index=kitIds.indexOf(id);
   if(index<0)return originalIcon(id);
   const art=el('i','gear-icon ll-icon ll-kit-icon');
@@ -878,7 +883,7 @@ window.LeafGearUI=(()=>{
   const s=Story.shopAt();
   if(!s)return null;
   const supply=supplyShop(s);
-  if(p.job&&!s.generalStore&&supply!=='caldeon'&&!window.LeafEquipment.capitalGear(s))return null;
+  if(p.job&&!supply&&!window.LeafEquipment.promotedDesk(s,MAPS[p.map]))return null;
   if(supply){
    if(!window.LeafSupplyUI||window.LeafConsumables?.snapshot().shop!==supply)return null;
   }else if(!windGear(s.target)&&!(s.scene==='village'&&s.target==='duncan'))return null;
@@ -927,15 +932,21 @@ window.LeafGearUI=(()=>{
   if(windGear(at.target)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
   if(host?.open&&!host.open(at))return false;
   window.LeafBuyback?.clear?.(p);
-  store={...owner(),paused:Story.paused,host,target:at.target,lesson:trading()&&at.target==='duncan',
+  store={...owner(),paused:Story.paused,host,target:at.target,scene:at.scene,lesson:trading()&&at.target==='duncan',
    bagTab:'장비'};
   try{
    prompt.hidden=true;if(!window.LeafWindows){Story.paused=true;clearHeldInputs()}
    label.textContent=(at.name||(only?'잡화상점':'장비 상점'))+(host||only?'':' · 외형 시험');
+   if(p.job&&at.scene==='windhaven'&&!only&&!smith)
+    label.textContent+=at.target==='windhaven_weapon'&&p.secondJob?' · 모험가용 (2차 직업 착용 불가)':' · 모험가용';
    dialog.setAttribute('aria-label',label.textContent);
    const visit=store,job=p.job;
-   const atCounter=()=>store===visit&&same(visit)&&started&&job===p.job&&
-    (job?Story.shopAt()===at:Story.shopAt()?.target===at.target);
+   const atCounter=()=>{
+    if(store!==visit||!same(visit)||!started||job!==p.job)return false;
+    const desk=Story.shopAt();
+    // Sunleaf creates a fresh descriptor per lookup. Overseas desks have stable identities.
+    return job&&at.scene!=='village'?desk===at:desk?.target===at.target&&desk.scene===at.scene;
+   };
    const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
    let supplyMode=only;
    redraw=(message='')=>{
@@ -1104,7 +1115,11 @@ window.LeafGearUI=(()=>{
  }
  function near(){
   // An open workshop cannot survive the NPC leaving, a scene change or a slot switch.
-  if(['forge','options'].includes(store?.desk)&&(!same(store)||Story.shopAt()?.target!==store.target||p.job&&!window.LeafEquipment.capitalGear(Story.shopAt())))closeShop();
+  if(['forge','options'].includes(store?.desk)){
+   const desk=Story.shopAt();
+   if(!same(store)||desk?.target!==store.target||desk.scene!==store.scene||
+      p.job&&!window.LeafEquipment.promotedDesk(desk,MAPS[p.map]))closeShop();
+  }
   // The first field frame baselines existing items before the next pickup.
   trackBag();
   const s=store?null:available();

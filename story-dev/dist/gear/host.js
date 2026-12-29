@@ -39,7 +39,12 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   return Number.isSafeInteger(value)&&value>0?value:null;
  }
  function open(at){
-  if(!valid()||shop||(job&&(!window.LeafEquipment.capitalGear(at)||Story.shopAt()?.scene!==at.scene))||!['duncan','camp','veron',...wind].includes(at.target)||!onSite(at.target)||!link.interact(at))return false;
+  if(!valid()||shop||!['duncan','camp','veron',...wind].includes(at?.target)||!onSite(at.target))return false;
+  if(job){
+   const map=typeof MAPS!=='undefined'?MAPS[player.map]:null;
+   if(!window.LeafEquipment.promotedDesk(at,map)||Story.shopAt()?.scene!==at.scene)return false;
+  }
+  if(!link.interact(at))return false;
   scene=at.scene;shop=at.target;return true;
  }
  function close(){

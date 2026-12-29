@@ -224,6 +224,14 @@ window.LeafLife=(()=>{
    {key:'resin',name:'강화석',kind:'shard',amount:n*3,cost:[[ore,1],[resin,1]]},
    {key:'scroll',name:'가까운 마을 귀환 주문서',kind:'return_nearest',amount:1,cost:[[wood,1],[herb,1]]}
   ];
+  if(part===2||part===3){
+   for(const it of window.LeafFirstJob?.fieldPatterns?.(hero,part)||[]){
+    const level=LeafFirstJob.plan(it).level;
+    const cost=it.slot==='weapon'?[[ore,4],[crystal,2],[wood,2]]:
+     it.slot==='cape'?[[herb,3],[crystal,2],[wood,2]]:[[ore,2],[crystal,1],[wood,1]];
+    rows.push({key:'gear/'+it.id,name:'Lv.'+level+' '+it.name,kind:'gear',gear:it,amount:1,cost});
+   }
+  }
   if(part>=4){
    const levels=part===9?[55,60]:[Math.max(31,10+5*part)];
    for(const level of levels)if(hero.level>=level){
@@ -445,8 +453,13 @@ window.LeafLife=(()=>{
       const ok=craft(hero,slot,selected,recipe.key);
       repaint(ok?recipe.name+' × '+recipe.amount+' 제작 완료':'재료, 가방 여유와 보유 한도를 확인해 주세요.');
      },enabled);
-     card(recipe.name+' × '+recipe.amount,needs.map(r=>r.name+' '+r.have+'/'+r.n).join('  ·  '),b,LeafMaterials.icon(recipe.cost[0][0]));
+     const archivedWeapon=recipe.gear?.kit&&hero.secondJob&&recipe.gear.kit!==LeafFirstJob.kitFor(hero);
+     const name=recipe.name+(archivedWeapon?' · 수집용 (착용 불가)':' × '+recipe.amount);
+     card(name,needs.map(r=>r.name+' '+r.have+'/'+r.n).join('  ·  '),b,
+      recipe.gear?LeafFirstJob.icon(recipe.gear):LeafMaterials.icon(recipe.cost[0][0]));
     }
+    if(selected===2&&hero.level<24)list.append(el('p','life-hint','Lv.24가 되면 광전사의 분노 세 부위를 제작할 수 있어요.'));
+    if(selected===3&&hero.job==='warrior'&&hero.level<25)list.append(el('p','life-hint','Lv.25가 되면 붉은 사자의 맹세 무기와 방어구를 제작할 수 있어요.'));
     if(selected>=4&&!data.some(r=>r.gear))list.append(el('p','life-hint','2차 전직 후 해당 장비 레벨에 도달하면 직업별 장비를 제작할 수 있어요.'));
    }
    claimables();
@@ -480,8 +493,8 @@ window.LeafLife=(()=>{
    const api=window.LeafRoads;
    const rows=(api?.monsterBook()||[]).map(r=>({...r,...api.knowledge(hero,r.id)})).filter(r=>r.seen);
    title.textContent='발견 '+rows.length+'종';
-   notice.textContent='전직 후 사냥터에서 만난 몬스터를 기록합니다. 상세 도감에서 서식지와 드롭 목록을 볼 수 있어요.';
-   if(hero.story.chapter&&hero.job&&api)link('상세 도감',()=>api.openFieldBook());
+   notice.textContent='상세 도감에서 서식지와 직접 발견한 전리품을 확인하세요. 발견 보상은 업적 탭에서 받을 수 있어요.';
+   if(api?.openFieldBook)link('상세 도감',()=>api.openFieldBook());
    for(const row of rows.sort((a,b)=>b.kills-a.kills)){
     card((row.kind==='boss'?'보스 · ':'')+row.name,row.sources.map(s=>'Lv.'+s.level+' '+s.name).join(' · '),row.kills+'마리');
    }

@@ -230,6 +230,7 @@ const Story=(()=>{
   return StoryField.shopAt(map?.shop,x,y);
  }
  const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},materials:p.story?.materials,pickupTaught:p.story?.pickupTaught,journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,
+  monsterBook:p.story?.monsterBook,
   saleIds:['stone','heal','miaMana','knife','veronTrade'].includes(q.id)?p.story?.saleIds:undefined,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function restore(){
   if(MAPS[p.map]?.retiredFirstJob){
@@ -899,6 +900,7 @@ const Story=(()=>{
    prepareDropArt();
    add('gear',loot.extra,loot.item?(loot.coins?84:42):0,window.LeafEquipment.allIds.indexOf(loot.extra.itemId));
   }
+  window.LeafRoads?.noteSpoils?.(m,pickups,firstDrop);
   // Move the whole group inland at either edge. Clamping each icon
   // independently piles the coin, quest item and equipment on one pixel.
   if(firstDrop===pickups.length||m.base==null||m.base===GROUND)return;

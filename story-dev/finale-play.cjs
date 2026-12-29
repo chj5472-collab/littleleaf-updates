@@ -27,7 +27,7 @@ function observe(){
   books:j?.books?.map(a=>({step:a.step,boss:a.boss,posted:!!a.posted,response:a.response})),
   spring:p.story?.springs?.last,stats:availableStats(),sp:advancementPoints(),basicSP:jobPoints(),
   loaded:started&&!window.leafLoading,paused:Story.paused,menu:menuOpen||['skills','inventory','equipment','codex'].find(t=>window.LeafWindows?.has(t)),
-  dialog:StoryDialogue.active(),scene:StoryEvents.active(),choice:!!document.querySelector('.ls-crossroads button'),
+  investigation:!!document.querySelector('#ll-episode[open]'),dialog:StoryDialogue.active(),scene:StoryEvents.active(),choice:!!document.querySelector('.ls-crossroads button'),
   credits:!!document.querySelector('#lastleaf-credits')&&Number(document.querySelector('#lastleaf-credits').style.opacity)>.7,
   shop:!!document.querySelector('.lm-market')?.getClientRects().length,
   hotkeys,bindingsBySkill,
@@ -202,6 +202,7 @@ async function continueFinale(page,job,options={}){
   lastSeen=s;
  }
  async function navigate(s){
+  if(s.investigation){await require('./episode-play.cjs').play(page,s.chapter,s.books?.[3]?.response);log('investigation',{chapter:s.chapter});return wait(250)}
   if(s.choice){
    const decision=s.chapter%2;
    await wait(370);

@@ -37,8 +37,9 @@ window.LeafBuyback=(()=>{
    const adventurer=window.LeafEquipment.allIds.includes(r.id);
    const allowed=adventurer||first?.offer?.(r.id)||(eligible&&first?.get(r.id));
    if(r.job!==a.job||(a.job&&!eligible)||!allowed)return '현재 직업에서 사용할 수 없는 장비예요.';
-   const carried=eligible&&adventurer;
-   if(!carried&&window.LeafEquipment.bagUsage(a).used>=live.model.capacity)return '장비 가방에 한 칸을 비워 주세요.';
+   const carried=eligible&&adventurer,usage=window.LeafEquipment.bagUsage(a);
+   if(carried?usage.stored>=live.model.capacity:usage.used>=live.model.capacity)
+    return carried?'모험가 장비를 한 칸 비워 주세요.':'장비 가방에 한 칸을 비워 주세요.';
    live.gear.inventory.push(row);
    undo=()=>live.gear.inventory.pop();
   }else{

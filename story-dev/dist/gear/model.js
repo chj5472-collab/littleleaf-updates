@@ -19,8 +19,10 @@
     // Keep the two-shop list stable for existing balance tools and price tables.
     const itemIds = Object.freeze([...ids,...campIds]);
     // Caldeon reuses Windhaven counter IDs, so check the scene as well.
-    const capitalGear=at=>at?.scene==='caldeonCity'&&
-      (at.target==='windhaven_weapon'||at.target==='windhaven_armor'||at.target==='windhaven_smith');
+    const gearDesk=at=>at?.target==='windhaven_weapon'||at?.target==='windhaven_armor'||at?.target==='windhaven_smith';
+    const capitalGear=at=>at?.scene==='caldeonCity'&&gearDesk(at);
+    const promotedDesk=(at,map)=>capitalGear(at)||at?.scene==='windhaven'&&gearDesk(at)&&
+      map?.storyId==='windhaven'&&map.shops?.includes(at);
     function stockedBy(shop,id,scene){
       if(scene==='caldeonCity')return !!shop&&offer(id)?.shop===shop;
       if(shop==='duncan'||shop==='veron')return ids.includes(id);
@@ -430,6 +432,8 @@
       // Prices are supplied by the independent shop's test inventory.
       function buy(itemId,price) {
         if (current?.kind!=='shop' || !stockedBy(current.shop,itemId,current.scene) || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
+        // A returning visitor's adventurer copies are kept outside the job bag.
+        if(separateCarried&&p.job&&allIds.includes(itemId)&&bagUsage(p,inventory).stored>=capacity)return null;
         const item = receive(itemId);
         if (item) p.coins-=price;
         return item;
@@ -464,7 +468,7 @@
       return story?.id==='knife' && !story.count && !story.history?.knife &&
         (story.status==='active'||story.status==='ready') ? story.knifeUid : undefined;
     }
-    return Object.freeze({lessonKnifeUid,create,restoreGear,bagUsage,appearance,defaultBlade,slots,ids,campIds,itemIds,capitalGear,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
+    return Object.freeze({lessonKnifeUid,create,restoreGear,bagUsage,appearance,defaultBlade,slots,ids,campIds,itemIds,capitalGear,promotedDesk,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
   }
   return Object.freeze(contract(false));
 });

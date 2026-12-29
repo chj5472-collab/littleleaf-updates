@@ -719,3 +719,37 @@ test('workshop buyback restores exact gear for this visit, rejects reload, full 
  assert.match(redeem(),/다시/);assert.equal(m.bag().length,50);
  c.p=saved;assert.match(c.LeafBuyback.redeem(saved,0,receipt,()=>true),/다시/);
 });
+
+test('all thirteen active class hubs keep their local and mainland scroll routes before and after advancement',()=>{
+ let trips=0;
+ for(const [job,second] of Object.entries({warrior:'paladin',mage:'druid',fighter:'qigong',archer:'shadowArcher'})){
+  const c=setup(job),{p,LeafRoads:roads,LeafJobChapters:chapters}=c;
+  c.menuOpen=null;
+  c.loadMap=i=>{p.map=i;p.x=288;p.y=574;p.story.place=c.MAPS[i].storyId;c.LeafConsumables.arrive()};
+  c.Story.shopAt=()=>null;
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/consumables.js','utf8'),c);
+  const mainland=c.Story.ids.windhaven=c.MAPS.push({storyId:'windhaven',name:'바람결 마을'})-1;
+  const a=c.LeafConsumables,route=chapters.paths[job];
+  p.story.journal={windhaven:{arrivedJob:job},harvest:{i:22},pilgrimage:{}};
+  c.loadMap(mainland);
+  for(const [i,key] of route.entries()){
+   const hub=c.MAPS.findIndex(m=>m.storyId===key),town=c.MAPS[hub];
+   const field=c.MAPS.findIndex(m=>m.journey?.key===key&&m.journey?.hunt);
+   for(const promoted of [false,true]){
+    Object.assign(p,{level:promoted?60:job==='warrior'?25:10+i*5,secondJob:promoted?second:null,coins:100});
+    c.loadMap(hub);p.x=330;
+    const visit=c.LeafFirstWorkshop.visit(330),name=town.name+' Lv.'+p.level;
+    assert(visit?.current(),name);assert.equal(roads.home(),hub,name);assert.equal(a.snapshot().shop,'road');
+    assert(a.buy('return_windhaven',1,0).ok,name);assert(a.buy('return_nearest',1,0).ok,name);
+    assert.equal(p.coins,75);c.loadMap(field);assert(!visit.current());
+    assert.equal(a.previewReturn('return_nearest',0).map,hub,name);assert(a.use('return_nearest',0).ok);assert.equal(p.map,hub);
+    assert.equal(a.previewReturn('return_windhaven',0).code,'cooldown');p.story.consumables.until.scroll=0;
+    assert(a.use('return_windhaven',0).ok);assert.equal(p.map,mainland);p.story.consumables.until.scroll=0;
+    assert.equal(a.snapshot().counts.return_windhaven,0);assert.equal(a.snapshot().counts.return_nearest,0);
+    trips++;
+   }
+   p.story.journal.pilgrimage[key]={step:13,count:0,seen:[]};
+  }
+ }
+ assert.equal(trips,26);
+});

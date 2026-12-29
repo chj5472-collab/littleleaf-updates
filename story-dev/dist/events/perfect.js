@@ -14,7 +14,10 @@ window.LeafPerfect=(()=>{
    cache.set(hero.job,Object.freeze([common,...bosses.map(b=>definition(b.key,b.monsters[0].name,
     '피격 없이 처치 · '+b.mapName))]));
   }
-  return cache.get(hero.job);
+  const rows=cache.get(hero.job);
+  if(hero.job!=='warrior'||!window.LeafHarvestMaps)return rows;
+  // Preserve old medals, including their title and any unclaimed payout.
+  return rows.filter(d=>!['perfect:stonewind','perfect:frostkeep'].includes(d.id)||hero.achievements?.records?.[d.id]);
  }
  function home(){
   if(echo&&p===echo.owner&&activeCharacterSlot===echo.slot&&p.map===Story.ids.cave&&
@@ -26,10 +29,10 @@ window.LeafPerfect=(()=>{
  }
  function valid(){
   return fight&&fight.owner===p&&fight.slot===activeCharacterSlot&&p.job===fight.job&&
-   MAPS[p.map]===fight.map&&p.hp>0&&!p.secondJob;
+   MAPS[p.map]===fight.map&&p.hp>0&&p.secondJob===fight.second;
  }
  function start(m){
-  if(!m?.alive||!m.storyMob||!p.story||p.secondJob||!Number.isInteger(activeCharacterSlot))return;
+  if(!m?.alive||!m.storyMob||!p.story||!Number.isInteger(activeCharacterSlot))return;
   const map=MAPS[p.map],j=map?.journey;
   let def;
   if(m.roadBoss&&m.road&&j?.i===6&&j.job===p.job&&m.source===j.key){
@@ -39,7 +42,7 @@ window.LeafPerfect=(()=>{
   }else if(m.storyBoss&&m.monsterId===crystal&&map?.storyId==='cave'&&
     (m.source==='echo'?home()!=null:!p.job&&['story','revisit'].includes(m.source)))def=common;
   if(!def)return;
-  fight={owner:p,slot:activeCharacterSlot,job:p.job,map,m,def,failed:!!Story.god};
+  fight={owner:p,slot:activeCharacterSlot,job:p.job,second:p.secondJob,map,m,def,failed:!!Story.god};
  }
  function hit(){if(valid())fight.failed=true}
  function finish(m){
@@ -61,8 +64,10 @@ window.LeafPerfect=(()=>{
   if(d&&hero.achievements?.records?.[d.id]===1)return d;
  }
  function canRetry(){
-  const j=MAPS[p.map]?.journey;
-  return !!(j?.i===0&&j.job===p.job&&!p.secondJob&&p.story?.history?.['windhaven:24']&&
+  const j=MAPS[p.map]?.journey,trial=window.LeafWindhaven?.trialId;
+  const reported=p.story?.history?.['windhaven:24']||trial&&
+   (p.story?.history?.[trial]||p.story?.journal?.windhaven?.history?.includes?.(trial));
+  return !!(j?.i===0&&j.job===p.job&&reported&&
    p.story.status==='done'&&p.level>=10&&p.hp>0&&MAPS[Story.ids.cave]?.storyId==='cave'&&
    !p.achievements?.records?.[common.id]&&!Story.god);
  }
@@ -80,6 +85,7 @@ window.LeafPerfect=(()=>{
   if(home()==null||m.source!=='echo')return false;
   if(m.storyBoss&&m.alive===false&&mobs.includes(m)&&!m.paid){
    m.paid=true;
+   window.LeafRoads?.noteSpoils?.(m,[],0);
    const success=finish(m);
    echo.result=success?'퍼펙트 클리어':'처치 완료 · 피격 있음';
    save();hud();

@@ -8,6 +8,7 @@
 .lfw-list,.lfw section{overflow:auto;min-height:0;scrollbar-width:thin}
 .lfw-list button{display:flex;width:100%;align-items:center;gap:8px;margin-bottom:5px;text-align:left}
 .lfw canvas,.ll-bag .ljb-armor-art{width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+.lfw canvas[data-quality]{box-sizing:border-box;padding:2px;border:2px solid var(--rim);border-radius:6px;background:#fff5dd;box-shadow:0 0 0 1px #60432399,inset 0 0 3px #6a4b2d55}
 .lfw section{padding:12px;background:#10232a;border-radius:10px;text-align:center}
 .lfw section canvas{width:68px;height:68px}
 .lfw h3,.lfw p{margin:4px 0 10px}

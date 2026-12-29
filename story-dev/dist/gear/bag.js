@@ -58,6 +58,7 @@ window.LeafBag=(()=>{
  function protectedItem(player,slot,row){
   const a=player.story;
   if(a?.id==='veronTrade'&&a.count===2&&a.hatUid===row.uid)return true;
+  if(player.gear?.firstPresets?.some(group=>group?.pieces?.some(piece=>piece?.uid===row.uid)))return true;
   const view=start(player,slot),k=key(row);
   return view.stars.has(k)||view.locks.has(k);
  }
@@ -222,7 +223,7 @@ window.LeafBag=(()=>{
   if(view.sort==='acquired')return rows;
   const catalog=rows.map(r=>api.get(r.itemId)),parts=Object.keys(window.LeafFirstJobGearData.slots);
   const bag=rows.map((r,i)=>({i,uid:r.uid,itemId:r.itemId,level:r.enhance,worn:api.equipped(player,r),
-   part:parts.indexOf(catalog[i].slot),grade:api.plan(catalog[i]).rank,option:window.LeafOptions.describe(r.options)}));
+   part:parts.indexOf(catalog[i].slot),grade:window.LeafEquipment.gradeOf(r),option:window.LeafOptions.describe(r.options)}));
   return arrange({...view,query:'',filter:'all'},bag,null,catalog).map(r=>rows[r.i]);
  }
 

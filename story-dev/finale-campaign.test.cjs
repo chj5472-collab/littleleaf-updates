@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 function setup(job='warrior'){
  const c={mobs:[],MAPS:[],GROUND:574,Story:{ids:{},scatter(){},useLocalPortal(){return false}},Windhaven:{data:{springs:{}}},
   StoryEvents:{active:()=>false,play:async list=>{for(const step of list)if(step.lines)for(const l of step.lines)assert(l.speaker&&l.line);return 'complete'}},
-  started:true,activeCharacterSlot:0,menuOpen:false,p:{level:30,coins:0,xp:0,job,secondJob:'chosen',story:{journal:{}}},save(){},hud(){},msg(){},
+  started:true,activeCharacterSlot:0,menuOpen:false,p:{level:30,coins:0,xp:0,hp:350,job,secondJob:'chosen',story:{journal:{}}},save(){},hud(){},msg(){},
   spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),xpToNextLevel:l=>3200+175*(l-29),
   gainXP(n){const a=c.p;a.xp+=n;while(a.level<60&&a.xp>=c.xpToNextLevel(a.level))a.xp-=c.xpToNextLevel(a.level++);if(a.level===60)a.xp=0},
   loadMap(i){c.p.map=i;c.p.story.place=c.MAPS[i].storyId;c.LeafFinale.enter()}};
@@ -224,5 +224,52 @@ test('each later expedition remembers the previous choice without requiring it o
    assert.equal(s.books[i].step,1);openers.add(said[0].line);
   }
   assert.equal(openers.size,3);
+ }
+});
+test('episodes • exit and reload leave the clue pending, skips do not consume the decision or pay twice',async()=>{
+ for(let i=0;i<6;i++){
+  const c=setup(),s=c.p.story.journal.finale;
+  c.immune=0;let plays=0,entered=0,choiceCount=0;
+  c.LeafEpisodes={
+   begin:n=>({version:1}),spec:(n,a)=>a.episode?.version===1?{intro:['intro'],outro:['outro']}:null,
+   dialogue:(n,lines)=>({type:'dialogue',lines}),
+   open:async(n,a,valid)=>{
+    assert(valid());assert.equal(n,i);assert(a.episode.discovered);
+    if(!entered++){a.episode.state={step:1};return false}
+    assert.equal(a.episode.state.step,1);a.episode.won=true;return true;
+   },
+   title:()=>''
+  };
+  c.StoryEvents.play=async steps=>{
+   plays++;
+   const choice=steps.find(s=>s.type==='choice');
+   if(!choice)return 'skip';
+   assert.equal(steps.length,1);choiceCount++;choice.select(1);return 'complete';
+  };
+  s.chapter=i;c.p.level=30+i*5;
+  s.books[i]={step:0,first:0,last:0,clues:[],boss:0};
+  c.loadMap(c.Story.ids['finale_'+i+'_0']);Object.assign(c.p,{x:650,y:574});
+  assert(c.LeafFinale.talk());await settle();
+  let a=s.books[i];assert.equal(a.episode.version,1);
+  a.step=2;a.clues=[2,0];c.loadMap(c.Story.ids['finale_'+i+'_2']);c.p.x=1590;
+  const xp=c.p.xp;
+  assert(c.LeafFinale.talk());await settle();
+  assert.equal(c.p.xp,xp);assert.equal(a.step,2);assert.equal(entered,1);assert.equal(choiceCount,0);
+  c.p=JSON.parse(JSON.stringify(c.p));c.LeafFinale.restore();c.p.x=1590;
+  a=c.p.story.journal.finale.books[i];
+  assert(c.LeafFinale.talk());await settle();
+  assert.equal(entered,2);assert.equal(choiceCount,1);assert.equal(a.response,1);assert.equal(a.step,3);
+  assert.equal(c.p.xp-xp,Math.round(.12*c.xpToNextLevel(32+i*5)));assert(c.immune>=1.2);
+  assert(!c.LeafFinale.talk());assert.equal(plays,4);
+ }
+});
+test('episodes • changing character, death or a map change cannot submit the pending choice',async()=>{
+ for(const interrupt of [g=>g.activeCharacterSlot++,g=>g.p.hp=0,g=>g.p.map++]) {
+  const c=setup(),s=c.p.story.journal.finale,a=s.books[0];
+  Object.assign(a,{step:2,clues:[0,1],episode:{version:1,discovered:true}});
+  c.LeafEpisodes={spec:()=>({}),open:async()=>{a.episode.won=true;interrupt(c);return true},title:()=>''};
+  c.loadMap(c.Story.ids.finale_0_2);Object.assign(c.p,{x:2430,y:574});
+  assert(c.LeafFinale.talk());await settle();
+  assert.equal(c.p.xp,0);assert.equal(a.step,2);assert.equal(a.clues.length,2);assert.equal(a.response,undefined);
  }
 });

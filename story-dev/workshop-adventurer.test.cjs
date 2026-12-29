@@ -148,3 +148,98 @@ test('an adventurer sale does not free job slots or release a pending job drop, 
  click('돌아가기');review().onclick({detail:1});click('닫기');open();click('재구매');
  assert.ok(body.all().some(n=>n.textContent.includes('판매한 물건이 없어요')));
 });
+
+test('expedition workshops use the same carried inventory, sale review and buyback as job towns',()=>{
+ const {c,p,m,review,click,body}=setup('archer');
+ Object.assign(p,{map:c.MAPS.push({finale:{stage:0,chapter:5}})-1,x:400,level:60,secondJob:'shadowArcher'});
+ const keep=m.receive('straw_hat'),sold=m.receive('straw_hat');
+ c.LeafFirstWorkshop.open(400);
+ assert.ok(body.all().some(n=>n.textContent.includes('모험가 장비 2개 보관')));
+ const stale=review();
+ p.x=520;stale.onclick({detail:1});assert.equal(c.saves,0);
+ p.x=400;click('닫기');c.LeafFirstWorkshop.open(400);
+ review().onclick({detail:1});assert.equal(p.coins,643);assert.equal(m.bag().length,1);
+ assert.equal(m.bag()[0],keep);
+ click('재구매');click('밀짚모자');assert.equal(p.coins,640);
+ assert.equal(m.bag().length,2);assert.equal(m.bag()[1].uid,sold.uid);
+ assert.equal(JSON.parse(c.saved).gear.inventory.length,2);
+ click('닫기');
+});
+test('job workshop grade sorting uses each copy’s rolled grade, including duplicates of one design',()=>{
+ const {c,p,m}=setup('warrior');
+ const low=m.receive('warrior_basic_15_hat'),high=m.receive(low.itemId),mid=m.receive(low.itemId);
+ low.options=[{walkPct:1}];mid.options=[{walkPct:1},{maxHp:5}];high.options=[...mid.options,{maxMp:5}];
+ c.LeafBag.start(p,1).sort='grade';
+ const list=c.LeafBag.workshopOrder(p,1,[low,high,mid]);
+ assert.deepEqual(Array.from(list,r=>r.uid),[high.uid,mid.uid,low.uid]);
+ assert.equal(m.bag()[0],low);
+});
+test('an expedition sale cannot outlive the job or the promotion that opened the desk',()=>{
+ const {c,p,m}=setup('mage');
+ Object.assign(p,{map:c.MAPS.push({finale:{stage:0}})-1,x:400,level:60,secondJob:'druid'});
+ const row=m.receive('shared_rabbit_hat'),visit=c.LeafFirstWorkshop.visit(400);
+ assert(visit.current());
+ p.secondJob='scholar';assert(!visit.current());assert(!visit.sell(row));
+ p.secondJob=null;assert(!visit.current());assert(!visit.sell(row));assert.equal(c.saves,0);
+ assert.equal(m.bag()[0],row);
+});
+
+test('merchant and workshop quotes agree for road and expedition gear, including buyback fees',()=>{
+ for(const [job,second] of Object.entries({warrior:'paladin',mage:'druid',archer:'shadowArcher',fighter:'qigong'})){
+  const {c,p,m}=setup(job),api=c.LeafFirstJob;
+  for(const advanced of [false,true]){
+   if(advanced)Object.assign(p,{map:c.MAPS.push({finale:{stage:0}})-1,x:400,level:60,secondJob:second});
+   const v=c.LeafFirstWorkshop.visit(p.x);
+   const pool=api.tradeStock.filter(item=>item.job===job&&!!item.late===advanced&&(item.warriorBasic||item.roadBasic||item.late));
+   assert(pool.length>0);
+   for(const item of pool){
+    const value=api.offer(item.id).sell;
+    assert.equal(v.counter.price('sell','workshop',item.id),value);
+    assert.equal(v.counter.price('sell','adventurer',item.id),null);
+   }
+   const sample=pool.find(item=>item.slot==='hat'),before=p.coins,price=api.offer(sample.id).sell;
+   const row=m.receive(sample.id);
+   assert(v.sell(row));assert.equal(p.coins,before+price);
+   let ticket;
+   c.LeafBuyback.draw({replaceChildren(){}},v.current,()=>{},'',()=>true,(_,r)=>ticket=r);
+   assert.equal(ticket.cost,price+Math.ceil(price/10));
+   assert.match(c.LeafBuyback.redeem(p,1,ticket,v.current),/완료/);
+   assert.equal(p.coins,before-Math.ceil(price/10));assert.equal(m.bag().at(-1).uid,row.uid);
+   v.close();
+  }
+ }
+});
+
+test('single trades preserve presets, unclaimed drops, an exact receipt and the wallet during failed buyback',()=>{
+ const {c,p,m}=setup('warrior'),id='warrior_basic_15_hat',v=c.LeafFirstWorkshop.visit(330);
+ const rows=Array.from({length:m.capacity},()=>m.receive(id)),row=rows[0],next=m.receive(id,true);
+ assert(next.pending);
+ p.gear.firstPresets=[{pieces:[{uid:row.uid}]}];assert(!v.canSell(row));assert(!v.sell(row));
+ assert(c.LeafBag.protectedItem(p,1,row));p.gear.firstPresets=[];
+ assert(v.canSell(row));assert(v.sell(row));assert(!v.sell(row));assert(!next.pending);
+ const balance=p.coins,price=c.LeafFirstJob.offer(id).sell;assert.equal(balance,641+price);
+ let receipt;
+ c.LeafBuyback.draw({replaceChildren(){}},v.current,()=>{},'',()=>true,(_,r)=>receipt=r);
+ const undo=()=>c.LeafBuyback.redeem(p,1,receipt,v.current);
+ assert.equal(receipt.cost,price+Math.ceil(price/10));
+ assert.match(undo(),/가방/);assert.equal(p.coins,balance);assert.equal(m.bag().length,50);
+ assert(m.sell(rows[1].uid,0));const before=JSON.stringify(p),save=c.save;
+ c.save=()=>false;assert.match(undo(),/저장/);assert.equal(JSON.stringify(p),before);
+ c.save=save;assert.match(undo(),/완료/);assert.equal(m.bag().length,50);
+ assert.equal(p.coins,641-Math.ceil(price/10));assert.match(undo(),/다시/);
+ assert.equal(m.bag().filter(r=>r.uid===row.uid).length,1);
+ assert.equal(p.coins,641-Math.ceil(price/10));
+});
+
+test('returning visitors cannot use a buyback receipt to overfill the separate adventurer store',()=>{
+ const {c,p,m,open,review,click}=setup('fighter');
+ const add=()=>m.receive('straw_hat');
+ for(let i=0;i<m.capacity;i++)add();
+ open();review().onclick({detail:1});
+ assert.equal(c.LeafEquipment.bagUsage(p).stored,1);
+ const replacements=Array.from({length:m.capacity-1},add);click('재구매');
+ const before=p.coins;click('밀짚모자');
+ assert.equal(p.coins,before);assert.equal(c.LeafEquipment.bagUsage(p).stored,50);
+ assert(m.sell(replacements[0].uid,0));click('밀짚모자');
+ assert.equal(p.coins,before-3);assert.equal(c.LeafEquipment.bagUsage(p).stored,50);
+});

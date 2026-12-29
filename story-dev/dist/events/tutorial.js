@@ -188,13 +188,15 @@ const StoryTutorial=(()=>{
   const dx=x-p.x;
   const room=MAPS[p.map]?.interior,scale=room?.actorScale??1;
   const nameY=lift+p.y-124*fieldArtScale.player*scale-(room?22:14);
-  const angle=onPortal?0:Math.abs(dx)>28?-Math.sign(dx)*Math.PI/2:
+  const townY=onPortal?undefined:window.LeafRoads?.townGuideY?.();
+  const angle=onPortal?0:Math.abs(dx)>28?-Math.sign(dx)*Math.PI/2:townY!=null?0:
     (y!=null&&y<p.y-175?Math.PI:0);
   const phase=quietArrow.matches?0:(time*.8)%1;
   const push=Math.round(2*Math.sin(phase*2*Math.PI));
   const clampX=v=>Math.round(Math.max(34,Math.min(W-34,v)));
   let cx=clampX((onPortal?x:p.x)-left);
   let cy=onPortal?lift+y-(scale>1?100:0):nameY-52;
+  if(townY!=null)cy=Math.min(cy,lift+townY);
   // Keep the live name clear even when the destination comes into view.
   const px=p.x-left;
   if(Math.abs(cx-px)<96&&Math.abs(cy-nameY)<48)cy=nameY-52;

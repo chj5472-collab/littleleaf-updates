@@ -3065,7 +3065,7 @@ test('Boriyeoul • Rosie opens the general store after greeting, by day and at 
  assert.equal(map.storyId,'boriyeoul');assert.equal(rosie.role,'잡화상점');
  assert.equal(map.npcs.filter(n=>n.npcId===rosie.npcId).length,1);
  Object.assign(p,{coins:100,x:rosie.x,y:rosie.y});
- const desk=s.shopAt(),api=c.LeafConsumables,stock=['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_boriyeoul','return_nearest'];
+ const desk=s.shopAt(),api=c.LeafConsumables,stock=['small_hp_potion','small_mp_potion','hp_potion','mp_potion','mixed_potion','return_windhaven','return_boriyeoul','return_nearest'];
  assert.equal(desk.name,'로지 · 잡화상점');assert.equal(desk.npc,rosie);
  assert.equal(s.shopAt(rosie.x,rosie.y-21),null);
  assert.equal(s.shopAt(map.npcs.find(n=>n.npcId==='barley_marta').x,rosie.y),null);
@@ -3133,6 +3133,8 @@ test('promoted warrior uses all four Caldeon counters after dialogue and loses a
  };
  visit('caldeon_potion');
  const {supply,host,shop}=c.market;
+ assert(supply.stock.includes('return_windhaven'));
+ assert.equal(host.price('buy',shop,'return_windhaven'),15);
  const id='hp_potion',quoted=host.price('buy',shop,id),count=supply.count(id),before=p.coins;
  assert(quoted>0&&host.perform('buy',{shop,itemId:id,quoted,count,quantity:1}));
  assert.equal(supply.count(id),count+1);assert.equal(p.coins,before-quoted);

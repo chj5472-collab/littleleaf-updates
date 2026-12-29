@@ -1,0 +1,21 @@
+#ll-episode{width:min(96vw,148dvh,1280px);max-width:none;max-height:96dvh;box-sizing:border-box;overflow:auto;padding:0;border:3px solid #f3ce85;border-radius:10px;background:#ffefc8;color:#2f2119;box-shadow:0 0 0 3px #694021,0 12px 55px #0009;container-type:inline-size;font-family:"Malgun Gothic",sans-serif;cursor:default}
+#ll-episode::backdrop{background:rgba(4,15,24,.7)}
+#ll-episode header,#ll-episode footer{display:flex;align-items:center;gap:.85cqw;padding:.75cqw 1.4cqw}
+#ll-episode header{background:linear-gradient(110deg,#0f362b,#1f5a45 65%,#133e31);border-bottom:2px solid #ac783a;color:#fff5d1}
+#ll-episode header img{width:5cqw;height:5cqw;object-fit:contain;image-rendering:pixelated}
+#ll-episode h2,#ll-episode small{padding:0;margin:0;display:block;line-height:1.32;color:inherit}
+#ll-episode h2{font-size:2.2cqw;letter-spacing:-.035em}
+#ll-episode small{color:#fdcf78;font-size:1.38cqw;font-weight:bold}
+#ll-episode .ep-status{margin-left:auto;color:#ffdf96;font-size:1.75cqw;white-space:pre-wrap}
+#ll-episode canvas{width:100%;height:auto;aspect-ratio:960/376;display:block;image-rendering:pixelated;cursor:pointer}
+#ll-episode .ep-details{font-size:1.75cqw;text-align:center;line-height:1.45;background:linear-gradient(#fff3d5,#f2d99f);padding:.65cqw 1cqw;min-height:5.25cqw;border-block:2px solid #9d682f;color:#2d2417;word-break:keep-all;overflow-wrap:anywhere}
+#ll-episode .ep-details div{color:#23543f;font-weight:bold;font-size:1.64cqw}
+#ll-episode .ep-details [data-kind=bad]{color:#862d17}
+#ll-episode .ep-details [data-kind=hint]{color:#165272}
+#ll-episode footer{background:#603f29;gap:.55cqw;padding:.84cqw 1.1cqw}
+#ll-episode .ep-gap{flex:1}
+#ll-episode button{min-width:5cqw;min-height:4cqw;line-height:1.2;white-space:nowrap;cursor:pointer;width:auto;padding:.55cqw 1.25cqw;font-family:inherit;font-size:1.72cqw;font-weight:bold;border-radius:6px;border:1px solid #784717;color:#352115;background:linear-gradient(#ffedba,#e4bc74);box-shadow:0 2px #321b10}
+#ll-episode button[data-action=use]{background:linear-gradient(#2a7558,#114434);border-color:#71b887;color:#fff7d2;min-width:16cqw}
+#ll-episode button:disabled{opacity:.52;cursor:default}
+#ll-episode button:enabled:hover,#ll-episode button:focus-visible{outline:2px solid #ffe6a6;filter:brightness(1.12)}
+#ll-episode button:enabled:active{transform:translateY(1px)}

@@ -4,16 +4,22 @@
 window.LeafQuestOverlap=(()=>{
  const board=document.getElementById('questPanel'),world=document.getElementById('world');
  const stack=document.getElementById('quickStack'),rack=document.getElementById('quickRack');
+ const toast=document.getElementById('toast');
+ const fixed=toast?[document.getElementById('kingHUD'),document.querySelector?.('.topnav'),
+  document.querySelector?.('.location'),document.querySelector?.('.status.panel'),
+  document.getElementById('quickBuffs')].filter(Boolean):[];
  for(const node of document.querySelectorAll('[data-leaf-overlap]'))node.removeAttribute('data-leaf-overlap');
  if(!world)return;
  const panels=[];
  if(board)panels.push({node:board});
  if(stack&&rack)panels.push({node:rack});
- let expires=0;
- const invalidate=()=>{expires=0};
+ let expires=0,zoom=1,cutout='',caption='',toastBox,headroom=[],shift=0,positioned=false;
+ const invalidate=()=>{expires=0;positioned=false};
  if(window.ResizeObserver){
   const observer=new ResizeObserver(invalidate);
   for(const {node} of panels)observer.observe(node);
+  if(toast)observer.observe(toast);
+  for(const node of fixed)observer.observe(node);
   observer.observe(world);
  }
  window.addEventListener('resize',invalidate);
@@ -21,11 +27,61 @@ window.LeafQuestOverlap=(()=>{
  function measure(){
   const r=world.getBoundingClientRect(),scale=Math.min(r.width/W,r.height/H);
   const x=r.left+(r.width-W*scale)/2,y=r.top+(r.height-H*scale)/2;
-  for(const panel of panels){
-   const b=panel.show&&panel.node.getBoundingClientRect();
-   panel.box=scale&&b&&b.width&&b.height?
-    {left:(b.left-x)/scale,right:(b.right-x)/scale,top:(b.top-y)/scale,bottom:(b.bottom-y)/scale}:null;
+  zoom=scale||1;
+  const bounds=(n,dy=0)=>{
+   const b=n.getBoundingClientRect();
+   return scale&&b.width&&b.height?{left:(b.left-x)/scale,right:(b.right-x)/scale,
+    top:(b.top-y-dy)/scale,bottom:(b.bottom-y-dy)/scale}:null;
+  };
+  for(const panel of panels)panel.box=panel.show?bounds(panel.node):null;
+  if(caption){
+   // The previous translate is already included in getBoundingClientRect.
+   // Recover the default anchor so successive measurements cannot drift.
+   toastBox=bounds(toast,shift);
+   headroom=fixed.map(n=>bounds(n)).concat(panels.map(p=>p.box)).filter(Boolean);
   }
+ }
+ // One small soft opening follows the character. Never resize the slots,
+ // edit bindings, touch cooldowns or recalculate the individual key boxes.
+ function reveal(box,x,y,size){
+  const {style}=rack;
+  if(!style)return;
+  const rx=Math.ceil((82*size+10)*zoom),ry=Math.ceil((120*size+14)*zoom);
+  const u=box&&Math.round((x-box.left)*zoom);
+  const v=box&&Math.round((y-67*size-7-box.top)*zoom);
+  const mask=box&&u>-rx&&v>-ry&&u-rx<(box.right-box.left)*zoom&&v-ry<(box.bottom-box.top)*zoom?
+   'ellipse '+rx+'px '+ry+'px at '+u+'px '+v+'px':'';
+  if(mask===cutout)return;
+  const starting=!cutout;
+  cutout=mask;
+  if(mask){
+   style.setProperty('--leaf-cutout',mask);
+   if(starting)rack.setAttribute('data-leaf-mask','player');
+  }else{
+   rack.removeAttribute('data-leaf-mask');
+   style.removeProperty('--leaf-cutout');
+  }
+ }
+ // Move the complete message, including long Korean text, as a unit.
+ // Prefer its ordinary anchor and keep the chosen lane for this message
+ // until it would actually cover the player or a control again.
+ function arrange(x,y,size){
+  if(!toastBox)return;
+  const {top,bottom,left,right}=toastBox,h=bottom-top,gap=8/zoom;
+  const hero={left:x-51*size,right:x+51*size,top:y-132*size-30,bottom:y+6};
+  const avoid=[hero,...headroom].filter(b=>b.right+gap>left&&b.left-gap<right);
+  const free=t=>t>=gap&&t+h<=H-gap&&avoid.every(b=>t+h+gap<=b.top||t-gap>=b.bottom);
+  if(positioned&&free(top+shift/zoom))return;
+  const choices=[top,H*.16,...avoid.flatMap(b=>[b.bottom+gap+1/zoom,b.top-gap-h-1/zoom]),gap];
+  const chosen=choices.find(free)??choices.find(t=>t>=gap&&t+h<=H-gap&&
+   (t+h+gap<=hero.top||t-gap>=hero.bottom))??top;
+  const pixels=Math.round((chosen-top)*zoom);
+  positioned=true;
+  if(pixels===shift)return;
+  shift=pixels;
+  const {style}=toast;
+  if(shift)style.setProperty('--leaf-notice-y',shift+'px');
+  else style.removeProperty('--leaf-notice-y');
  }
  function fade(panel,on){
   if(on===panel.dim)return;
@@ -37,19 +93,24 @@ window.LeafQuestOverlap=(()=>{
   let visible=false;
   const windows=window.LeafWindows;
   const editing=windows&&(windows.has('skills')||windows.has('settings')||windows.has('inventory')||windows.has('character'));
+  const message=toast&&!toast.hidden&&!menuOpen&&!window.leafLoading&&toast.style?.opacity==='1'?toast.textContent:'';
+  if(message!==caption){caption=message;positioned=false;if(caption)invalidate()}
   for(const panel of panels){
    const n=panel.node,show=!n.hidden&&!menuOpen&&!window.leafLoading&&
     (n!==rack||!editing&&!stack.hidden&&stack.contains(rack));
    if(show!==panel.show){panel.show=show;invalidate()}
-   if(show)visible=true;else fade(panel,false);
+   if(show)visible=true;
+   else{fade(panel,false);if(n===rack&&cutout)reveal(null,x,y,scale)}
   }
-  if(!visible)return;
+  if(!visible&&!caption)return;
   const now=performance.now();
   // Handle position-only shifts without forcing layout every frame.
   if(now>=expires){measure();expires=now+250}
+  if(caption)arrange(x,y,scale);
   for(const panel of panels){
    if(!panel.show)continue;
    const {box,dim}=panel,pad=dim?10:3;
+   if(panel.node===rack)reveal(box,x,y,scale);
    fade(panel,!!box&&x+47*scale+pad>box.left&&x-47*scale-pad<box.right&&
         y+pad>box.top&&y-132*scale-pad<box.bottom);
   }

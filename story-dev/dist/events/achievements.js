@@ -38,22 +38,34 @@ window.LeafAchievements=(()=>{
    const item=window.LeafFirstJob?.get(id);
    if(window.LeafEquipment?.allIds.includes(id)||item&&(!item.job||item.job===hero.job))items.add(id);
   }
+  const warrior=hero.job==='warrior';
+  const path=window.LeafJobChapters?.paths?.[hero.job]||[];
   for(const q of quests){
    const j=maps[q.map]?.journey;
-   if(job&&q.type==='job'&&q.claimed&&q.monsterId&&j?.job===hero.job&&j.i===6)bosses.add(j.key);
+   if(!job||!q.claimed||j?.job!==hero.job||j.i!==6)continue;
+   if(warrior&&window.LeafHarvestMaps&&!['ashgate','dawnwall'].includes(j.key))continue;
+   if(q.type==='job'&&q.monsterId||q.type==='main'&&path.includes(j.key)&&q.id==='vow:'+j.key+':11'&&
+    q.objectives?.some(o=>o.kind==='kill'&&o.count===1&&o.total===1))bosses.add(j.key);
   }
+  // Old slots can have a completed pilgrimage but no live objective. Read
+  // its saved checkpoint, never grant credit for simply visiting an arena.
+  for(const key of path)if(hero.story.journal?.pilgrimage?.[key]?.step>=12)bosses.add(key);
+  if(warrior&&[20,21,22].includes(hero.story.journal?.harvest?.i))bosses.add('ashgate');
   for(const m of maps){
    const id=m.storyId,j=m.journey;
    if(!id||!visits?.has(id)||j&&(!job||j.job!==hero.job))continue;
    places.add(id);
-   if(j?.i===0)towns.add(id);
+   if(warrior?['caldeonCity','boriyeoul','ashgate','dawnwall'].includes(id):j?.i===0)towns.add(id);
    else if(j?.hunt)hunts.add(id);
   }
   const result={level:count(hero.level),job:+job,kills:job?count(hero.kills):0,boss:bosses.size,
    places:places.size,towns:towns.size,hunts:hunts.size,gear:items.size};
   for(const d of defs)if(d.category==='이야기')result[d.metric]=Number(!!hero.story.history?.[d.metric]);
   if(hero.story.journal?.finale?.ended)result['main:leaf-veins']=1;
-  if(hero.story.mossbackCleared)result['windhaven:20']=1;
+  const reported=id=>id&&(hero.story.history?.[id]||hero.story.journal?.windhaven?.history?.includes?.(id));
+  // Keep the old medal IDs so the reworked Windhaven finale never pays twice.
+  if(hero.story.mossbackCleared||reported(window.LeafWindhaven?.bossId))result['windhaven:20']=1;
+  if(reported(window.LeafWindhaven?.trialId))result['windhaven:24']=1;
   return result;
  }
  function eligible(owner,slot){
@@ -69,6 +81,19 @@ window.LeafAchievements=(()=>{
   const family=hero.story?.history?.albert?[{category:'이야기',id:'story-albert',title:'매일 밤, 그 자리에서',hint:'돌아오지 않는 아버지 완료',metric:'albert',goal:1,coins:5}]:[];
   values.albert=family.length;
   const arc=hero.story?.journal?.finale,after=[];
+  // Only the current character's route can earn a completion medal. The
+  // other jobs are browsable in the guide without increasing this target.
+  const species=window.LeafRoads?.trackList?.(hero);
+  if(species?.length){
+   values.discoveries=species.filter(r=>LeafRoads.knowledge(hero,r.id).seen).length;
+   const milestones=[[5,'숲의 관찰자',5],[20,'발자국 수첩',25],[40,'원정 기록관',60]];
+   if(hero.job&&species.some(r=>r.key==='finale'))milestones.push([species.length,'리틀리프 박물학자',200]);
+   for(const [goal,title,coins] of milestones)if(goal<=species.length){
+    const full=goal===species.length&&title==='리틀리프 박물학자';
+    after.push({category:'수집',id:'discoveries-'+(full?'all':goal),title,coins,goal,metric:'discoveries',
+     hint:(full?'내 직업 경로의 몬스터 모두 발견':'몬스터 도감 '+goal+'종 발견')});
+   }
+  }
   if(Array.isArray(arc?.books)){
    for(const [id,title,hint,goal,n,coins] of [
     ['first-dawn','다시 아침으로','마지막 샘에서 레온에게 돌아가기',1,+!!arc.ended,1000],
@@ -77,6 +102,8 @@ window.LeafAchievements=(()=>{
    ]){values[id]=n;after.push({category:id==='deep-watch'?'전투':'이야기',id,title,hint,metric:id,goal,coins})}
   }
   return defs.concat(family,after,window.LeafPerfect?.list(hero)||[]).map(d=>{
+   // Preserve the legacy award ID and its receipt across the change of route.
+   if(hero.job==='warrior'&&d.id==='boss-4')d={...d,title:'두 관문의 정복자',hint:'아르덴과 볼트 처치 임무 완료',goal:2};
    const state=records[d.id],n=Math.min(d.goal,values[d.metric]??0);
    const claimed=state===2,earned=claimed||state===1||n===d.goal;
    return {...d,n:earned?d.goal:n,earned,claimed,fresh:earned&&!claimed&&state!==1};

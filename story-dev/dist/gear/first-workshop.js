@@ -11,10 +11,10 @@ window.LeafFirstWorkshop=(()=>{
   });
  }
  function visit(x,random=Math.random){
-  const a=p,slot=activeCharacterSlot,map=MAPS[a.map];
+  const a=p,slot=activeCharacterSlot,map=MAPS[a.map],job=a.job,second=a.secondJob;
   const late=map?.finale?.stage===0&&api.advanced(a);
-  const near=()=>started&&a===p&&slot===activeCharacterSlot&&api.eligible(a)&&a.hp>0&&
-   MAPS[a.map]===map&&(late?x===400:!a.secondJob&&map.journey?.i===0&&map.journey.job===a.job&&x===330)&&
+  const near=()=>started&&a===p&&slot===activeCharacterSlot&&a.job===job&&a.secondJob===second&&api.eligible(a)&&a.hp>0&&
+   MAPS[a.map]===map&&(late?x===400:map.journey?.i===0&&map.journey.job===a.job&&x===330)&&
    Math.abs(a.x-x)<=82&&Math.abs(a.y-GROUND)<20&&!menuOpen&&!window.leafLoading;
   if(!near())return null;
   const live=StoryLedger.session(a,slot);
@@ -83,9 +83,14 @@ window.LeafFirstWorkshop=(()=>{
    a.gear.forgeShards=now[0].balance+ticket.count;
    live.model.collectPending();save();hud();return true;
   }
-  const priceFor=id=>api.get(id)?api.plan(api.get(id)).rank*5:null;
+  // Use the same quote at every counter. Gear outside the market catalog
+  // (such as unique rewards) retains its existing workshop-only valuation.
+  const priceFor=id=>{
+   const item=api.get(id);
+   return item?(api.offer(id)?.sell??api.plan(item).rank*5):null;
+  };
   // Keep carried gear out of the job forge, reroll and dismantling catalogs.
-  const rate=shop=>shop==='workshop'?priceFor:!late&&shop==='adventurer'?StoryLedger.adventurerSale:null;
+  const rate=shop=>shop==='workshop'?priceFor:shop==='adventurer'?StoryLedger.adventurerSale:null;
   const counter={
    price:(kind,shop,id)=>kind==='sell'&&current()?rate(shop)?.(id)??null:null,
    batchSale(shop,ticket,uids){
@@ -94,15 +99,20 @@ window.LeafFirstWorkshop=(()=>{
     live.model.collectPending();api.changed(a);return true;
    }
   };
+  function canSell(row){
+   return current()&&api.rows(a).includes(row)&&!api.equipped(a,row)&&
+    !a.gear.firstPresets?.some(entry=>entry?.pieces?.some(r=>r?.uid===row.uid))&&
+    !window.LeafBag?.protectedItem(a,slot,row);
+  }
   function sell(row){
-   if(!current()||!api.rows(a).includes(row)||api.equipped(a,row)||window.LeafBag?.protectedItem(a,slot,row))return false;
+   if(!canSell(row))return false;
    const price=priceFor(row.itemId);
    if(!Number.isSafeInteger(a.coins)||a.coins<0||!Number.isSafeInteger(a.coins+price)||!live.model.sell(row.uid,price))return false;
    window.LeafBuyback?.record(a,'gear',row.itemId,1,price,row);
    window.LeafGearFeedback?.trade?.('sell',price);
    live.model.collectPending();api.changed(a);return true;
   }
-  return {current,counter,forge,options,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
+  return {current,counter,forge,options,canSell,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
  }
  function open(x){
   if(Story.paused||window.LeafWindows&&document.querySelector('dialog.lfw[open]'))return;
@@ -117,6 +127,13 @@ window.LeafFirstWorkshop=(()=>{
    const b=el('button','',name);b.disabled=disabled;
    b.onclick=()=>{if(!b.isConnected||b.disabled)return;if(dialog.open&&v.current())fn();else close()};return b;
   };
+  function gearIcon(item,row){
+   const icon=api.icon(item),E=window.LeafEquipment,rank=E.gradeOf(row);
+   icon.setAttribute('data-quality',String(rank));
+   icon.setAttribute('aria-label',E.gradeNames[rank-1]);
+   icon.setAttribute('style','--rim:'+E.gradeColors[rank-1]);
+   return icon;
+  }
   const dialog=el('dialog','lfw'),wallet=el('strong',''),list=el('div','lfw-list'),detail=el('section','');
   dialog.setAttribute('aria-label',services?'직업 장비 대장간':'여행 보급품');
   let pending=null,selected=null,done=false;
@@ -142,7 +159,7 @@ window.LeafFirstWorkshop=(()=>{
    const rate=1+(api.stat?.(p,'healing')||0)/100;
    for(const id of s.stock){
     const it=items[id],line=el('div','lfw-line');
-    const effect=it.town?'가까운 마을로 귀환':[it.hp&&'HP +'+Math.round(it.hp*rate),it.mp&&'MP +'+Math.round(it.mp*rate)].filter(Boolean).join(' · ');
+    const effect=it.town?it.name.replace(/ 귀환 주문서$/,'로 귀환'):[it.hp&&'HP +'+Math.round(it.hp*rate),it.mp&&'MP +'+Math.round(it.mp*rate)].filter(Boolean).join(' · ');
     const product=el('strong','lfw-product');
     product.append(window.LeafSupplyUI.icon(it),window.LeafMarket.itemName(it.name),
      el('b','',it.buy+' 코인'),el('small','',s.counts[id]+'개 보유'));
@@ -174,7 +191,7 @@ window.LeafFirstWorkshop=(()=>{
     const b=button((chosen.has(row)?'✓ ':'')+item.name+' · '+window.LeafEquipment.gradeNames[rank-1]+' · '+window.LeafOptions.describe(row.options).text,()=>{
      duplicatesOnly=false;if(!chosen.delete(row))chosen.add(row);draw();
     });
-    b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(chosen.has(row)));list.append(b);
+    b.prepend(gearIcon(item,row));b.setAttribute('aria-pressed',String(chosen.has(row)));list.append(b);
    }
    list.scrollTop=offset;
    if(!safe.length)list.append(el('p','','분해할 수 있는 장비가 없어요.'));
@@ -236,7 +253,7 @@ window.LeafFirstWorkshop=(()=>{
    }
    if(supplies){supplyList(message);detail.scrollTop=supplyOffset;return}
    if(bulk)return bulkPanel(rows,offset);
-   const stored=x===330?window.LeafEquipment.bagUsage(p).stored:0;
+   const stored=window.LeafEquipment.bagUsage(p).stored;
    if(!pending){
     const saleFor=shop=>window.LeafBag?.sellButton?.({player:p,slot:activeCharacterSlot,shop,host:v.counter,
      current:()=>dialog.open&&v.current()&&!pending&&!bulk&&!supplies&&!buyback,first:shop==='workshop',done:draw,
@@ -254,7 +271,7 @@ window.LeafFirstWorkshop=(()=>{
    }
    for(const [index,row] of rows.entries()){
     const item=api.get(row.itemId),b=button((index+1)+'번 · '+(api.equipped(p,row)?'✓ ':'')+item.name+' +'+row.enhance,()=>{selected=row;draw()},!!pending);
-    b.prepend(api.icon(item));b.setAttribute('aria-pressed',String(selected===row));list.append(b);
+    b.prepend(gearIcon(item,row));b.setAttribute('aria-pressed',String(selected===row));list.append(b);
    }
    list.scrollTop=offset;
    if(!selected){
@@ -266,7 +283,7 @@ window.LeafFirstWorkshop=(()=>{
     return;
    }
    const r=selected,item=api.get(r.itemId),d=api.detail(p,r),plan=api.plan(item);
-   detail.append(api.icon(item),el('h3','',(rows.indexOf(r)+1)+'번 · '+d.title),el('p','',d.tag),el('p','',d.detail));
+   detail.append(gearIcon(item,r),el('h3','',(rows.indexOf(r)+1)+'번 · '+d.title),el('p','',d.tag),el('p','',d.detail));
    if(item.chapter)detail.append(el('p','lfw-result',item.skill+' · '+item.description+' (옵션 재설정 시 유지)'));
    const actions=el('div','lfw-actions');
    const identity=()=>({name:d.title,tag:d.tag,icon:api.icon(item)});
@@ -284,7 +301,7 @@ window.LeafFirstWorkshop=(()=>{
     }));
    }else{
     const quote=v.forge.quote(r.uid),option=v.options.quote(r.uid);
-    const price=plan.rank*5,scrap=v.salvageQuote(r);
+    const price=v.counter.price('sell','workshop',r.itemId),scrap=v.salvageQuote(r);
     function confirm(label,fn){
      actions.replaceChildren(button('취소',()=>draw()),button(label,fn));
     }
@@ -306,7 +323,7 @@ window.LeafFirstWorkshop=(()=>{
      if(!window.LeafOptions.describe(r.options).protected)return confirm('이 장비 판매 확정',sell);
      const entry={source:r,name:d.title,quoted:price,art:()=>api.icon(item)};
      window.LeafOptions.confirmSale(dialog,[entry],p,price,1,valid,sell);
-    },api.equipped(p,r)));
+    },!v.canSell(r)));
     if(quote.required){
      actions.append(button('강화석 '+quote.required+'개로 강화 · '+quote.chance+'%',()=>{
       const stone=v.forge.quote(r.uid,true);
