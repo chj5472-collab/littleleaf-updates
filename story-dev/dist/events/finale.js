@@ -311,19 +311,20 @@ window.LeafFinale=(()=>{
   const right=goal.chapter*5+goal.stage>f.chapter*5+f.stage;
   return MAPS[Story.ids[now().localLinks.find(e=>e.dir===(right?1:-1))?.to]]?.name;
  }
+ const atTravelGate=x=>Math.abs(p.x-x)<140&&Math.abs(p.y-GROUND)<=20;
  function portal(){
   if(!permitted()||!current()||Story.paused||window.leafLoading||menuOpen)return false;
   if(!now().finale){
-   const x=returnGate();if(x==null||!near(x))return false;
+   const x=returnGate();if(x==null||!atTravelGate(x))return false;
    loadMap(idx(current().chapter,0));return true;
   }
   if(window.LeafGroves?.portal())return true;
   if(window.LeafPassage?.portal())return true;
   const {chapter:c,stage}=now().finale;
-  if(!c&&!stage&&near(150)){
+  if(!c&&!stage&&atTravelGate(150)){
    const back=home();if(back>=0){loadMap(back);p.x=850;cam=cameraForPlayer();save()}else msg('귀환 지점을 찾을 수 없어요.');return true;
   }
-  if(c===5&&stage===4&&near(now().width-150)){
+  if(c===5&&stage===4&&atTravelGate(now().width-150)){
    loadMap(idx(5,0));return true;
   }
   return Story.useLocalPortal();
@@ -430,7 +431,7 @@ window.LeafFinale=(()=>{
   if(m.passage)return window.LeafPassage?.killed(m);
   if(!m.finale||m.alive||m.paid||!mobs.includes(m)||!now().finale)return;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c);
-  m.paid=true;m.death=.9;window.LeafLife?.recordKill?.(m);window.LeafJobChapters?.masteryKill?.(m);m.t=8;m.warn=null;p.kills=(p.kills||0)+1;
+  m.paid=true;m.death=.9;window.LeafLife?.recordKill?.(m);window.LeafJobChapters?.masteryKill?.(m,true);m.t=8;m.warn=null;p.kills=(p.kills||0)+1;
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,now(),m);
   Story.scatter(m,{coins:m.finaleBoss?220+45*c:7+c,first});
   if(m.finaleBoss){
@@ -784,8 +785,9 @@ window.LeafFinale=(()=>{
    if(window.LeafAfterword?.talk(play))return true;
    if(window.LeafExpeditionShop?.talk())return true;
    if(near(400)&&!(s.ended&&c===5&&p.x<333)){window.LeafFirstWorkshop?.open(400);return true}
+   const spring=now().spring;
+   if(spring&&Math.abs(p.x-spring.x)<=spring.rangeX&&Math.abs(p.y-spring.y)<=spring.rangeY)return LeafSprings.interact();
    if(window.LeafJobChapters?.mentorVisit?.())return true;
-   if(near(1040))return LeafSprings.interact();
    if(near(1340)&&p.x>=1265&&s.chapter>0){if(window.LeafReturnRoad?.leave())return true;loadMap(idx(c===s.chapter?0:s.chapter,0));return true}
    if(near(850)&&a.step){
     const [npcId,speaker,title,item,request,thanks]=letters[c],report=a.seals?.length===3;
