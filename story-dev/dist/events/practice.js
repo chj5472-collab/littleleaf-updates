@@ -1,0 +1,116 @@
+'use strict';
+// One practical exercise on the first expedition. The hotbar and the skill
+// tree belong to the player. A suggestion never learns or assigns a skill.
+window.LeafPractice=(()=>{
+ const tips={
+ "darkKnight": {
+  "crossfire": "줄지은 적을 검기로 꿰뚫어요"
+ },
+ "bladeDancer": {
+  "bladeFlurry": "정면에 붙어서 6번 연속 베어요",
+  "spiralDash": "방향키로 돌진하고 한 번은 아껴요",
+  "bladeRing": "적 사이를 누비며 5초간 베어요",
+  "bladeStep": "홀로 남은 보스에겐 검흔이 더 강해요",
+  "moonGlaive": "다시 누르면 추적 칼날로 갈라져요"
+ },
+ "paladin": {
+  "holySword": "정면을 한 번 베어 3타를 맞혀요"
+ },
+ "elementalMaster": {
+  "emberBloom": "점화 후 3초 안에 원소 폭발을 써요",
+  "elementBurst": "점화된 적을 바라보고 터뜨려요"
+ },
+ "druid": {
+  "druidLinkBeam": "지상에서 두 적을 광선으로 이어요"
+ },
+ "scholar": {
+  "constellation": "꾹 눌러 적을 더 잇고 떼면 공격해요",
+  "broomFlight": "방향키로 날고 다시 눌러 내려요"
+ },
+ "yokai": {
+  "foxSummon": "마나가 부족하면 다시 눌러 돌려보내요",
+  "foxGather": "적을 바라보고 소환수를 모아요"
+ },
+ "shadowArcher": {
+  "shadowEnchant": "먼저 켜고 기본 공격으로 다른 적도 맞혀요",
+  "spiralVolley": "그림자 화살을 켠 뒤 회전사격해요",
+  "abyssPiercer": "일렬로 모은 적을 최대 8마리 꿰뚫어요",
+  "crowStrike": "표식 근처로 적을 유인해요",
+  "moonHunt": "보스 곁에서 써서 다섯 발을 집중해요"
+ },
+ "heavyArcher": {
+  "siegeMode": "안전한 땅에 활을 고정해 피해를 높여요",
+  "fiveVolley": "시즈모드에서 쏘면 피해가 50% 늘어요"
+ },
+ "mechanic": {
+  "laserArm": "지상에 설치한 뒤 적을 일렬로 유인해요"
+ },
+ "qigong": {
+  "qiWave": "땅을 딛고 줄지은 적 셋을 노려요"
+ },
+ "wildcard": {
+  "cardSnap": "기본 공격으로 카드를 박고 터뜨려요",
+  "cardSpin": "적 사이로 파고들며 카드를 쌓아요",
+  "cardOrbit": "다시 눌러 남은 카드를 한꺼번에 쏴요",
+  "cardCyclone": "회오리 안에 적을 모아 카드를 쌓아요",
+  "deadHand": "강한 적에게 카드를 몰아 박고 써요"
+ },
+ "breaker": {
+  "deadBolt": "바짝 붙어 주먹과 폭발을 모두 맞혀요",
+  "ironGrab": "와이어가 날아갈 때 또 눌러 접근해요",
+  "groundUpper": "전방에 적이 모이면 돌진해 올려쳐요",
+  "homingMissile": "보스가 나타나면 유도탄을 퍼부어요",
+  "impactLoad": "철갑탄 10발 장전 후 데드 볼트를 써요"
+ }
+};
+ const quantity=8;
+ function opportunity(){
+  if(!started||!p?.secondJob||p.hp<=0||p.level<30||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||
+      (typeof secondJobTestVisit!=='undefined'&&secondJobTestVisit))return;
+  const area=MAPS[p.map]?.finale,journey=p.story?.journal?.finale,book=journey?.books?.[0];
+  if(!area||area.grove||area.chapter!==0||area.stage!==1||journey?.chapter!==0||journey.ended||
+     !book||book.step<1||book.step>4||book.practice||!Object.hasOwn(tips,p.secondJob))return;
+  return book;
+ }
+ function room(){
+  return Number.isSafeInteger(p.potions)&&p.potions>=0&&p.potions+quantity<=(window.LeafConsumables?.catalog?.().mixed_potion?.maxStack??999);
+ }
+ function hint(){
+  if(!opportunity())return;
+  const table=tips[p.secondJob],learned=advancementSkills().filter(id=>p.jobSkills?.[id]>0&&JOB_SKILLS[id]?.type==='active');
+  const ordered=[...new Set([...Object.keys(table).filter(id=>learned.includes(id)),...learned])];
+  const key=id=>{
+   const action=keyboardControl(id);
+   return Object.values(bindings).find(k=>k&&controlOnKey(k)===action);
+  };
+  const id=ordered.find(key)||ordered[0];
+  const name=id?JOB_SKILLS[id].name:'2차 스킬',code=id&&key(id);
+  const heading=code?keyName(code)+' · '+name: name+(id?' 키 배정':' 배우기');
+  const detail=!code?'스킬 창에서 '+(id?'단축키를 정해요':'액티브 기술을 골라요'):table[id]||'사냥터에서 새 기술을 사용해 보세요';
+  const reward='혼합 물약 '+quantity+'개';
+  return {heading,detail,reward:room()?reward:'물약 칸을 비운 뒤 사용'};
+ }
+ function eligible(){
+  return !!opportunity()&&!window.leafLoading&&!menuOpen&&!Story.paused&&room();
+ }
+ function credit(id){
+  const book=opportunity();
+  if(!book||!room())return;
+  book.practice={skill:id,amount:quantity};p.potions+=quantity;
+  save();hud();msg('첫 실전 · '+JOB_SKILLS[id].name+' 성공!  혼합 물약 '+quantity+'개 획득');
+ }
+ const original=castJobSkill;
+ castJobSkill=function(id){
+  const actor=p,slot=activeCharacterSlot,room=p?.map;
+  if(!eligible()||!actor.jobSkills?.[id]||JOB_SKILLS[id]?.type!=='active'||!advancementSkills().includes(id)||jobCooldowns[id]>0)return original(id);
+  const mp=actor.mp,previous=action;
+  const accepted=original(id);
+  if(accepted===true&&actor===p&&room===p.map&&slot===activeCharacterSlot&&eligible()){
+   const freeStart=(id==='siegeMode'||id==='scholarFairy')&&action!==previous&&action?.kind===id;
+   const fresh=id==='broomFlight'?scholarFlight:(actor.mp<mp||jobCooldowns[id]>0||freeStart);
+   if(fresh)credit(id);
+  }
+  return accepted;
+ };
+ return Object.freeze({hint});
+})();
