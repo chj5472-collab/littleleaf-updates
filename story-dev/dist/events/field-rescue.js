@@ -169,6 +169,13 @@ window.LeafFieldRescue=(()=>{
   const height=b&&Math.abs(p.y-b.y)>50?(b.y<p.y?'↑ ':'↓ '):'';
   return {short:!a?'선택 · '+task(r):'피난길 '+a.step+'/'+r.posts.length+' · '+arrow+height+task(r),long:detail(r),active:!!a};
  }
+ function marker(map){
+  const r=room;
+  if(!valid(r)||r.map!==map)return;
+  const a=page(r),b=point(r);
+  if(a&&b)return {x:b.x,y:b.y,kind:'quest',name:task(r)};
+  return {x:shelter(r,a?.step||0),y:GROUND,kind:'questNpc',name:task(r)};
+ }
  function tick(dt){
   const r=room;
   if(!usable(r)||!page(r)||!Number.isFinite(dt)||dt<=0)return;
@@ -297,5 +304,5 @@ window.LeafFieldRescue=(()=>{
    g.restore();
   }
  }
- return Object.freeze({enter,hit,talk,tick,hint,draw});
+ return Object.freeze({enter,hit,talk,tick,hint,marker,draw});
 })();

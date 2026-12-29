@@ -110,3 +110,33 @@ test('0.5 경험치가 남을 때 잔량을 지키고 만렙 보고 보상은 �
   assert.equal(row().reward.xp,c===5?0:Math.round(g.xpToNextLevel(35+c*5)*.2));
  }
 });
+
+test('여섯 수호자의 준비 안내는 미지급 보상과 남은 조사 경계만 세고 저장과 추적을 건드리지 않는다',()=>{
+ for(let c=0;c<6;c++){
+  const {g,current:b}=setup(c);
+  vm.runInContext(read('events/escort.js'),g);
+  const get=()=>g.LeafFinale.log().find(q=>q.id==='lastleaf:'+c).preparation;
+  const goal=35+5*c,exp=g.xpToNextLevel,unit=Math.round(exp(goal-2)*.2);
+  const before=JSON.stringify(g.p),d=get();
+  assert.equal(d.left,exp(goal-2)+exp(goal-1)-1027);
+  assert.equal(d.tasks.length,3);
+  assert.equal(d.optional,2*Math.round(exp(goal-3)*.15)+Math.round(exp(goal-3)*.2)+unit*3);
+  assert.equal(d.tasks[2].xp,Math.round(exp(goal-3)*.2));assert.equal(JSON.stringify(g.p),before);
+  b.seals=[0,1,2];b.escort={v:1,i:2,paid:[unit,unit]};
+  assert.equal(get().optional,Math.round(exp(goal-3)*.2)+unit);
+  b.posted=true;b.escort={v:1,i:3,paid:[unit,unit,unit]};
+  g.p.level=goal-1;
+  for(const modern of [true,false])for(const n of [0,18,19,20,39,40,41]){
+   b.patrols=modern;b.trail[3]=n;
+   const each=Math.ceil(exp(goal-2)/(modern?145+c*14:58+c*5));
+   for(const missing of [.5,each,each*2,unit+each,2*unit+each*39,exp(goal-1)]){
+    g.p.xp=exp(goal-1)-missing;
+    let h=0,paid=0;
+    while(paid<missing){h++;paid+=each+([20,40].includes(h+n)?unit:0)}
+    const q=get();assert.equal(q.kills,h);assert.equal(q.optional,0);
+    assert.equal(q.tasks.length,n<40?2:1);
+   }
+  }
+  g.p.level=goal;assert(!get());g.p.level=goal-1;b.step=5;assert(!get());
+ }
+});
