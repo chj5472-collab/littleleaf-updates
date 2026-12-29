@@ -257,7 +257,7 @@ const LeafAtlasData=(()=>{
      const f=MAPS[Story.ids[node.id]].finale;
      if(f.twins){
       if(keys.has(f.host))road.push([f.host,node.id]);
-      Object.assign(node,{x:532,y:383,kind:'tree'});
+      Object.assign(node,{x:398,y:84,kind:'tree'});
       continue;
      }
      if(f.passage){

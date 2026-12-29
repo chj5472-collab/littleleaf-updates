@@ -66,6 +66,21 @@ for(let c=0;c<6;c++)test('원정 '+(c+1)+' · 순서와 역순, 잘못된 짝, �
  api.aid(c,boss);assert.equal(p.hp,120);p.hp=5;api.aid(c,boss);assert.equal(p.hp,5);
  p.hp=0;api.aid(c,{alive:true,finaleBoss:true});assert.equal(p.hp,0);
 });
+test('탐험 도감은 복원한 방만 읽고 선택과 지급 기록을 바꾸지 않는다',()=>{
+ const {api,b,p}=fixture(5,6,'archer');
+ assert.equal(api.memories(p,5).length,0);
+ for(const n of [1,2,3]){
+  b.twins={v:1,n,on:false,blue:[],gold:0};
+  const before=JSON.stringify(p),chapters=api.memories(p,5);
+  assert.equal(chapters.length,n);assert.equal(chapters[0].lines.length,2);
+  if(n===2)assert(JSON.stringify(chapters[1]).includes('리안 교관님'));
+  if(n<3)assert(!JSON.stringify(chapters).includes('마중꾼의 자리'));
+  chapters[0].lines.length=0;
+  assert.equal(api.memories(p,5)[0].lines.length,2);
+  assert.equal(JSON.stringify(p),before);
+ }
+ b.twins.blue=[1];assert(!api.memories(p,5).length);
+});
 test('손상된 이전 기록은 덮어쓰지 않으며 재지급하지 않는다',()=>{
  const {go,map,api,b,p}=fixture();
  const old=b.twins={v:1,n:2,on:true,blue:[0,0,1],gold:0};

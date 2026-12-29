@@ -118,7 +118,7 @@ window.LeafTwins=(()=>{
  function banner(g,r){
   if(StoryEvents.active()||menuOpen||window.leafLoading)return;
   const ok=same(r)&&eligible(r.c,r.book),e=entry(r.c),n=r.a?.n??0;
-  const title=!ok?'두 사람의 발자국':n===3?e.keepsake:(n+1)+'/3   '+e.names[n];
+  const title=!ok?'두 사람의 발자국':n===3?e.keepsake:(n+1)+'번째   '+e.names[n];
   const line=ok?instruction(r):!r.a?'기록을 읽지 못했어요. 양쪽 문으로 돌아가요.':LastLeaf.rows[r.c].places[0]+'에서 첫 의뢰를 먼저 받아요.';
   // One row between the menu (y=64) and the toast (y=115). Even the
   // highest landing leaves the nameplate below this strip at native scale.
@@ -231,14 +231,21 @@ window.LeafTwins=(()=>{
     map:here||done?map:Story.ids['finale_'+c+'_2'],requestMap:map,region:here?'두 사람의 발자국':place,
     description:place+'에서 두 사람의 발자국으로 들어가세요. 푸른 달을 밟은 뒤 내 잔상과 함께 금빛 해를 밝혀요.\n'+
      '세 장면을 복원하면 ‘'+e.keepsake+'’의 기억이 남아요. '+row.monsters[3]+' 전투에서 체력이 35% 이하가 되면 최대 체력의 25%를 한 번 회복해요. 심층에서는 발동하지 않아요.',
-    objectives:[{kind:'inspect',label:done?e.keepsake:here?e.names[a.n]:hint,count:a.n,total:3}],
+    objectives:[{kind:'inspect',label:done?e.keepsake:here?'기억 복원 · '+e.names[a.n]:hint,count:a.n,total:3}],
     reward:{xp:0,coins:coins(c),items:[]}}];
   });
  }
  function summary(hero,c){
   const e=entry(c),a=page(hero?.story?.journal?.finale?.books?.[c]);
   if(!e||!a)return '';
-  return LastLeaf.rows[c].places[2]+' · '+e.title+'\n'+(a.n===3?e.keepsake+' · 수호자전 회복':a.n+'/3 · '+e.names[a.n]);
+  return LastLeaf.rows[c].places[2]+' · '+e.title+'\n'+(a.n===3?e.keepsake+' · 수호자전 회복':'기억 복원 '+a.n+'/3 · '+(a.on?'진행 중':'다음')+'  '+e.names[a.n]);
  }
- return Object.freeze({enter,tick,draw,talk,aid,log,summary});
+ // A read-only journal page never executes a scene or its reward callback.
+ function memories(hero,c){
+  const e=entry(c),a=page(hero?.story?.journal?.finale?.books?.[c]);
+  if(!e||!a?.n||!hero.job)return [];
+  return e.names.slice(0,a.n).map((name,n)=>({name,lines:['start','end'].map(phase=>
+   LeafTwinVoices.lines(c,n,hero.job,phase))}));
+ }
+ return Object.freeze({enter,tick,draw,talk,aid,log,summary,memories});
 })();

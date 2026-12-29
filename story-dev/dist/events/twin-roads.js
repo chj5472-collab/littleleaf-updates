@@ -62,7 +62,7 @@ window.LeafTwinRoads=(()=>{
    if(!host?.finale)return;
    const {platforms,traversal,rooms}=layout(c);
    const gate={x,y:GROUND,to:id(c),dir:1,arrival:rooms[0].start};
-   const m={storyId:id(c),name:title,min:host.min,range:'두 사람의 발자국 · 탐험',width,
+   const m={storyId:id(c),name:title,min:host.min,range:'Lv.'+host.min+' · 탐험',width,
     groundY:GROUND,skin:host.skin,music:host.music,npcs:[],platforms,traversal,
     localLinks:[{x:150,y:GROUND,to:host.storyId,dir:-1,arrival:x},
                 {x:width-150,y:GROUND,to:host.storyId,dir:1,arrival:x}],

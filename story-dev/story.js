@@ -157,7 +157,7 @@ const Story=(()=>{
  // Append the yard after all numbered areas so existing saves keep their indices.
  const register=maps=>[...scenes,ElinaYard.scene].forEach(([storyId,name,skin,width])=>{
   ids[storyId]=maps.length;
-  maps.push({storyId,name,skin,width,min:1,range:'개발 · '+(stages.find(a=>a.place===storyId)?.lv||1)+'레벨',hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
+  maps.push({storyId,name,skin,width,min:1,range:storyId==='camp'?'Lv.7~10 · 야영지':'Lv.'+({training:5,trial:10}[storyId]||stages.find(a=>a.place===storyId)?.lv||1),hp:[28,51,74][skin],touch:3,xp:0,goal:0,mob:['풀방울','버섯방울','수정방울'][skin],
    platforms:terrainFor(storyId,width)});
   if(['village','fire','ruins'].includes(storyId))maps[ids[storyId]].spring={
    id:'spring_sunleaf',x:2156,y:GROUND,rangeX:105,rangeY:40,dry:storyId!=='village'};

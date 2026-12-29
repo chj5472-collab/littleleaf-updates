@@ -27,6 +27,15 @@
 }
 .lc-life .life-dish{width:44px;height:44px;image-rendering:pixelated;flex:none}
 .lc-life .life-actions{display:grid;gap:6px}
+.lc-life .life-list.life-memories{grid-template-columns:1fr;align-content:start;gap:12px}
+.lc-life .life-memory{background:linear-gradient(105deg,#fff9e6,#fff0ca);color:#382512;border:1px solid #be985b;border-radius:8px;padding:12px 18px}
+.lc-life .life-memory h4{margin:0 0 6px;color:#74501b;font-size:14px}
+.lc-life .life-memory p{display:grid;grid-template-columns:minmax(90px,15%) 1fr;gap:12px;margin:0;line-height:1.55;font-size:15px;padding:8px 0;word-break:keep-all;overflow-wrap:anywhere}
+.lc-life .life-memory p+p{border-top:1px solid #cfaf714e}
+.lc-life .life-memory strong{color:#725018}
+.lc-life .life-memory .answer strong{color:#16533b}
+.lc-life .life-card>.life-actions{flex:none}
+#inventoryDetails .lc-life .ll-button[aria-current=page]{opacity:1;background:#164a38;color:#fff6d2}
 /* Keep the three recipe controls together above the two-column item grid. */
 #game #inventoryDetails .lc-life .life-head .life-controls{width:auto;max-width:100%;justify-content:flex-end}
 #game #inventoryDetails .lc-life .life-head .life-controls select{width:auto;flex:0 1 auto;min-width:0}

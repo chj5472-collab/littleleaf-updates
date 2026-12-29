@@ -364,6 +364,34 @@ window.LeafLife=(()=>{
    if(badge)row.append(typeof badge==='string'?el('span','life-value',badge):badge);
    list.append(row);return row;
   }
+  function recall(m,chapters,origin,n=0){
+   if(!current()||mode!=='explore'||!chapters[n])return;
+   const scene=chapters[n];
+   const back=button('목록으로',()=>{
+    view.lifeScroll=origin.top;select('explore');
+    root.querySelector?.('[data-read="'+m.storyId+'"]')?.focus({preventScroll:true});
+   });
+   const links=chapters.map((v,i)=>{
+    const b=button((i+1)+'번째',()=>recall(m,chapters,origin,i),i!==n);
+    b.setAttribute('aria-label',v.name);
+    if(i===n)b.setAttribute('aria-current','page');
+    return b;
+   });
+   title.textContent=scene.name;controls.replaceChildren(...links,back);
+   notice.textContent=m.finale.region+' · '+m.name+' · 복원한 장면 '+chapters.length+'/3';
+   list.replaceChildren();list.classList.add('life-memories');
+   scene.lines.forEach((group,i)=>{
+    const box=el('article','life-memory');
+    box.append(el('h4','',i?'두 발자국이 이어진 뒤':'발자국을 남기기 전'));
+    for(const line of group){
+     const row=el('p',line.npcId==='player'?'answer':'');
+     row.append(el('strong','',line.npcId==='player'&&typeof custom!=='undefined'&&custom.name||line.speaker),el('span','',line.line));
+     box.append(row);
+    }
+    list.append(box);
+   });
+   list.scrollTop=0;back.focus({preventScroll:true});
+  }
   function repaint(note){
    const top=list.scrollTop;
    view.lifeNotice=note;view.lifeScroll=top;
@@ -503,7 +531,14 @@ window.LeafLife=(()=>{
       if(opening)summary.push(opening.speaker+' · '+opening.line);
      }
     }
-    card(m.name,summary.join('\n')||'탐험 기록',m===MAPS[hero.map]?'현재 위치':'방문 완료');
+    const memories=m.finale?.twins&&window.LeafTwins?.memories?.(hero,m.finale.chapter);
+    let badge=m===MAPS[hero.map]?'현재 위치':'방문 완료';
+    if(memories?.length){
+     const group=el('div','life-actions'),read=button('대화 읽기',()=>recall(m,memories,{top:list.scrollTop}));
+     read.dataset.read=m.storyId;
+     group.append(el('span','life-value',badge),read);badge=group;
+    }
+    card(m.name,summary.join('\n')||'탐험 기록',badge);
    }
   }else if(mode==='monster'){
    const api=window.LeafRoads;
