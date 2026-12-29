@@ -13,7 +13,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
  const seen=new Set(),errors=[];
  const onError=err=>errors.push(String(err.stack||err).slice(0,900));
  page.on('pageerror',onError);
- let state,stage,signature,feast=false,award=0,change=start,heartbeat=0,trained=0,drank=0,shopping=false,skipShop='',lastMap;
+ let stocked='',state,stage,signature,feast=false,award=0,change=start,heartbeat=0,trained=0,drank=0,shopping=false,skipShop='',lastMap;
  function log(event,detail){
   const {foes,...summary}=state||{};
   const entry={time:new Date().toISOString(),seconds:Math.round((Date.now()-start)/1000),event,...summary,detail};
@@ -43,7 +43,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
     palace:w.palaceStep,rabbits:w.rabbitKills,rabbitScene:w.rabbitScene,dust:[w.roomDust,w.atonementDust,w.dustCleared,w.academyDust],
     broom:awake&&!p.job&&LeafChapter.needsBroom()&&!LeafChapter.broomWorn(),
     patrol:w.patrol?.stage,n:w.patrol?.count,harvest:h?.i,accepted:h?.accepted,kills:h?.kills,items:h?.items,sites:h?.sites,
-    award:h?.paid?.[10],guide,focus,foes:enemies,vendor:place==='ashgate'?330:vendor?.x,spring:m.spring&&!p.story.springs?.active?.[m.spring.id]?m.spring.x:null,
+    award:h?.paid?.[10],guide,focus,foes:enemies,vendor:place==='ashgate'?330:vendor?.x,spring:m.spring&&!p.story.springs?.active?.[m.spring.id]?m.spring.x:null,healAt:m.spring?.x,
     road:dawn?m.journey.i:null,task:q?.id,target:q?.map,kind:q?.kind,total:q?.total,promotion:q?.promotion,
     count:dawn?LeafJobChapters.tally('dawnwall'):null,door:chapter?LeafRoads.gates().at(-1)?.x:null,
     archive:a&&(!a.rows||a.rows.some(row=>['ready','available'].includes(row.status)))?a.x:null,
@@ -138,18 +138,21 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
   if(s.paused&&!s.menu)return wait(220);
   if(s.menu){await key('Escape');return wait(320)}
   if(!s.hp)return wait(600);
-  if(s.hp<s.max-48&&s.potions>0&&Date.now()-drank>800){await key('Digit1');drank=Date.now()}
+  if(s.hp<Math.min(s.max-48,s.max*.52)&&s.potions>0&&Date.now()-drank>800){await key('Digit1');drank=Date.now()}
   if(s.broom)return equip();
   if(s.job==='warrior'&&!s.second&&trained<s.level&&!s.action&&s.hp>s.max*.45){
    trained=s.level;return invest();
   }
   if(s.job&&s.spring!=null&&['ashgate','boriyeoul','dawnwall'].includes(s.map))return move(s,s.spring,'Space');
+  if(s.job&&s.healAt!=null&&s.hp<s.max-12&&['ashgate','dawnwall','boriyeoul'].includes(s.map))return move(s,s.healAt,'Space');
   if(s.job&&(s.vendor!=null||s.road===0)&&s.potions<40&&s.coins>=40&&skipShop!==s.map){
    shopping=true;return move(s,s.vendor??330,'Space');
   }
-  if(s.map==='ag_road'&&s.potions<5&&s.harvest!==22&&s.guide?.[5]){
-   if(s.coins>=160||s.coins>=40&&s.hp<s.max*.45)return move(s,s.width-150,'ArrowDown');
-   if(s.coins<40||s.hp>s.max*.45)return fight(s);
+  // Keep the main destination. Returning for another four potions at every
+  // crossing could consume the entire stock before leaving the first map.
+  if(s.map==='ag_road'&&s.potions<5&&s.harvest!==22&&s.guide?.[5]&&s.guide[2]<s.width/2){
+   const leg=s.harvest+':'+s.accepted;
+   if(leg!==stocked&&s.coins>=120){stocked=leg;return move(s,s.width-150,'ArrowDown')}
   }
   if(s.road===1&&s.potions<4&&s.coins<120&&s.target!=='dawnwall'&&s.hp>s.max*.35)return fight(s);
   if(s.focus?.length)return move(s,s.focus[0],s.focus[2]==='dropThrough'?'ArrowDown':'Space');
