@@ -378,7 +378,7 @@ window.LeafFinale=(()=>{
    const total=gate?min(c,4):step===2?3:goal(c,d)||1;
    const eliteCredit=!!(a.patrols&&(step===1||step===3));
    const label=done?'기록 복원':stepHint(c,a);
-   const rescue=eliteCredit&&window.LeafFieldRescue?.hint(MAPS[map]);
+   const rescue=now()?.finale?.chapter===c&&window.LeafFieldRescue?.hint(now())||eliteCredit&&window.LeafFieldRescue?.hint(MAPS[map]);
    const guide=surveyHint(c,a,gate),survey=guide?.line||'';
    const letter=!done&&step===4&&c===s.chapter&&window.LeafReturnRoad?.info();
    const visitor=letter&&window.LeafReturnRoad.arriving(letter);
@@ -388,6 +388,7 @@ window.LeafFinale=(()=>{
    const practice=c===0?window.LeafPractice?.hint():undefined;
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (rescue?'\n'+rescue.long:'')+
+     (step===4&&c<5?'\n첫 수호자 처치 시 '+reward(c)+' EXP를 따로 받아요.':'')+
     (step===2&&window.LeafTwins&&a.twins?.n!==3?'\n선택 · '+r.places[2]+'의 두 사람의 발자국에서 기억을 되찾으면 수호자전에서 체력이 한 번 회복돼요.':'')+
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
     (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
@@ -699,11 +700,15 @@ window.LeafFinale=(()=>{
  }
  function epilogue(){
   const written=current().books[5]?.response;
+  const gift=window.LeafAfterword?.help?.(5);
+  const memory=gift?.choice===0?'나 아주머니, 이것 좀 보세요. 이제는 발끝도 안 들어가요.|엘+그 실내화를 아직 갖고 있었니? 일부러 한 치 크게 만들었는데.|나 다음에는 제가 아주머니 신을 사 올게요. 발 크기 좀 재도 돼요?|엘 그래. 저기 실타래 좀 가져오렴.':
+   gift?.choice===1?'엘 문 너머에 있던 아이한테 뭐라고 했니?|나 천천히 와도 된다고요. 그랬더니 뛰어가는 소리가 났어요.|엘+너도 늘 그랬어. 천천히 오란 말만 들으면 뛰어오더라.|나 ……문을 열어 두고 기다려 주셨으니까요.':'';
   const allLetters=current().books.filter(b=>b?.posted).length===6;
   const walk=p.y===GROUND?[{type:'walk',x:545,ms:Math.max(480,Math.abs(p.x-545)*5)}]:[];
   return [...walk,{type:'focus',x:600,zoom:1.15,ms:640},dialogue(ending[0]),
    {type:'fade',opacity:1,ms:650},{type:'wait',ms:4800,still:'assets/story/finale/homecoming.webp'},
    {type:'fade',opacity:0,ms:850},dialogue(ending[1]),
+   ...(memory?[dialogue(memory)]:[]),
    ...(allLetters?[dialogue('엘 편지가 여섯 통이나 왔더라. 다들 잘 도착했냐고 묻던데.|나+그럼 오늘은 답장부터 써야겠네요.')]:[]),
    ...(written===0?[dialogue('나 내일은 제가 먼저 기다릴게요. 그동안 많이 기다리셨잖아요.')]:written===1?[dialogue('나 네가 늦은 게 아니야. 그러니까, 밥은 꼭 챙겨 먹어.')]:[]),
    ...credits(),dialogue(ending[2])];
