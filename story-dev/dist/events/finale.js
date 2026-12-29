@@ -384,14 +384,18 @@ window.LeafFinale=(()=>{
    const visitor=letter&&window.LeafReturnRoad.arriving(letter);
    const errand=visitor?(letter.done?'기억의 길로 복귀 · '+letter.aid:letter.title+' '+letter.step+'/3 · '+letter.hint):
     letter&&!letter.done&&now()?.finale?.stage===3&&now().finale.chapter===c?'선택 · 오른쪽 끝에서 '+letter.npc+'의 전갈 확인':'';
-   const location=letter&&!letter.done?'\n'+r.places[3]+' 오른쪽 끝에 '+letter.npc+'의 전갈이 있어요. 도와주면 이번 수호자전에서 도움을 받아요.':'';
+   const location=letter&&!letter.done?'\n'+r.places[3]+' 오른쪽 끝에 '+letter.npc+'의 전갈이 있어요. 수호자 처치 전에 다녀오면 전투 중 한 번 도움을 받아요.':'';
    const practice=c===0?window.LeafPractice?.hint():undefined;
+   const grove=window.LeafGroves?.guide?.(p,MAPS[idx(c,0)]);
+   const late=window.LeafAfterword?.pending?.(c+1);
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (rescue?'\n'+rescue.long:'')+
      (step===4&&c<5?'\n첫 수호자 처치 시 '+reward(c)+' EXP를 따로 받아요.':'')+
     (step===2&&window.LeafTwins&&a.twins?.n!==3?'\n선택 · '+r.places[2]+'의 두 사람의 발자국에서 기억을 되찾으면 수호자전에서 체력이 한 번 회복돼요.':'')+
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
     (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
+    (grove&&!grove.endsWith('✓')?'\n탐험 · '+grove:'')+
+    (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'')+
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
    return {practice,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
@@ -599,7 +603,10 @@ window.LeafFinale=(()=>{
   if(f.passage)return window.LeafPassage?.draw(ctx,time);
   window.LeafFieldRescue?.draw(ctx,time);
   const {chapter:c,stage}=f,r=rows[c],a=s.books[c];
-  for(const e of map.localLinks)drawTravelPortal(e.x,window.LeafPassage?.gateName(e)||MAPS[Story.ids[e.to]].name,'이동',140,stage===3&&e.dir===1);
+  for(const e of map.localLinks){
+   const beforeReport=stage===4&&e.dir===1&&a?.step===5;
+   drawTravelPortal(e.x,window.LeafPassage?.gateName(e)||MAPS[Story.ids[e.to]].name,beforeReport?'먼저 중앙에서 귀환 후 보고':'이동',140,stage===3&&e.dir===1);
+  }
   if(c===0&&!stage&&home()>=0)drawTravelPortal(150,MAPS[home()].name,'귀환');
   if(stage===4&&c===5)drawTravelPortal(map.width-150,r.places[0],'귀환');
   if(!stage){
@@ -621,7 +628,7 @@ window.LeafFinale=(()=>{
    if(a?.seals&&!a.posted)sites(map).forEach(([x,y],i)=>{if(!a.seals.includes(i))mark(x,y-45,window.LeafFieldLetters?.has(a)?LeafFieldLetters.rows[c].action:letters[c][3])});
    if(a?.step===2)pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,stepHint(c,a))});
   }else if(stage===4&&!mobs.some(m=>m.alive)){
-   mark(760,GROUND-175,a?.step>=5?'귀환 · '+r.places[0]:a?.step===4?min(c,4)+'레벨 필요':'앞선 의뢰를 마쳐 주세요');
+   mark(760,GROUND-175,a?.step===5?'귀환 · '+r.speaker[1]+'에게 보고':a?.step>=5?'귀환 · '+r.places[0]:a?.step===4?min(c,4)+'레벨 필요':'앞선 의뢰를 마쳐 주세요');
    if(a?.boss)mark(1010,GROUND-175,'수호자 재도전');
    if(s.ended&&a?.boss)mark(1270,GROUND-175,'심층 도전'+(a.best?' · 최고 '+a.best.toFixed(1)+'초':' · 강화된 수호자'));
   }
@@ -706,12 +713,14 @@ window.LeafFinale=(()=>{
   const gift=window.LeafAfterword?.help?.(5);
   const memory=gift?.choice===0?'나 아주머니, 이것 좀 보세요. 이제는 발끝도 안 들어가요.|엘+그 실내화를 아직 갖고 있었니? 일부러 한 치 크게 만들었는데.|나 다음에는 제가 아주머니 신을 사 올게요. 발 크기 좀 재도 돼요?|엘 그래. 저기 실타래 좀 가져오렴.':
    gift?.choice===1?'엘 문 너머에 있던 아이한테 뭐라고 했니?|나 천천히 와도 된다고요. 그랬더니 뛰어가는 소리가 났어요.|엘+너도 늘 그랬어. 천천히 오란 말만 들으면 뛰어오더라.|나 ……문을 열어 두고 기다려 주셨으니까요.':'';
+  const notebook=window.LeafGroves?.ending?.(p);
   const allLetters=current().books.filter(b=>b?.posted).length===6;
   const walk=p.y===GROUND?[{type:'walk',x:545,ms:Math.max(480,Math.abs(p.x-545)*5)}]:[];
   return [...walk,{type:'focus',x:600,zoom:1.15,ms:640},dialogue(ending[0]),
    {type:'fade',opacity:1,ms:650},{type:'wait',ms:4800,still:'assets/story/finale/homecoming.webp'},
    {type:'fade',opacity:0,ms:850},dialogue(ending[1]),
    ...(memory?[dialogue(memory)]:[]),
+   ...(notebook?[dialogue(notebook)]:[]),
    ...(allLetters?[dialogue('엘 편지가 여섯 통이나 왔더라. 다들 잘 도착했냐고 묻던데.|나+그럼 오늘은 답장부터 써야겠네요.')]:[]),
    ...(written===0?[dialogue('나 내일은 제가 먼저 기다릴게요. 그동안 많이 기다리셨잖아요.')]:written===1?[dialogue('나 네가 늦은 게 아니야. 그러니까, 밥은 꼭 챙겨 먹어.')]:[]),
    ...credits(),dialogue(ending[2])];
@@ -760,14 +769,15 @@ window.LeafFinale=(()=>{
   add(top,'h2','기억의 길').id='expedition-routes-title';
   button(top,'닫기',()=>{});
   const count=key=>rows.filter((_,i)=>s.books[i]?.[key]).length;
-  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  심층 수호자 '+count('best')+'/6  ·  놓친 기억을 선택하면 지나친 협력 던전으로 갈 수 있어요.');
+  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  심층 수호자 '+count('best')+'/6  ·  거점 오른쪽에서 남은 전갈을, 놓친 기억에서 협력 던전을 이어가세요.');
   const list=add(panel,'section','');
   for(const [i,r] of rows.entries()){
    const a=s.books[i];if(a?.step!==6)continue;
    const line=add(list,'div',''),text=add(line,'div','');
    add(text,'strong',(i===c?'현재 · ':'')+r.places[0]);
    const letter=a.posted?'의뢰 완료':a.seals?.length===3?'보고 가능':a.seals?'조사 '+a.seals.length+'/3':'새 의뢰';
-   add(text,'small',letters[i][1]+' · '+letter);
+   const remaining=window.LeafAfterword?.pending?.(i+1);
+   add(text,'small',letters[i][1]+' · '+letter+(remaining?' · 전갈 '+remaining.step+'/3':''));
    const enemy=add(line,'div','');
    add(enemy,'strong',r.monsters[3]);
    add(enemy,'small',a.best?'심층 최고 '+a.best.toFixed(1)+'초':'심층 기록 없음');
@@ -805,7 +815,7 @@ window.LeafFinale=(()=>{
  function talk(){
   if(!now().finale||!permitted()||!current()||Story.paused||window.leafLoading||menuOpen||pending)return false;
   if(now().finale.twins)return !!window.LeafTwins?.talk(play);
-  if(window.LeafGroves?.talk())return true;
+  if(window.LeafGroves?.talk(play))return true;
   if(window.LeafPassage?.talk(play))return true;
   if(window.LeafFieldRescue?.talk(play,patrolCredit))return true;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c),r=rows[c];

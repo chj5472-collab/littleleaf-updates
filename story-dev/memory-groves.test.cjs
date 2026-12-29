@@ -19,7 +19,7 @@ const visit=(c,m)=>{c.loadMap(c.Story.ids[m.finale.host]);const gate=c.MAPS[c.p.
  Object.assign(c.p,{x:gate.x,y:gate.y});assert(c.LeafFinale.portal());assert.equal(c.MAPS[c.p.map],m);
 };
 const tap=(c,k)=>{const b=c.MAPS[c.p.map].platforms[k];
- Object.assign(c.p,b?{x:b.x+b.w/2,y:b.y}:{x:1450,y:574});assert(c.LeafFinale.talk());
+ Object.assign(c.p,b?{x:b.x+b.w/2,y:b.y}:{x:c.LeafGroves.treeX(c.MAPS[c.p.map].finale.chapter),y:574});assert(c.LeafFinale.talk());
 };
 test('six optional groves preserve the thirty-map route and have traversable steps, distinct clues and a reversible gate',()=>{
  const c=setup(),api=c.LeafFinale,rooms=c.MAPS.filter(m=>m.finale.grove);
@@ -28,19 +28,33 @@ test('six optional groves preserve the thirty-map route and have traversable ste
   const host=c.MAPS[c.Story.ids[m.finale.host]],g=host.finale.trail;
   assert.equal(host.finale.chapter,i);assert([1,3].includes(host.finale.stage));assert.equal(host.localLinks.length,2);
   assert(host.platforms.some(b=>b.x<g.x&&b.x+b.w>g.x&&b.y===g.y));
+  // A clue is shown for a chapter only after it is recorded.
+  if(!c.p.story.journal.finale.books[i])c.p.story.journal.finale.books[i]={step:1};
   c.loadMap(c.Story.ids[m.finale.host]);Object.assign(c.p,{x:g.x,y:574});assert(!api.portal());
   c.p.y=g.y;api.draw();assert(api.portal());assert.equal(c.MAPS[c.p.map],m);api.draw();api.tick(10);
   assert.equal(c.mobs.length,0);assert.equal(api.nextStop(host),host.name);
   const imgs=m.leafField.images();assert(imgs.some(a=>a.src.endsWith('horizon-'+i+'.webp')));
   for(const a of imgs)assert(fs.existsSync(__dirname+'/dist/'+a.src));
-  // Simulate ordinary jump speed at the edge of each step, with no second-job buffs.
-  for(const [j,b] of m.platforms.entries()){
-   const prev=m.platforms[j-1];
-   for(const fps of [30,60,120]){
-    let x=prev?prev.x+prev.w-80:b.x,y=prev?.y??574,v=-650;
-    for(let n=0;n<fps;n++){v+=1550/fps;y+=v/fps;x+=260/fps;if(v>0&&y>=b.y)break}
-    assert(x>b.x&&x<b.x+b.w&&y>=b.y);
+  // Construct the reachability graph with the game's jump speed and gravity.
+  // A player can leave an edge, steer or stop horizontally, and drop to the floor.
+  assert.equal(new Set(rooms.map(q=>JSON.stringify(q.platforms))).size,6);
+  assert(c.LeafGroves.guide(c.p,host).includes('꽃'));
+  assert(c.LeafGroves.treeX(i)>Math.max(...m.platforms.map(b=>b.x+b.w))+110);
+  for(const fps of [30,60,120]){
+   const reached=new Set(),floor={x:0,w:m.width,y:574},queue=[floor];
+   for(const src of queue){
+    for(const b of m.platforms){
+     if(reached.has(b)||b.y>src.y)continue;
+     const dy=src.y-b.y,dist=Math.max(0,src.x-b.x-b.w,b.x-src.x-src.w)+42;
+     let v=-650,y=0,min=0,steps=0;
+     while(steps<fps){
+      v+=1550/fps;y+=v/fps;min=Math.min(min,y);steps++;
+      if(v>0&&y>=-dy)break;
+     }
+     if(-min>=dy&&steps*260/fps>=dist){reached.add(b);queue.push(b)}
+    }
    }
+   assert.equal(reached.size,m.platforms.length,m.name+' '+fps+'fps');
   }
   c.p.x=150;assert(api.portal());assert.equal(c.MAPS[c.p.map],host);assert.deepEqual([c.p.x,c.p.y],[g.x,g.y]);
  }
@@ -55,7 +69,7 @@ test('wrong order resets only this riddle, reconnect restores it, and the sixth 
   tap(c,order[0]);c.p=JSON.parse(c.last);c.p.map=0;c.LeafFinale.restore();assert.equal(c.MAPS[c.p.map],m);
   tap(c,order[1]);tap(c,order[2]);assert.equal(c.p.story.journal.finale.groves[i].step,3);
   const save=c.save;c.save=()=>false;tap(c,'tree');assert(!c.p.story.journal.finale.groves[i].claimed);c.save=save;
-  tap(c,'tree');tap(c,'tree');assert(c.p.story.journal.finale.groves[i].claimed);
+  tap(c,'tree');assert(c.LeafGroves.talk());assert(c.p.story.journal.finale.groves[i].claimed);
   assert.equal(c.p.story.materials.gather_amber,i===5?8:i+1);assert.equal(c.p.story.life.xp,3*(i+1));
   assert.equal(c.p.story.materials[c.LeafMaterials.gatheredAt(4+i,i%3)],2);
   assert.equal(JSON.stringify(c.p.story.journal.finale.books),story);
@@ -87,5 +101,74 @@ test('exploration atlas records each grove as a branch only after discovery, wit
   assert.equal(nodes.length,6);assert.equal(new Set(nodes.map(n=>n.x+'-'+n.y)).size,6);
   const mark=nodes.find(n=>n.current);assert.equal(mark.id,room.storyId);assert.equal(mark.kind,'tree');
   assert.equal(road.length,5);assert(road.some(([a,b])=>a===f.host&&b===room.storyId));
+ }
+});
+
+const turn=()=>new Promise(resolve=>setImmediate(resolve));
+function notebook(c,i){
+ const a=c.p.story.journal.finale;a.groves??={};
+ a.groves[i]={step:3,claimed:true};
+ c.loadMap(c.Story.ids['memory_grove_'+i]);
+ Object.assign(c.p,{x:c.LeafGroves.treeX(i),y:574});
+ return a.groves;
+}
+test('old pressed flowers accept each answer once, restore the notebook, and change both readings of the ending',async()=>{
+ const endings=new Set(),all=new Set();
+ for(const n of [0,1]){
+  const c=setup(),api=c.LeafGroves;
+  for(let i=0;i<6;i++){
+   notebook(c,i);
+   assert(!api.ending(c.p));assert(!api.pages(c.p,i));
+   let scenes=0;
+   c.StoryEvents.play=async steps=>{
+    scenes++;
+    const choice=steps.find(t=>t.type==='choice');
+    if(scenes===1){assert.equal(choice.options.length,2);choice.select(n)}
+    else assert(!choice);
+    return 'complete';
+   };
+   tap(c,'tree');await turn();assert.equal(scenes,2);
+   c.p=JSON.parse(c.last);
+   const a=c.p.story.journal.finale.groves[i];assert.equal(a.reply,n);
+   const page=api.pages(c.p,i)[0];assert.equal(page.lines.length,2);
+   assert(page.lines.flat().every(r=>r.speaker&&r.line.trim()));
+   all.add(JSON.stringify(page.lines[0]));
+   tap(c,'tree');await turn();assert.equal(scenes,3);assert.equal(a.reply,n);
+   assert(!c.p.story.materials?.gather_amber);
+  }
+  const end=api.ending(c.p);assert.equal(c.LastLeaf.lines(end).length,3);endings.add(end);
+ }
+ assert.equal(endings.size,2);assert.equal(all.size,12);
+});
+test('interruption, changing slots or maps, and failed saves do not invent an answer or take back the original reward',async()=>{
+ for(const mode of ['skip','slot','map','quota','death','stale']){
+  const c=setup(),old=notebook(c,1),a=c.p.story.journal.finale;
+  c.StoryEvents.play=async steps=>{
+   if(mode!=='skip')steps.find(t=>t.type==='choice').select(0);
+   if(mode==='slot')c.activeCharacterSlot++;
+   if(mode==='map')c.p.map=0;
+   if(mode==='quota')c.save=()=>false;
+   if(mode==='death')c.p.hp=0;
+   if(mode==='stale')a.groves[1]={step:3,claimed:true};
+   return mode==='skip'?'skip':'complete';
+  };
+  tap(c,'tree');await turn();
+  assert.equal(a.groves,old);assert(old[1].claimed);assert.equal(old[1].reply,undefined);
+ }
+});
+test('the last pressed leaf has a different note for all thirteen specializations',()=>{
+ const c=setup(),api=c.LeafGroves,notes=new Set();
+ notebook(c,5)[5].reply=1;
+ for(const job of 'darkKnight bladeDancer paladin elementalMaster druid scholar yokai shadowArcher heavyArcher mechanic qigong wildcard breaker'.split(' ')){
+  c.p.secondJob=job;notes.add(api.pages(c.p,5)[0].lines[1][0].line);
+ }
+ assert.equal(notes.size,13);
+ for(let i=0;i<5;i++){
+  notebook(c,i)[i].reply=0;
+  const first=new Set();
+  for(const job of ['warrior','mage','archer','fighter']){
+   c.p.job=job;first.add(api.pages(c.p,i)[0].lines[1][0].line);
+  }
+  assert.equal(first.size,4);
  }
 });
