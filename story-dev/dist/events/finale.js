@@ -158,7 +158,7 @@ window.LeafFinale=(()=>{
    if(!stage){
     m.npcs=[{x:400,y:GROUND,npcId:'otto',npcName:'원정 대장간'},{x:650,y:GROUND,npcId:r.speaker[0],npcName:r.speaker[1]},{x:850,y:GROUND,npcId:letters[c][0],npcName:letters[c][1]}];
     window.LeafExpeditionShop?.install(m);
-    m.spring={id:'spring_'+key,x:1040,y:GROUND,rangeX:90,rangeY:25,art:'roots',name:r.places[0]+' 생명의 샘',regionId:key,baseY:552,soundRangeX:740};
+    m.spring={id:'spring_'+key,x:1040,y:GROUND,rangeX:90,rangeY:25,art:'roots',name:r.places[0]+' 생명의 샘',regionId:key,baseY:GROUND,soundRangeX:740};
     Windhaven.data.springs[m.spring.id]=m.spring;
    }
    if(stage||c)m.localLinks.push({x:150,to:stage?id(c,stage-1):id(c-1,4),dir:-1,arrival:stage===1?1890:stage?maps[ids[id(c,stage-1)]].width-310:1400});
@@ -284,6 +284,7 @@ window.LeafFinale=(()=>{
    return;
   }
   for(const [x,y] of map.finale.slots)mobs.push(monster(map,x,y,mobs.length));
+  window.LeafFieldRescue?.enter(map,a,goal(c,stage));
  }
  function returnGate(){
   if(p.map===home())return 850;
@@ -303,7 +304,7 @@ window.LeafFinale=(()=>{
   const f=now().finale,goal=map.finale;
   if(f.stage===4&&!goal.stage&&f.chapter===goal.chapter&&current().books[f.chapter]?.boss&&!mobs.some(m=>m.alive))
    return '중앙 금빛 표식 · 거점 귀환';
-  if(!f.stage&&current().chapter>0&&goal.chapter===current().chapter&&f.chapter!==goal.chapter)return '기억의 길';
+  if(!f.stage&&current().chapter>0&&goal.chapter===current().chapter&&f.chapter!==goal.chapter)return window.LeafReturnRoad?.arriving()?'기억의 길 · 수호자 앞':'기억의 길';
   const right=goal.chapter*5+goal.stage>f.chapter*5+f.stage;
   return MAPS[Story.ids[now().localLinks.find(e=>e.dir===(right?1:-1))?.to]]?.name;
  }
@@ -356,11 +357,18 @@ window.LeafFinale=(()=>{
    const total=gate?min(c,4):step===2?3:goal(c,d)||1;
    const eliteCredit=!!(a.patrols&&(step===1||step===3));
    const label=done?'기록 복원':stepHint(c,a);
+   const rescue=eliteCredit&&window.LeafFieldRescue?.hint(MAPS[map]);
    const survey=surveyHint(c,a,gate);
+   const letter=!done&&step===4&&c===s.chapter&&window.LeafReturnRoad?.info();
+   const visitor=letter&&window.LeafReturnRoad.arriving(letter);
+   const errand=visitor?(letter.done?'기억의 길로 복귀 · '+letter.aid:letter.title+' '+letter.step+'/3 · '+letter.hint):
+    letter&&!letter.done&&now()?.finale?.stage===3&&now().finale.chapter===c?'선택 · 오른쪽 끝에서 '+letter.npc+'의 전갈 확인':'';
+   const location=letter&&!letter.done?'\n'+r.places[3]+' 오른쪽 끝에 '+letter.npc+'의 전갈이 있어요. 도와주면 이번 수호자전에서 도움을 받아요.':'';
    const description=(eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
-    (survey?' · '+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'');
+    (rescue?'\n'+rescue.long:'')+
+    (survey?' · '+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location;
    return {id:'lastleaf:'+c,type:'main',title:r.title,level:r.level,map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
-    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:errand||(rescue?.active?rescue.short:survey||rescue?.short||''),objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:reward(c),coins:600+200*c,items:[]}};
   });
  }
@@ -392,6 +400,22 @@ window.LeafFinale=(()=>{
   a.step++;if(xp)gainXP(xp);save();hud();
   if(a.step<6)msg(rows[c].places[dest(c,a)]+' · '+stepHint(c,a));
  }
+ // Only actual kills can trigger the ecology bonus, captain, or loot.
+ // Both kinds of patrol credit use the same cap and end-of-patrol bonus.
+ function patrolCredit(s,c,a,stage,points,xp){
+  if(xp===undefined){
+   const field=mobs.find(m=>m.finale&&!m.finaleBoss);
+   if(!field)throw Error('No patrol');
+   const gap=Math.max(0,p.level-field.level-3);
+   xp=points*Math.max(1,Math.round(field.xp*Math.max(.1,1-gap*.15)));
+  }
+  if(a.step===stage&&(stage===1||stage===3)){
+   const key=stage===1?'first':'last';
+   a[key]=Math.min(goal(c,stage),a[key]+points);
+   if(a[key]>=goal(c,stage))return next(s,c,a,xp+Math.round(xpToNextLevel(now().min)*.2));
+  }
+  if(p.level>=60)save();else gainXP(xp);
+ }
  function killed(m){
   if(!m.finale||m.alive||m.paid||!mobs.includes(m)||!now().finale)return;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c);
@@ -422,11 +446,8 @@ window.LeafFinale=(()=>{
      xp+=bonus;msg(now().name+' · 생태 조사 '+progress+'/40 · 경험치 획득');
     }
    }
-   if(a.step===stage&&(stage===1||stage===3)){
-    const key=stage===1?'first':'last';
-    a[key]=Math.min(goal(c,stage),a[key]+(m.echo?3:1));if(a[key]>=goal(c,stage))return next(s,c,a,xp+bonus);
-   }
-   if(p.level>=60)save();else gainXP(xp);
+   window.LeafFieldRescue?.hit(m);
+   patrolCredit(s,c,a,stage,m.echo?3:1,xp);
   }
  }
  function promoteEcho(c,stage,fallen){
@@ -445,6 +466,7 @@ window.LeafFinale=(()=>{
   if(stage&&stage<4)for(let i=0;i<mobs.length;i++){
    const m=mobs[i];if(!m.alive&&m.t<=0)mobs[i]=monster(now(),m.home,m.base,i);
   }
+  window.LeafFieldRescue?.tick(dt);
   if(stage===4&&mobs[0]?.deep&&mobs[0].alive)mobs[0].elapsed+=dt;
   if(stage===4&&!mobs.length&&current().books[c]?.step===4&&p.level>=min(c,4))enter();
  }
@@ -453,7 +475,7 @@ window.LeafFinale=(()=>{
   const cap=m.maxHP*.1,tank=Math.min(cap,(m.budget??cap)+Math.max(0,time-(m.lastDamageTime??time))*m.maxHP*(m.deep ? .04 : .013));
   const full=Math.min(tank,amount);m.lastDamageTime=time;m.budget=tank-full;
   if(full<amount)m.barrier=time+1.1;
-  return full+(m.deep ? .2 : .075)*(amount-full);
+  return full+(m.deep ? .2 : m.brokenUntil>time ? .42 : .075)*(amount-full);
  }
  function strike(m,dt){
   if(!m.alive||m.stun>0&&!m.boss)return false;
@@ -485,6 +507,7 @@ window.LeafFinale=(()=>{
    const x=Math.min(ledge?ledge.x+ledge.w-22:WORLD-415,Math.max(ledge?ledge.x+22:415,w.zones[0][0]));
    m.x=x;if(m.boss)m.home=x;
   }
+  if(!boss)window.LeafFieldRescue?.hit(m,w);
   if(immune<=0&&Math.abs(p.y-w.y)<(w.k===2?28:74)&&w.zones.some(([x,r])=>Math.abs(x-p.x)<r)){
    if(m.role==='ink'){p.mp=Math.max(0,p.mp-6);msg('먹물에 물들어 MP가 6 줄었어요.')}leafSound.play('hit');return true
   }
@@ -507,7 +530,9 @@ window.LeafFinale=(()=>{
   ctx.fillStyle='#180f24ed';ctx.fillRect(W/2-258,38,516,38);
   ctx.fillStyle='#a73150';ctx.fillRect(W/2-254,62,508*m.hp/m.maxHP,9);
   ctx.textAlign='center';ctx.font='bold 15px "Malgun Gothic",sans-serif';ctx.fillStyle='#ffefcb';
-  ctx.fillText((m.deep?m.elapsed.toFixed(1)+'초  ':'')+(m.barrier>time?'[기억의 갑옷]  ':'')+m.name+'  '+Math.ceil(m.hp/m.maxHP*100)+'%'+(m.warn?'  ·  '+['낙인','돌파','충격파 · 점프','세 갈래 메아리','여백으로 이동','양날 · 안쪽으로','거울 낙인'][m.warn.k]:''),W/2,56);ctx.restore();
+  ctx.fillText((m.deep?m.elapsed.toFixed(1)+'초  ':'')+(m.barrier>time?'[기억의 갑옷]  ':'')+m.name+'  '+Math.ceil(m.hp/m.maxHP*100)+'%'+(m.warn?'  ·  '+['낙인','돌파','충격파 · 점프','세 갈래 메아리','여백으로 이동','양날 · 안쪽으로','거울 낙인'][m.warn.k]:''),W/2,56);
+  window.LeafReturnRoad?.guide(ctx,m);
+  ctx.restore();
  }
  function mark(x,y,label){
   ctx.save();ctx.fillStyle='#ffdf8e';ctx.translate(x,y+Math.sin(time*3)*4);ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);
@@ -518,6 +543,7 @@ window.LeafFinale=(()=>{
   const map=now(),f=map.finale,s=current();
   if(!f){const x=returnGate();if(x!=null)drawTravelPortal(x,rows[s.chapter].places[0]);return}
   if(window.LeafGroves?.draw(ctx,time))return;
+  window.LeafFieldRescue?.draw(ctx,time);
   const {chapter:c,stage}=f,r=rows[c],a=s.books[c];
   for(const e of map.localLinks)drawTravelPortal(e.x,MAPS[Story.ids[e.to]].name,'이동',140,stage===3&&e.dir===1);
   if(c===0&&!stage&&home()>=0)drawTravelPortal(150,MAPS[home()].name,'귀환');
@@ -530,10 +556,13 @@ window.LeafFinale=(()=>{
     Story.npcName(ctx,n.npcName,n.x,GROUND-148,undefined,n.x===850&&a?.step&&!a.posted?(a.seals?.length===3?'report':a.seals?null:'sideOffer'):n.x===650&&a&&(a.step===0||a.step===5)?a.step?'report':'offer':null);
    }
    
+   window.LeafAfterword?.draw(ctx,time,pending||StoryEvents.active()?null:mark);
    if(pending||StoryEvents.active())return;
-   if(s.chapter>0)mark(1340,GROUND-78,'기억의 길 · '+rows[c===s.chapter?0:s.chapter].places[0]);
+   if(s.chapter>0)mark(1340,GROUND-78,'기억의 길 · '+(window.LeafReturnRoad?.arriving()?'수호자 앞':rows[c===s.chapter?0:s.chapter].places[0]));
    if(s.ended&&a?.step===6)mark(650,GROUND-195,'거점·심층 안내 · '+keyLabel('talk','SPACE'));
    if(s.ended&&c===5)mark(265,GROUND-75,'에필로그 다시 보기');
+  }else if(stage===3){
+   if(!pending&&!StoryEvents.active())window.LeafReturnRoad?.paint(mark);
   }else if(stage===2){
    if(a?.seals&&!a.posted)sites(map).forEach(([x,y],i)=>{if(!a.seals.includes(i))mark(x,y-45,letters[c][3])});
    if(a?.step===2)pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,stepHint(c,a))});
@@ -711,12 +740,16 @@ window.LeafFinale=(()=>{
  function talk(){
   if(!now().finale||!permitted()||!current()||Story.paused||window.leafLoading||menuOpen||pending)return false;
   if(window.LeafGroves?.talk())return true;
+  if(window.LeafFieldRescue?.talk(play,patrolCredit))return true;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c),r=rows[c];
+  if(stage===4&&window.LeafReturnRoad?.use(mobs[0]))return true;
+  if(stage===3&&window.LeafReturnRoad?.activate(play))return true;
   if(stage===0){
+   if(window.LeafAfterword?.talk(play))return true;
    if(window.LeafExpeditionShop?.talk())return true;
    if(near(400)&&!(s.ended&&c===5&&p.x<333)){window.LeafFirstWorkshop?.open(400);return true}
    if(near(1040))return LeafSprings.interact();
-   if(near(1340)&&!near(1190)&&s.chapter>0){loadMap(idx(c===s.chapter?0:s.chapter,0));return true}
+   if(near(1340)&&!near(1190)&&s.chapter>0){if(window.LeafReturnRoad?.leave())return true;loadMap(idx(c===s.chapter?0:s.chapter,0));return true}
    if(near(850)&&a.step){
     const [npcId,speaker,title,item,request,thanks]=letters[c],report=a.seals?.length===3;
     if(a.posted){msg(thanks);return true}

@@ -8,6 +8,7 @@ const choices={mage:'Druid',archer:'ShadowArcher',fighter:'Qi'};
 function observe(){
  const map=MAPS[p.map],j=map.journey,a=LeafJobChapters.active(),q=a?.current();
  const common={job:p.job,second:p.secondJob,level:p.level,xp:p.xp,hp:p.hp,max:maxHP(),mp:p.mp,
+  nearRope:map.traversal?.climbs?.some(c=>Math.abs(c.x-p.x)<95),onRope:!!(map.traversal&&typeof TerrainTraversal!=='undefined'&&TerrainTraversal.climbing(map)),
   map:map.storyId,x:p.x,y:p.y,dir:p.dir,kills:p.kills||0,potions:p.potions||0,coins:p.coins||0,
   loading:!!window.leafLoading,paused:Story.paused,menu:menuOpen,dialogue:StoryDialogue.active(),scene:StoryEvents.active()};
  if(!j||!q||common.loading||common.second)return common;
@@ -62,7 +63,10 @@ async function continueRoad(page,job){
  const travel=async(s,x)=>{
   if(!s.doors.some(d=>d.x===x))throw Error('No open door at '+x+' in '+s.map);
   const facing=x>s.x?1:-1;
-  if(s.hunt && s.y===574 && Math.abs(x-s.x)>220 && s.foes.some(m=>(m.x-s.x)*facing>0&&(m.x-s.x)*facing<185)){
+  // Clear the rope horizontally before trying to jump over another foe.
+  // Alternating up and down near ground level can keep attaching at the same x.
+  if(s.onRope){await hold(facing>0?'ArrowRight':'ArrowLeft',370);return}
+  if(s.hunt && !s.nearRope && s.y===574 && Math.abs(x-s.x)>220 && s.foes.some(m=>(m.x-s.x)*facing>0&&(m.x-s.x)*facing<185)){
    const dir=facing>0?'ArrowRight':'ArrowLeft';
    await page.keyboard.down(dir);try{await key('ArrowUp');await wait(850)}finally{await page.keyboard.up(dir)}
    return;

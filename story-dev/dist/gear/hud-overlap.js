@@ -111,7 +111,10 @@ window.LeafQuestOverlap=(()=>{
    if(!panel.show)continue;
    const {box,dim}=panel,pad=dim?10:3;
    if(panel.node===rack)reveal(box,x,y,scale);
-   fade(panel,!!box&&x+47*scale+pad>box.left&&x-47*scale-pad<box.right&&
+   const gate=panel.node===board&&window.LeafRoads?.portalHint?.();
+   const coversGate=box&&gate&&gate.right>box.left&&gate.left<box.right&&
+      gate.bottom>box.top&&gate.top<box.bottom;
+   fade(panel,!!coversGate||!!box&&x+47*scale+pad>box.left&&x-47*scale-pad<box.right&&
         y+pad>box.top&&y-132*scale-pad<box.bottom);
   }
  };

@@ -7,7 +7,7 @@ async function late(side){
  const next=c.xpToNextLevel;
  Object.assign(c,{leafSound:{setTheme(){},sfx(){}},mobs:[],MAPS:[],Story:{ids:{},scatter(){},useLocalPortal(){return false}},Windhaven:{data:{springs:{}}},
   StoryEvents:{active:()=>false,play:async()=> 'complete'},started:true,activeCharacterSlot:0,menuOpen:false,
-  p:{level:30,coins:0,xp:0,job:'mage',secondJob:'druid',story:{journal:{}}},
+  p:{level:30,hp:150,coins:0,xp:0,job:'mage',secondJob:'druid',story:{journal:{}}},
   spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),gainXP(n){const p=c.p;p.xp+=n;while(p.level<60&&p.xp>=next(p.level))p.xp-=next(p.level++);if(p.level===60)p.xp=0},
   loadMap(i){c.p.map=i;c.p.story.place=c.MAPS[i].storyId;c.LeafFinale.enter()}});
  for(const file of ['last-leaf','finale'])vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+file+'.js','utf8'),c);

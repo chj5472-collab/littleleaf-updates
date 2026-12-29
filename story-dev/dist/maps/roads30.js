@@ -2419,10 +2419,17 @@ window.LeafRoads=(()=>{
   });
  }
  const tagWidths=new WeakMap(),labelRects=[];
- function tag(g,x,y,label,color='#fff3bd'){
+ function tag(g,x,y,label,color='#fff3bd',portal=false){
   g.save();g.textAlign='center';g.font='bold 16px system-ui';
   let widths=tagWidths.get(g);if(!widths){widths=new Map();tagWidths.set(g,widths)}
   let w=widths.get(label);if(w===undefined){if(widths.size>=256)widths.clear();w=g.measureText(label).width+26;widths.set(label,w)}
+  if(portal){
+   // Keep each line on its original row. Once the gate leaves the frame, let its label go too.
+   const left=Story.camera?.left?.()??Math.floor(cam/2)*2,pad=Math.ceil(w/2)+8;
+   const anchor=Math.max(left+pad,Math.min(left+W-pad,x));
+   if(pad*2>W||Math.abs(anchor-x)>32){g.restore();return 0}
+   x=anchor;
+  }
   g.fillStyle='#111728dc';g.beginPath();g.roundRect(x-w/2,y-20,w,30,9);g.fill();
   g.fillStyle=color;g.fillText(label,x,y);g.restore();
   return w;
@@ -2572,7 +2579,13 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
+ // The HUD paints before the world. Reuse the last sign's bounds only while the same gate is in reach.
+ const activeSign={};
+ function portalHint(){
+  if(activeSign.map&&activeSign.map===current()&&close(activeSign.x,103))return activeSign;
+ }
  function sign(){
+  activeSign.map=null;
   pendingGatherTag=null;
   labelRects.length=0;
   if(!started||!p)return;
@@ -2604,13 +2617,27 @@ window.LeafRoads=(()=>{
    const dest=MAPS[to],h=dest.journey?.hunt;
    const target=objective()?.map;
    const goal=!!target&&(target===dest.storyId||routeGate(MAPS[index(target)])?.to===to);
-   tag(g,x,x===rematchX?320:titleY,(x===rematchX?'재도전 · ':'')+(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough'),goal?'#ffda64':c);
+   const title=(x===rematchX?'재도전 · ':'')+(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough');
+   let top=x===rematchX?320:titleY;
+   let width=tag(g,x,top,title,goal?'#ffda64':c,true);
+   if(!width)continue;
    if(h){
-    tag(g,x,titleY-34,dest.range,'#ffefb6');
+    top=titleY-34;
+    width=Math.max(width,tag(g,x,top,dest.range,'#ffefb6',true));
     if(lit){
      const list=gateEnemies(dest);
-     for(let n=0;n<list.length;n+=2)tag(g,x,titleY-68-n*17,list.slice(n,n+2).join(' · '),'#bcf7df');
+     for(let n=0;n<list.length;n+=2){
+      top=titleY-68-n*17;
+      width=Math.max(width,tag(g,x,top,list.slice(n,n+2).join(' · '),'#bcf7df',true));
+     }
     }
+   }
+   if(lit){
+    const cx=x-(Story.camera?.left?.()??Math.floor(cam/2)*2),lift=Story.camera?.lift?.()??0;
+    activeSign.map=map;activeSign.x=x;
+    activeSign.left=cx-width/2;activeSign.right=cx+width/2;
+    activeSign.top=top+lift-(goal?84:20);
+    activeSign.bottom=(x===rematchX?320:titleY)+lift+10;
    }
   }
   if(j){
@@ -2713,7 +2740,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,guidance,townGuideY,gatherHint});
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint});
 })();
 
 
