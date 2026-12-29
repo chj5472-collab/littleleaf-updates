@@ -367,10 +367,12 @@ window.LeafFinale=(()=>{
    const errand=visitor?(letter.done?'기억의 길로 복귀 · '+letter.aid:letter.title+' '+letter.step+'/3 · '+letter.hint):
     letter&&!letter.done&&now()?.finale?.stage===3&&now().finale.chapter===c?'선택 · 오른쪽 끝에서 '+letter.npc+'의 전갈 확인':'';
    const location=letter&&!letter.done?'\n'+r.places[3]+' 오른쪽 끝에 '+letter.npc+'의 전갈이 있어요. 도와주면 이번 수호자전에서 도움을 받아요.':'';
+   const practice=c===0?window.LeafPractice?.hint():undefined;
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (rescue?'\n'+rescue.long:'')+
-    (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location;
-   return {id:'lastleaf:'+c,type:'main',title:r.title,level:r.level,map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
+    (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
+    (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
+   return {practice,id:'lastleaf:'+c,type:'main',title:r.title,level:r.level,map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:errand||(rescue?.active?rescue.short:survey||rescue?.short||''),objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:reward(c),coins:600+200*c,items:[]}};
