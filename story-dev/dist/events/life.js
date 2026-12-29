@@ -512,11 +512,13 @@ window.LeafLife=(()=>{
    notice.textContent='직접 발걸음을 남긴 곳과 이곳에서 만날 수 있는 사람들을 기록합니다.';
    claimables();
    for(const m of maps.sort((a,b)=>Number(b===MAPS[hero.map])-Number(a===MAPS[hero.map]))){
-    const names=[...new Set((m.npcs||[]).map(n=>n.npcName||n.name).filter(Boolean))];
+    const expedition=m.finale&&LeafAtlasData.expeditionInfo?.(m,hero);
+    const names=expedition?.npcs||[...new Set((m.npcs||[]).map(n=>n.npcName||n.name).filter(Boolean))].slice(0,4);
     const goods=window.LeafRoads?.gatherNodes(m).map(n=>resource(n.itemId)?.name).filter(Boolean)||[];
-    const summary=[m.range||m.journey?.region||m.mob||'',names.slice(0,4).join(' · '),goods.join(' · ')].filter(Boolean);
+    const summary=[m.range||m.journey?.region||m.mob||'',names.join(' · '),goods.join(' · ')].filter(Boolean);
     if(m.finale){
      const {chapter,stage}=m.finale;
+     if(m.finale.passage&&expedition?.monster)summary.push('우두머리 · '+expedition.monster);
      if(m.finale.grove&&window.LeafGroves)summary.push(LeafGroves.summary(hero,m));
      if(m.finale.twins&&window.LeafTwins)summary.push(LeafTwins.summary(hero,chapter));
      const entry=hero.story.journal?.finale?.books?.[chapter],story=window.LastLeaf?.rows[chapter];

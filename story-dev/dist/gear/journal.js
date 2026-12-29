@@ -69,6 +69,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  const reports=new Map([['knightCommander','기사단장'],['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
  const reporter=q=>q.type==='side'?q.npc:window.LeafWindhavenField?.npc(q.reportNpcId)?.npcName||reports.get(q.reportNpcId);
  function reportLine(q){
+  if(q.id?.startsWith('twins:'))return '<div class="jr-report">'+(q.status==='completed'?ico('check',16)+'현장 보상 수령 완료':ico('flag',16)+'세 장면 복원 시 바로 지급')+'</div>';
   const who=reporter(q);
   if(!who||q.objectives.some(o=>o.kind==='deliver'&&o.targetNpcId===q.reportNpcId))return '';
   return '<div class="jr-report">'+(q.status==='completed'?ico('check',16):ico('flag',16))+who+'에게 보고'+
@@ -97,6 +98,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(r.coins)add('코인',r.coins,'assets/leaf-coin.png');
   if(r.hpPotions)add('체력 물약',r.hpPotions,supplyIcon('hp_potion'));
   if(r.potions)add('혼합 물약',r.potions,supplyIcon('mixed_potion'));
+  if(r.itemLabel&&!r.items?.length)add(r.itemLabel);
   for(const id of r.items||[]){
    if(id==='shared_vampire_cape'){const it=window.LeafFirstJob?.get(id);add('밤의 흡혈귀 망토',1,null,it?LeafFirstJob.icon(it):null);continue}
    if(id==='shared_rabbit_gloves'){const it=window.LeafFirstJob?.get(id);add('달토끼 장갑',1,null,it?LeafFirstJob.icon(it):null);continue}
@@ -125,19 +127,20 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(!q){detail.innerHTML='<div class="blank">'+ico('book',46)+'표시할 퀘스트가 없어요.</div>';return}
   const pinned=v.tracked.includes(q.id),complete=q.status==='completed',area=locationOf(q);
   const full=!pinned&&v.tracked.length>=3;
+  const canPin=!complete&&(!v.split||q.status!=='available'&&['main','side'].includes(q.type));
   const status=complete?'완료':states[q.status];
-  const mode=q.type==='main'&&q.reward?.items?.length;
+  const issuedOnAccept=(q.id==='knife'||q.id==='gear')&&q.reward?.items?.length;
   const description=escape(q.description);
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section>'+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
-   '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+((q.id.startsWith('lastleaf:')||q.id.startsWith('vow:')||q.id.startsWith('dispatch:'))?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
+   '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+((q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('vow:')||q.id.startsWith('dispatch:'))?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
    (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+reportLine(q)+
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
-   (mode?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
+   (issuedOnAccept?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
    '<footer><small role="status">'+escape(notice||(full&&!complete?'최대 3개까지 추적할 수 있어요.':''))+'</small>'+
    '<button class="jrwhere">'+ico('pin',19)+'위치 확인</button>'+
-   (complete||v.split&&(q.status==='available'||!['main','side'].includes(q.type))?'':'<button class="jrpin" '+(full?'disabled':'')+'>'+ico('flag',17)+(pinned?'추적 해제':'퀘스트 추적')+'</button>')+'</footer>';
+   (!canPin?'':'<button class="jrpin" '+(full?'disabled':'')+'>'+ico('flag',17)+(pinned?'추적 해제':'퀘스트 추적')+'</button>')+'</footer>';
   if(area&&views.has(area.id))find('.jrhero').style.setProperty('--scenery','url("../assets/story/world-atlas/views/'+area.id+'.webp")');
   find('.leon').style.background='#e0bb7f url(dialogue/'+portrait(q);
   if(typeof StoryDialogue!=='undefined')StoryDialogue.paintSpeaker?.(find('.leon'),q.npcName||q.npc,q.description,'neutral',q.npcId);
@@ -155,7 +158,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    close();
    if(!window.LeafAtlas.locate(q.map))open(q.id);
   };
-  if(!complete)find('.jrpin').onclick=()=>{
+  if(canPin)find('.jrpin').onclick=()=>{
    if(!valid(v.slot))return;
    notice=log.track(q.id,!pinned,v.slot)?'':'추적 목록을 다시 확인해 주세요.';
    refresh(true);
@@ -201,7 +204,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
-   const late=q.id.startsWith('lastleaf:');
+   const late=q.id.startsWith('lastleaf:')||q.id.startsWith('twins:');
    const tip=late&&!side&&q.surveyTip;
    const localRequest=q.id.startsWith('dispatch:');
    const harvest=late||localRequest||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);

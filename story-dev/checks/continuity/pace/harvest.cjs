@@ -46,4 +46,13 @@ function harvest({side=false,flour=50,cogs=50,spawnXP=0,same=false,log=false}={}
  }
  return {side,same,spawnXP,flour,cogs,kills,extra,rewards,coins,rewardCoins,hp:p.level,xp:p.xp};
 }
-module.exports={harvest,war:c};
+// Use the same evaluated quest rows for EXP and dialogue. A patrol builds
+// its report in a factory, and an ordinary offer may be a plain q.order.
+const dialogue=Object.fromEntries(order.map(i=>{
+ const row=rows[i];
+ const offer=row.order&&!row.start?(row.offer?.()??[{line:row.order}]):[];
+ const lines=[...offer,...row.lines].map(v=>v.line);
+ assert(lines.every(s=>typeof s==='string'&&s.length>0));
+ return [i,lines];
+}));
+module.exports={harvest,war:c,dialogue};

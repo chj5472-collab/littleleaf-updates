@@ -1,5 +1,5 @@
 'use strict';
-// Node --expose-internals accesses the parser shipped with Node. This file reads syntax trees only.
+// Node --expose-internals accesses the parser shipped with Node. Use the harvest simulator for generated quest dialogue.
 const fs=require('fs'),path=require('path'),acorn=require('internal/deps/acorn/acorn/dist/acorn');
 const home=path.resolve(__dirname,'../../../dist');
 function parse(id){return acorn.parse(fs.readFileSync(path.join(home,id+'.js'),'utf8'),{ecmaVersion:'latest',locations:true})}
@@ -67,9 +67,8 @@ for(let i=0;i<6;i++){
  lines.push(...lettersBack);
  story.late.push({id:r[0],afterword:{...total(lettersBack),steps:af?.path?.length||0,puzzle:+!!af?.puzzle},...total(lines),goals:ep.goals.length,posts:tasks.reduce((a,n)=>a+n[6].length,0),cutSec:i===5?13.62:0});
 }
-const h=parse('events/warrior-harvest'),rowsWar=decl(h,'rows').elements,order=variable(h,'order');
-const byId=rowsWar.map(row=>nodes(row).filter(n=>n.type==='CallExpression'&&['line','me','k','elder','captain','emil','betty','lucy','theo','marta'].includes(name(n))).map(n=>val(n.arguments[name(n)==='line'?1:0])).filter(x=>typeof x==='string'&&/[가-힣…]/.test(x)));
-for(const n of nodes(h).filter(n=>n.type==='CallExpression'&&name(n)==='patrol'))byId[val(n.arguments[0])]=rows(n.arguments.slice(7).map(val));
+const h=parse('events/warrior-harvest'),order=variable(h,'order');
+const byId={...require('./harvest.cjs').dialogue};
 const feast=variable(parse('events/feast'),'cuts');
 byId[10]=spoken(feast.flatMap(n=>(n[2]||'').split('\n').filter(Boolean)));
 const albert=parse('events/albert-story'),harbor=parse('maps/harbor');

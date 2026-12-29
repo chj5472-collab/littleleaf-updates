@@ -225,10 +225,10 @@ window.LeafTwins=(()=>{
    const b=s.books?.[c],a=page(b),e=entry(c),map=Story.ids['twins_'+c];
    if(!a||!eligible(c,b)||!e||map==null)return [];
    const done=a.n===3,active=a.on||a.n,place=row.places[2],here=current()?.storyId==='twins_'+c;
-   const hint=here&&same(run)?instruction(run):done?e.keepsake:place+'의 발자국 포탈';
+   const hint=done?e.keepsake:current()?.storyId==='finale_'+c+'_2'?'두 사람의 발자국 입장':'두 사람의 발자국 찾기';
    return [{id:'twins:'+c,type:'side',title:e.title,level:row.level+2,npc:row.speaker[1],npcId:row.speaker[0],
     status:done?'completed':active?'active':'available',claimed:done,
-    map:here||done?map:Story.ids['finale_'+c+'_2'],requestMap:map,region:here?'두 사람의 발자국':place,
+    map:here||done?map:Story.ids['finale_'+c+'_2'],requestMap:map,region:here||done?'두 사람의 발자국':place,
     description:place+'에서 두 사람의 발자국으로 들어가세요. 푸른 달을 밟은 뒤 내 잔상과 함께 금빛 해를 밝혀요.\n'+
      '세 장면을 복원하면 ‘'+e.keepsake+'’의 기억이 남아요. '+row.monsters[3]+' 전투에서 체력이 35% 이하가 되면 최대 체력의 25%를 한 번 회복해요. 심층에서는 발동하지 않아요.',
     objectives:[{kind:'inspect',label:done?e.keepsake:here?'기억 복원 · '+e.names[a.n]:hint,count:a.n,total:3}],

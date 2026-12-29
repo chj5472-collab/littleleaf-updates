@@ -406,7 +406,7 @@ window.LeafFinale=(()=>{
    const k=ready||!a.seals?0:2,map=idx(c,k);
    return [{id:'lastleaf:post:'+c,type:'side',title,level:r.level+2,npc,npcId,map,requestMap:idx(c,0),region:MAPS[map].name,
     status:done?'completed':ready?'ready':a.seals?'active':'available',claimed:done,description:letters[c][4],
-    objectives:[{kind:'inspect',label:item+' · 발판 위에서 SPACE',count:a.seals?.length||0,total:3}],
+    objectives:[{kind:'inspect',label:item+' · 발판 위에서 '+keyLabel('talk','SPACE'),count:a.seals?.length||0,total:3}],
     reward:{xp:Math.round(xpToNextLevel(r.level+2)*.2),coins:400+c*100,items:[]}}]
   }).concat(window.LeafTwins?.log()||[]);
  }

@@ -51,14 +51,24 @@ async function early(job){
   gain(x);
   const s=c.p.story.journal.surveys?.[last];
   if(job!=='warrior'&&!dispatch&&s&&Object.keys(s.paid).length===4){
+   assert(c.p.level>=25,'The dispatch client can only accept a report at Lv.25+');
    dispatch=sum(packs.dispatch[last].fields.map(f=>Math.round(c.xpToNextLevel(24+f.i)*.2)));gain(dispatch);
   }
  };
- const {levels,kills,extra}=await journey(c,0,{train:true,survey:true,start(q){if(q.kind==='kill')totals[keys.indexOf(c.LeafJobChapters.active().key)]+=q.total}});
+ // Read this switch after each report in second-sim.journey(). The next
+ // chapter opens on a completed story, not a multiple of five. The only
+ // remaining level check in this route is the second promotion at 30.
+ const {levels,kills,extra}=await journey(c,0,{
+  get train(){return !!c.LeafJobChapters.active()?.current()?.promotion},
+  survey:true,
+  start(q){if(q.kind==='kill')totals[keys.indexOf(c.LeafJobChapters.active().key)]+=q.total}
+ });
+ assert(extra.slice(0,-1).every(n=>n===0));
+ assert(levels.at(-1)[0]>=30);
  assert.equal(sum(totals)+sum(extra),kills);
  const regular=totals.map((n,i)=>n-1+extra[i]);
  if(job==='warrior')regular.unshift(city.kills,grain.kills[0],grain.kills[1]-1);
- else assert(dispatch>0&&extra[3]===0);
+ else assert(dispatch>0);
  return {keys:[...keys],levels,extra,dispatch,regular,carry:levels.at(-1)[1]};
 }
 async function late(job,carry,sideKills=40,echo=true){
@@ -87,13 +97,18 @@ async function late(job,carry,sideKills=40,echo=true){
   assert.equal(book.step,2);go(i,2);
   for(let n=0;n<sideKills;n++)kill(2);
   for(const b of c.MAPS[p.map].platforms.filter(b=>b.y>434).slice(0,3))await talk(b.x+b.w/2,b.y);
-  go(i,0);await talk(850);go(i,2);
+  assert.equal(book.seals.length,3);
+  assert(!book.posted);
   for(const n of [740,1590,2430])await talk(n);
   assert.equal(book.step,3);go(i,3);api.patrolCredit(arc,i,book,3,30);
   while(book.step===3){assert(kills[2]<230);kill(3)}
   assert.equal(book.step,4);let extra=0;
   while(p.level<35+i*5){assert(++extra<500);kill(3)}
-  go(i,4);assert(c.mobs[0].finaleBoss);kill(4);await talk(760);await talk(650);
+  go(i,4);assert(c.mobs[0].finaleBoss);kill(4);await talk(760);
+  // Like finale-play.navigate(), deliver all three seals on the way
+  // from the keeper to the chapter guide. No advance XP for the level gate.
+  assert.equal(book.step,5);await talk(850);assert(book.posted);
+  await talk(650);assert.equal(book.step,6);
   rows.push({level:30+i*5,goals:[api.goal(i,1),api.goal(i,3)],kills,extra,echoes,xp,baseHP,hp,equivalent:sum(hp)/baseHP,carry:p.xp});
  }
  assert(p.story.journal.finale.ended);return rows;
@@ -202,10 +217,10 @@ function model(job,e,l,extra,mode){
      return acc+fixed+sum(paths)+ret+(i===0?4:i===2?14*knobs.walkBackFraction[trial]:0);
     },8+(e.extra[0]?10:0))
    :8*4+10*e.extra.filter(n=>n>0).length;
- // 9 legs per chapter including return for the letter. New chapter from
+ // Town → 1 → 2 → 3 → keeper → town. New chapter from
  // the golden marker takes one transition, not two. Two for each return
  // story, one additional passage entrance per chapter, one initial arrival.
- const lateWalk=9*6+5+2*5+6+1;
+ const lateWalk=5*6+5+2*5+6+1;
  const lateFight=sum(l.map((r,i)=>r.equivalent*60/rates[i]*mix));
  const baseUnits=sum(l.map((r,i)=>sum(r.kills)*60/rates[i]*mix));
  const q=knobs.goalSec[trial],act=knobs.interactSec[trial],detour=2*knobs.detoursPerArea[trial];
@@ -239,7 +254,7 @@ function model(job,e,l,extra,mode){
 }
 (async()=>{
  const output={inputs:{cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
-  long55:prior.samples.map(({job,kills,wall})=>({job,kills,wall})),lowKpm:prev.earlyKpm,launchXP,city,grain,passage},jobs:{}};
+  long55:prior.samples.map(({job,kills,wall})=>({job,kills,wall})),lowKpm:prev.earlyKpm,launchXP,city,grain,passage,warriorDialogue:story.warrior.map(({id,chars,lines})=>({id,chars,lines}))},jobs:{}};
  for(const job of jobs){
   const e=await early(job),arr=await late(job,e.carry),noHunt=await late(job,e.carry,0),text=atJob(job,e.keys);
   const cases=Object.fromEntries(['fast','base','slow'].map(k=>[k,model(job,e,arr,text,k)]));
@@ -249,5 +264,11 @@ function model(job,e,l,extra,mode){
   output.jobs[job]={e,arr,text,cases,secondary,noField2:noHunt.map(t=>t.kills)};
   console.log(job, {ordinary:e.regular,late:sum(arr.map(t=>sum(t.kills))),noSecond:sum(noHunt.map(t=>sum(t.kills))),fast:cases.fast.minutes.toFixed(1),ref:minutes.toFixed(1),slow:cases.slow.minutes.toFixed(1),zone:byZone,secondary,kpm:rates});
  }
- fs.writeFileSync(process.env.OUTPUT||path.resolve('duration-simulation.json'),JSON.stringify(output,null,2)+'\n');
+ publish(process.env.OUTPUT||path.resolve('duration-simulation.json'),JSON.stringify(output,null,2)+'\n');
 })().catch(err=>{console.error(err);process.exitCode=1});
+// Never truncate an existing evidence file shared with another snapshot.
+function publish(file,body){
+ const tmp=file+'.'+process.pid+'.tmp';
+ fs.writeFileSync(tmp,body,{flag:'wx'});
+ try{fs.renameSync(tmp,file)}finally{fs.rmSync(tmp,{force:true})}
+}

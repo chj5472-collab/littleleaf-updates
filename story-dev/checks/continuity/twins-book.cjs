@@ -25,6 +25,7 @@ try{
   }
  });
  await move('finale_5_2');
+ await read(()=>{p.story.history['windhaven:four-statues']={coins:0,xp:0,items:[],itemLabel:'솔바람 초소행 승선권 × 1'}});
  await read(()=>save());await page.reload({waitUntil:"domcontentloaded"});await page.click("#titleStart");await page.click(".save-slot:not(.empty-slot)");await page.click("#enterSlot");await ready();await wait(620);await move("finale_5_2");
  await read(()=>{const g=MAPS[p.map].finale.twinsGate;Object.assign(p,{x:g.x,y:GROUND,vx:0,vy:0});immune=10;cam=cameraForPlayer();save();hud()});
  await snap('host');await press('ArrowDown');await ready();
@@ -32,11 +33,34 @@ try{
  await snap('side');await data();
  await press('KeyM');await snap('map');
  console.log('pins',await page.locator('.la-pin:visible').evaluateAll(xs=>xs.map(el=>{const r=el.querySelector('span').getBoundingClientRect();return [el.innerText,Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)]})));
- await page.locator('.la-pin:visible').filter({hasText:'거꾸로 흐르는 밤'}).first().click({timeout:1800}).catch(()=>{});await snap('map-host');
+ for(const [label,expected,tag] of [['검이 멎은 자리','검흔을 삼킨 기록벌레','map-dungeon'],['마지막 샘','리안 교관','map-mentor']]){
+  await page.locator('.la-pin:visible').filter({hasText:label}).first().click({timeout:3000});
+  const dd=await page.locator('dd:visible').allInnerTexts();console.log('M',label,dd);
+  assert(dd.join(' ').includes(expected));await snap(tag);
+ }
+ await page.locator('.la-pin:visible').filter({hasText:'거꾸로 흐르는 밤'}).first().click({timeout:3000});await snap('map-host');
  await press('KeyM');await snap('M-close');await press('KeyM');await snap('M-reopen');await press('Escape');
- await press('KeyQ');await snap('quests');await page.locator('[data-id="twins:5"]:visible').last().click({timeout:1400}).catch(()=>{});await snap('sidequest');await press('KeyQ');await snap('Q-close');await press('KeyQ');await snap('Q-reopen');await press('Escape');
+ await press('KeyQ');await snap('quests');
+ const choose=async id=>{
+  const b=page.locator('#journal .jrlist [data-id="'+id+'"]');
+  await b.scrollIntoViewIfNeeded();await b.click();await wait(180);
+  return await page.locator('#journal article').innerText();
+ };
+ const ticket=await choose('windhaven:four-statues');
+ assert.match(ticket,/솔바람 초소행 승선권 × 1/);assert.doesNotMatch(ticket,/별도 보상 없음/);await snap('ticket');
+ const offer=await choose('twins:0');
+ console.log('offer',offer.slice(0,110),errors);
+ const activeText=await choose('twins:5');
+ console.log('active label',activeText.slice(-145),errors);await snap('sidequest');
+ assert.deepEqual(errors,[]);
+ assert.match(offer,/세 장면 복원 시 바로 지급/);
+ assert.doesNotMatch(activeText,/에게 보고/);
+ assert.match(activeText,/세 장면 복원 시 바로 지급/);
+ assert.equal(await page.locator('#journal .jrpin').count(),1);
+ await press('KeyQ');await snap('Q-close');await press('KeyQ');await snap('Q-reopen');await press('Escape');
  await press('KeyP');await page.locator('[data-mode="explore"]:visible').first().click({timeout:3000});await snap('codex');
  const ui=page.locator('.lc-life:visible').first(),explore=await ui.innerText();
+ assert.match(explore,/우두머리 · 검흔을 삼킨 기록벌레/);assert.match(explore,/리안 교관/);
  assert.match(explore,/Lv.57 · 탐험/);assert.match(explore,/기억 복원 1\/3/);
  assert.match(explore,/Lv.7~10 · 야영지/);assert(!explore.includes('개발 ·'));
  const reader=page.locator('[data-read="twins_5"]:visible');
@@ -59,7 +83,16 @@ try{
  assert.equal(await read(()=>JSON.stringify([p.story.journal.finale,p.hp,p.coins,p.level,p.xp])),before);
  await press('Escape');
  await read(()=>{p.x=MAPS[p.map].width-150;p.y=GROUND;cam=cameraForPlayer()});await press('ArrowDown');await ready();await snap('back');
- assert.deepEqual(errors,[]);assert.equal(await read(()=>MAPS[p.map].storyId),'finale_5_2');console.log('PASS M Q P and journal');
+ assert.deepEqual(errors,[]);assert.equal(await read(()=>MAPS[p.map].storyId),'finale_5_2');
+ const [ws,ww,wk]=plans.warrior;
+ await page.reload({waitUntil:'domcontentloaded'});
+ await read(prep,{job:'warrior',second:ws,weapon:ww,skills:wk,c,level:60});await ready();
+ await page.reload({waitUntil:"domcontentloaded"});await page.click("#titleStart");await page.click(".save-slot:not(.empty-slot)");await page.click("#enterSlot");await ready();
+ assert.equal(await read(()=>p.job),'warrior');
+ await press('KeyQ');
+ const badge=await choose('harvest:11');
+ assert.match(badge,/보리 기사단의 훈장/);assert.doesNotMatch(badge,/수락할 때 지급/);await snap('badge');
+ assert.deepEqual(errors,[]);console.log('PASS M Q P and journal');
 } catch(e){console.error('FAILED',e);process.exitCode=1;await page.screenshot({path:path.join(output,'failed.jpg')})}
 finally{await browser.close()}
 })()

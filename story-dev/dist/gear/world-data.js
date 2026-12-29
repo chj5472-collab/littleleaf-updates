@@ -76,9 +76,24 @@ const LeafAtlasData=(()=>{
   if(i===KING_COURT||i===KING_LOBBY)return '원정지';
   return '갈림길 일대';
  }
+ // Expedition partners and instructors are drawn by their scenes, not by
+ // the static town NPC loop. Derive these labels per hero, never edit the map.
+ function expeditionInfo(map,hero){
+  const f=map.finale,people=new Set((map.npcs||[]).map(n=>n.npcName||n.name).filter(Boolean));
+  let monster=f.stage?map.mob:'';
+  if(f.passage){
+   monster=window.LeafPassageStory?.chapters?.[f.chapter]?.enemy||monster;
+   const partner=window.LastLeaf?.rows?.[f.chapter]?.speaker?.[1];
+   if(partner)people.add(partner);
+  }else if(f.stage===0&&f.chapter>=4&&hero?.level>=50&&window.LeafFirstJob?.advanced?.(hero)){
+   const mentor=window.LeafJobChapters?.teachers?.[hero.job];
+   if(mentor)people.add(mentor+' 교관');
+  }
+  return {monster,level:map.min,npcs:[...people]};
+ }
  function inhabitants(i,events){
   const map=MAPS[i],id=map.storyId,npcs=new Set();
-  if(map.finale)return {monster:map.finale.stage?map.mob:'',level:map.min,npcs:map.npcs.map(n=>n.npcName)};
+  if(map.finale)return expeditionInfo(map,p);
   if(map.landingJob)return {monster:'',npcs:[]};
   if(map.journey)return LeafRoads.info(map);
   for(const n of map.harvest?.people||[])npcs.add(n.npcName);
@@ -333,5 +348,5 @@ const LeafAtlasData=(()=>{
   }
   return result.sort((a,b)=>Number(b.title==='햇살잎 일대')-Number(a.title==='햇살잎 일대'));
  }
- return Object.freeze({visit,pages,reset,warriorView});
+ return Object.freeze({visit,pages,reset,warriorView,expeditionInfo});
 })();
