@@ -531,6 +531,10 @@ window.LeafLife=(()=>{
       const scene=window.LastLeaf?.choices?.[chapter];
       if(scene?.options[entry.response])summary.push(scene.title+' · '+scene.options[entry.response]);
      }
+     const activeChapter=hero.story.journal?.finale?.chapter;
+     if(stage===0&&chapter>activeChapter&&window.LastLeaf?.rows[activeChapter]){
+      summary.push('이야기 전 · 기억의 길로 '+LastLeaf.rows[activeChapter].places[0]+' 귀환');
+     }
      if(stage===0&&entry?.step>0&&story){
       summary.push('「'+story.title+'」');
       const opening=LastLeaf.lines(story.begin)[0];

@@ -114,3 +114,39 @@ test('one kill crossing both thresholds never saves partial mastery or patrol pr
   assert.equal(saved.xp,w.p.xp);
  }
 });
+test('underleveled patrols can visit the next town and return from there without advancing the campaign',()=>{
+ const w=expedition(0),{g,f,p,book,maps,ids,journal}=w,notes=[];
+ g.msg=t=>notes.push(t);
+ Object.assign(book,{step:3,patrols:true,last:f.goal(0,3)-1});
+ w.go('finale_0_3');const target=g.mobs[0];target.alive=false;f.killed(target);
+ assert.equal(book.step,4);assert.match(notes.at(-1),/35레벨까지 .*EXP/);
+ const objectives=JSON.stringify(book);
+ for(const id of ['finale_0_4','finale_1_0']){
+  p.x=maps[p.map].width-150;assert(f.portal());assert.equal(p.map,ids[id]);
+  assert.equal(g.mobs.length,0);
+ }
+ const pins=f.miniMarkers();
+ assert.equal(pins.find(m=>m.x===650).kind,'npc');
+ assert(pins.some(m=>m.x===1340&&m.name.includes(maps[ids.finale_0_0].name)));
+ assert.equal(f.nextStop(maps[ids.finale_0_3]),'기억의 길');
+ p.x=650;assert(f.talk());assert.match(notes.at(-1),/기억의 길/);
+ assert.equal(journal.finale.chapter,0);assert.equal(journal.finale.books[1].step,0);
+ p.x=1340;assert(f.talk());assert.equal(p.map,ids.finale_0_0);
+ assert(!f.miniMarkers().some(m=>m.x===1340));
+ assert.equal(JSON.stringify(book),objectives);
+});
+test('residents recall both choices and have a separate greeting for older accounts',async()=>{
+ const w=expedition(5),{f,p,g,events,journal}=w;
+ for(let i=0;i<5;i++){
+  const replies=new Set();w.go('finale_'+i+'_0');
+  for(const choice of [0,1,undefined]){
+   const a=journal.finale.books[i];a.response=choice;
+   const before=JSON.stringify(a);p.x=650;assert(f.talk());await new Promise(setImmediate);
+   const lines=events.at(-1).find(x=>x.type==='dialogue').lines;
+   assert.equal(lines[0].npcId,g.LastLeaf.rows[i].speaker[0]);
+   assert(lines.every(v=>v.line.length&&v.speaker));replies.add(lines[0].line);
+   assert.equal(JSON.stringify(a),before);assert.equal(p.xp,0);
+  }
+  assert.equal(replies.size,3);
+ }
+});

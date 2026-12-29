@@ -119,7 +119,7 @@ window.LeafTwins=(()=>{
   if(StoryEvents.active()||menuOpen||window.leafLoading)return;
   const ok=same(r)&&eligible(r.c,r.book),e=entry(r.c),n=r.a?.n??0;
   const title=!ok?'두 사람의 발자국':n===3?e.keepsake:(n+1)+'번째   '+e.names[n];
-  const line=ok?instruction(r):!r.a?'기록을 읽지 못했어요. 양쪽 문으로 돌아가요.':LastLeaf.rows[r.c].places[0]+'에서 첫 의뢰를 먼저 받아요.';
+  const line=ok?instruction(r):r.c>arc()?.chapter?'양쪽 문으로 나가 '+LastLeaf.rows[arc().chapter].places[0]+' 의뢰부터 마쳐요.':!r.a?'기록을 읽지 못했어요. 양쪽 문으로 돌아가요.':LastLeaf.rows[r.c].places[0]+'에서 첫 의뢰를 먼저 받아요.';
   // One row between the menu (y=64) and the toast (y=115). Even the
   // highest landing leaves the nameplate below this strip at native scale.
   g.save();g.translate(StoryCamera.left()+W/2,73-StoryCamera.lift());
@@ -238,6 +238,8 @@ window.LeafTwins=(()=>{
  function summary(hero,c){
   const e=entry(c),a=page(hero?.story?.journal?.finale?.books?.[c]);
   if(!e||!a)return '';
+  const chapter=hero?.story?.journal?.finale?.chapter;
+  if(c>chapter)return e.title+' · '+LastLeaf.rows[chapter].places[0]+'의 이야기부터 이어 가세요.';
   return LastLeaf.rows[c].places[2]+' · '+e.title+'\n'+(a.n===3?e.keepsake+' · 수호자전 회복':'기억 복원 '+a.n+'/3 · '+(a.on?'진행 중':'다음')+'  '+e.names[a.n]);
  }
  // A read-only journal page never executes a scene or its reward callback.

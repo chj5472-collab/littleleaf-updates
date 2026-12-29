@@ -374,5 +374,5 @@ window.LeafEscort=(()=>{
    if(p===owner&&slot===activeCharacterSlot&&p.map===area&&typeof immune==='number')immune=Math.max(immune,1.2);
   }
  }
- return Object.freeze({talk,draw,marker,tip,reward,scene,valid});
+ return Object.freeze({talk,draw,marker,tip,reward,scene,valid,finished:a=>progress(a)===3});
 })();

@@ -130,8 +130,14 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const c=q.id.split(':')[1],here=MAPS[p.map]?.finale;
    const atHome=here?.stage===0&&String(here.chapter)===c;
    const r=v.quests?.find(o=>o.id==='lastleaf:post:'+c);
-   if(!r||r.claimed||p.story?.journal?.muted?.includes(r.id)||!['available','ready'].includes(r.status))return [];
+   if(!r||r.claimed||p.story?.journal?.muted?.includes(r.id))return [];
    const ready=r.status==='ready',training=q.objectives?.[0]?.kind==='level';
+   if(training&&r.status==='active'&&!v.tracked?.includes(r.id)){
+    const o=r.objectives?.[0];if(!o)return [];
+    const line=(MAPS[r.map]?.name||r.region)+' · '+o.label+' '+o.count+'/'+o.total;
+    return [{id:r.id,priority:1,line,detail:line+' · 보고 시 '+number(r.reward?.xp)+' EXP',tracked:false}];
+   }
+   if(!ready&&r.status!=='available')return [];
    if(!atHome&&!training&&!(ready&&c==='5'&&p.level<60))return [];
    const who=r.npc.replace(/^기록관 /,''),line=who+'에게 '+(ready?'의뢰 보고':'부탁 받기');
    const area=MAPS[r.map]?.name||r.region;

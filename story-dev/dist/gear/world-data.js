@@ -297,7 +297,7 @@ const LeafAtlasData=(()=>{
       }else cross.push(link.to);
      }
      const chapter=p.story?.journal?.finale?.chapter;
-     if(!i&&chapter>0)cross.push('finale_'+(f.chapter===chapter?0:chapter)+'_0');
+     if(!i&&Number.isInteger(chapter)&&(chapter>0||f.chapter>chapter))cross.push('finale_'+(f.chapter===chapter?0:chapter)+'_0');
      if(!f.chapter&&!i)cross.push(window.LeafJobChapters?.paths?.[p.job]?.at(-1));
      exits(node,cross,maps);
      Object.assign(node,{x:90+154*i,y:208+(i%2)*65,kind:i?'peak':'house'});

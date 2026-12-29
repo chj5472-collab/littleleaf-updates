@@ -108,3 +108,13 @@ for(const role of roles)test(role+' may help on arrival and report only from lev
  c.p.level=25;assert.equal(c.LeafDispatch.spot().mark,'report');
  await say();assert.equal(c.xp,500);await say();assert.equal(c.xp,500);
 });
+test('dispatch receipts at the cap survive a reload without promising or paying experience',async()=>{
+ const {c,enter,say,book,rows}=setup('archer'),notes=[];
+ c.msg=t=>notes.push(t);c.p.level=60;await say();
+ for(const q of rows()){enter(c.MAPS[q.map].journey.i);await say()}
+ enter();assert(rows().every(q=>q.status==='ready'&&q.reward.xp===0));
+ await say();assert.equal(c.xp,0);assert(!notes.at(-1).includes('EXP'));
+ for(const i of Object.keys(book().paid)){assert(book().paid[i]>0);assert.equal(book().atCap[i],true)}
+ c.p.story=JSON.parse(JSON.stringify(c.p.story));await say();assert.equal(c.xp,0);
+ assert(rows().every(q=>q.status==='completed'&&q.reward.xp===0));
+});

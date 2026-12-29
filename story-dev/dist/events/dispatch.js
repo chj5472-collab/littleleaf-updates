@@ -34,7 +34,7 @@ window.LeafDispatch=(()=>{
     const description=pack.title+'\n'+MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.\n'+
      '순서는 자유예요. 25레벨부터 마친 일들을 '+npc+'에게 보고하세요.';
     rows.push({id:id(key,f),type:'side',npc,level:24+f.i,title:f.scene.title,map,requestMap:town,region:MAPS[map].name,
-     status,claimed,description,reward:{xp:amount(f),coins:0,items:[]},objectives:[waiting?{kind:'level',label,count:p.level,total:25}:{kind:ready?'talk':'inspect',label,count,total}]});
+     status,claimed,description,reward:{xp:(claimed?book.atCap?.[f.i]:p.level>=60)?0:amount(f),coins:0,items:[]},objectives:[waiting?{kind:'level',label,count:p.level,total:25}:{kind:ready?'talk':'inspect',label,count,total}]});
    }
   }
   return rows;
@@ -94,10 +94,12 @@ window.LeafDispatch=(()=>{
   if(!ok(await meet(pack,lines,!next))||!valid())return;
   let xp=0,n=0;
   for(const f of ready)if(pending(book,f)){
-   book.paid[f.i]=amount(f);xp+=book.paid[f.i];n++;
+   book.paid[f.i]=amount(f);n++;
+   if(p.level>=60)(book.atCap??={})[f.i]=true;else xp+=book.paid[f.i];
   }
   if(!n)return;
-  gainXP(xp);save();hud();msg(pack.title+' · '+n+'건 보고  +'+xp+' EXP');
+  if(xp)gainXP(xp);
+  save();hud();msg(pack.title+' · '+n+'건 보고'+(xp?'  +'+xp+' EXP':' 완료'));
  }
  async function visit({key,pack,book,field:f},valid){
   const mark=book.marks[f.i]??={version:1};
