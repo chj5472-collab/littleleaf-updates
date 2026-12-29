@@ -467,6 +467,8 @@ window.LeafFinale=(()=>{
    const practice=c===0?window.LeafPractice?.hint():undefined;
    const grove=window.LeafGroves?.guide?.(p,MAPS[idx(c,0)]);
    const late=window.LeafAfterword?.pending?.(c+1);
+   const day=window.LeafTownDays?.journal(c,a);
+   const localDay=day&&step===5&&now()===MAPS[map]&&!a.homeShift?.finished?'선택 · 마을 일손은 잡화상점 오른쪽':'';
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (rescue?'\n'+rescue.long:'')+
     awayRescues.map(i=>'\n'+r.places[i]+' · 피난길 이어가기').join('')+
@@ -476,11 +478,12 @@ window.LeafFinale=(()=>{
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
     (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
     (grove&&!grove.endsWith('✓')?'\n탐험 · '+grove:'')+
+    (day?'\n'+(step===5?'선택 · ':'')+day:'')+
     (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'')+
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
    return {practice,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
-    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor?errand:rescue?.active?rescue.short:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||'',objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor?errand:rescue?.active?rescue.short:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:c===5||a.reportAtCap||!done&&p.level>=60?0:reward(c),coins:600+200*c,items:[]},...window.LeafPassage?.log(c)};
   });
  }
@@ -702,6 +705,8 @@ window.LeafFinale=(()=>{
   const rescue=window.LeafFieldRescue?.marker?.(map);
   if(rescue)pins.push(rescue);
   if(!stage){
+   const day=window.LeafTownDays?.info(c,a);
+   if(day)point(day.x,GROUND,day.short+' · '+day.title);
    const mentor=window.LeafJobChapters?.mentorPin?.();
    if(mentor)pins.push(mentor);
    const back=!c&&MAPS[home()];
@@ -764,6 +769,7 @@ window.LeafFinale=(()=>{
     Story.npcName(ctx,n.npcName,n.x,GROUND-148,undefined,townMark(n,a,c));
    }
    
+   window.LeafTownDays?.draw(ctx,time,c,a,!pending&&!StoryEvents.active());
    window.LeafAfterword?.draw(ctx,time,pending||StoryEvents.active()?null:mark);
    if(pending||StoryEvents.active())return;
    if(roadHome(s,c))mark(1340,GROUND-(Math.abs(p.x-1340)<155?214:78),'기억의 길 · '+(window.LeafReturnRoad?.arriving?.()?'수호자 앞':rows[c===s.chapter?0:s.chapter].places[0]));
@@ -978,6 +984,8 @@ window.LeafFinale=(()=>{
    const letter=a.posted?'의뢰 완료':a.seals?.length===3?'보고 가능':a.seals?'조사 '+a.seals.length+'/3':'새 의뢰';
    const remaining=window.LeafAfterword?.pending?.(i+1);
    add(text,'small',letters[i][1]+' · '+letter+(remaining?' · 전갈 '+remaining.step+'/3':''));
+   const day=window.LeafTownDays?.journal(i,a);
+   if(day)add(text,'small',day);
    const grove=groves?.pending?.(p,i);
    if(grove)add(text,'small',r.places[grove.stage]+' · '+grove.hint);
    const unfinished=openRescues(a);
@@ -1036,6 +1044,7 @@ window.LeafFinale=(()=>{
   if(stage===3&&window.LeafReturnRoad?.activate(play))return true;
   if(stage===0){
    if(window.LeafAfterword?.talk(play))return true;
+   if(window.LeafTownDays?.talk(c,a,play,artFor(c,'town')))return true;
    if(window.LeafExpeditionShop?.talk())return true;
    if(near(400)&&!(s.ended&&c===5&&p.x<333)){window.LeafFirstWorkshop?.open(400);return true}
    const spring=now().spring;

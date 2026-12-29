@@ -142,3 +142,10 @@
  #leaf-expedition-routes p{margin:5px 0;font-size:13px}
  #leaf-expedition-routes section>div{padding:4px 3px}
 }
+/* A fourth line records what the town kept. Keep all six typical rows
+   visible at 720p, leaving the list scrollable for extra open rescues. */
+@media(min-width:900px) and (min-height:680px) and (max-height:880px){
+ #leaf-expedition-routes{width:min(934px,96vw);padding:12px 18px}
+ #leaf-expedition-routes p{margin:7px 0}
+ #leaf-expedition-routes section>div{padding:4px 3px;line-height:1.25}
+}

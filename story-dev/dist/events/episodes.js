@@ -72,7 +72,7 @@ window.LeafEpisodes=(()=>{
   const scene=field?.scene||spec(c,a),mark=a.episode;
   if(!scene||!check()||active||Story.paused||menuOpen||window.leafLoading)return Promise.resolve(false);
   if(mark.won)return Promise.resolve(true);
-  const env={chapter:c,job:p.job,time:0,prev:null,elapsed:1,key:useName(),action:'',errors:0,advised:false,
+  const env={chapter:c,response:field?.response,job:p.job,time:0,prev:null,elapsed:1,key:useName(),action:'',errors:0,advised:false,
    keepsake:c===5&&!!p.story.journal.finale.books[4]?.episode?.state?.extra,
    prior:field?[]:p.story.journal.finale.books.slice(0,c).map(b=>b?.response??null)};
   let s=validState(scene,mark.state)?copy(mark.state):scene.initial(env);
