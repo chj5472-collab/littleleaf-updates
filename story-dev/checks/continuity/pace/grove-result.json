@@ -1,0 +1,43 @@
+{
+  "cps": 7,
+  "advance": 0.55,
+  "pathSec": 170.3,
+  "jobs": {
+    "warrior": {
+      "secondJob": "darkKnight",
+      "lines": 36,
+      "chars": 1075,
+      "readSec": 173.4,
+      "before": 533.6,
+      "extra": 5.7,
+      "includingGroves": 539.3
+    },
+    "mage": {
+      "secondJob": "elementalMaster",
+      "lines": 36,
+      "chars": 1089,
+      "readSec": 175.4,
+      "before": 489.4,
+      "extra": 5.8,
+      "includingGroves": 495.2
+    },
+    "archer": {
+      "secondJob": "shadowArcher",
+      "lines": 36,
+      "chars": 1106,
+      "readSec": 177.8,
+      "before": 483.4,
+      "extra": 5.8,
+      "includingGroves": 489.2
+    },
+    "fighter": {
+      "secondJob": "qigong",
+      "lines": 36,
+      "chars": 1073,
+      "readSec": 173.1,
+      "before": 448.5,
+      "extra": 5.7,
+      "includingGroves": 454.2
+    }
+  }
+}

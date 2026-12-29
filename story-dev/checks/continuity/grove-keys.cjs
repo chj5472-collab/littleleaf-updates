@@ -70,7 +70,9 @@ async function run(browser,c){
   await tap('KeyM',360);
   const hint=await page.locator('#leaf-atlas .la-art').getAttribute('data-trail');
   assert.match(hint||'',/꽃/);await tap('Escape');await ready();
-  await enter('memory_grove_'+c);
+  const stamps=[Date.now()];
+  const stamp=()=>stamps.push(Date.now());
+  await enter('memory_grove_'+c);stamp();
   switch(c){
    case 0:await flower(1490,93);await flower(465,90);await cross(570,972,190);await flower(972,190);break;
    case 1:await rise(441,98);await cross(518,800,198);await flower(960,310);await flower(790,198);await flower(1580,104);break;
@@ -85,7 +87,7 @@ async function run(browser,c){
   }
   const tree=await read(c=>LeafGroves.treeX(c),c);
   await rise(tree,0);await tap();assert((await state()).done);
-  const before=await read(()=>JSON.stringify(p.story.materials));await tap();
+  stamp();const before=await read(()=>JSON.stringify(p.story.materials));await tap();
   for(let j=0;j<45;j++){
    const stage=await read(()=>[StoryDialogue.active(),!!document.querySelector('.ls-crossroads'),StoryEvents.active()]);
    if(stage[1]){
@@ -95,13 +97,16 @@ async function run(browser,c){
    else if(stage[2])await wait(100);
    else break;
   }
+  stamp();
   assert.equal(await read(c=>p.story.journal.finale.groves[c].reply,c),c%2);
   assert.equal(await read(()=>JSON.stringify(p.story.materials)),before);
   await tap('KeyP',330);await page.locator('[data-mode="explore"]:visible').first().click();
   await page.locator('[data-read="memory_grove_'+c+'"]:visible').first().click();
   assert.match(await page.locator('.lc-life:visible').first().innerText(),/지금의 내가 쓴 한 줄/);
   await tap('Escape');await ready();
-  await walk(150);await enter(host);
+  stamp();await walk(150);await enter(host);stamp();
+  const elapsed=stamps.slice(1).map((t,i)=>t-stamps[i]);
+  console.log('DURATION',JSON.stringify({c,job,enterMs:elapsed[0],gatherMs:elapsed[1],dialogMs:elapsed[2],codexMs:elapsed[3],backMs:elapsed[4]}));
   assert.deepEqual(errors,[]);console.log('PASS grove',c,job,hint,await state());
  }catch(e){console.error('GROVE',c,errors,await state().catch(String));throw e}
  finally{await page.close()}

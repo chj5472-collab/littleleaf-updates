@@ -1,5 +1,14 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-30 개발판 e0cfc288
+
+[다운로드와 게임 화면](checks/continuity/GROVES.md) · [22레벨 습득과 재접속](checks/continuity/grove-skills.json) · [직업별 소요시간 추정](checks/continuity/pace/README.md)
+
+- 2,033건 통과, 실패 및 생략 0건. Windows 무설치판 실행과 서버 대조를 마쳤다. 직전 빌드에서 파일 10개를 받고 이후 추가 다운로드는 없었다.
+- 마법사와 궁수의 21레벨 제한, 22레벨 SP 회수와 스킬 습득, 재접속 후 필드 적중을 확인했다.
+- 쉼터 6곳, 꽃 18개, 선택과 수첩, 마을 후일담 10개, 칭호 장착과 두 엔딩 대화를 테스트 저장으로 확인했다.
+- 최신 실행본의 검증 범위는 위 항목이다. 전체 플레이 시간은 실측하지 않았다.
+
 ## 2026-12-30 개발판 bb3aaecc
 
 [Windows 다운로드와 스킬·주민 의뢰 화면](checks/continuity/LETTERS.md) · [네 직업의 구간별 보고 기록](checks/continuity/letters-journey.json) · [새 시간 추정](checks/continuity/pace/README.md)

@@ -1,0 +1,56 @@
+[
+  {
+    "c": 0,
+    "job": "mage",
+    "enterMs": 1383,
+    "gatherMs": 17314,
+    "dialogMs": 3416,
+    "codexMs": 936,
+    "backMs": 8286
+  },
+  {
+    "c": 1,
+    "job": "archer",
+    "enterMs": 1366,
+    "gatherMs": 13392,
+    "dialogMs": 3199,
+    "codexMs": 968,
+    "backMs": 9558
+  },
+  {
+    "c": 2,
+    "job": "warrior",
+    "enterMs": 1383,
+    "gatherMs": 22700,
+    "dialogMs": 3400,
+    "codexMs": 868,
+    "backMs": 10363
+  },
+  {
+    "c": 3,
+    "job": "fighter",
+    "enterMs": 1371,
+    "gatherMs": 14213,
+    "dialogMs": 3116,
+    "codexMs": 917,
+    "backMs": 9394
+  },
+  {
+    "c": 4,
+    "job": "mage",
+    "enterMs": 1384,
+    "gatherMs": 21533,
+    "dialogMs": 2967,
+    "codexMs": 1002,
+    "backMs": 10041
+  },
+  {
+    "c": 5,
+    "job": "archer",
+    "enterMs": 1390,
+    "gatherMs": 14290,
+    "dialogMs": 3569,
+    "codexMs": 1030,
+    "backMs": 10978
+  }
+]
