@@ -1,0 +1,68 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),test=require('node:test'),assert=require('node:assert/strict');
+const base=n=>fs.readFileSync(__dirname+'/../overlay/dist/'+n,'utf8');
+const gear=n=>fs.readFileSync(__dirname+'/dist/gear/'+n,'utf8');
+function boot(job,dir,weapon){
+ const mage=job==='mage',id=mage?'lightningChain':'fanShot';
+ const p={job,level:22,x:900,y:450,hp:160,mp:100,map:1,jobSkills:{[id]:5},equipment:{weapon},dir};
+ const c=vm.createContext({p,mobs:[],action:{kind:id,elapsed:0,dir},leafSound:{play(){}},custom:{gender:'female'},
+  monsterHitHeight:m=>m.h,monsterHitHalfWidth:m=>m.w,basicPower:()=>100,
+  fieldArtScale:{player:.85},crossbowHeights:{piercingShot:[335,343]},
+  boltCastOrigin:d=>({x:p.x+30*d,y:p.y-52}),orbCastFrame:()=>1,
+  damageMob(m,k,d,n){m.hits.push([k,d,n]);m.alive=false}
+ });
+ c.window=c;
+ const game=base('game.js');
+ vm.runInContext(base('jobs-data.js')+';this.def=JOB_SKILLS;this.old=activeJobSkills();'+
+  game.slice(game.indexOf('function segmentCrossesMonster('),game.indexOf('\n}',game.indexOf('function segmentCrossesMonster('))+2),c);
+ vm.runInContext(gear('volley.js')+';this.active=activeJobSkills();',c);
+ c.basicPower=()=>100;
+ const add=(x,y=0,h=80,w=22)=>{let m={x:p.x+x*dir,y:p.y+y,h,w,hits:[],alive:true};c.mobs.push(m);return m};
+ const fx=c.LeafVolley;
+ const step=dt=>{fx.tick(dt);if(c.action){c.action.elapsed+=dt;fx.step(c.action);if(c.action.elapsed>=c.action.duration)c.action=null}};
+ const run=hz=>{for(let i=0;i<2*hz;i++)step(1/hz)};
+ return {id,c,p,add,fx,step,run};
+}
+for(const [job,kits] of [['mage',['staff','spellbook','orb','distanceStaff','broom']],['archer',['longbow','shortbow','crossbow']]]){
+ for(const kit of kits)test(job+' '+kit+' · Lv.22, mirrored releases, frame gaps and one hit per distinct target',()=>{
+  for(const dir of [-1,1])for(const hz of [10,30,144]){
+   const {id,c,add,run,fx}=boot(job,dir,kit),mage=job==='mage';
+   const d=c.def[id];assert.deepEqual([d.min,d.max,d.cd,d.mp],[22,5,5,18]);
+   assert.deepEqual([...c.active],[...c.old,id]);
+   assert.equal(fx.pose(c.action).kind,mage?'magicBolt':'piercingShot');
+   const group=Array.from({length:8},(_,i)=>add(80+i*76)),back=add(-400);
+   run(hz);
+   for(const [i,m] of group.entries())assert.deepEqual(m.hits,i<(mage?6:5)?[[id,dir,350]]:[]);
+   assert.equal(back.hits.length,0);
+  }
+ });
+ test(job+' · no lingering damage across a new map, character, death or reset',()=>{
+  for(const change of [b=>b.p.map++,b=>b.p.hp=0,b=>b.c.p={...b.p},b=>b.fx.reset()]){
+   const b=boot(job,1,kits[0]),first=b.add(190),next=b.add(420);
+   b.step(job==='mage'?.25:.40);change(b);b.run(60);
+   assert.equal(first.hits.length,job==='mage'?1:0);
+   assert.equal(next.hits.length,0);
+  }
+ });
+}
+test('chain · nearby ledges, jump range cutoff, dead and repeated targets excluded',()=>{
+ const {add,run,c}=boot('mage',1,'orb');
+ const line=[add(110),add(140,-180),add(345,-230)],far=add(730,-230),corpse=add(90);
+ corpse.alive=false;c.damageMob=m=>m.hits.push(1);run(60);
+ assert.deepEqual([...line,far,corpse].map(m=>m.hits.length),[1,1,1,0,0]);
+});
+test('fan · all five trajectories reach different ledges and share a target cap',()=>{
+ for(const d of [-1,1]){
+  const {add,run,c}=boot('archer',d,'shortbow');
+  const line=[0,-.28,.28,-.56,.56].map(s=>add(540,-51+500*s+20,40,12));
+  const miss=[add(540,385,30,12),add(-55,0,88,16),add(780)];
+  c.damageMob=m=>m.hits.push(1);run(12);
+  assert.deepEqual([...line,...miss].map(m=>m.hits.length),[1,1,1,1,1,0,0,0]);
+ }
+});
+test('a living boss cannot take five overlapping arrows or self-chain',()=>{
+ for(const [job,w] of [['mage','spellbook'],['archer','longbow']]){
+  const {add,run,c}=boot(job,-1,w),boss=add(145,20,200,66);
+  c.damageMob=m=>m.hits.push(1);run(30);assert.equal(boss.hits.length,1);
+ }
+});

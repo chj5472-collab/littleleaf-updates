@@ -771,5 +771,12 @@
   ["game.js","if((a.kind==='basic'||a.kind==='punch')&&p.job==='fighter'&&MAPS[p.map]?.journey)window.LeafFieldStories?.hand(a.dir,reach);","if((a.kind==='basic'||a.kind==='punch')&&MAPS[p.map]?.journey){\n  if(p.job==='fighter'||!p.equipment?.weapon)window.LeafFieldStories?.hand(a.dir,reach);\n  if(MAPS[p.map].journey.i===6)window.LeafReunion?.hand(a.dir,reach);\n }"],
   ["index.html","<script src=\"events/reunion-art.js\"></script>","<script src=\"events/reunion-art.js\"></script><script src=\"events/trek.js\"></script><script src=\"events/trek-mage.js\"></script><script src=\"events/trek-archer.js\"></script><script src=\"events/trek-fighter.js\"></script><script src=\"events/trek-art.js\"></script>"],
   ["game.js","window.LeafReunion?.projectile(r,oldX,oldY)||window.LeafFieldStories?.projectile(r,oldX,oldY)","window.LeafReunion?.projectile(r,oldX,oldY)||window.LeafTrek?.projectile(r,oldX,oldY)||window.LeafFieldStories?.projectile(r,oldX,oldY)"],
-  ["game.js","if(MAPS[p.map].journey.i===6)window.LeafReunion?.hand(a.dir,reach);","if(MAPS[p.map].journey.i===6)window.LeafReunion?.hand(a.dir,reach);\n  else if(MAPS[p.map].journey.hunt)window.LeafTrek?.hand(a.dir,reach);"]
+  ["game.js","if(MAPS[p.map].journey.i===6)window.LeafReunion?.hand(a.dir,reach);","if(MAPS[p.map].journey.i===6)window.LeafReunion?.hand(a.dir,reach);\n  else if(MAPS[p.map].journey.hunt)window.LeafTrek?.hand(a.dir,reach);"],
+  ["index.html","<script src=\"gear/crescent.js\"></script>","<script src=\"gear/crescent.js\"></script><script src=\"gear/volley-art.js\"></script><script src=\"gear/volley.js\"></script><script src=\"gear/volley-bindings.js\"></script>"],
+  ["game.js","initJobState();initializeSeasonCrownState();","window.LeafVolleyBindings?.restore(p,DEFAULT_BINDINGS);initJobState();initializeSeasonCrownState();"],
+  ["game.js","window.LeafCrescent?.tick(dt);","window.LeafCrescent?.tick(dt);window.LeafVolley?.tick(dt);"],
+  ["game.js","if(action.kind==='arrowRain')updateRainReleases(action,previousElapsed);","if(action.kind==='lightningChain'||action.kind==='fanShot')window.LeafVolley?.step(action);\n if(action.kind==='arrowRain')updateRainReleases(action,previousElapsed);"],
+  ["game.js","window.LeafCrescent?.draw(ctx);","window.LeafCrescent?.draw(ctx);window.LeafVolley?.draw(ctx);"],
+  ["game.js","window.LeafCrescent?.reset();","window.LeafCrescent?.reset();window.LeafVolley?.reset();"],
+  ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){\n if(!npc&&(pose?.kind==='lightningChain'||pose?.kind==='fanShot'))pose=window.LeafVolley.pose(pose);"]
 ]

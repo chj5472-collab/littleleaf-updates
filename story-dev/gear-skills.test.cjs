@@ -469,3 +469,21 @@ test('druid rain reflects its rank and gear cooldown without changing key bindin
   assert.equal(JSON.stringify(c.bindings),original);
  }
 });
+
+for(const [job,id,existing] of [['mage','lightningChain','magicBolt'],['archer','fanShot','twinShot']]){
+ test(job+' · recover a rank from a full first-job save and learn the new Lv.22 skill without deleting any old skill',()=>{
+  const {p,c,$,tab,run,get}=setup();
+  run(read('dist/gear/volley.js'));
+  p.job=job;p.level=30;
+  for(const k of run('JOBS[p.job].skills'))p.jobSkills[k]=k===id?0:run('JOB_SKILLS.'+k+'.max');
+  tab('job');c.refreshMenus();
+  assert.deepEqual(Array.from($('jobCards').children,n=>run('JOB_SKILLS.'+n.id.slice(8)+'.min')),[10,12,16,20,22,25]);
+  assert.equal(run('jobPoints()'),0);
+  $('jobcard-'+existing).querySelector('h3').click();
+  const stale=get('refund');stale.click();stale.click();
+  assert.equal(run('jobPoints()'),1);assert.equal(p.jobSkills[existing],4);
+  $('jobcard-'+id).querySelector('h3').click();get('learn').click();
+  assert.equal(p.jobSkills[id],1);assert.equal(run('jobPoints()'),0);
+  assert.ok(!get('refund'));
+ });
+}

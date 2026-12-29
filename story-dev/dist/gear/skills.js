@@ -36,7 +36,10 @@
   if(row.def.questOnly)return '퀘스트로 습득';
   if(p.level<requirement(row))return '캐릭터 Lv.'+requirement(row)+'부터 가능';
   if(row.base&&row.id!=='rock'&&typeof rockReserved==='function'&&rockReserved())return '돌 던지기를 위한 마지막 1 SP예요.';
-  if(!row.def.freeSP&&points()<1)return '남은 SP가 없어요.';
+  if(!row.def.freeSP&&points()<1){
+   if(skillTab==='job'&&['lightningChain','fanShot'].includes(row.id))return '기존 1차 스킬을 선택하면 Lv.2부터 1 SP씩 회수할 수 있어요.';
+   return '남은 SP가 없어요.';
+  }
   if(row.node.disabled)return '습득 조건을 확인하세요.';
   return '';
  }
@@ -139,6 +142,16 @@
   learn.disabled=!!problem;
   learn.setAttribute('aria-label',def.name+' · '+learn.textContent);
   actions.append(learn);
+  // Older characters may already have spent the entire first-job budget.
+  // Let them choose an existing rank to recover. Never unlearn a binding.
+  if(skillTab==='job'&&p.level>=22&&['mage','archer'].includes(p.job)&&rank>1&&!def.freeSP&&!def.questOnly){
+   actions.append(button('ls-refund','1 SP 회수',event=>{
+    if(event.detail>1||!available(row)||state.selected!==id||p.jobSkills[id]!==rank||skillTab!=='job')return;
+    p.jobSkills[id]=rank-1;
+    p.mp=Math.min(p.mp,maxMP());
+    save();refreshMenus();hud();
+   }));
+  }
   if(!passive&&rank){
    const bind=button('ls-bind','퀵슬롯 배치',()=>{
     if(!available(row)||state.selected!==id||!canEquipQuick(id))return;
@@ -259,7 +272,7 @@
   const state=page;
   state.rows=populate(state,base,ids);
   // Sort the display copy only. Active skill indices belong to saved bindings.
-  if(skillTab==='job'&&p.job==='warrior'){
+  if(skillTab==='job'&&['warrior','mage','archer'].includes(p.job)){
    state.rows.sort((a,b)=>a.def.min-b.def.min);
    if(state.rows.some((row,i)=>grid.children[i]!==row.card))
     grid.append(...state.rows.map(row=>row.card));
