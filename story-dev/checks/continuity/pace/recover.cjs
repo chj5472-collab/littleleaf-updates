@@ -114,6 +114,61 @@ async function compare(job){
   ...result,extraWithout:normal.extra.at(-1),extraWith:changed.extra.at(-1),
   savedKills:normal.extra.at(-1)-changed.extra.at(-1),carry:[normal.levels.at(-1)[1],changed.levels.at(-1)[1]]};
 }
+// Compute an alternative with only the final district's unfinished activities.
+// The movement of the map cursor is checked separately in wayboard-play.cjs.
+// Here the optional field contracts are a projection from the game's own Q rows.
+async function localOption(job){
+ const c=setup(job),fs=require('node:fs'),vm=require('node:vm');
+ for(const id of ['wayboard','dispatch',...(job==='warrior'?[]:['dispatch-'+job])])
+  vm.runInContext(fs.readFileSync(__dirname+'/../../../dist/events/'+id+'.js','utf8'),c);
+ c.LeafEpisodes={};
+ const route=await journey(c,0,{survey:false}),keys=routes(c),hub=keys.at(-1);
+ const amount=rows=>rows.reduce((n,r)=>n+r.reward.xp,0);
+ const atGate=state(c),last=keys.at(-1);
+ const api=c.LeafJobChapters,road=c.LeafRoads;
+ const after=await recover(c);
+ const initial=absolute(c);
+ const notes=api.log().filter(r=>r.id.startsWith('survey:'+hub+':')&&!r.claimed);
+ assert.equal(notes.length,2);
+ const fields=c.LeafDispatch.log();assert.equal(fields.length,job==='warrior'?0:4);
+ const drill=c.LeafWayboard.estimate(),n=job==='warrior'?2:4;
+ assert.equal(drill,Array.from({length:n},(_,i)=>Math.round(c.xpToNextLevel(30-n+i)*.2)).reduce((a,b)=>a+b,0));
+ const required=Array.from({length:30-c.p.level},(_,i)=>c.xpToNextLevel(i+c.p.level)).reduce((a,b)=>a+b,0)-c.p.xp;
+ if(job!=='warrior'){
+  const {pack}=c.LeafDispatch.client(last);
+  c.p.story.journal.dispatch={[last]:{marks:{[pack.fields[0].i]:{won:true}},paid:{}}};
+  const q=c.LeafDispatch.log().find(r=>r.status==='ready');
+  assert(q&&q.map===c.p.map&&q.description.includes('보고')&&!q.description.includes('조사.'));
+  const remote=c.MAPS[c.p.map],names=road.info(remote).npcs;
+  assert(names.includes('[보고] '+pack.npc));
+  delete c.p.story.journal.dispatch;
+  assert(!road.info(remote).npcs.includes('[보고] '+pack.npc));
+  for(let i=keys.length-2;i>=0;i--)route.walk(keys[i]);
+  const first=keys[0],town=c.MAPS[c.p.map],survey=c.p.story.journal.surveys[first];
+  survey.copy=true;
+  for(let i=1;i<=6;i++){
+   route.walk(first+'_'+i);
+   const row=api.log().find(q=>q.id==='survey:'+first+':2');
+   assert.equal(row.status,'ready');assert.equal(row.map,c.Story.ids[first]);
+   for(const goal of [remote,town]){
+    const gate=road.routeGate(goal);
+    assert(gate);assert.equal(gate.x,i===6?150:c.MAPS[c.p.map].width-150);
+   }
+  }
+  route.walk(first);
+  for(const k of keys.slice(1))route.walk(k);
+  assert(c.p.level<29);
+  for(let i=1;i<=5;i++){
+   route.walk(last+'_'+i);
+   assert.equal(road.routeGate(remote).x,i<4?c.MAPS[c.p.map].width-150:150);
+  }
+  route.walk(last+'_6');route.walk(last);
+ }
+ assert.equal(initial,absolute(c));
+ const margin=drill+amount(notes)+amount(fields)-required;
+ return {job,atGate,recorded:after.xp,remainingAfterRecords:required,fieldRequests:amount(fields),
+  localRubbingAndGather:amount(notes),drill,margin,extraTo30:Math.max(0,-margin)};
+}
 async function localChecks(){
  // Before the last town's first report only its own four lines can open.
  const a=setup('mage'),last=a.LeafJobChapters.paths.mage.at(-1);
@@ -155,6 +210,9 @@ async function localChecks(){
 }
 (async()=>{
  const results=[];
- for(const job of jobs)results.push(await compare(job));
+ for(const job of jobs){
+  results.push(await compare(job));
+  console.log('LOCALOPTION '+JSON.stringify(await localOption(job)));
+ }
  console.log(JSON.stringify({route:'main → late Maren reports only',results,scope:await localChecks()},null,2));
 })().catch(e=>{console.error(e);process.exitCode=1});
