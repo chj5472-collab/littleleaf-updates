@@ -1,15 +1,19 @@
 #game #questPanel,#game #quickRack,#game #extraQuickbar{opacity:1!important}
-#game #questPanel,#game #quickRack{transition:opacity 180ms ease-out}
+#game #questPanel,#game #quickRack,#game .status.panel{transition:opacity 180ms ease-out}
 #game #questPanel[data-leaf-overlap="player"]{opacity:.15!important;transition-duration:90ms}
 /* Leave the configured background alpha, buff strip and all hit areas intact. */
+#game .status.panel[data-leaf-overlap="player"],
 #game #quickRack[data-leaf-overlap="player"]{opacity:.15!important;transition-duration:90ms}
+#game .status.panel[data-leaf-overlap]:is(:active,:focus-within),
 #game #quickRack[data-leaf-overlap]:active,
 #game #quickRack[data-leaf-overlap]:has(:focus-visible){opacity:1!important;transition-duration:0s}
-@media(hover:hover){
- #game #quickRack[data-leaf-overlap]:hover{opacity:.4!important;transition-duration:0s}
+@media(any-hover:hover){
+ #game .status.panel[data-leaf-overlap]:hover,
+ #game #quickRack[data-leaf-overlap]:hover{opacity:1!important;transition-duration:0s}
 }
 @media(prefers-reduced-motion:reduce){
  #game #questPanel,#game #questPanel[data-leaf-overlap="player"],
+ #game .status.panel,#game .status.panel[data-leaf-overlap="player"],
  #game #quickRack,#game #quickRack[data-leaf-overlap="player"]{transition:none}
 }
 
@@ -20,21 +24,26 @@
  max-width:min(80vw,max(260px,42cqw));
  overflow-wrap:anywhere;word-break:keep-all
 }
-/* The older whole-rack fade above remains available to engines without
-   alpha masks. A focused or pressed key always reveals its full icon. */
+/* The health bars and keys outside the player's silhouette stay legible.
+   Only the mask changes, so custom slot background settings still apply. */
+@property --leaf-focus-alpha {
+ syntax:"<number>";
+ inherits:false;
+ initial-value:1;
+}
 @supports (mask-image:radial-gradient(ellipse 10px 10px at 0 0,#0002,#000)){
- #game #quickRack[data-leaf-mask="player"],
- #game #quickRack[data-leaf-mask="player"][data-leaf-overlap]{
+ #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]{
+  --leaf-focus-alpha:.12;
   opacity:1!important;
-  mask-image:radial-gradient(var(--leaf-cutout),rgba(0,0,0,.12) 0 61%,rgba(0,0,0,.52) 80%,black 100%);
+  mask-image:radial-gradient(var(--leaf-cutout),rgba(0,0,0,var(--leaf-focus-alpha)) 0 61%,rgba(0,0,0,calc(.45 + var(--leaf-focus-alpha) * .55)) 80%,black 100%);
   mask-repeat:no-repeat
  }
- @media(hover:hover){
-  #game #quickRack[data-leaf-mask="player"]:hover{
-   opacity:1!important;
-   mask-image:radial-gradient(var(--leaf-cutout),rgba(0,0,0,.4) 0 60%,black 100%)
-  }
+ @media(prefers-reduced-motion:no-preference){
+  #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]{transition:--leaf-focus-alpha 100ms ease-out}
  }
- #game #quickRack[data-leaf-mask="player"]:active,
- #game #quickRack[data-leaf-mask="player"]:has(:focus-visible){mask-image:none}
+ @media(any-hover:hover){
+  #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:hover{mask-image:none;transition:none}
+ }
+ #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:active,
+ #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:has(:focus-visible){mask-image:none}
 }

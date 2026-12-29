@@ -88,7 +88,7 @@ test('combat slots fade independently of the quest tracker and restore immediate
  c.leafLoading=true;tick(810,574);assert(!dim());
  const css=read('dist/gear/hud-overlap.css');
  assert.match(css,/#quickRack\[data-leaf-overlap="player"\]\{opacity:\.15!important/);
- assert.match(css,/#quickRack\[data-leaf-overlap\]:hover\{opacity:\.4!important/);
+ assert.match(css,/#quickRack\[data-leaf-overlap\]:hover\{opacity:1!important/);
  for(const state of ['hover','active','focus-visible'])assert(css.includes(':'+state));
  assert(!src.includes('localStorage')&&!src.includes('prefs')&&!src.includes('.style.'));
 });
