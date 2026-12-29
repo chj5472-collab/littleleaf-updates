@@ -378,11 +378,11 @@ window.LeafLife=(()=>{
     return b;
    });
    title.textContent=scene.name;controls.replaceChildren(...links,back);
-   notice.textContent=scene.mail?m.name+' · 주민 의뢰를 마치고 받은 편지':m.finale.region+' · '+m.name+' · 복원한 장면 '+chapters.length+'/3';
+   notice.textContent=scene.garden?m.name+' · 눌러 둔 잎과 기억':scene.mail?m.name+' · 주민 의뢰를 마치고 받은 편지':m.finale.region+' · '+m.name+' · 복원한 장면 '+chapters.length+'/3';
    list.replaceChildren();list.classList.add('life-memories');
    scene.lines.forEach((group,i)=>{
     const box=el('article','life-memory');
-    box.append(el('h4','',scene.mail?'모험가에게':i?'두 발자국이 이어진 뒤':'발자국을 남기기 전'));
+    box.append(el('h4','',scene.garden?(i?'지금의 내가 쓴 한 줄':'엘리나와의 기억'):scene.mail?'모험가에게':i?'두 발자국이 이어진 뒤':'발자국을 남기기 전'));
     for(const line of group){
      const row=el('p',line.npcId==='player'?'answer':'');
      row.append(el('strong','',line.npcId==='player'&&typeof custom!=='undefined'&&custom.name||line.speaker),el('span','',line.line));
@@ -520,6 +520,10 @@ window.LeafLife=(()=>{
      const {chapter,stage}=m.finale;
      if(m.finale.passage&&expedition?.monster)summary.push('우두머리 · '+expedition.monster);
      if(m.finale.grove&&window.LeafGroves)summary.push(LeafGroves.summary(hero,m));
+     const trail=window.LeafGroves?.guide?.(hero,m);
+     if(trail)summary.push(trail);
+     const later=stage===0&&window.LeafAfterword?.pending?.(chapter+1);
+     if(later)summary.push('거점 오른쪽 · '+later.title+' '+later.step+'/3 · '+later.hint);
      if(m.finale.twins&&window.LeafTwins)summary.push(LeafTwins.summary(hero,chapter));
      const entry=hero.story.journal?.finale?.books?.[chapter],story=window.LastLeaf?.rows[chapter];
      if(stage===4&&entry?.boss)summary.push(m.mob+' 처치 '+entry.boss+'회'+(entry.best?' · 심층 최고 '+entry.best.toFixed(1)+'초':''));
@@ -534,10 +538,11 @@ window.LeafLife=(()=>{
      }
     }
     const letter=m.finale?.stage===0&&window.LeafFieldLetters?.read(hero,m.finale.chapter);
-    const memories=letter||m.finale?.twins&&window.LeafTwins?.memories?.(hero,m.finale.chapter);
+    const grove=m.finale?.grove&&window.LeafGroves?.pages?.(hero,m.finale.chapter);
+    const memories=letter||grove||m.finale?.twins&&window.LeafTwins?.memories?.(hero,m.finale.chapter);
     let badge=m===MAPS[hero.map]?'현재 위치':'방문 완료';
     if(memories?.length){
-     const group=el('div','life-actions'),read=button(letter?'편지 읽기':'대화 읽기',()=>recall(m,memories,{top:list.scrollTop}));
+     const group=el('div','life-actions'),read=button(grove?'수첩 읽기':letter?'편지 읽기':'대화 읽기',()=>recall(m,memories,{top:list.scrollTop}));
      read.dataset.read=m.storyId;
      group.append(el('span','life-value',badge),read);badge=group;
     }

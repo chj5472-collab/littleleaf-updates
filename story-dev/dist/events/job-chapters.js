@@ -267,7 +267,7 @@ window.LeafJobChapters=(()=>{
   const m=mastery();if(!m||m.target==null)return [];
   const label=m.status==='active'?'50레벨 이상 원정지 몬스터 토벌':m.who+' 교관에게 '+(m.status==='available'?'수련 요청':'보고');
   return [{id:'mastery:'+m.id,type:'side',level:50,title:m.name+' 수련',npc:m.who,map:m.target,region:MAPS[m.target]?.name,
-   description:'원정지 몬스터 20마리를 처치하고 교관에게 돌아가 '+m.name+' 스킬을 배운다.',status:m.status,
+   description:'새벽지기 야영지 또는 마지막 샘 주변에서 몬스터 20마리를 처치하고 교관에게 돌아가 '+m.name+' 스킬을 배운다.',status:m.status,
    objectives:[m.status==='active'?{kind:'kill',label,count:m.count,total:20}:{kind:'talk',label,count:+m.done,total:1}],claimed:m.done,reward:null}];
  }
  const trained=new WeakSet();
@@ -336,7 +336,7 @@ window.LeafJobChapters=(()=>{
    shadowArcher:['제가 시위를 놓기도 전에 그림자가 먼저 활을 들었어요.','이젠 발밑을 보지 않아도 되겠구나. 그림자 군단이 네 등을 지켜 줄 거야.']
   }[p.secondJob];
   void play(report?[[m.who,'돌아왔구나. 이번엔 어땠니?'],['모험가',reply[0]],[m.who,reply[1]]]:
-   [[m.who,m.line],[m.who,'이곳과 다음 원정지에서 몬스터 스무 마리를 쓰러뜨리고 내게 와. '+m.name+' 기술을 가르쳐 줄게.']],()=>{
+   [[m.who,m.line],[m.who,'새벽지기 야영지나 마지막 샘 주변에서 몬스터 스무 마리를 쓰러뜨리고 내게 와. '+m.name+' 기술을 가르쳐 줄게.']],()=>{
     const q=mastery();if(!q?.here||q.id!==m.id||q.status!==m.status)return;
     (p.story.journal.mastery??={})[m.id]=report?20:0;
     if(report){
