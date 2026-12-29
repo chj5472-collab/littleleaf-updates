@@ -140,7 +140,13 @@ async function field(browser,job,c,active,walk){
      const r=await state();if(r.f?.phase!=='action'||r.f?.step!==i)break;
      await wait(350);
     }
-   }else if(['back','cross'].includes(f.action))await go(f.x+(f.action==='back'?-1:1)*55);
+   }else if(['back','cross'].includes(f.action)){
+    // The guide starts speaking at the line and stops further movement.
+    const dir=f.action==='back'?'ArrowLeft':'ArrowRight';
+    await k.down(dir);
+    try{await until(()=>LeafTrek.field()?.phase==='reply'||StoryDialogue.active(),undefined,4200)}
+    finally{await k.up(dir)}
+   }
    else if(f.action==='jump'||f.action==='down')await tap(f.action==='jump'?'ArrowUp':'ArrowDown',420);
    else await tap();
    await play(false);
