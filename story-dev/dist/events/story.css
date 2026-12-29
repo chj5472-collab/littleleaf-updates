@@ -334,7 +334,7 @@ body.leaf-reading #leaf-receipt,body.ls-playing #leaf-receipt{visibility:hidden}
 }
 
 #leaf-scene .ls-crossroads{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:min(3.5vw,48px);padding:0 7vw;background:radial-gradient(ellipse at 30% 50%,#203e38ed,#0a1618fc 78%);font:600 clamp(14px,min(1.65vw,3.4vh),26px)/1.6 'Malgun Gothic',sans-serif;color:#fff4d7;text-align:left}
-#leaf-scene .ls-crossroads canvas{display:block;width:min(37vw,520px);max-height:66vh;object-fit:contain;border:2px solid #dfbc70;border-radius:4px;box-shadow:0 12px 36px #0007;image-rendering:pixelated}
+#leaf-scene .ls-crossroads canvas{display:block;width:min(37vw,520px,82vh);height:auto;max-height:66vh;object-fit:contain;border:2px solid #dfbc70;border-radius:4px;box-shadow:0 12px 36px #0007;image-rendering:pixelated}
 #leaf-scene .ls-crossroads img{display:block;width:40vw;max-height:65vh;object-fit:contain;border:2px solid #dfbc70;box-shadow:0 12px 36px #0007}
 #leaf-scene .ls-crossroads div{width:min(39vw,605px);max-height:80vh;overflow:auto;padding:6px}
 #leaf-scene .ls-crossroads small{display:block;color:#ecce87;font-size:.74em;letter-spacing:.05em}

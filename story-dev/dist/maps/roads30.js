@@ -1406,7 +1406,7 @@ window.LeafRoads=(()=>{
  }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
-  if(window.LeafDispatch?.talk()||LeafJobChapters.speak?.()||window.LeafRoadCases?.talk())return true;
+  if(window.LeafHearth?.talk()||window.LeafDispatch?.talk()||LeafJobChapters.speak?.()||window.LeafRoadCases?.talk())return true;
   if(current().harvest&&LeafHarvestMaps.inspect())return true;
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
@@ -1540,6 +1540,8 @@ window.LeafRoads=(()=>{
   if(archive)add(archive.x,archive.rows?(archive.mark?'questNpc':'npc'):'quest',archive.mark?'#6fcaff':'#ffe7bf',GROUND,archive.name);
   const request=window.LeafDispatch?.spot();
   if(request)add(request.x,request.field?'quest':request.mark?'questNpc':'npc',request.mark?'#6fcaff':'#ffe7bf',GROUND,request.name);
+  const keepsake=window.LeafHearth?.spot();
+  if(keepsake?.done)add(keepsake.x,'quest',keepsake.ready?'#ffdb89':'#b3f6ff',GROUND,keepsake.name);
   if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
   for(const n of current().harvest?.people||[])add(n.x,'npc','#ffe7bf',n.y,n.npcName);
   for(const obj of current().harvest?.objects||[])add(obj.x,'quest','#ffcf86',obj.y,obj.label);
@@ -2723,12 +2725,13 @@ window.LeafRoads=(()=>{
      }
     }
     Story.npcName?.(g,'대장장이 · 보급품',smithX,412);
+    window.LeafHearth?.draw(g,t,canPrompt,tag);
    }
    if(map.spring){
     Windhaven.foreground(g,map.storyId,cam,W,t);
     if(Windhaven.canPrompt()){
      LeafSprings.draw(g);
-     if(!close(map.spring.x))tag(g,map.spring.x,372,'생명의 샘','#a5fff4');
+     if(Math.abs(p.x-map.spring.x)>map.spring.rangeX||Math.abs(p.y-map.spring.y)>map.spring.rangeY)tag(g,map.spring.x,372,'생명의 샘','#a5fff4');
     }
    }
    if(!q&&window.LeafFinale?.replayHere?.()){
@@ -2821,7 +2824,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- function witnessArt(name){
+ function witnessArt(name,keepsake){
   const canvas=document.createElement('canvas');canvas.width=416;canvas.height=332;
   canvas.setAttribute('aria-label',current().name+' · '+name);
   const g=canvas.getContext('2d'),j=current().journey,art=scenery(j);
@@ -2836,12 +2839,14 @@ window.LeafRoads=(()=>{
    const glint=g.createRadialGradient(295,160,12,295,160,104);
    glint.addColorStop(0,'#ffe69e98');glint.addColorStop(1,'#ffc85200');
    g.fillStyle=glint;g.fillRect(190,52,214,215);
-   if(j.i===6&&window.LeafReunionArt)LeafReunionArt.card(g,j.key,sheet(j,'cast'));
+   if(keepsake){
+    g.save();g.translate(222,86);g.scale(1.5,1.5);keepsake.icon(g,0);g.restore();
+   }else if(j.i===6&&window.LeafReunionArt)LeafReunionArt.card(g,j.key,sheet(j,'cast'));
    else if(window.LeafTrek?.field()&&window.LeafTrekArt)LeafTrekArt.card(g,current());
    else if(art.clues?.naturalWidth)g.drawImage(art.clues,c%4*104,(c>>2)*104,104,104,217,75,156,156);
    if(head?.naturalWidth)g.drawImage(head,f.x/136*120,f.y/160*144,120,144,0,17,240,288);
    g.fillStyle='#10252ad9';g.fillRect(0,274,416,58);
-   g.textAlign='center';g.font='bold 19px system-ui';g.fillStyle='#ffeab7';g.fillText(name,208,310);
+   g.textAlign='center';g.font='bold 19px system-ui';g.fillStyle='#ffeab7';g.fillText(keepsake?name+' · '+keepsake.token:name,208,310);
    g.strokeStyle='#ffe69e99';g.strokeRect(5.5,5.5,405,321);
   }
   render();

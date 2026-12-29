@@ -234,7 +234,7 @@ window.LeafJobChapters=(()=>{
    region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':canFinish?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
-  return window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
+  return window.LeafHearth?.description(q,done,baseRow)??window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
  }
  const mapKey=q=>q.id.split(':')[1];
  // The former capital-road instructors are retired. A single training record
@@ -476,7 +476,7 @@ window.LeafJobChapters=(()=>{
   const witness=plan.people[q.who],voices=window.LeafRoadVoices?.[api.key];
   const exchange=part=>(voices?.[part]||[]).map((text,i)=>[i%2?'모험가':witness,text]);
   const lines=q.kind==='talk'?[...exchange(next?'open':'close'),[name,q.line],['모험가',replies[api.key][next?0:1]]]:[['모험가',q.line,'serious']];
-  if(q.kind==='talk')lines.push(...(next?[[name,leads[api.key]]]:exchange('bridge')));
+  if(q.kind==='talk'&&next)lines.push([name,leads[api.key]]);
   if(serial(api.key)===6)lines.push(...exchange('middle'));
   const credit=result=>{
    if(api.current()?.id!==q.id)return;
@@ -486,6 +486,11 @@ window.LeafJobChapters=(()=>{
    save();hud();msg(q.title+' · '+xp+' EXP');
    if(result==='complete'&&q.kind==='inspect'&&q.total===3)window.LeafRoadCases?.offer();
   };
+  if(q.kind==='talk'&&!next){
+   const bridge=exchange('bridge');
+   if(window.LeafHearth?.handle(q,name,lines,bridge,credit))return true;
+   lines.push(...bridge);
+  }
   if(window.LeafTrek?.handle(q,credit,lines)||window.LeafReunion?.handle(q,credit,lines))return true;
   if(!window.LeafFieldStories?.handle(q,credit,lines))void play(lines,credit);
   return true;
@@ -504,5 +509,5 @@ window.LeafJobChapters=(()=>{
   return true;
  }
  return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,resident,visit,conclude,mentorVisit,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
-  seen:key=>data()?.[key]?.seen||[]});
+  townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();

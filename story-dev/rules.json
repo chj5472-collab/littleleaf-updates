@@ -781,5 +781,10 @@
   ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){\n if(!npc&&(pose?.kind==='lightningChain'||pose?.kind==='fanShot'))pose=window.LeafVolley.pose(pose);"],
   ["index.html","<script src=\"events/finale.js\"></script>","<script src=\"events/passage-props.js\"></script><script src=\"events/passage-story.js\"></script><script src=\"events/passage.js\"></script><script src=\"events/finale.js\"></script>"],
   ["index.html","<script src=\"events/passage.js\"></script>","<script src=\"events/passage.js\"></script><script src=\"events/gallery.js\"></script>"],
-  ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","if(typeof drawPierceCharge==='function'&&window.LeafVolley?.bowCharge)drawPierceCharge=window.LeafVolley.bowCharge(drawPierceCharge);\nfunction hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){"]
+  ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","if(typeof drawPierceCharge==='function'&&window.LeafVolley?.bowCharge)drawPierceCharge=window.LeafVolley.bowCharge(drawPierceCharge);\nfunction hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){"],
+  ["index.html","<script src=\"events/episodes.js\"></script>","<script src=\"events/episodes.js\"></script><script src=\"events/hearth.js\"></script><script src=\"events/hearth-mage.js\"></script><script src=\"events/hearth-archer.js\"></script><script src=\"events/hearth-fighter.js\"></script>"],
+  ["game.js"," skillTab='adventurer';\n loadMap(p.map);"," skillTab='adventurer';\n loadMap(p.map);\n globalThis.LeafHearth?.rejoin?.();"],
+  ["game.js","custom,p:{story:p.story,achievements:p.achievements,","custom,p:{story:p.story,achievements:p.achievements,hearthSeat:!started&&p.hearthSeat?p.hearthSeat:globalThis.LeafHearth?.seat?.(),"],
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14-6,'#fff8dc');"],
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14)-6,'#fff8dc');"]
 ]
