@@ -57,6 +57,40 @@ function stageField({job,id}){
   await t.evaluate(prep,cfg);
   const ready=()=>t.waitForFunction(()=>started&&!window.leafLoading&&!Story.paused&&!menuOpen&&!StoryEvents.active());
   await ready();
+  if(process.env.LEARN_FIRST==='1'){
+   const profile=await t.evaluate(({job,id})=>{
+    const all=JOBS[job].skills.filter(k=>k!==id&&JOB_SKILLS[k].min<=22&&!JOB_SKILLS[k].freeSP&&!JOB_SKILLS[k].questOnly);
+    p.jobSkills[id]=0;
+    for(const k of all)p.jobSkills[k]=0;
+    for(const k of all)while(jobPoints()>0&&p.jobSkills[k]<Math.min(JOB_SKILLS[k].max,23-JOB_SKILLS[k].min))p.jobSkills[k]++;
+    const donor=all.find(k=>p.jobSkills[k]>1);
+    if(!donor)throw Error('missing donor');
+    p.level=21;save();
+    return {job:JOBS[job].name,donor,name:JOB_SKILLS[donor].name,skill:JOB_SKILLS[id].name,rank:p.jobSkills[donor]};
+   },cfg);
+   const open=async()=>{
+    await t.keyboard.press('KeyK');await t.waitForTimeout(360);
+    if(!await t.locator('#jobCards').isVisible())await t.locator('#skillsPanel button:visible').filter({hasText:profile.job}).first().click();
+    await t.locator('#jobCards').waitFor();
+   };
+   const choose=async name=>{await t.locator('#jobCards h3:visible').filter({hasText:name}).first().click();await t.waitForTimeout(260)};
+   const learn=t.locator('#skillsPanel .ls-learn:visible');
+   await open();await choose(profile.skill);
+   assert(await learn.isDisabled());
+   await t.keyboard.press('Escape');await ready();
+   const before=await t.evaluate(()=>{p.level=22;save();hud();return jobPoints()});
+   assert.equal(before,0);
+   await open();await choose(profile.skill);assert(await learn.isDisabled());
+   await choose(profile.name);await t.locator('.ls-refund:visible').click();await t.waitForTimeout(300);
+   assert.equal(await t.evaluate(()=>jobPoints()),1);
+   await choose(profile.skill);
+   assert(await learn.isEnabled());
+   await learn.click();await t.waitForTimeout(300);
+   const data=await t.evaluate(({id,donor})=>[p.jobSkills[id],p.jobSkills[donor],jobPoints(),JOB_SKILLS[id].min,JOB_SKILLS[id].max],{id:cfg.id,donor:profile.donor});
+   assert.deepEqual(data,[1,profile.rank-1,0,22,5]);
+   console.log('LEARN',cfg.job,profile.skill,data);
+   await t.keyboard.press('Escape');await ready();
+  }
   const field=await t.evaluate(stageField,cfg);await ready();
   await t.waitForFunction(()=>mobs.filter(m=>m.alive&&m.road).length>=MAPS[p.map].journey.hunt.slots.length&&!action);
   const start=await t.evaluate(({id})=>{
