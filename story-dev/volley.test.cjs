@@ -115,3 +115,13 @@ test('one heavy bomb per fan, shared area damage and no second explosion on a la
   assert.deepEqual(far.hits,miss?[]:[direct]);
  }
 });
+
+test('only surviving targets hit by the lightning chain conduct for four seconds',()=>{
+ for(const [job,w] of [['mage','orb'],['archer','shortbow']]){
+  const {add,run,c}=boot(job,1,w),line=[add(110),add(235),add(355)],far=add(920);
+  vm.runInContext(base('elemental-status.js'),c);
+  c.damageMob=m=>{m.hits.push(1);if(m===line[1])m.alive=false};
+  run(60);
+  assert.deepEqual([...line,far].map(m=>m.elementalShock?.remaining||0),job==='mage'?[4,0,4,0]:[0,0,0,0]);
+ }
+});
