@@ -177,7 +177,7 @@ window.LeafJobChapters=(()=>{
   const completed=()=>plan.rows.length>0&&serial(key)>=plan.rows.length;
   function current(){
    if(active()!==api||!p.job)return;
-   if(completed())return {map:key,target:'teacher',label:p.level>=30?'2차 전직 선택':'30레벨 달성 후 교관에게 돌아가기',id:'vow:'+key,
+   if(completed())return {map:key,training:p.level<30?plan.rows[9]?.map:undefined,target:'teacher',label:p.level>=30?'2차 전직 선택':'30레벨 달성 후 교관에게 돌아가기',id:'vow:'+key,
      title:'두 번째 맹세',total:1,kind:'talk',level:30,promotion:true};
    return rowOf(key);
   }
@@ -227,14 +227,14 @@ window.LeafJobChapters=(()=>{
  }
  const ready=q=>q.kind==='talk'||tally(mapKey(q))>=q.total;
  function describe(q,done){
-  const key=mapKey(q),id=Story.ids[q.map],count=done?q.total:tally(key),leveling=q.promotion&&p.level<30;
+  const key=mapKey(q),id=Story.ids[q.training||q.map],count=done?q.total:tally(key),leveling=q.promotion&&p.level<30;
   const report=q.kind==='talk'&&!q.promotion&&q.id.endsWith(':12');
   const canFinish=!done&&!leveling&&(q.kind!=='talk'&&ready(q)||report);
   const baseRow={id:q.id,type:'main',title:q.title,level:q.level,npc:all.get(key)?.plan().people[q.who||q.target]||teachers[job()],map:id,
    region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':canFinish?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
-  return window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
+  return window.LeafHearth?.description(q,done,baseRow)??window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
  }
  const mapKey=q=>q.id.split(':')[1];
  // The former capital-road instructors are retired. A single training record
@@ -260,7 +260,7 @@ window.LeafJobChapters=(()=>{
   const done=!!p.jobSkills?.[id],n=p.story.journal.mastery?.[id]??p[legacy],count=done?20:Math.max(0,Math.min(20,Number(n)||0));
   const status=done?'completed':n==null?'available':count===20?'ready':'active';
   const town=Story.ids['finale_'+chapter+'_0'],here=town!=null&&town===p.map;
-  const target=status!=='active'?town:f?.chapter>=4&&f.stage?p.map:Story.ids['finale_'+chapter+'_1'];
+  const target=status!=='active'?town:f?.chapter>=4&&f.stage>=1&&f.stage<=3?p.map:Story.ids['finale_'+chapter+'_1'];
   return {id,name,legacy,line,status,count,done,here,target,who:teachers[p.job]};
  }
  function masteryLog(){
@@ -271,13 +271,13 @@ window.LeafJobChapters=(()=>{
    objectives:[m.status==='active'?{kind:'kill',label,count:m.count,total:20}:{kind:'talk',label,count:+m.done,total:1}],claimed:m.done,reward:null}];
  }
  const trained=new WeakSet();
- function masteryKill(mob){
+ function masteryKill(mob,settling=false){
   const q=mastery(),f=map()?.finale;
   if(q?.status!=='active'||!(f?.chapter>=4&&f.stage>0)||!started||p.hp<=0||!mob?.finale||mob.alive!==false||!mob.paid||!mobs.includes(mob)||trained.has(mob))return false;
   trained.add(mob);
   (p.story.journal.mastery??={})[q.id]=q.count+1;
   if(q.count===19)msg(q.name+' 수련 완료 · '+q.who+' 교관에게 돌아가세요.');
-  save();hud();return true;
+  if(!settling){save();hud()}return true;
  }
  // The instructor stays to hear from the hero after training. These visits
  // never spend SP or create another quest, even on a pre-existing final save.
@@ -476,7 +476,7 @@ window.LeafJobChapters=(()=>{
   const witness=plan.people[q.who],voices=window.LeafRoadVoices?.[api.key];
   const exchange=part=>(voices?.[part]||[]).map((text,i)=>[i%2?'모험가':witness,text]);
   const lines=q.kind==='talk'?[...exchange(next?'open':'close'),[name,q.line],['모험가',replies[api.key][next?0:1]]]:[['모험가',q.line,'serious']];
-  if(q.kind==='talk')lines.push(...(next?[[name,leads[api.key]]]:exchange('bridge')));
+  if(q.kind==='talk'&&next)lines.push([name,leads[api.key]]);
   if(serial(api.key)===6)lines.push(...exchange('middle'));
   const credit=result=>{
    if(api.current()?.id!==q.id)return;
@@ -486,6 +486,11 @@ window.LeafJobChapters=(()=>{
    save();hud();msg(q.title+' · '+xp+' EXP');
    if(result==='complete'&&q.kind==='inspect'&&q.total===3)window.LeafRoadCases?.offer();
   };
+  if(q.kind==='talk'&&!next){
+   const bridge=exchange('bridge');
+   if(window.LeafHearth?.handle(q,name,lines,bridge,credit))return true;
+   lines.push(...bridge);
+  }
   if(window.LeafTrek?.handle(q,credit,lines)||window.LeafReunion?.handle(q,credit,lines))return true;
   if(!window.LeafFieldStories?.handle(q,credit,lines))void play(lines,credit);
   return true;
@@ -504,5 +509,5 @@ window.LeafJobChapters=(()=>{
   return true;
  }
  return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,resident,visit,conclude,mentorVisit,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
-  seen:key=>data()?.[key]?.seen||[]});
+  townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();

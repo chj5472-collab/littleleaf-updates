@@ -216,3 +216,81 @@ for(const job of ['warrior','archer','mage','fighter'])test(job+' • field set 
   assert.equal(F.usable(p,row.gear),!row.gear.kit||row.gear.kit==='swordShield');
  }
 });
+
+for(const [job,secondJob] of Object.entries({warrior:'paladin',mage:'scholar',archer:'heavyArcher',fighter:'breaker'})){
+ test(job+' • both regional meals use common expedition supplies without a warrior quest',()=>{
+  const {p,c,gather,life,advance}=world();
+  Object.assign(p,{job,secondJob,level:30});
+  // The herb already grows in each class's own Lv.15 region.
+  const key=({warrior:'ashgate',mage:'wordfall',archer:'reedveil',fighter:'tidebreak'})[job];
+  const map={journey:{job,key,hunt:{},i:1,part:1},storyId:job==='warrior'?'barleyWaves':key+'_1',width:4500,min:15};
+  if(job==='warrior')map.harvest={};
+  p.map=c.MAPS.push(map)-1;
+  const herb=c.LeafRoads.gatherNodes(map).find(n=>n.kind===0);
+  p.x=herb.x;
+  assert(life.collect({hero:p,slot:0,map,node:herb},c.LeafMaterials.get(herb.itemId),c.Date.now()+35000));
+  assert.equal(p.story.materials.gather_1_herb,1);
+  assert(!p.story.materials.field_barley_grain);
+  const node=gather(1,0);
+  assert.equal(p.story.materials.field_barley_grain,1);
+  assert.match(c.last,/통통한 보리알/);
+  p.story=JSON.parse(c.saved).story;
+  gather(1,0); // node cooldown survives reloading
+  assert.equal(p.story.materials.field_barley_grain,1);
+  advance(35001);gather(1,0);gather(1,3);
+  assert.match(c.last,/가시 달린 알밤/);
+  const m=p.story.materials;
+  assert.equal(m[node.itemId],2);assert.equal(m.gather_wood,1);assert.equal(m.gather_amber,undefined);
+  assert.equal(m.field_barley_grain,2);assert.equal(m.hedgehog_burr,1);
+  assert.equal(p.story.life.xp,4);
+  assert.equal(life.tasks(p,0).find(q=>q.id==='field').n,3);
+  assert(life.craft(p,0,0,'food/porridge'));assert(life.craft(p,0,0,'food/cake'));
+  p.story=JSON.parse(c.saved).story;
+  for(const id of ['gather_1_herb','field_barley_grain','hedgehog_burr'])assert.equal(p.story.materials[id],0);
+  assert.equal(p.story.life.xp,8);
+  assert.equal(p.story.life.pantry['food/porridge'],1);assert.equal(p.story.life.pantry['food/cake'],1);
+ });
+}
+test('all 18 expedition fields preserve yield, amber rolls and discovery criteria',()=>{
+ const {c,p,gather,life}=world();
+ let rolls=0;c.Math.random=()=>{rolls++;return 0};
+ for(let ch=0;ch<6;ch++)for(let stage=1;stage<=3;stage++){
+  const field=ch*5+stage;
+  for(const k of [0,1,2,3])gather(field,k);
+ }
+ assert.equal(rolls,18*5);
+ assert.equal(p.story.materials.field_barley_grain,18);
+ assert.equal(p.story.materials.hedgehog_burr,18);
+ assert.equal(p.story.materials.gather_amber,18);
+ assert.equal(p.story.materials.gather_wood,36);
+ assert.equal(p.story.life.xp,72);
+ assert.equal(life.tasks(p,0).find(q=>q.id==='library').n,20);
+});
+test('foraging is atomic, ignores full side stacks and excludes first-job fields',()=>{
+ const {p,c,gather}=world();
+ const save=c.save;c.save=()=>false;gather(1,0);
+ assert(!p.story.materials);assert(!p.story.life);assert(!p.story.gathering);
+ c.save=save;gather(1,0);assert.equal(p.story.materials.field_barley_grain,1);
+ p.story.materials.hedgehog_burr=999999;c.Math.random=()=>.149;
+ gather(1,3);assert.equal(p.story.materials.hedgehog_burr,999999);
+ assert.equal(p.story.materials.gather_amber,1);assert.equal(p.story.materials.gather_wood,1);
+ p.story={};
+ const early=c.MAPS.push({storyId:'dewbrookMeadow',width:4500,prairie:'dewFrog',min:13})-1;
+ gather(early,0);gather(early,3);
+ assert.equal(p.story.materials.gather_0_herb,1);assert.equal(p.story.materials.gather_wood,1);
+ assert(!p.story.materials.field_barley_grain);assert(!p.story.materials.hedgehog_burr);
+});
+
+test('kitchen and gathering cards point all classes to real sources',()=>{
+ const {p,c,life}=world();
+ const labels=[];
+ c.document={createElement(){return {append(){},setAttribute(){},classList:{add(){}},getContext:()=>c.ctx,dataset:{},set textContent(v){labels.push(v)}}}};
+ const draw=mode=>{labels.length=0;life.mount(c.document.createElement(),mode,{player:p,slot:0,kitchen:true,lifeBand:4},()=>true,()=>{});return labels.join(' ')};
+ p.job='mage';p.secondJob='scholar';
+ const k=draw('craft');
+ assert.match(k,/Lv.30 원정부터 약초 채집/);assert.match(k,/Lv.30 원정부터 마른 가지 채집/);
+ assert(!k.includes('보리쥐')&&!k.includes('밤송이고슴도치'));
+ const g=draw('gather');assert.match(g,/통통한 보리알도 함께 획득/);assert.match(g,/가시 달린 알밤도 함께 획득/);
+ p.job='warrior';p.secondJob='paladin';
+ assert.match(draw('craft'),/보리쥐 또는 Lv.30/);
+});

@@ -1,19 +1,21 @@
 'use strict';
-// Keep the tracker and combat slots in the same logical coordinates as the character.
+// Keep the tracker, health panel and combat slots in the same logical coordinates as the character.
 // The skills window borrows quickRack. Only fade it while it belongs to the field.
 window.LeafQuestOverlap=(()=>{
  const board=document.getElementById('questPanel'),world=document.getElementById('world');
  const stack=document.getElementById('quickStack'),rack=document.getElementById('quickRack');
+ const vitals=document.querySelector?.('#game .status.panel');
  const toast=document.getElementById('toast'),guide=document.getElementById('leaf-guide');
  const fixed=toast?[guide,document.getElementById('kingHUD'),document.querySelector?.('.topnav'),
-  document.querySelector?.('.location'),document.querySelector?.('.status.panel'),
+  document.querySelector?.('.location'),
   document.getElementById('quickBuffs')].filter(Boolean):[];
  for(const node of document.querySelectorAll('[data-leaf-overlap]'))node.removeAttribute('data-leaf-overlap');
  if(!world)return;
  const panels=[];
  if(board)panels.push({node:board});
  if(stack&&rack)panels.push({node:rack});
- let guideLane=null,expires=0,zoom=1,cutout='',caption='',toastBox,headroom=[],shift=0,positioned=false;
+ if(vitals)panels.push({node:vitals});
+ let guideLane=null,expires=0,zoom=1,caption='',toastBox,headroom=[],shift=0,positioned=false;
  const invalidate=()=>{expires=0;positioned=false};
  if(window.ResizeObserver){
   const observer=new ResizeObserver(invalidate);
@@ -54,8 +56,8 @@ window.LeafQuestOverlap=(()=>{
  }
  // One small soft opening follows the character. Never resize the slots,
  // edit bindings, touch cooldowns or recalculate the individual key boxes.
- function reveal(box,x,y,size){
-  const {style}=rack;
+ function reveal(panel,box,x,y,size){
+  const {node,cutout=''}=panel,{style}=node;
   if(!style)return;
   const rx=Math.ceil((82*size+10)*zoom),ry=Math.ceil((120*size+14)*zoom);
   const u=box&&Math.round((x-box.left)*zoom);
@@ -64,12 +66,12 @@ window.LeafQuestOverlap=(()=>{
    'ellipse '+rx+'px '+ry+'px at '+u+'px '+v+'px':'';
   if(mask===cutout)return;
   const starting=!cutout;
-  cutout=mask;
+  panel.cutout=mask;
   if(mask){
    style.setProperty('--leaf-cutout',mask);
-   if(starting)rack.setAttribute('data-leaf-mask','player');
+   if(starting)node.setAttribute('data-leaf-mask','player');
   }else{
-   rack.removeAttribute('data-leaf-mask');
+   node.removeAttribute('data-leaf-mask');
    style.removeProperty('--leaf-cutout');
   }
  }
@@ -113,28 +115,34 @@ window.LeafQuestOverlap=(()=>{
   if(lane!==guideLane){guideLane=lane;invalidate()}
   for(const panel of panels){
    const n=panel.node,show=!n.hidden&&!menuOpen&&!window.leafLoading&&
-    (n!==rack||!editing&&!stack.hidden&&stack.contains(rack));
+    (n===board||!editing)&&(n!==rack||!stack.hidden&&stack.contains(rack));
    if(show!==panel.show){panel.show=show;invalidate()}
    if(show)visible=true;
-   else{fade(panel,false);if(n===rack&&cutout)reveal(null,x,y,scale)}
+   else{fade(panel,false);if(panel.cutout)reveal(panel,null,x,y,scale)}
   }
   if(!visible&&!caption)return;
   const now=performance.now();
   // Handle position-only shifts without forcing layout every frame.
   if(now>=expires){measure();expires=now+250}
   if(caption)arrange(x,y,scale);
+  const witness=window.LeafFieldStories?.bounds(x,y);
   for(const panel of panels){
    if(!panel.show)continue;
    const {box,dim}=panel,pad=dim?10:3;
-   if(panel.node===rack)reveal(box,x,y,scale);
    const gate=panel.node===board&&window.LeafRoads?.portalHint?.();
-   const witness=box&&window.LeafFieldStories?.bounds(x,y);
-   const coversSite=witness&&witness.right>box.left&&witness.left<box.right&&witness.bottom>box.top&&witness.top<box.bottom;
-   if(coversSite&&panel.node===rack)reveal(box,witness.x,witness.y,1.15);
+   const coversSite=box&&witness&&witness.right>box.left&&witness.left<box.right&&witness.bottom>box.top&&witness.top<box.bottom;
    const coversGate=box&&gate&&gate.right>box.left&&gate.left<box.right&&
       gate.bottom>box.top&&gate.top<box.bottom;
-   fade(panel,!!coversSite||!!coversGate||!!box&&x+47*scale+pad>box.left&&x-47*scale-pad<box.right&&
-        y+pad>box.top&&y-132*scale-pad<box.bottom);
+   const coversPlayer=box&&x+47*scale+pad>box.left&&x-47*scale-pad<box.right&&
+        y+pad>box.top&&y-132*scale-pad<box.bottom;
+   // Prefer the player when the same HUD also covers a field target.
+   // Do not put two different mask centers on the same panel each frame.
+   if(panel.node!==board){
+    if(coversPlayer)reveal(panel,box,x,y,scale);
+    else if(coversSite)reveal(panel,box,witness.x,witness.y,1.15);
+    else if(panel.cutout)reveal(panel,null,x,y,scale);
+   }
+   fade(panel,!!(coversSite||coversGate||coversPlayer));
   }
  };
 })();
