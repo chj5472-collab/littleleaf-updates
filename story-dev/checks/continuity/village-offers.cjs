@@ -85,7 +85,8 @@ async function village(browser,job,c,width,height){
    throw e;
  }finally{await page.close()}
 }
-(async()=>{
+module.exports={prep,skills};
+if(require.main===module)(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--allow-file-access-from-files','--no-sandbox','--disable-gpu','--disable-accelerated-2d-canvas']});
  try{
   for(const job of ['mage','archer','fighter','warrior']){

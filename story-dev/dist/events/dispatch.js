@@ -22,7 +22,7 @@ window.LeafDispatch=(()=>{
   const rows=[];
   for(const [key,pack] of packs){
    const book=receipt(key),town=Story.ids[key];
-   if((!book&&town!==p.map)||!unlocked(key))continue;
+   if(!unlocked(key)||(!book&&town!==p.map&&LeafJobChapters.trainingTown?.()!==key))continue;
    for(const f of pack.fields){
     const mark=book?.marks?.[f.i],claimed=!!book?.paid?.[f.i],ready=pending(book,f);
     const waiting=ready&&p.level<25;

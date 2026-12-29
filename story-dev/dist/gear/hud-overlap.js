@@ -12,6 +12,28 @@ window.LeafQuestOverlap=(()=>{
  for(const node of document.querySelectorAll('[data-leaf-overlap]'))node.removeAttribute('data-leaf-overlap');
  if(!world)return;
  const panels=[];
+ let previousHud,previousRoom;
+ // Keep both objectives scrollable above the player's actual key layout.
+ // Measure from the stationary top edge, even when the list is scrolled.
+ function fitTracker(){
+  const hud=board?.querySelector?.('#jrhud');
+  if(!hud?.style)return;
+  const keys=panels.find(panel=>panel.node===rack&&panel.show)?.box;
+  const open=keys&&panels.some(panel=>panel.node===board&&panel.show);
+  const box=open&&hud.getBoundingClientRect();
+  let room='';
+  if(box?.height&&box.width){
+   const r=rack.getBoundingClientRect();
+   if(box.left<r.right&&r.left<box.right&&r.top>box.top){
+    const ratio=hud.offsetHeight?box.height/hud.offsetHeight:1;
+    room=Math.max(40,Math.floor((r.top-box.top-9)/ratio))+'px';
+   }
+  }
+  if(hud===previousHud&&room===previousRoom)return;
+  if(room)hud.style.setProperty('--jr-room',room);
+  else if(previousRoom||previousHud!==hud)hud.style.removeProperty('--jr-room');
+  previousRoom=room;previousHud=hud;
+ }
  if(board)panels.push({node:board});
  if(stack&&rack)panels.push({node:rack});
  if(vitals)panels.push({node:vitals});
@@ -36,6 +58,7 @@ window.LeafQuestOverlap=(()=>{
     top:(b.top-y-dy)/scale,bottom:(b.bottom-y-dy)/scale}:null;
   };
   for(const panel of panels)panel.box=panel.show?bounds(panel.node):null;
+  fitTracker();
   if(caption){
    // The previous translate is already included in getBoundingClientRect.
    // Recover the default anchor so successive measurements cannot drift.

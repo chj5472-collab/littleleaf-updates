@@ -139,6 +139,14 @@ test('all 91 areas preload the right atlases and all referenced WebP resources',
  }
  assert.equal(maps,91);
 });
+function mainPins(roads,map){
+ const pins=roads.miniMarkers().filter(m=>m.kind==='quest');
+ const blue=pins.filter(m=>m.name==='푸른 탁본');
+ assert.equal(blue.length,Number(!!map.journey.story),map.storyId);
+ if(blue.length){assert.equal(blue[0].x,310);assert.equal(blue[0].color,'#6fcaff')}
+ return pins.filter(m=>m.name!=='푸른 탁본');
+}
+const rubbingCell=call=>call[0]===atlas(12)&&call[1]===0&&call[2]===208;
 test('104 named finds render distinct 104px cells and accept only the current map and step',()=>{
  const {c,start,roads,api,draw}=world(),cells=new Set(),ids=new Set();
  for(const [index,key] of chapters.entries()){
@@ -150,7 +158,9 @@ test('104 named finds render distinct 104px cells and accept only the current ma
    p.map=c.Story.ids[q.map];const map=c.MAPS[p.map];
    assert.equal(chapter.current().id,q.id);assert.equal(q.sites.length,q.total);
    assert.equal(new Set(q.sites).size,q.total);
-   const calls=draw();assert.equal(calls.length,q.total,q.id);
+   const all=draw();
+   assert.equal(all.filter(rubbingCell).length,Number(!!map.journey.story),q.id);
+   const calls=all.filter(call=>!rubbingCell(call));assert.equal(calls.length,q.total,q.id);
    for(let i=0;i<q.total;i++){
     assert(q.sites[i].trim());
     const cell=(index%2)*8+(q.total===3?5+i:map.journey.i-1);
@@ -165,7 +175,7 @@ test('104 named finds render distinct 104px cells and accept only the current ma
     assert(!chapter.record(0,q.id,{kind:'inspect',key:q.target+'_'+(q.total+1)}));
     assert(chapter.record(0,q.id,e));assert(!chapter.record(0,q.id,e));
     assert.equal(state.count,i+1);assert(api.seen(key).includes(id));
-    assert.equal(roads.miniMarkers().filter(m=>m.kind==='quest').length,q.total-i-1);
+    assert.equal(mainPins(roads,map).length,q.total-i-1);
    }
   }
  }
@@ -193,6 +203,26 @@ test('Maren shows a blue offer only until acceptance, then a report when a rubbi
   c.p.map=town;c.p.x=api.archive().x;check('report','ready');
   assert(roads.talk());await new Promise(setImmediate);check(null,'completed');
   assert.equal(c.p.xp,200);assert(roads.talk());await new Promise(setImmediate);assert.equal(c.p.xp,200);
+ }
+});
+test('a find before meeting Maren survives saving, needs a signature and pays once on a later report',async()=>{
+ const {c,start,roads,api,draw}=world();
+ for(const key of chapters){
+  const chapter=start(key),town=c.p.map,site=chapter.plan().rows.find(q=>q.kind==='inspect'&&q.total===3);
+  c.p.map=c.Story.ids[site.map];c.p.x=310;
+  assert.equal(draw().filter(rubbingCell).length,1);
+  assert(roads.talk());assert(!api.archive());assert(!c.p.story.journal.surveys?.[key]);
+  assert(c.p.story.journal.rubbings[key]);assert.equal(c.p.xp,0);
+  c.p=JSON.parse(JSON.stringify(c.p));
+  assert.equal(draw().filter(rubbingCell).length,0);
+  assert(!roads.miniMarkers().some(m=>m.name==='푸른 탁본'));
+  c.p.map=town;c.p.x=1070;
+  assert.equal(api.archive().mark,'sideOffer');
+  assert(roads.talk());await new Promise(setImmediate);
+  assert.equal(api.archive().rows[2].status,'ready');assert.equal(c.p.xp,0);
+  assert(roads.talk());await new Promise(setImmediate);
+  assert.equal(api.archive().rows[2].status,'completed');assert.equal(c.p.xp,200);
+  assert(roads.talk());await new Promise(setImmediate);assert.equal(c.p.xp,200);
  }
 });
 function portraits(c){
@@ -245,7 +275,7 @@ test('a legacy single-find save paused before the response resumes exactly once'
    if(q.kind!=='inspect'||q.total!==1)continue;
    const p=c.p;p.map=c.Story.ids[q.map];p.x=c.MAPS[p.map].width/2;
    p.story.journal.pilgrimage[key]={step,count:1,seen:[key+'_seal_1']};
-   assert.equal(roads.miniMarkers().filter(m=>m.kind==='quest').length,0,q.id);
+   assert.equal(mainPins(roads,c.MAPS[p.map]).length,0,q.id);
    assert(roads.ready());const xp=p.xp;
    assert(roads.talk());roads.talk();await new Promise(setImmediate);
    assert.equal(p.xp,xp+200);assert.equal(chapter.current().id,rows[step+1].id);
