@@ -190,9 +190,16 @@ test('옛 계약은 그대로, 피난길 미수락과 도중 일반 토벌 완�
   }
   if(variant==='accepted')await g.offer();
   book().last=goal-1;g.kill(c.mobs[0]);assert.equal(book().step,4);
-  assert.equal(c.p.kills,1);assert(!render().actor);assert(!f.talk());
+  assert.equal(c.p.kills,1);
+  if(variant==='accepted'){
+   g.refresh();assert(render().actor);assert(render().post);
+   while(render().post)g.clear();
+   const xp=c.p.xp;
+   await g.finish();assert(g.page().done);assert.equal(g.page().points,0);
+   assert.equal(c.p.xp,xp);assert.equal(book().last,goal);continue;
+  }
+  assert(!render().actor);assert(!f.talk());
   g.refresh();assert(!render().actor);assert.equal(book().last,goal);
-  if(variant==='accepted')assert.equal(g.page().points,0);
   if(variant==='regular'||variant==='legacy')assert(!book().rescue);
   if(variant==='invalid')assert.equal(g.page().v,9);
  }

@@ -82,10 +82,10 @@ window.LeafFieldRescue=(()=>{
  const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
  const page=r=>r.book.rescue?.[r.stage];
  const left=r=>Math.min(r.stage===1?20:30,r.goal-r.book[phaseKey(r.stage)]);
- // If the final patrol kill also freed a post, keep that work and the
- // return conversation. A completed patrol must never award more credit.
+ // Accepting the request is itself a checkpoint. A completed patrol
+ // never awards additional credit, even before the first post is freed.
  const finishing=(r,a)=>r.book.step>r.stage&&r.book.step<=6&&left(r)===0&&
-  !!a&&(a.step>0||a.ready===true)&&!a.done;
+  !!a&&!a.done;
  const talkAt=(x,y,span=85)=>Math.abs(p.x-x)<=span&&Math.abs(p.y-y)<=14;
  function valid(r){
   if(!r||r!==room||!started||r.owner!==p||r.slot!==activeCharacterSlot||p.hp<=0||!p.secondJob||

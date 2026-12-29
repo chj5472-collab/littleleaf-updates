@@ -19,7 +19,7 @@ const visit=(c,m)=>{c.loadMap(c.Story.ids[m.finale.host]);const gate=c.MAPS[c.p.
  Object.assign(c.p,{x:gate.x,y:gate.y});assert(c.LeafFinale.portal());assert.equal(c.MAPS[c.p.map],m);
 };
 const tap=(c,k)=>{const b=c.MAPS[c.p.map].platforms[k];
- Object.assign(c.p,b?{x:b.x+b.w/2,y:b.y}:{x:1450,y:574});assert(c.LeafFinale.talk());
+ Object.assign(c.p,b?{x:b.x+b.w/2,y:b.y}:{x:c.LeafGroves.treeX(c.MAPS[c.p.map].finale.chapter),y:574});assert(c.LeafFinale.talk());
 };
 test('six optional groves preserve the thirty-map route and have traversable steps, distinct clues and a reversible gate',()=>{
  const c=setup(),api=c.LeafFinale,rooms=c.MAPS.filter(m=>m.finale.grove);
@@ -28,19 +28,33 @@ test('six optional groves preserve the thirty-map route and have traversable ste
   const host=c.MAPS[c.Story.ids[m.finale.host]],g=host.finale.trail;
   assert.equal(host.finale.chapter,i);assert([1,3].includes(host.finale.stage));assert.equal(host.localLinks.length,2);
   assert(host.platforms.some(b=>b.x<g.x&&b.x+b.w>g.x&&b.y===g.y));
+  // A clue is shown for a chapter only after it is recorded.
+  if(!c.p.story.journal.finale.books[i])c.p.story.journal.finale.books[i]={step:1};
   c.loadMap(c.Story.ids[m.finale.host]);Object.assign(c.p,{x:g.x,y:574});assert(!api.portal());
   c.p.y=g.y;api.draw();assert(api.portal());assert.equal(c.MAPS[c.p.map],m);api.draw();api.tick(10);
   assert.equal(c.mobs.length,0);assert.equal(api.nextStop(host),host.name);
   const imgs=m.leafField.images();assert(imgs.some(a=>a.src.endsWith('horizon-'+i+'.webp')));
   for(const a of imgs)assert(fs.existsSync(__dirname+'/dist/'+a.src));
-  // Simulate ordinary jump speed at the edge of each step, with no second-job buffs.
-  for(const [j,b] of m.platforms.entries()){
-   const prev=m.platforms[j-1];
-   for(const fps of [30,60,120]){
-    let x=prev?prev.x+prev.w-80:b.x,y=prev?.y??574,v=-650;
-    for(let n=0;n<fps;n++){v+=1550/fps;y+=v/fps;x+=260/fps;if(v>0&&y>=b.y)break}
-    assert(x>b.x&&x<b.x+b.w&&y>=b.y);
+  // Construct the reachability graph with the game's jump speed and gravity.
+  // A player can leave an edge, steer or stop horizontally, and drop to the floor.
+  assert.equal(new Set(rooms.map(q=>JSON.stringify(q.platforms))).size,6);
+  assert(c.LeafGroves.guide(c.p,host).includes('꽃'));
+  assert(c.LeafGroves.treeX(i)>Math.max(...m.platforms.map(b=>b.x+b.w))+110);
+  for(const fps of [30,60,120]){
+   const reached=new Set(),floor={x:0,w:m.width,y:574},queue=[floor];
+   for(const src of queue){
+    for(const b of m.platforms){
+     if(reached.has(b)||b.y>src.y)continue;
+     const dy=src.y-b.y,dist=Math.max(0,src.x-b.x-b.w,b.x-src.x-src.w)+42;
+     let v=-650,y=0,min=0,steps=0;
+     while(steps<fps){
+      v+=1550/fps;y+=v/fps;min=Math.min(min,y);steps++;
+      if(v>0&&y>=-dy)break;
+     }
+     if(-min>=dy&&steps*260/fps>=dist){reached.add(b);queue.push(b)}
+    }
    }
+   assert.equal(reached.size,m.platforms.length,m.name+' '+fps+'fps');
   }
   c.p.x=150;assert(api.portal());assert.equal(c.MAPS[c.p.map],host);assert.deepEqual([c.p.x,c.p.y],[g.x,g.y]);
  }
