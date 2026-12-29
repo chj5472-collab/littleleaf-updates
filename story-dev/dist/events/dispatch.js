@@ -13,7 +13,8 @@ window.LeafDispatch=(()=>{
  }
  const journal=()=>p.story?.journal;
  const receipt=key=>journal()?.dispatch?.[key];
- const unlocked=key=>p.level>=25&&packs.has(key)&&LeafJobChapters.eligible(key);
+ // Reaching the fourth town follows the previous report, not the level curve.
+ const unlocked=key=>packs.has(key)&&LeafJobChapters.eligible(key);
  const pending=(book,f)=>book?.marks?.[f.i]?.won===true&&!book.paid?.[f.i];
  const id=(key,f)=>'dispatch:'+key+':'+f.i;
  const amount=f=>Math.round(xpToNextLevel(24+f.i)*.2);
@@ -24,15 +25,16 @@ window.LeafDispatch=(()=>{
    if((!book&&town!==p.map)||!unlocked(key))continue;
    for(const f of pack.fields){
     const mark=book?.marks?.[f.i],claimed=!!book?.paid?.[f.i],ready=pending(book,f);
-    const status=claimed?'completed':!book?'available':ready?'ready':'active';
-    const field=Story.ids[key+'_'+f.i],map=status==='active'?field:town;
+    const waiting=ready&&p.level<25;
+    const status=claimed?'completed':!book?'available':ready&&!waiting?'ready':'active';
+    const field=Story.ids[key+'_'+f.i],map=status==='active'&&!ready?field:town;
     const total=f.scene.goals.length,done=ready||claimed;
     const count=done?total:Math.max(0,Math.min(total-1,Number(mark?.state?.step)||0));
-    const npc=pack.npc,label=ready?npc+'에게 보고':f.object+' 조사';
+    const npc=pack.npc,label=waiting?'25레벨에 '+npc+'에게 보고':ready?npc+'에게 보고':f.object+' 조사';
     const description=pack.title+'\n'+MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.\n'+
-     '순서는 자유예요. 마친 일부터 '+npc+'에게 보고하세요.';
+     '순서는 자유예요. 25레벨부터 마친 일들을 '+npc+'에게 보고하세요.';
     rows.push({id:id(key,f),type:'side',npc,level:24+f.i,title:f.scene.title,map,requestMap:town,region:MAPS[map].name,
-     status,claimed,description,reward:{xp:amount(f),coins:0,items:[]},objectives:[{kind:ready?'talk':'inspect',label,count,total}]});
+     status,claimed,description,reward:{xp:amount(f),coins:0,items:[]},objectives:[waiting?{kind:'level',label,count:p.level,total:25}:{kind:ready?'talk':'inspect',label,count,total}]});
    }
   }
   return rows;
@@ -49,7 +51,7 @@ window.LeafDispatch=(()=>{
   const map=MAPS[p.map],j=map?.journey;
   if(!j||!unlocked(j.key))return;
   const {key,i}=j,pack=packs.get(key),book=receipt(key);
-  if(!i)return {key,pack,book,x:clientX,name:pack.npc,mark:!book?'sideOffer':pack.fields.some(f=>pending(book,f))?'report':null};
+  if(!i)return {key,pack,book,x:clientX,name:pack.npc,mark:!book?'sideOffer':p.level>=25&&pack.fields.some(f=>pending(book,f))?'report':null};
   if(!book||!j.hunt||book.paid?.[i]||book.marks?.[i]?.won)return;
   const field=pack.fields.find(f=>f.i===i);
   if(field)return {key,pack,book,x:anchor(map),name:field.object,field,mark:'sideOffer'};
@@ -73,7 +75,7 @@ window.LeafDispatch=(()=>{
    if(!ok(await meet(pack,pack.intro))||!valid())return;
    let pick=-1;
    const result=await StoryEvents.play([{type:'choice',title:pack.title,
-    prompt:'사냥터 네 곳에서 부탁을 들어줄까요? 마친 곳부터 따로 보고할 수 있어요.',
+    prompt:'사냥터 네 곳에서 부탁을 들어줄까요? 25레벨부터 마친 곳을 따로 보고할 수 있어요.',
     options:['도울게요','나중에 올게요'],select:n=>{pick=n},landscape:()=>LeafRoads.witnessArt(pack.npc)}]);
    if(result!=='complete'||pick!==0||!valid())return;
    const ledger=journal().dispatch??={};
@@ -86,6 +88,7 @@ window.LeafDispatch=(()=>{
   if(!ready.length){
    msg(next?MAPS[Story.ids[key+'_'+next.i]].name+' · 오른쪽 입구 근처에서 '+next.object+' 조사':pack.title+' · 모두 마쳤어요.');return;
   }
+  if(p.level<25){msg('마친 일은 기록해 뒀어요. 25레벨이 되면 '+pack.npc+'에게 보고하세요.');return}
   const lines=ready.flatMap(f=>f.done);
   if(!next)lines.push(...pack.ending);
   if(!ok(await meet(pack,lines,!next))||!valid())return;
@@ -103,7 +106,7 @@ window.LeafDispatch=(()=>{
    if(!ok(await StoryEvents.play([dialogue(pack,f.lead)]))||!check())return;
    mark.read=true;
   }
-  const reward=pack.npc+'에게 돌아가 보고하세요. 다른 곳을 먼저 둘러봐도 좋아요.';
+  const reward=(p.level<25?'25레벨이 되면 ':'')+pack.npc+'에게 돌아가 보고하세요. 다른 곳을 먼저 둘러봐도 좋아요.';
   const art={...LeafRoads.caseArt(true),scene:f.scene,area:MAPS[p.map].name+' · '+pack.title,reward};
   await LeafEpisodes.open(id(key,f),{episode:mark},check,null,art);
   if(!check())return;

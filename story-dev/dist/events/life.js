@@ -48,6 +48,13 @@ window.LeafLife=(()=>{
   }
   hud();window.LeafWindows?.refresh();return true;
  }
+ // Existing kitchen ingredients, not quest items or new gathering discoveries.
+ const forage=[{kind:0,id:'field_barley_grain',site:'약초'},{kind:3,id:'hedgehog_burr',site:'마른 가지'}];
+ function foodSource(hero,id){
+  const f=forage.find(row=>row.id===id),source=resource(id).source;
+  if(!f)return source;
+  return (hero.job==='warrior'?source+' 또는 ':'')+'Lv.30 원정부터 '+f.site+' 채집';
+ }
  function collect(a,it,until){
   const {hero,slot,map,node}=a,now=Date.now(),end=hero?.story?.gathering?.cooldowns?.[node.id];
   if(!usable(hero,slot)||MAPS[hero.map]!==map||!it?.gathered||node.itemId!==it.id||
@@ -68,10 +75,16 @@ window.LeafLife=(()=>{
    const fresh=!acquired(hero,it.id);
    const earned=add(it.id,1+Number(Math.random()<(oldRank-1)*.035));
    const resin=node.kind===3&&Math.random()<.15&&add('gather_amber',1);
+   // Keep the existing yield rolls, node cooldown, and XP. A full side stack
+   // never blocks gathering the resource or any resin.
+   const f=map.finale;
+   const extra=hero.secondJob&&hero.level>=30&&hero.level>=map.min&&f?.stage>=1&&f.stage<=3&&
+    forage.find(row=>row.kind===node.kind);
+   const found=extra&&add(extra.id,1);
    const state=obj(hero.story.gathering);
    hero.story.gathering={...state,version:1,cooldowns:{...obj(state.cooldowns),[node.id]:until}};
    life.xp+=1;
-   detail=it.name+' × '+earned+(resin?' · 호박빛 수지 발견':'')+
+   detail=it.name+' × '+earned+(found?' · '+resource(extra.id).name+' × 1':'')+(resin?' · 호박빛 수지 발견':'')+
     (rank(life.xp)>oldRank?' · 생활 Lv.'+rank(life.xp):fresh?' · 도감에 등록했어요':'');
    return true;
   });
@@ -379,7 +392,7 @@ window.LeafLife=(()=>{
    notice.textContent='재료를 모아 요리한 뒤 이곳에서 먹을 수 있어요. 음식은 종류별로 99개까지 보관할 수 있고 식사 후 30초 동안 배가 불러요.';
    for(const r of kitchen){
     const n=serving(hero,r),needs=requirements(hero,r),effects=[r.hp?'HP '+r.hp+'%':'',r.mp?'MP '+r.mp+'%':''].filter(Boolean).join(' · ');
-    const cost=r.cost.map(([id],i)=>needs[i].name+' '+needs[i].have+'/'+needs[i].n+' ('+resource(id).source+')').join('\n');
+    const cost=r.cost.map(([id],i)=>needs[i].name+' '+needs[i].have+'/'+needs[i].n+' ('+foodSource(hero,id)+')').join('\n');
     const actions=el('aside','life-actions');
     actions.append(button('요리',()=>repaint(craft(hero,slot,0,r.key)?r.name+' · 요리 완료':'재료와 저장 상태를 확인해 주세요.'),
       n<99&&needs.every(v=>v.have>=v.n)),
@@ -413,6 +426,8 @@ window.LeafLife=(()=>{
      const last=MAPS.find(m=>m?.storyId===where)?.name;
      const source=(k===4?'마른 가지 채집 시 15% · ':'')+(sites.slice(0,2).join(', ')||it.source);
      const uses=[...new Set(data.filter(row=>row.cost.some(([key])=>id===key)).map(row=>row.gear?'장비':row.name))];
+     const extra=selected>=4&&forage.find(row=>row.kind===k);
+     if(extra)uses.push(resource(extra.id).name+'도 함께 획득');
      card(it.name,source+(last?'\n최근 발견 · '+last:'')+'\n'+uses.join(' · '),
       n?'보유 '+stock(hero,id)+'\n누적 '+n:'미발견',LeafMaterials.icon(id)).dataset.known=String(!!n);
     }
