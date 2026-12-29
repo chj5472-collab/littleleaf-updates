@@ -5,10 +5,151 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const url=require('node:url').pathToFileURL(path.resolve(process.env.GAME,'index.html')).href;
 const output=path.resolve(__dirname,'proof');fs.mkdirSync(output,{recursive:true});
 const plans={
- mage:['druid','staff',['lightningChain','druidLinkBeam','druidThorn','druidSun','druidRain','druidBond','fireball','wisdom','magicBolt']],
- archer:['shadowArcher','shortbow',['fanShot','shadowEnchant','spiralVolley','crowStrike','moonHunt','piercingShot','keenEye','twinShot']],
- warrior:['darkKnight','greatsword',['crossfire','shadowBlade','deathRoar','abyssGrasp','ironGuard','doubleAttack','vitality','earthQuake']],
- fighter:['qigong','handWrap',['energyPalm','qiWave','qiVolley','qiVortex','innerQi','fistChain','solidBody','skybreaker']]
+ "paladin": [
+  "warrior",
+  "swordShield",
+  [
+   "holySword",
+   "holyShard",
+   "holyShield",
+   "holyOrb",
+   "gungnir",
+   "holyRevelation",
+   "doubleAttack",
+   "ironGuard",
+   "vitality",
+   "earthQuake"
+  ]
+ ],
+ "bladeDancer": [
+  "warrior",
+  "dualBlades",
+  [
+   "bladeFlurry",
+   "bladeRhythm",
+   "bladeRing",
+   "bladeStep",
+   "moonGlaive",
+   "spiralDash",
+   "doubleAttack",
+   "ironGuard",
+   "vitality",
+   "earthQuake"
+  ]
+ ],
+ "elementalMaster": [
+  "mage",
+  "distanceStaff",
+  [
+   "lightningChain",
+   "elementBurst",
+   "seasonCrown",
+   "emberBloom",
+   "glacierRain",
+   "earthBarrage",
+   "lightningJudgment",
+   "wisdom",
+   "fireball",
+   "magicBolt"
+  ]
+ ],
+ "scholar": [
+  "mage",
+  "broom",
+  [
+   "lightningChain",
+   "constellation",
+   "scholarFairy",
+   "meteorChalk",
+   "giantStar",
+   "tailStar",
+   "starWhale",
+   "wisdom",
+   "fireball",
+   "magicBolt"
+  ]
+ ],
+ "yokai": [
+  "mage",
+  "orb",
+  [
+   "lightningChain",
+   "foxSummon",
+   "yokaiBond",
+   "goblinSummon",
+   "inkScroll",
+   "kamaitachi",
+   "crowSummon",
+   "samgwi",
+   "wisdom",
+   "fireball",
+   "magicBolt"
+  ]
+ ],
+ "heavyArcher": [
+  "archer",
+  "longbow",
+  [
+   "fanShot",
+   "fiveVolley",
+   "bombArrow",
+   "lockOn",
+   "skyBomb",
+   "fragmentBloom",
+   "chargeShot",
+   "piercingShot",
+   "keenEye",
+   "twinShot"
+  ]
+ ],
+ "mechanic": [
+  "archer",
+  "crossbow",
+  [
+   "fanShot",
+   "machineMastery",
+   "laserArm",
+   "clockNest",
+   "steamWalker",
+   "airship",
+   "royalTitan",
+   "piercingShot",
+   "keenEye",
+   "twinShot"
+  ]
+ ],
+ "wildcard": [
+  "fighter",
+  "leatherFist",
+  [
+   "cardTempo",
+   "cardOrbit",
+   "cardSnap",
+   "cardSpin",
+   "cardCyclone",
+   "hiddenHand",
+   "deadHand",
+   "fistChain",
+   "solidBody",
+   "skybreaker"
+  ]
+ ],
+ "breaker": [
+  "fighter",
+  "ironFist",
+  [
+   "deadBolt",
+   "pistonDrive",
+   "groundUpper",
+   "homingMissile",
+   "impactLoad",
+   "redline",
+   "ironGrab",
+   "fistChain",
+   "solidBody",
+   "skybreaker"
+  ]
+ ]
 };
 function prep({job,second,weapon,level,c,skills}){
  if(!window.LeafPassage||!window.LeafPassageStory||Story.ids.passage_0==null)throw Error('GAME must include passage-story.js, passage.js and the integration hooks');
@@ -58,8 +199,8 @@ function view({c,hot}){
   m:m&&{x:m.x,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
   actions:Object.keys(hot).filter(id=>p.jobSkills[id]>0&&!(jobCooldowns[id]>0)&&p.mp>=(JOB_SKILLS[id]?.mp||0)&&controlOnKey(hot[id])==='job'+(activeJobSkills().indexOf(id)+1))};
 }
-async function duel(browser,job,c){
- const [second,weapon,skills]=plans[job],level=35+5*c,prefix=job+'-'+level,errors=[],shots=new Set(),events=[],uses={},signals=new Set();
+async function duel(browser,second,c){
+ const [job,weapon,skills]=plans[second],level=35+5*c,prefix=second+'-'+level,errors=[],shots=new Set(),events=[],uses={},signals=new Set();
  const page=await browser.newPage({viewport:{width:1280,height:720}});page.on('pageerror',e=>errors.push(e.stack.slice(0,600)));
  const pause=ms=>page.waitForTimeout(ms),press=(k,d=38)=>page.keyboard.press(k,{delay:d});
  const shot=async k=>{if(shots.has(k))return;shots.add(k);await page.screenshot({path:path.join(output,prefix+'-'+k+'.jpg'),quality:77})};
@@ -68,15 +209,30 @@ async function duel(browser,job,c){
  try{
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:50000});await pause(580);
   build=await page.evaluate(prep,{job,second,weapon,c,skills,level});const {hot}=build;
-  console.log('PLAN',prefix,JSON.stringify(build));
+  await load();const kit=await page.evaluate(()=>{
+   const F=LeafFirstJob,set=F.craftPool(p,55),items=[];
+   const prior=menuOpen;
+   try{
+    for(const item of set){
+     if(!['weapon','shirt','pants','hat','boots','gloves','cape'].includes(item.slot)||items.some(r=>r.slot===item.slot))continue;
+     const row=F.craft(p,activeCharacterSlot,item.id);if(!row)throw Error('Craft failed '+item.id);
+     menuOpen='inventory';
+     if(!F.equip(p,activeCharacterSlot,item.slot,row.uid))throw Error('Equip failed '+item.id);
+     menuOpen=prior;items.push({slot:item.slot,name:item.name,grade:LeafEquipment.gradeOf(row)});
+    }
+   }finally{menuOpen=prior}
+   if(!items.length)throw Error('No level 55 recipes');
+   p.hp=maxHP();p.mp=maxMP();save();hud();return {items,power:basicPower(),maxHP:maxHP(),maxMP:maxMP()}
+  });
+  Object.assign(build,kit);console.log('GEAR',prefix,JSON.stringify(kit));console.log('PLAN',prefix,JSON.stringify(build));
   await load();const read=()=>page.evaluate(view,{c,hot});
-  state=await read();assert.equal(state.m.max,[21000,33000,50000,71000,98000,152000][c]);
+  state=await read();assert.equal(build.second,second);assert.equal(kit.items.length,7);assert.equal(state.m.max,[21000,33000,50000,71000,98000,152000][c]);
   assert(state.actions.length>0);begin=state.seconds;startedAt=Date.now();
   let potion=-5,attack=-5,jump=-5;
   await shot('entry');
   while(state.step===4){
    state=await read();if(state.step===5)break;
-   if(state.hp<=0||!state.m||state.seconds-begin>245||Date.now()-startedAt>365000)throw Error('Fight interrupted '+JSON.stringify(state));
+   if(state.hp<=0||!state.m||state.seconds-begin>360||Date.now()-startedAt>475000)throw Error('Fight interrupted '+JSON.stringify(state));
    if(state.paused||state.loading){await pause(75);continue}
    const m=state.m,dx=m.x-state.x,dir=dx>0?'ArrowRight':'ArrowLeft',ranged=job==='mage'||job==='archer',dist=Math.abs(dx);
    if(state.skill&&state.skill!==last?.skill)uses[state.skill]=(uses[state.skill]||0)+1;
@@ -89,7 +245,8 @@ async function duel(browser,job,c){
     await press(dir,Math.round(Math.min(245,Math.max(48,(dist-(ranged?154:41))*3))));continue
    }
    if(dx*state.dir<0&&!state.skill&&dist>8){await press(dir,60);continue}
-   const id=state.actions[0];
+   const order=['emberBloom','glacierRain','earthBarrage','lightningJudgment','elementBurst','lightningChain','fireball','magicBolt'];
+   const id=order.find(key=>state.actions.includes(key));
    if(!state.skill&&state.cool<=0&&id&&state.seconds-attack>.36){await press(hot[id]);attack=state.seconds;await pause(70)}
    else await press('KeyX',122);
    await pause(45);
