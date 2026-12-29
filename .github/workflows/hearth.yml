@@ -1,0 +1,71 @@
+name: LittleLeaf connected quest journey
+on:
+  push:
+    branches: [review/hearth-check]
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {role: mage, card: Elemental}
+          - {role: mage, card: Yokai}
+          - {role: warrior, card: BladeDancer}
+          - {role: archer, card: HeavyArcher}
+          - {role: fighter, card: Wildcard}
+          - {role: mage, card: Druid}
+          - {role: archer, card: ShadowArcher}
+          - {role: fighter, card: Qi}
+          - {role: warrior, card: DarkKnight}
+    name: Verify ${{ matrix.card }}
+    runs-on: windows-2022
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Assemble verified runtime and follow one save through the story
+        timeout-minutes: 39
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
+          Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
+          if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
+          $dir = Join-Path $env:RUNNER_TEMP 'leaf675'
+          $p=Start-Process $base -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Base install failed'}
+          if (!(Test-Path "$dir/resources/dist/game.js")) {throw 'Missing runtime'}
+          if (!(Test-Path "$dir/LittleLeaf.exe")) {
+            $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -NotMatch '^(Uninstall|unins|elevate|chrome)' | Select-Object -First 1
+            Copy-Item $exe.FullName "$dir/LittleLeaf.exe"
+          }
+          node story-dev/make-snapshot.cjs
+          npm install --no-save --ignore-scripts playwright@1.56.1 @napi-rs/canvas@0.1.100
+          node -e "require('@napi-rs/canvas')"
+          $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
+          $env:GAME="$dir/resources/dist"
+          $env:LEAF_PROFILE=(Join-Path $PWD 'test-user')
+          $env:LEAF_ROUTE='${{ matrix.role }}'
+          $env:LEAF_ROAD_SKILL='1'
+          $env:LEAF_CARD='${{ matrix.card }}'
+          $env:LEAF_FULL='1'
+          $env:OUTPUT=(Join-Path $PWD 'story-dev/proof')
+          Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
+          node story-dev/patch.cjs $env:GAME $env:GAME
+          node story-dev/checks/continuity/first-play.cjs
+          if ($LASTEXITCODE -ne 0) { throw 'Slot playthrough stopped' }
+          node story-dev/checks/continuity/after-play.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: path-${{ matrix.card }}
+          path: story-dev/proof/
+          retention-days: 3
