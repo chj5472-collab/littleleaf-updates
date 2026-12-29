@@ -163,8 +163,10 @@ window.LeafPassage=(()=>{
   const f=current()?.finale,c=f?.chapter;
   if(!f||current()===target)return;
   if(f.passage)return target?.finale?.chapter===c&&target.finale.stage===2?target.name:datum(c).places[0];
-  if(f.stage===1&&receipt(c)&&target===byId(key(c)))return target.name;
+  if(f.stage===1&&receipt(c)&&(target===byId(key(c))||
+   target?.finale?.chapter===c&&target.finale.stage>=2))return byId(key(c))?.name;
  }
+ const canResume=c=>receipt(c)?.status==='open';
  function hint(c){
   const a=receipt(c);
   if(!a)return;
@@ -610,5 +612,5 @@ window.LeafPassage=(()=>{
    target:m?.alive?{name:m.name,x:m.x,y:m.y,hp:m.hp,maxHP:m.maxHP}:null,pad:r.pad&&!r.exposed?{...r.pad}:null,
    surge:r.surge,locked:r.locked};
  }
- return Object.freeze({recover,install,enter,portal,gateName,talk,scene,fresh,nextStop,hint,log,tick,killed,absorb,strike,draw,state});
+ return Object.freeze({recover,install,enter,portal,gateName,talk,scene,fresh,nextStop,canResume,hint,log,tick,killed,absorb,strike,draw,state});
 })();
