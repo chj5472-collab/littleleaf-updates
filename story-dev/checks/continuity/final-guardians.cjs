@@ -258,7 +258,7 @@ function prep({job,second,weapon,level,c,skills}){
 function view({c,hot}){
  const a=p.story.journal.finale.books[c],m=mobs.find(v=>v.finaleBoss&&v.alive);
  return {hpLeft:p.story.consumables.counts.hp_potion,mpLeft:p.story.consumables.counts.mp_potion,x:p.x,y:p.y,dir:p.dir,ground:GROUND,hp:p.hp,mp:p.mp,pots:p.potions,step:a.step,boss:a.boss,area:MAPS[p.map].storyId,
-  skill:action?.kind,cool,paused:Story.paused,loading:window.leafLoading,seconds:time,
+  skill:action?.kind,elapsed:action?.elapsed,cool,paused:Story.paused,loading:window.leafLoading,seconds:time,
   m:m&&{x:m.x,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
   actions:Object.keys(hot).filter(id=>
     (id!=='elementBurst'||selectElementBurstTargets().length>0)&&
@@ -300,7 +300,7 @@ async function duel(browser,second,c){
    if(state.hp<=0||!state.m||state.seconds-begin>245||Date.now()-startedAt>365000)throw Error('Fight interrupted '+JSON.stringify(state));
    if(state.paused||state.loading){await pause(75);continue}
    const m=state.m,dx=m.x-state.x,dir=dx>0?'ArrowRight':'ArrowLeft',ranged=job==='mage'||job==='archer',dist=Math.abs(dx);
-   if(state.skill&&state.skill!==last?.skill)uses[state.skill]=(uses[state.skill]||0)+1;
+   if(state.skill&&(state.skill!==last?.skill||state.elapsed<last?.elapsed))uses[state.skill]=(uses[state.skill]||0)+1;
    if(!last||m.phase!==last.m.phase||events.length===0||state.seconds-events.at(-1).seconds>=3){events.push(state);if(m.phase)await shot('phase'+m.phase)}
    last=state;
    if(m.cue!=null)signals.add(m.cue);
@@ -313,9 +313,10 @@ async function duel(browser,second,c){
     await press(dir,Math.round(Math.min(245,Math.max(48,(dist-(ranged?154:41))*3))));continue
    }
    if(dx*state.dir<0&&!state.skill&&dist>8){await press(dir,60);continue}
-   const id=state.actions[0];
-   if(!state.skill&&state.cool<=0&&id&&state.seconds-attack>.36){await press(hot[id]);attack=state.seconds;await pause(70)}
-   else await press('KeyX',122);
+   if(state.skill||state.cool>0||state.seconds-attack<=.36){await pause(42);continue}
+   const id=second==='elementalMaster'?['glacierRain','emberBloom','earthBarrage','lightningJudgment','lightningChain','elementBurst','seasonCrown','fireball','magicBolt'].find(id=>state.actions.includes(id)):state.actions[0];
+   if(id){await press(hot[id]);attack=state.seconds;await pause(70)}
+   else await press('KeyX',44);
    await pause(45);
   }
   assert(Number.isInteger(state.hpLeft)&&Number.isInteger(state.mpLeft));assert.equal(state.step,5);assert.equal(state.boss,1);
