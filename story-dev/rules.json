@@ -787,5 +787,6 @@
   ["game.js"," skillTab='adventurer';\n loadMap(p.map);"," skillTab='adventurer';\n loadMap(p.map);\n globalThis.LeafHearth?.rejoin?.();"],
   ["game.js","custom,p:{story:p.story,achievements:p.achievements,","custom,p:{story:p.story,achievements:p.achievements,hearthSeat:typeof p.hearthSeat==='string'?p.hearthSeat:globalThis.LeafHearth?.seat?.(),"],
   ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14-6,'#fff8dc');"],
-  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14)-6,'#fff8dc');"]
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14)-6,'#fff8dc');"],
+  ["game.js","+' · '+percent.toFixed(1)+'%';","+' · '+(p.xp<needed?Math.min(99.9,percent):percent).toFixed(1)+'%';"]
 ]

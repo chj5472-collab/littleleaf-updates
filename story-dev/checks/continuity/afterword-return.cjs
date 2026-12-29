@@ -61,6 +61,7 @@ async function check(browser,reply){
   await read(prep,{job,second,weapon,skills,c,level:60,field:0});await ready();
   await read(reply=>{
    const a=p.story.journal.finale;a.ended=true;
+   if(reply===1)a.books[5].escort={v:1,i:3,paid:[0,0,0]};
    a.groves=a.books.map((b,i)=>{
     Object.assign(b,{step:6,boss:1,response:reply,posted:true,clues:[0,1,2]});
     if(i%2===0&&i>0&&reply===0)b.afterword={choice:reply,step:1};
@@ -86,9 +87,10 @@ async function check(browser,reply){
   await press('Escape');await ready();
   await place(5,265);
   await read(reply=>{
-   window.recalled=[];
+   window.recalled=[];window.goodbye=false;
    const line=document.querySelector('#ld-line');
    const recordScene=new MutationObserver(()=>{const t=line.textContent;
+    if(t.includes('두 번씩 인사를'))window.goodbye=true;
     if(t.includes(reply?'이 빵이':'여섯 장'))window.recalled.push(t)});
    recordScene.observe(line,{subtree:true,characterData:true,childList:true});
   },reply);
@@ -100,7 +102,7 @@ async function check(browser,reply){
    if(v.talk)await press('Space');
    await wait(120);
   }
-  assert(credits,'credits');assert(line,'personalized notebook line');await ready();await reload();
+  assert(credits,'credits');assert(line,'personalized notebook line');assert.equal(await read(()=>window.goodbye),reply===1);await ready();await reload();
   assert(await read(()=>p.story.journal.finale.books.slice(1).every(b=>b.afterword?.step===3)));
   assert.equal(await read(()=>p.achievements.title.id),'pressed-leaves');
   assert.deepEqual(errors,[]);
