@@ -1,0 +1,55 @@
+name: LittleLeaf player build rehearsal
+on:
+  push:
+    branches: [review/player-candidate]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build, install and play locally without publishing
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
+          Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
+          if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
+          $dir = Join-Path $env:RUNNER_TEMP 'leaf675'
+          $p=Start-Process $base -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Base install failed'}
+          if (!(Test-Path "$dir/resources/dist/game.js")) {throw 'Missing runtime'}
+          if (!(Test-Path "$dir/LittleLeaf.exe")) {
+            $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -NotMatch '^(Uninstall|unins|elevate|chrome)' | Select-Object -First 1
+            Copy-Item $exe.FullName "$dir/LittleLeaf.exe"
+          }
+          node story-dev/stage-candidate.cjs $dir game
+          npx.cmd --yes --package=@electron/asar@3.4.1 -- asar extract "$dir/resources/app.asar" "$env:RUNNER_TEMP/leaf-app"
+          Copy-Item "$env:RUNNER_TEMP/leaf-app/desktop/leaf.ico" game/desktop/leaf.ico
+          Push-Location game
+          npm.cmd install --include=dev --no-fund --no-audit
+          npm.cmd run build:win
+          $testdir=Join-Path $env:RUNNER_TEMP 'leaf200'
+          $p=Start-Process "release/LittleLeaf-Setup-2.0.0-x64.exe" -ArgumentList "/S /D=$testdir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Candidate install failed'}
+          node ../story-dev/candidate-check.cjs "$testdir/LittleLeaf.exe"
+          Pop-Location
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOT-PUBLISHED-Player-Candidate
+          path: |
+            game/release/LittleLeaf-Setup-2.0.0-x64.exe
+            game/release/LittleLeaf-Setup-2.0.0-x64.exe.blockmap
+            game/release/latest.yml
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
