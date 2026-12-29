@@ -204,6 +204,14 @@ window.LeafLife=(()=>{
   }
   return art;
  }
+ // One shared choice across seven gear slots. Read actual victories, not the
+ // achievement payout, so old characters and unclaimed medals work too.
+ function deepCount(hero){
+  const books=hero?.story?.journal?.finale?.books;
+  return Array.isArray(books)?books.slice(0,6).filter(b=>Number.isFinite(b?.best)&&b.best>0).length:0;
+ }
+ const deepReady=hero=>!!(hero?.level>=60&&hero.secondJob&&hero.story?.journal?.finale?.ended&&
+  !hero.story.life?.deepPiece&&deepCount(hero)===6);
  function recipes(hero,part){
   if(!Number.isInteger(part)||part<0||part>9)return [];
   const herb=item(part,0),ore=item(part,1),crystal=item(part,2),wood=item(part,3),resin=item(part,4);
@@ -225,6 +233,10 @@ window.LeafLife=(()=>{
     }
    }
   }
+  if(part===9&&deepReady(hero)){
+   const choices=rows.filter(r=>r.gear?.level===60).map(r=>({...r,deep:true,key:'deep/'+r.gear.id,name:'전설 · '+r.gear.name}));
+   rows.unshift(...choices);
+  }
   return rows;
  }
  function craft(hero,slot,part,key){
@@ -240,7 +252,12 @@ window.LeafLife=(()=>{
     life.pantry={...life.pantry,[key]:serving(hero,recipe)+1};
    }else if(kind==='gear'){
     protect();
-    if(!LeafFirstJob.craft(hero,slot,recipe.gear.id))return false;
+    const row=LeafFirstJob.craft(hero,slot,recipe.gear.id,!!recipe.deep);
+    if(!row)return false;
+    if(recipe.deep){
+     if(window.LeafEquipment.gradeOf(row)!==5)return false;
+     life.deepPiece=recipe.gear.id;
+    }
    }else if(kind==='shard'){
     if(hero.gear?.version!==1||num(hero.gear.forgeShards)+amount>999999)return false;
     protect();hero.gear.forgeShards=num(hero.gear.forgeShards)+amount;
@@ -396,9 +413,34 @@ window.LeafLife=(()=>{
      n?'보유 '+stock(hero,fishId)+'\n누적 '+n:'미발견',LeafMaterials.icon(fishId)).dataset.known=String(!!n);
    }else{
     notice.textContent=hero.job?'채집 재료로 제작합니다. 강화석은 대장간에서 강화 비용 대신 사용할 수 있어요.':'전직 후 사냥터에서 재료를 모아 제작하세요.';
+    if(selected===9&&hero.story?.journal?.finale?.ended){
+     const piece=LeafFirstJob.get(progress.deepPiece);
+     notice.textContent=progress.deepPiece?'심층 제작 완료 · '+(piece?.name||'전설 장비'):
+      deepReady(hero)?'심층 제작 · 60레벨 전설 장비 7개 중 한 부위만 선택할 수 있어요.':
+      '심층 수호자 '+deepCount(hero)+'/6 · 모두 이기면 60레벨 전설 장비 한 부위를 제작할 수 있어요.';
+    }
+    let resetChoice;
     for(const recipe of data){
      const needs=requirements(hero,recipe);
      let enabled=hero.job&&hero.level>=10&&selected<=currentBand&&needs.every(v=>v.have>=v.n);
+     if(recipe.deep){
+      const costs=needs.map(r=>r.name+' '+r.have+'/'+r.n).join(' · ');
+      const actions=el('span','life-deep-actions');
+      const name=recipe.gear.name;
+      const selectPiece=()=>{
+       resetChoice?.();resetChoice=reset;
+       actions.replaceChildren(button('제작 확정',()=>{
+        const ok=craft(hero,slot,selected,recipe.key);
+        if(ok)list.scrollTop=0;
+        repaint(ok?'전설 · '+name+' 제작 완료':'가방 여유와 재료를 확인해 주세요. 제작 기회는 남아 있어요.');
+       }),button('취소',reset));
+      };
+      function reset(){actions.replaceChildren(button('선택',selectPiece,enabled))}
+      reset();
+      const art=LeafFirstJob.icon(recipe.gear);
+      card(recipe.name,costs,actions,art).classList.add('life-deep');
+      continue;
+     }
      const b=button('제작',()=>{
       const ok=craft(hero,slot,selected,recipe.key);
       repaint(ok?recipe.name+' × '+recipe.amount+' 제작 완료':'재료, 가방 여유와 보유 한도를 확인해 주세요.');
@@ -450,8 +492,8 @@ window.LeafLife=(()=>{
    if(rows.length)link('보상 받기',()=>window.LeafMedals?.toggle());
    for(const r of rows)card(r.title,r.hint,r.claimed?'수령 완료':r.earned?'수령 가능':r.n+' / '+r.goal);
   }
-  if(view.lifeNotice){notice.textContent=view.lifeNotice;delete view.lifeNotice}
+  if(view.lifeNotice){notice.textContent=view.lifeNotice;notice.dataset.result='1';delete view.lifeNotice}
   list.scrollTop=view.lifeScroll||0;delete view.lifeScroll;
  }
- return Object.freeze({fish,drawFishing,stopFishing(){cast=null},recordKill,collect,recipes,craft,eat,tasks,reward,mount});
+ return Object.freeze({fish,drawFishing,stopFishing(){cast=null},recordKill,collect,recipes,craft,eat,tasks,reward,mount,deepReady,deepCount});
 })();

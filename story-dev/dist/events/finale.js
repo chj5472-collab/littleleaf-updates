@@ -401,9 +401,10 @@ window.LeafFinale=(()=>{
   if(m.finaleBoss){
    a.boss++;
    if(m.deep){
+    const last=!a.best&&window.LeafLife?.deepCount?.(p)===5;
     const score=Math.max(.1,Math.ceil(m.elapsed*10)/10),best=!a.best||score<a.best;
     if(best)a.best=score;
-    msg((best?'최고 기록 갱신':'심층 도전 성공')+' · '+score.toFixed(1)+'초');save();hud();return;
+    msg((best?'최고 기록 갱신':'심층 도전 성공')+' · '+score.toFixed(1)+'초'+(last?' · 도감에서 전설 장비 제작 가능':''));save();hud();return;
    }
    if(a.step===4&&c===s.chapter)next(s,c,a,reward(c));
    else{msg('재도전 승리 · 전리품을 확인하세요.');save()}
@@ -553,6 +554,14 @@ window.LeafFinale=(()=>{
   const owner=p,slot=activeCharacterSlot,map=p.map,s=current(),token={};pending=token;
   let card;
   try{
+   if(now().finale?.stage===0&&p.y===GROUND&&steps[0]?.type==='dialogue'){
+    const x=[650,850].find(near);
+    if(x!==undefined){
+     const side=p.x<x?-1:1,distance=94-Math.abs(p.x-x);
+     const walk=distance>2?[{type:'walk',x:x+94*side,ms:Math.max(90,Math.round(distance*1000/260))}]:[];
+     steps=[...walk,{type:'face',dir:-side},...steps];
+    }
+   }
    if(final&&typeof leafSound!=='undefined')leafSound.setTheme(map,'tomorrow');
    if(final&&typeof document!=='undefined'){
     card=document.createElement('div');card.id='lastleaf-credits';
@@ -643,7 +652,9 @@ window.LeafFinale=(()=>{
    const boss=button(line,'심층 입구',()=>revisit(i,true));
    boss.disabled=!a.boss;boss.setAttribute('aria-label',r.places[4]+' 심층 입구 이동');
   }
-  add(panel,'p','심층 입구의 금빛 표식에서 '+keyLabel('talk','SPACE')+'로 도전하세요. 마지막 샘 왼쪽에서는 에필로그를 다시 볼 수 있어요.');
+  const prize=window.LeafLife?.deepReady?.(p)?'도감 → 제작에서 전설 장비 한 부위를 선택하세요.':
+   p.story.life?.deepPiece?'전설 장비 제작 완료. 마지막 샘 왼쪽에서 에필로그를 다시 볼 수 있어요.':'여섯 수호자를 모두 이기면 도감에서 전설 장비 한 부위를 제작할 수 있어요.';
+  add(panel,'p','심층 입구의 금빛 표식에서 '+keyLabel('talk','SPACE')+'로 도전하세요. '+prize);
   const foot=add(panel,'footer','');
   const unclaimed=window.LeafAchievements?.read(p,slot)?.reduce((sum,row)=>sum+(row.earned&&!row.claimed?row.coins:0),0);
   const medals=button(foot,'업적 · '+keyLabel('medals','퀘스트 → 업적')+(unclaimed?'  ('+unclaimed.toLocaleString('ko-KR')+'코인 수령 가능)':''),()=>window.LeafMedals?.toggle());

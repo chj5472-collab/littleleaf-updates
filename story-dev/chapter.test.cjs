@@ -3482,3 +3482,58 @@ test('job instructors and the archivist use the correct portrait cell and restor
   key('Escape');
  }
 });
+for(const job of ['mage','archer','fighter','warrior'])test(job+' can sail back after a Windhaven revival without a second ticket or reset',()=>{
+ const {s,c,L}=world(),p=c.p;
+ Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){}});
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/harbor.js','utf8')+';LeafHarbor.install(MAPS,Story.ids)',c);
+ s.jump(c.LeafWindhaven.trialId);
+ const w=p.story.journal.windhaven;
+ w.history.push(c.LeafWindhaven.trialId);w.index++;w.active=null;
+ Object.assign(w,{destinationJob:job,farewellJob:job,passageJob:job,arrivedJob:job});
+ if(job==='warrior')Object.assign(w,{palaceStep:17,cityIntro:true,gatePermit:true});
+ Object.assign(p,{job,level:13,hp:37});
+ p.story.journal.pilgrimage={example:{step:7,count:48}};
+ p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
+ p.story=JSON.parse(JSON.stringify(p.story));
+ s.restore();c.loadMap(s.ids.windhaven);
+ assert(!L.on());assert(L.handlesPortal());assert.equal(L.route()?.to,'leafHarbor');
+ assert.match(L.passageHint(),/바람잎 항구/);
+ const port=vm.runInContext("LeafHarbor",c),xp=p.xp,history=JSON.stringify(p.story.history);
+ p.x=4310;p.y=574;assert(L.portal());assert.equal(p.map,s.ids.leafHarbor);
+ assert.match(L.passageHint(),/미라/);assert.equal(port.focus()[0],445);
+ assert(!port.land(job==='mage'?'archer':'mage'));assert(port.land(job));
+ assert.equal(p.map,s.ids['landing_'+job]);assert.equal(L.passageHint(),'');
+ assert.equal(p.xp,xp);assert.equal(JSON.stringify(p.story.history),history);
+ assert.equal(p.story.journal.pilgrimage.example.count,48);
+ assert.equal(p.story.springs.last,'spring_windhaven');
+ assert(!p.story.journal.windhaven.items['pass_'+job]);
+});
+test('partial sail records recover on restore, mismatched or unsupported routes stay closed',()=>{
+ const {s,c,L}=world(),p=c.p;
+ Object.assign(c,{initializeStats(){},restoreCharacterQuickbar(){}});
+ s.jump(c.LeafWindhaven.trialId);
+ const w=p.story.journal.windhaven;
+ w.history.push(c.LeafWindhaven.trialId);w.index++;w.active=null;
+ delete w.debugReplay;
+ const fields=['destinationJob','farewellJob','passageJob','arrivedJob'];
+ Object.assign(p,{job:'mage',level:13});
+ const original=JSON.stringify(p.story);
+ for(const missing of fields){
+  p.story=JSON.parse(original);
+  for(const key of fields)if(key!==missing)p.story.journal.windhaven[key]='mage';
+  s.restore();s.restore();
+  assert(fields.every(k=>p.story.journal.windhaven[k]==='mage'),missing);
+  assert(!p.story.journal.windhaven.items.pass_mage);
+ }
+ p.story=JSON.parse(original);
+ Object.assign(p.story.journal.windhaven,{arrivedJob:'mage',destinationJob:'fighter'});
+ s.restore();assert(!p.story.journal.windhaven.passageJob);
+ p.story=JSON.parse(original);s.restore();assert(!p.story.journal.windhaven.passageJob);
+ Object.assign(p.story.journal.windhaven,{destinationJob:'mage',history:[]});
+ s.restore();assert(!p.story.journal.windhaven.passageJob);
+ Object.assign(p,{level:60,secondJob:'druid'});
+ p.story=JSON.parse(original);p.story.journal.windhaven.arrivedJob='mage';s.restore();
+ c.loadMap(s.ids.windhaven);
+ assert(!L.passageHint());assert(L.handlesPortal());
+ assert(L.open({to:'wind',from:'windhaven'}));
+});

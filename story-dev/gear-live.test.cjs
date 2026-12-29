@@ -141,6 +141,28 @@ function setup(integrated=false){
  };
  return {c,run,click,body,keys,dialog,footer,field,details:$('characterDetails'),bag:$('inventoryDetails')};
 }
+test('craft result and recipe position survive the queued gear redraw, but do not follow the player to another tab',async()=>{
+ const {c,run,click,bag}=setup(true);
+ c.Image=class extends Node{constructor(){super('img')}};
+ c.msg=()=>{};c.save=()=>true;c.Story.control=()=> 'Space';
+ run(gear('materials'));run(read('dist/events/life.js'));
+ Object.assign(c.p,{level:60,job:'archer',secondJob:'heavyArcher',potions:0});
+ c.p.story.materials={gather_9_herb:2,gather_9_crystal:2};
+ openCollection(c,click);click(bag,'제작');
+ c.LeafWindows={refresh:()=>queueMicrotask(()=>c.refreshInventory())};
+ const list=()=>bag.querySelector('.life-list'),notice=()=>bag.querySelector('.life-notice').textContent;
+ list().scrollTop=179;
+ const old=list();
+ click(old.querySelectorAll('.life-card')[2],'제작');
+ assert.equal(c.p.potions,12);
+ await Promise.resolve();
+ assert.notEqual(old,list());assert.equal(list().scrollTop,179);
+ assert.match(notice(),/혼합 물약 × 12 제작 완료/);
+ list().scrollTop=84;c.refreshInventory();assert.equal(list().scrollTop,84);
+ click(bag,'채집 도감');assert.equal(list().scrollTop,0);assert(!notice().includes('제작 완료'));
+ click(bag,'제작');assert.equal(list().scrollTop,0);assert(!notice().includes('제작 완료'));
+ assert.equal(c.p.potions,12);assert.equal(c.p.story.materials.gather_9_herb,1);
+});
 test('O shows real equipment, the farm tool and stats without fitting controls or quest changes',()=>{
  const {c,details}=setup();
  c.menuOpen='character';

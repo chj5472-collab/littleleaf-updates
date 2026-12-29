@@ -51,7 +51,11 @@
  }
  function describeCost(row){
   if(row.passive)return ['자동 적용'];
-  const def=row.def,cd=row.base?({punch:2.4,rock:1.2,highJump:2})[row.id]:def.cd;
+  const def=row.def;
+  const base=row.base?({punch:2.4,rock:1.2,highJump:2})[row.id]:
+   row.id==='druidRain'?def.cd-(row.rank||1):def.cd;
+  const reduction=row.base?0:window.LeafFirstJob?.stat?.(p,'cooldown')||0;
+  const cd=Number.isFinite(base)?Math.round(base*(100-reduction))/100:base;
   const cost=def.upkeep?'초당 MP '+def.upkeep:'MP '+(def.mp??0);
   const labels=[cost];
   if(row.id==='spiralDash')labels.push('충전 '+spiralRechargeSeconds(row.rank||1)+'초');
@@ -140,7 +144,7 @@
     if(!available(row)||state.selected!==id||!canEquipQuick(id))return;
     row.icon.click();jump(dock);
    });
-   if(!(id==='rock'&&p.story?.id==='stone')&&(id==='rock'||id==='punch')&&shortcut(row)==='미지정'){
+   if(!(id==='rock'&&p.story?.id==='stone')&&shortcut(row)==='미지정'){
     bind.classList.add('leaf-focus');
     footer.append(el('strong','ls-place-tip','퀵슬롯 배치를 누르고 아래 키보드에서 빈 키를 선택하세요.'));
    }

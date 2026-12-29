@@ -818,6 +818,15 @@ window.LeafGearUI=(()=>{
   const old=root?.querySelector('.ll-bag');
   const scroll=old?.dataset.tab===inventoryTab?old.scrollTop:0;
   const bookScroll=same(bookView)?root?.querySelector('.ll-grid.ll-book')?.scrollTop:0;
+  // A successful craft or claim also schedules an inventory refresh to update
+  // the equipment book. Preserve the visible result across that second render.
+  if(inventoryTab==='도감'&&same(bookView)){
+   const life=root?.querySelector('.life-list'),notice=root?.querySelector('.life-notice');
+   if(life){
+    bookView.lifeScroll=life.scrollTop;
+    if(notice?.dataset.result)bookView.lifeNotice=notice.textContent;
+   }
+  }
   originalInventory(...args);
   if(menuOpen!=='inventory'||!root)return;
   const list=root.querySelector('.inventory-list'),book=inventoryTab==='도감';

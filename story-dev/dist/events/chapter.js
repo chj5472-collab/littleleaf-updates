@@ -27,7 +27,20 @@ window.LeafChapter=(()=>{
  const on=()=>!!p?.story?.chapter&&!p.job&&(state()?.index??0)<rows.length&&((state()?.index??0)<3||!!state()?.route);
  // Keep Caldeon's field links usable after the academy ceremony.
  const promoted=()=>p.job==='warrior'&&state()?.palaceStep>=17&&state().arrivedJob==='warrior';
- const completed=()=>(!p.job||promoted())&&!!p.story?.chapter&&state()?.index>=3;
+ // A spring in Windhaven can still be the last registered one after the voyage.
+ // Share passage rights with the other routes, never Caldeon's patrol state.
+ function passage(){
+  const w=state(),j=p.job;
+  return ['mage','archer','fighter','warrior'].includes(j)&&w?.arrivedJob===j&&
+   w.destinationJob===j&&w.passageJob===j&&w.farewellJob===j;
+ }
+ const completed=()=>(!p.job||promoted()||passage())&&!!p.story?.chapter&&state()?.index>=3;
+ function passageHint(){
+  if(p.secondJob||!passage()||!completed())return '';
+  if(place()==='windhaven')return '오른쪽 포탈 → 바람잎 항구';
+  if(place()==='leafHarbor')return '미라와 대화 · '+api.paths[p.job].town+' 재출항';
+  return '';
+ }
  const trail=id=>id==='boriyeoul'||!!MAPS[Story.ids[id]]?.prairie||!!MAPS[Story.ids[id]]?.rabbit||!!MAPS[Story.ids[id]]?.landingJob||MAPS[Story.ids[id]]?.fieldLinks?.some(e=>e.ascent);
  const travel=()=>on()||completed()&&(['wind','windhaven','hall'].includes(place())||trail(place()));
  const number=()=>(state()?.index||0)+1;
@@ -146,6 +159,14 @@ window.LeafChapter=(()=>{
   }
   a.chapter=1;
   api.skipRetired(j.windhaven);
+  // Earlier saves can contain the arrival but not every intermediate receipt.
+  // Only repair a proven voyage. Never infer a destination from level alone.
+  const w=j.windhaven,journey=['destinationJob','farewellJob','passageJob','arrivedJob'];
+  if(p.job&&Object.hasOwn(api.paths||{},p.job)&&p.level>=10&&!w.debugReplay&&
+    (w.arrivedJob===p.job||w.destinationJob===p.job&&Array.isArray(w.history)&&w.history.includes(api.trialId))&&
+    journey.every(k=>w[k]==null||w[k]===p.job)){
+   for(const k of journey)w[k]??=p.job;
+  }
   // Older builds saved the landing and shared cooldown but could miss the quest event.
   const journal=j.windhaven;
   if(journal.patrol?.stage===8&&p.level<15)journal.patrol.training15=true;
@@ -506,6 +527,8 @@ window.LeafChapter=(()=>{
   return marker()==null?[]:[marker(),GROUND,'talk','레온과 대화'];
  }
  function instruction(){
+  const resume=passageHint();
+  if(resume)return resume;
   if(place()==='leafHarbor'||MAPS[p.map]?.caldeon||MAPS[p.map]?.landingJob)return focus()[3]||'';
   if(current()?.id===api.trialId){
    const q=current();
@@ -1185,5 +1208,5 @@ window.LeafChapter=(()=>{
   return list;
  }
  return {fieldXP,patrol,debugPatrols,finishPatrol,debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,escortToAcademy,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
-  destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
+  passageHint,destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

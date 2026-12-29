@@ -155,3 +155,34 @@ test('camp fishing uses a timed bite, cancels at the pier edge and pays only aft
  c.maxHP=()=>100;c.maxMP=()=>100;assert(life.eat(p,0,'food/trout'));
  assert.deepEqual([p.hp,p.mp],[100,25]);assert.equal(p.story.life.counts.gather_trout,5);
 });
+test('six different deep victories unlock one choice, not seven grants, including saves predating deep crafting',()=>{
+ const {c,p,life}=world();p.equipment={weapon:'swordShield',armor:false};
+ Object.assign(c,{maxHP:()=>500,maxMP:()=>500,currentWeapons:()=>({swordShield:{}}),refreshMenus(){}});
+ for(const name of ['model','ledger','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options']){
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+name+'.js','utf8'),c);
+ }
+ const ledger=vm.runInContext('StoryLedger',c),session=ledger.session(p,0);
+ const books=Array.from({length:6},()=>({boss:9,best:73.4,step:6}));
+ p.story.journal={finale:{ended:false,books}};
+ const choices=()=>life.recipes(p,9).filter(r=>r.deep);
+ assert(!life.deepReady(p));assert(!choices().length);
+ p.story.journal.finale.ended=true;
+ books[5].best=0;books.push({best:3});assert(!life.deepReady(p));assert.equal(life.deepCount(p),5);
+ books[5].best=64.5;
+ assert.equal(choices().length,7);assert(!life.recipes(p,8).some(r=>r.deep));
+ const chosen=choices().find(r=>r.gear.slot==='weapon'),other=choices().find(r=>r.gear.slot==='hat');
+ assert.equal(chosen.gear.kit,'swordShield');assert(!life.craft(p,0,9,chosen.key));
+ p.story.materials={gather_9_ore:8,gather_9_crystal:6,gather_wood:2};
+ assert(!life.craft(p,1,9,chosen.key));assert(!life.craft(p,0,8,chosen.key));
+ const save=c.save;c.save=()=>false;assert(!life.craft(p,0,9,chosen.key));
+ assert.equal(session.gear.inventory.length,0);assert.equal(session.gear.collection.length,0);
+ assert(life.deepReady(p));assert.equal(p.story.materials.gather_9_ore,8);
+ c.save=save;assert(life.craft(p,0,9,chosen.key));const restored=JSON.parse(c.saved);
+ assert(!life.deepReady(restored));assert.equal(restored.story.life.deepPiece,chosen.gear.id);
+ assert.equal(restored.gear.inventory.length,1);assert.equal(c.LeafEquipment.gradeOf(restored.gear.inventory[0]),5);
+ assert.equal(c.LeafEquipment.bestGrade(restored.gear,chosen.gear.id),5);
+ assert.equal(restored.story.materials.gather_9_ore,4);assert(!choices().length);
+ assert(!life.craft(p,0,9,chosen.key));assert(!life.craft(p,0,9,other.key));
+ assert(life.craft(p,0,9,'gear/'+other.gear.id));
+ assert.equal(c.LeafEquipment.gradeOf(session.gear.inventory.at(-1)),2);
+});

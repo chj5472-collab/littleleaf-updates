@@ -158,12 +158,13 @@ window.LeafFirstJob=(()=>{
   if(!Number.isInteger(chapter)||chapter<0||chapter>5||![1,2,3,4].includes(stage))return [];
   return craftPool(a,Math.max(31,30+5*chapter+(stage===4?5:0)));
  }
- function craft(a,slot,id){
+ function craft(a,slot,id,deep=false){
   const item=get(id);
   if(!item?.late||!usable(a,item)||a!==p||slot!==activeCharacterSlot||!started||window.leafLoading||a.hp<=0)return null;
+  if(deep&&(item.level!==60||!window.LeafLife?.deepReady?.(a)))return null;
   const row=StoryLedger.session(a,slot)?.model.receive(id,false);
   if(!row)return null;
-  window.LeafOptions.acquired(row,'drop',Math.random,2);
+  if(!window.LeafOptions.acquired(row,'drop',Math.random,deep?5:2))return null;
   window.LeafEquipment.rememberGrade(a.gear,row);
   return row;
  }

@@ -199,6 +199,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const late=q.id.startsWith('lastleaf:');
    const harvest=late||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const vow=q.id.startsWith('vow:');
+   const passage=!side&&window.LeafChapter?.passageHint?.();
    const gate=(vow||q.id.startsWith('survey:'))&&window.LeafRoads?.routeGate?.(MAPS[q.map]);
    const via=gate?MAPS[gate.to]?.name:late?window.LeafFinale?.nextStop?.(MAPS[q.map]):harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
    const interact=late&&(via==='기억의 길'||via==='중앙 금빛 표식 · 거점 귀환');
@@ -214,7 +215,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    return '<button class="jrsection '+(side?'jrside':'jrmain')+'" data-id="'+escape(q.id)+'">'+
     '<span class="jrkind">'+symbol(q.type)+(side?'일반 퀘스트':'메인 퀘스트')+'</span>'+
     '<strong>'+escape(q.title)+'</strong>'+
-    (harvest&&q.region?'<span class="jrturn">'+escape(gate&&via===q.region?place:q.region)+'</span>'+
+    (passage?'<span class="jrturn">'+escape(passage)+'</span>':harvest&&q.region?'<span class="jrturn">'+escape(gate&&via===q.region?place:q.region)+'</span>'+
      (gate&&via!==q.region?'<span class="jrturn">'+escape(place)+'</span>':
       via&&via!==q.region?'<span class="jrturn">'+(interact?escape(Story.control('talk')):'다음 포탈')+' · '+escape(via)+'</span>':''):'')+goals+
     (q.survey&&late&&!side?'<span class="jrguide">'+escape(q.survey)+'</span>':'')+

@@ -258,12 +258,13 @@ const LeafHarbor=(()=>{
  const journal=()=>p.story?.journal?.windhaven;
  function target(){
   const job=destination();
-  if(!job||journal().arrivedJob===job)return null;
+  if(!job)return null;
+  if(journal().arrivedJob===job)return p.job===job&&journal().passageJob===job?officer:null;
   return journal().farewellJob===job?officer:leon;
  }
  function focus(){
   const n=target();
-  return n?[n.x,n.y,'talk',n===leon?'레온과 작별 인사하기':'미라에게 승선권 건네기']:[];
+  return n?[n.x,n.y,'talk',n===leon?'레온과 작별 인사하기':journal().passageJob===destination()?'미라에게 다시 출항 요청하기':'미라에게 승선권 건네기']:[];
  }
  function talk(){
   if(!started||MAPS[p.map]?.storyId!==id||Math.abs(p.y-574)>20||progress||sailing||

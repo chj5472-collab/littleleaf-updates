@@ -14,6 +14,10 @@
 .lc-life .life-card[data-known=false] img{filter:grayscale(95%);opacity:.63}
 .lc-life .life-value{white-space:pre-line;color:#175036;font-size:13px;text-align:right;font-weight:700}
 .lc-life .life-task{background:#e7efcc;border-color:#87a65f}
+.lc-life .life-deep{background:linear-gradient(95deg,#ffe9ab,#fff8df);border-color:#ae722f}
+.lc-life .life-deep strong{color:#743a0a}
+.lc-life .life-deep canvas{width:44px;height:44px;flex:none;image-rendering:pixelated}
+.lc-life .life-deep-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 #inventoryDetails .lc-life .ll-button{font-size:13px;flex:none;padding:6px 9px;width:auto}
 #inventoryDetails .lc-life .ll-button:focus-visible{outline:2px solid #ec951e}
 @media(max-width:720px){
@@ -23,3 +27,7 @@
 }
 .lc-life .life-dish{width:44px;height:44px;image-rendering:pixelated;flex:none}
 .lc-life .life-actions{display:grid;gap:6px}
+/* Keep the three recipe controls together above the two-column item grid. */
+#game #inventoryDetails .lc-life .life-head .life-controls{width:auto;max-width:100%;justify-content:flex-end}
+#game #inventoryDetails .lc-life .life-head .life-controls select{width:auto;flex:0 1 auto;min-width:0}
+#game #inventoryDetails .lc-life .life-deep canvas{width:44px;height:44px}

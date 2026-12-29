@@ -10,8 +10,6 @@
 #jrwin{background:linear-gradient(#774820,#452416 36%,#784520 89%,#371a0e);padding:7px;width:min(1036px,96vw);border:2px solid #e4bb6b;box-shadow:0 0 0 2px #271308,0 14px 36px #0009,inset 0 0 0 2px #432818,inset 0 0 0 3px #ac743b;border-radius:16px;overflow:hidden}
 #jrwin header,#jrwin nav,#jrwin nav button,#jrwin .group,#jrwin .current,#jrwin .past,#jrwin .speech,#jrwin .target,#jrwin .rewards,#jrwin .rewards div,#jrwin footer,#jrwin footer button,#jrwin h3,#jrwin .place,#jrwin .jrmeta,#questPanel .jrhead,#jrhud .jrquest,#jrhud .target,.jrf{display:flex;align-items:center;gap:10px}
 #jrwin header{background:linear-gradient(110deg,#123c30,#215840 52%,#12382d);color:#fff2c7;height:62px;border:1px solid #f2cf87;border-radius:9px 9px 2px 2px;font:700 26px 'Noto Serif CJK KR',Batang,serif;padding:0 14px 0 22px;text-shadow:0 2px #071e17;position:relative}
-#jrwin header:before,#jrwin article:before,#jrhud:before{content:"";position:absolute;background:url("../dialogue/twig.svg") center/contain no-repeat;width:172px;height:115px;right:0;bottom:54px;opacity:.11;pointer-events:none}
-#jrwin header:before{filter:brightness(2.3);transform:rotate(20deg);opacity:.28;height:60px;width:94px;bottom:0;right:202px}
 #jrwin .flour{flex:1;height:1px;background:linear-gradient(90deg,#bd9749,transparent 89%);margin:0 18px;position:relative}
 #jrwin .flour:before{content:"";position:absolute;top:-3px;width:7px;height:7px;background:#edc87a;transform:rotate(45deg)}
 #jrwin header .jr-count{font:600 14px 'Malgun Gothic','Noto Sans CJK KR';color:#f4eacb;margin-right:12px}
@@ -66,7 +64,6 @@
 #jrwin footer{margin-top:auto;position:relative;justify-content:flex-end;background:#b77a281a;border-top:1px solid #bb8849;padding:11px 21px}
 #jrwin footer button{width:147px;flex:none;height:40px;gap:8px}
 .leaf-parchment #game details#questPanel.jr-live{border:1px solid #edc26d;border-radius:9px;background:linear-gradient(115deg,#0a291ff7,#0d342ddf);color:#fff4d4;box-shadow:0 0 0 2px #271909d4,0 5px 11px #0005,inset 0 0 0 3px #a4864230;overflow:hidden;padding:0 14px 13px;text-shadow:0 1px 2px #03110e}
-#jrhud:before{width:113px;height:100px;opacity:.18;filter:brightness(2.3);bottom:0;transform:rotate(-10deg)}
 #questPanel .jrhead{height:35px;border-bottom:1px solid #c9a75980;color:#ffdc93;gap:7px;font-size:14px}
 #questPanel .jrhead span{flex:1}
 #questPanel .jrhead small{color:#f0e2bf;font-size:12px}
@@ -79,9 +76,6 @@
 #jrhud .jrbar{background:#061e14;border-color:#998451;height:7px;box-shadow:none;margin-top:5px}
 #jrhud .tally{color:#efe8ce;font-size:14px}
 #jrhud .tally b{color:#ffdf80;font-size:17px}
-#jrwin header:before{opacity:.45;right:176px;transform:rotate(10deg)}
-#jrwin article:before{right:9px;bottom:60px;opacity:.14}
-#jrhud:before{opacity:.17;transform:rotate(0);width:92px;bottom:3px}
 #jrhud .target,#jrhud .jrquest{position:relative}
 #jrwin .jrhero{image-rendering:auto}
 
@@ -103,7 +97,6 @@
 #jrwin nav button{min-width:55px;white-space:nowrap}
 #jrwin nav button[data-type=main] svg{color:#f5c554}
 #jrwin .blank{display:grid;place-items:center;gap:12px;margin:auto;color:#705633}
-#jrwin article:before,#jrwin header:before{pointer-events:none}
 #jrwin footer{flex-wrap:wrap;gap:6px}
 #jrwin footer small{margin-right:auto;color:#714223}
 #jrwin footer button:disabled{filter:grayscale(.8);opacity:.75}
@@ -166,7 +159,6 @@
  #jrwin .jrbody article{height:auto;flex:1}
  #jrwin header .jr-count{font-size:12px;margin-right:0}
  #jrwin .flour{margin:0;visibility:hidden}
- #jrwin header:before{display:none}
 }
 @media(max-width:900px),(max-height:500px),(max-width:1100px) and (any-pointer:coarse){
  #game .topnav #jr-open{padding-inline:4px}

@@ -455,3 +455,17 @@ test('warrior cards show Crescent between Guard and Twin Moon without reassignin
   tab('adventurer');
  }
 });
+
+test('druid rain reflects its rank and gear cooldown without changing key bindings',()=>{
+ const {p,c,$,get,tab}=setup();
+ p.level=60;p.job='mage';p.secondJob='druid';
+ for(const [rank,reduction,expected] of [[0,0,17],[1,0,17],[10,0,8],[10,5,7.6]]){
+  c.LeafFirstJob={stat:(_,name)=>name==='cooldown'?reduction:0};
+  p.jobSkills={druidRain:rank};
+  const original=JSON.stringify(c.bindings);
+  tab('advancement');$('jobcard-druidRain').querySelector('h3').click();
+  assert.ok(get('chips').textContent.includes('재사용 '+expected+'초'),get('chips').textContent);
+  if(rank)assert.match(get('place-tip').textContent,/퀵슬롯 배치/);
+  assert.equal(JSON.stringify(c.bindings),original);
+ }
+});

@@ -213,7 +213,11 @@ test('each later expedition remembers the previous choice without requiring it o
    Object.assign(g.p,{level:30+5*i,x:650,y:574});
    g.loadMap(g.Story.ids['finale_'+i+'_0']);
    let said;
-   g.StoryEvents.play=async steps=>{said=steps.flatMap(row=>row.lines);return 'complete'};
+   g.StoryEvents.play=async steps=>{
+    assert.equal(steps[0].type,'walk');assert.equal(steps[0].x,744);
+    assert.equal(steps[1].type,'face');assert.equal(steps[1].dir,-1);
+    said=steps.flatMap(row=>row.lines||[]);return 'complete';
+   };
    assert(g.LeafFinale.talk());await settle();
    assert(said.every(l=>l.npcId&&l.line&&!l.line.includes('undefined')));
    if(i!==5)assert(said.some(l=>l.line===g.LastLeaf.lines(g.LastLeaf.rows[i].clue)[0].line));
