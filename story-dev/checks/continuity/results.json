@@ -1,0 +1,1204 @@
+[
+  {
+    "job": "warrior",
+    "source": "e1d208ea",
+    "first": 162493170700,
+    "continued": 162502534349,
+    "finished": 162502534349,
+    "after": 162510214582,
+    "created": "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+    "introSteps": 128,
+    "landing": [
+      "landing_warrior",
+      null,
+      10,
+      "warrior",
+      [
+        0,
+        "여울"
+      ]
+    ],
+    "handoff": [
+      0,
+      "여울",
+      30,
+      "warrior",
+      "darkKnight",
+      "finale_0_0",
+      18
+    ],
+    "skills": [],
+    "ended": [
+      0,
+      "여울",
+      60,
+      "warrior",
+      "darkKnight",
+      "finale_5_0",
+      18,
+      true
+    ],
+    "reports": [
+      {
+        "at": 11447,
+        "event": "report",
+        "chapter": 1,
+        "job": "warrior",
+        "level": 35,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 23776,
+        "event": "report",
+        "chapter": 2,
+        "job": "warrior",
+        "level": 40,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 36529,
+        "event": "report",
+        "chapter": 3,
+        "job": "warrior",
+        "level": 45,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 48726,
+        "event": "report",
+        "chapter": 4,
+        "job": "warrior",
+        "level": 50,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 61327,
+        "event": "report",
+        "chapter": 5,
+        "job": "warrior",
+        "level": 55,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 93309,
+        "event": "report",
+        "chapter": 6,
+        "job": "warrior",
+        "level": 60,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      }
+    ],
+    "complete": {
+      "event": "complete",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "warrior",
+      "level": 60,
+      "chapters": 6,
+      "creditsSeen": true,
+      "reloaded": true,
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "elapsedMs": 98159
+    },
+    "postgame": {
+      "loaded": {
+        "job": "warrior",
+        "slot": 0,
+        "name": "여울",
+        "career": "darkKnight",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "key": null,
+        "target": null,
+        "weapon": "greatsword",
+        "hp": 400,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "hit": {
+        "job": "warrior",
+        "career": "darkKnight",
+        "delta": 117.11960000000545,
+        "errors": []
+      }
+    },
+    "harvest": [
+      "warrior 53.55 commander caldeonAcademy 10 17 1 undefined undefined { from: undefined, to: 1, paid: undefined }",
+      "warrior 63.8 commander caldeonAcademy 11 17 2 undefined undefined { from: 1, to: 2, paid: 170 }",
+      "warrior 75.6 commander caldeonAcademy 11 17 3 undefined undefined { from: 2, to: 3, paid: 190 }",
+      "warrior 77.3 commander caldeonAcademy 13 17 5 undefined undefined { from: 3, to: 5, paid: undefined }",
+      "warrior 91.25 commander caldeonAcademy 13 17 6 undefined undefined { from: 5, to: 6, paid: 210 }",
+      "warrior 107.22 commander caldeonAcademy 13 17 7 undefined undefined { from: 6, to: 7, paid: 230 }",
+      "warrior 125.73 commander caldeonAcademy 13 17 8 undefined undefined { from: 7, to: 8, paid: 230 }",
+      "warrior 135.64 commander boriyeoul 15 17 9 0 undefined { from: 8, to: 9, paid: undefined }",
+      "warrior 136.91 report boriyeoul 15 17 9 1 undefined { from: 0, to: 1, paid: 250 }",
+      "warrior 137.28 report boriyeoul 15 17 9 2 undefined { from: 1, to: 2, paid: 250 }",
+      "warrior 137.61 report boriyeoul 15 17 9 3 undefined { from: 2, to: 3, paid: 250 }",
+      "warrior 140.63 report boriyeoul 15 17 9 4 undefined { from: 3, to: 4, paid: 250 }",
+      "warrior 145.79 report boriyeoul 16 17 9 5 undefined { from: 4, to: 5, paid: 274 }",
+      "warrior 153.26 report boriyeoul 17 17 9 6 undefined { from: 5, to: 6, paid: 298 }",
+      "warrior 163.03 report boriyeoul 18 17 9 7 undefined { from: 6, to: 7, paid: 322 }",
+      "warrior 163.38 report boriyeoul 18 17 9 8 undefined { from: 7, to: 8, paid: 322 }",
+      "warrior 164.58 report boriyeoul 18 17 9 9 undefined { from: 8, to: 9, paid: 322 }",
+      "warrior 176.66 report boriyeoul 19 17 9 23 undefined { from: 9, to: 23, paid: 346 }",
+      "warrior 190.71 report boriyeoul 19 17 9 10 undefined { from: 23, to: 10, paid: 346 }",
+      "warrior 191.15 report boriyeoul 19 17 9 11 undefined { from: 10, to: 11, paid: 346 }",
+      "warrior 191.15 festival-complete boriyeoul 19 17 9 11 undefined { paid: 346, cinematic: 'skipped' }",
+      "warrior 191.56 report boriyeoul 20 17 9 12 undefined { from: 11, to: 12, paid: 370 }",
+      "warrior 201.39 report ag_road 20 17 9 13 undefined { from: 12, to: 13, paid: 370 }",
+      "warrior 201.71 report ag_road 20 17 9 14 undefined { from: 13, to: 14, paid: 370 }",
+      "warrior 203.13 report ashgate 20 17 9 24 undefined { from: 14, to: 24, paid: 370 }",
+      "warrior 206.03 report ashgate 21 17 9 25 undefined { from: 24, to: 25, paid: 370 }",
+      "warrior 211.11 report ashgate 21 17 9 26 undefined { from: 25, to: 26, paid: 398 }",
+      "warrior 218.31 report ashgate 22 17 9 15 undefined { from: 26, to: 15, paid: 426 }",
+      "warrior 227.66 report ashgate 22 17 9 16 undefined { from: 15, to: 16, paid: 426 }",
+      "warrior 239.74 report ashgate 23 17 9 27 undefined { from: 16, to: 27, paid: 454 }",
+      "warrior 253.44 report ashgate 23 17 9 17 undefined { from: 27, to: 17, paid: 454 }",
+      "warrior 253.86 report ashgate 24 17 9 18 undefined { from: 17, to: 18, paid: 482 }",
+      "warrior 269.79 report ashgate 24 17 9 19 undefined { from: 18, to: 19, paid: 482 }",
+      "warrior 288.99 report ashgate 25 17 9 20 undefined { from: 19, to: 20, paid: 510 }",
+      "warrior 289.32 report ashgate 25 17 9 21 undefined { from: 20, to: 21, paid: 510 }",
+      "warrior 307.97 report caldeonAcademy 25 17 9 22 undefined { from: 21, to: 22, paid: 510 }"
+    ]
+  },
+  {
+    "job": "mage",
+    "source": "e1d208ea",
+    "first": 162493170361,
+    "continued": 162502533949,
+    "finished": 162506152087,
+    "after": 162510214480,
+    "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+    "introSteps": 128,
+    "landing": [
+      "landing_mage",
+      null,
+      10,
+      "mage",
+      [
+        0,
+        "나래"
+      ]
+    ],
+    "handoff": [
+      0,
+      "나래",
+      30,
+      "mage",
+      "druid",
+      "finale_0_0",
+      18
+    ],
+    "skills": [
+      {
+        "event": "skill-cast",
+        "elapsedMs": 54435,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 25,
+        "map": "vowelspring",
+        "quest": "vow:vowelspring:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.5680000000002,
+        "cooldown": 4.686399999999991,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      {
+        "event": "skill-retained",
+        "elapsedMs": 74852,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.5680000000002,
+        "cooldown": 4.686399999999991,
+        "weapon": "staff",
+        "mpBefore": 335
+      }
+    ],
+    "ended": [
+      0,
+      "나래",
+      60,
+      "mage",
+      "druid",
+      "finale_5_0",
+      18,
+      true
+    ],
+    "reports": [
+      {
+        "at": 12172,
+        "event": "report",
+        "chapter": 1,
+        "job": "mage",
+        "level": 35,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 25107,
+        "event": "report",
+        "chapter": 2,
+        "job": "mage",
+        "level": 40,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 38291,
+        "event": "report",
+        "chapter": 3,
+        "job": "mage",
+        "level": 45,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 51009,
+        "event": "report",
+        "chapter": 4,
+        "job": "mage",
+        "level": 50,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 64290,
+        "event": "report",
+        "chapter": 5,
+        "job": "mage",
+        "level": 55,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 96929,
+        "event": "report",
+        "chapter": 6,
+        "job": "mage",
+        "level": 60,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      }
+    ],
+    "complete": {
+      "event": "complete",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "mage",
+      "level": 60,
+      "chapters": 6,
+      "creditsSeen": true,
+      "reloaded": true,
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "elapsedMs": 102283
+    },
+    "postgame": {
+      "loaded": {
+        "job": "mage",
+        "slot": 0,
+        "name": "나래",
+        "career": "druid",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "lightningChain",
+        "rank": 1,
+        "key": "job5",
+        "target": "job5",
+        "weapon": "staff",
+        "hp": 240,
+        "mp": 685,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "hit": {
+        "job": "mage",
+        "career": "druid",
+        "skill": "lightningChain",
+        "delta": 201.32399999999325,
+        "errors": []
+      }
+    },
+    "road": [
+      {
+        "event": "report",
+        "elapsedMs": 12552,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 15,
+        "map": "stillwater",
+        "quest": "vow:wordfall:0",
+        "progress": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "cleared": "vow:stillwater:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 31685,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 20,
+        "map": "wordfall",
+        "quest": "vow:unbound:0",
+        "progress": [
+          13,
+          13,
+          0,
+          0
+        ],
+        "cleared": "vow:wordfall:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 50400,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 25,
+        "map": "unbound",
+        "quest": "vow:vowelspring:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "cleared": "vow:unbound:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 71997,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "vowelspring",
+        "quest": "vow:vowelspring",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "cleared": "vow:vowelspring:12"
+      },
+      {
+        "event": "promotion",
+        "elapsedMs": 75159,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "druid",
+        "kills": 1,
+        "portals": 29,
+        "stagedHunts": 14,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 30,
+        "accepts": 3,
+        "reports": 4
+      }
+    ]
+  },
+  {
+    "job": "archer",
+    "source": "e1d208ea",
+    "first": 162493170693,
+    "continued": 162502534361,
+    "finished": 162506152576,
+    "after": 162510214170,
+    "created": "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+    "introSteps": 128,
+    "landing": [
+      "landing_archer",
+      null,
+      10,
+      "archer",
+      [
+        0,
+        "이슬궁"
+      ]
+    ],
+    "handoff": [
+      0,
+      "이슬궁",
+      30,
+      "archer",
+      "shadowArcher",
+      "finale_0_0",
+      18
+    ],
+    "skills": [
+      {
+        "event": "skill-cast",
+        "elapsedMs": 45162,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 25,
+        "map": "nightpine",
+        "quest": "vow:nightpine:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "fanShot",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 279.08199999999954,
+        "cooldown": 4.5836000000000015,
+        "weapon": "shortbow",
+        "mpBefore": 295
+      },
+      {
+        "event": "skill-retained",
+        "elapsedMs": 61780,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "fanShot",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 279.08199999999954,
+        "cooldown": 4.5836000000000015,
+        "weapon": "shortbow",
+        "mpBefore": 295
+      }
+    ],
+    "ended": [
+      0,
+      "이슬궁",
+      60,
+      "archer",
+      "shadowArcher",
+      "finale_5_0",
+      18,
+      true
+    ],
+    "reports": [
+      {
+        "at": 10892,
+        "event": "report",
+        "chapter": 1,
+        "job": "archer",
+        "level": 35,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 22725,
+        "event": "report",
+        "chapter": 2,
+        "job": "archer",
+        "level": 40,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 34795,
+        "event": "report",
+        "chapter": 3,
+        "job": "archer",
+        "level": 45,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 46371,
+        "event": "report",
+        "chapter": 4,
+        "job": "archer",
+        "level": 50,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 58505,
+        "event": "report",
+        "chapter": 5,
+        "job": "archer",
+        "level": 55,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 89552,
+        "event": "report",
+        "chapter": 6,
+        "job": "archer",
+        "level": 60,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      }
+    ],
+    "complete": {
+      "event": "complete",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "archer",
+      "level": 60,
+      "chapters": 6,
+      "creditsSeen": true,
+      "reloaded": true,
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "elapsedMs": 94222
+    },
+    "postgame": {
+      "loaded": {
+        "job": "archer",
+        "slot": 0,
+        "name": "이슬궁",
+        "career": "shadowArcher",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "fanShot",
+        "rank": 1,
+        "key": "job6",
+        "target": "job6",
+        "weapon": "shortbow",
+        "hp": 310,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "hit": {
+        "job": "archer",
+        "career": "shadowArcher",
+        "skill": "fanShot",
+        "delta": 188.0240000000049,
+        "errors": []
+      }
+    },
+    "road": [
+      {
+        "event": "report",
+        "elapsedMs": 10484,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 15,
+        "map": "pinewatch",
+        "quest": "vow:reedveil:0",
+        "progress": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "cleared": "vow:pinewatch:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 26561,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 20,
+        "map": "reedveil",
+        "quest": "vow:saltflight:0",
+        "progress": [
+          13,
+          13,
+          0,
+          0
+        ],
+        "cleared": "vow:reedveil:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 42611,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 25,
+        "map": "saltflight",
+        "quest": "vow:nightpine:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "cleared": "vow:saltflight:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 59690,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "nightpine",
+        "quest": "vow:nightpine",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "cleared": "vow:nightpine:12"
+      },
+      {
+        "event": "promotion",
+        "elapsedMs": 61948,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "shadowArcher",
+        "kills": 1,
+        "portals": 29,
+        "stagedHunts": 14,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 30,
+        "accepts": 3,
+        "reports": 4
+      }
+    ]
+  },
+  {
+    "job": "fighter",
+    "source": "e1d208ea",
+    "first": 162493170116,
+    "continued": 162502534460,
+    "finished": 162506152533,
+    "after": 162510214607,
+    "created": "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+    "introSteps": 128,
+    "landing": [
+      "landing_fighter",
+      null,
+      10,
+      "fighter",
+      [
+        0,
+        "해강"
+      ]
+    ],
+    "handoff": [
+      0,
+      "해강",
+      30,
+      "fighter",
+      "qigong",
+      "finale_0_0",
+      18
+    ],
+    "skills": [],
+    "ended": [
+      0,
+      "해강",
+      60,
+      "fighter",
+      "qigong",
+      "finale_5_0",
+      18,
+      true
+    ],
+    "reports": [
+      {
+        "at": 10555,
+        "event": "report",
+        "chapter": 1,
+        "job": "fighter",
+        "level": 35,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 22091,
+        "event": "report",
+        "chapter": 2,
+        "job": "fighter",
+        "level": 40,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 33972,
+        "event": "report",
+        "chapter": 3,
+        "job": "fighter",
+        "level": 45,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 45254,
+        "event": "report",
+        "chapter": 4,
+        "job": "fighter",
+        "level": 50,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 57135,
+        "event": "report",
+        "chapter": 5,
+        "job": "fighter",
+        "level": 55,
+        "posted": true,
+        "choice": 0,
+        "passage": "skip",
+        "boss": 1
+      },
+      {
+        "at": 88071,
+        "event": "report",
+        "chapter": 6,
+        "job": "fighter",
+        "level": 60,
+        "posted": true,
+        "choice": 1,
+        "passage": "skip",
+        "boss": 1
+      }
+    ],
+    "complete": {
+      "event": "complete",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "fighter",
+      "level": 60,
+      "chapters": 6,
+      "creditsSeen": true,
+      "reloaded": true,
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "elapsedMs": 92754
+    },
+    "postgame": {
+      "loaded": {
+        "job": "fighter",
+        "slot": 0,
+        "name": "해강",
+        "career": "qigong",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "key": null,
+        "target": null,
+        "weapon": "handWrap",
+        "hp": 380,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "hit": {
+        "job": "fighter",
+        "career": "qigong",
+        "delta": 99.94959999999264,
+        "errors": []
+      }
+    },
+    "road": [
+      {
+        "event": "report",
+        "elapsedMs": 9966,
+        "mode": "accelerated",
+        "job": "fighter",
+        "slot": 0,
+        "level": 15,
+        "map": "emberstep",
+        "quest": "vow:tidebreak:0",
+        "progress": [
+          13,
+          0,
+          0,
+          0
+        ],
+        "cleared": "vow:emberstep:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 25544,
+        "mode": "accelerated",
+        "job": "fighter",
+        "slot": 0,
+        "level": 20,
+        "map": "tidebreak",
+        "quest": "vow:cinderpit:0",
+        "progress": [
+          13,
+          13,
+          0,
+          0
+        ],
+        "cleared": "vow:tidebreak:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 41117,
+        "mode": "accelerated",
+        "job": "fighter",
+        "slot": 0,
+        "level": 25,
+        "map": "cinderpit",
+        "quest": "vow:openhand:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "cleared": "vow:cinderpit:12"
+      },
+      {
+        "event": "report",
+        "elapsedMs": 56302,
+        "mode": "accelerated",
+        "job": "fighter",
+        "slot": 0,
+        "level": 30,
+        "map": "openhand",
+        "quest": "vow:openhand",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "cleared": "vow:openhand:12"
+      },
+      {
+        "event": "promotion",
+        "elapsedMs": 58529,
+        "mode": "accelerated",
+        "job": "fighter",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "qigong",
+        "kills": 1,
+        "portals": 29,
+        "stagedHunts": 14,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 30,
+        "accepts": 3,
+        "reports": 4
+      }
+    ]
+  }
+]

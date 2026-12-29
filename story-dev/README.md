@@ -1,8 +1,12 @@
 # 리틀리프 스토리 개발판
 
+## 2026-12-29 개발판 2c3ecb58
+
+[Windows 다운로드와 자동 업데이트](checks/continuity/README.md) · [직업별 저장과 전직 검사](checks/continuity/results.json) · [첫 회차 소요 시간 추정](checks/continuity/pace/README.md)
+
 ## 2026-12-29 검수판 e1d208ea
 
-[현재 개발판 다운로드, 원정 대장간 물약 묶음, 공격 예고와 35~55레벨 검수](checks/e1d208ea/README.md)
+[이전 검수판 다운로드, 원정 대장간 물약 묶음, 공격 예고와 35~55레벨 검수](checks/e1d208ea/README.md)
 
 ## 2026-12-29 첫 24시간 검수판 f77e843a
 

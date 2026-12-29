@@ -1,5 +1,9 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-29 개발판 2c3ecb58
+
+[Windows 다운로드와 자동 업데이트](checks/continuity/README.md) · [직업별 저장과 전직 검사](checks/continuity/results.json) · [첫 회차 소요 시간 추정](checks/continuity/pace/README.md)
+
 2026년 12월 29일 · Windows x64 · 정식판 v1.0.675 유지
 
 

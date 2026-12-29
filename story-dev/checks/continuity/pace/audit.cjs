@@ -1,0 +1,253 @@
+'use strict';
+// node --expose-internals story-dev/checks/continuity/pace/audit.cjs
+// Read-only ledger simulation and time model. No combat loop, browser, saves or network.
+const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict');
+const base=path.resolve(__dirname,'../../..');
+assert(process.env.LEAF_TEST_DIST,'Set LEAF_TEST_DIST to the verified v1.0.675 resources/dist directory');
+const read=f=>fs.readFileSync(f,'utf8'), ev=f=>read(base+'/dist/events/'+f+'.js');
+const {world,nativeXP,journey,flush}=require(base+'/second-sim.cjs');
+const {prev,hist,motion:routes,bands}=require('./inputs.json'),prior=require(base+'/checks/f77e843a/evidence.json');
+const field=require(base+'/checks/e1d208ea/evidence.json');
+const jobs=['warrior','mage','archer','fighter'], sum=a=>a.reduce((s,n)=>s+n,0);
+assert.equal(sum(field.map(v=>v.kills)),391);
+const walk=Number(read(process.env.LEAF_TEST_DIST+'/game.js').match(/const playerWalkSpeed=([0-9]+)/)[1]);
+const cps=7,advance=.55, portal=prev.assumptions.portalSec[1];
+const story=require('./text.cjs');
+const launchXP=hist.carry.mage;assert.equal(launchXP,hist.carry.archer);
+const packs={dispatch:{},hearth:{},reunion:{},trek:{}};
+const registry={LeafDispatch:{register:(key,o)=>packs.dispatch[key]=o},LeafHearth:{register:(key,o)=>packs.hearth[key]=o},
+ LeafReunion:{register:(key,o)=>packs.reunion[key]=o},LeafTrek:{register:(key,i,o)=>(packs.trek[key]??={})[i]=o}};
+const sandbox=registry;registry.window=registry;for(const tag of ['dispatch','hearth','trek'])for(const job of jobs.slice(1))vm.runInNewContext(ev(tag+'-'+job),sandbox);
+for(const tag of ['voices-near','voices-far','witnesses','last-leaf','passage-story'])vm.runInNewContext(ev(tag),sandbox);
+const {LeafWitnesses,LastLeaf,LeafPassageStory}=registry;
+// Warrior harvest ledger only. Reuse data, award calculations and fieldXP from the installed story code.
+const {harvest,war}=require('./harvest.cjs');
+function caldeon(){
+ const c=war,p=c.p, w={arrivedJob:'warrior',palaceStep:17,patrol:{stage:1,count:0,paid:{}}};
+ Object.assign(p,{job:null,level:10,xp:launchXP,story:{journal:{windhaven:w}}});
+ // Same fallback paid by AscentHunt.defeat before setFirstJob. Story.here() holds on both fields.
+ assert(read(base+'/dist/maps/ascent-hunt.js').includes('Math.round(xpToNextLevel(m.level)*.45/(5*m.level+5))'));
+ for(const l of [11,12])for(let i=0;i<15;i++)c.gainXP(Math.max(1,Math.round(c.xpToNextLevel(l)*.45/(5*l+5))));
+ const promotion=[p.level,p.xp];p.job='warrior';const counts=[],gates=[];
+ function kill(){c.gainXP(c.LeafChapter.fieldXP(10))}
+ function train(level){let n=0;while(p.level<level){kill();assert(++n<600)}gates.push(n)}
+ for(const stage of [1,2,5,6,7]){
+  w.patrol.stage=stage;
+  const q=c.LeafChapter.patrol(),required=q.total||60;
+  for(let i=0;i<required;i++)kill();
+  counts.push([required,q.xp]);c.gainXP(q.xp);
+  if(stage===2)train(13);
+ }
+ c.gainXP(70+100+65);train(15);
+ assert.equal(p.level,15);
+ return {promotion,counts,gates,kills:30+sum(counts.map(r=>r[0]))+sum(gates),left:p.xp};
+}
+const city=caldeon(),grain=harvest({side:true,spawnXP:city.left});
+async function early(job){
+ const c=world(job);nativeXP(c);c.p.xp=job==='warrior'?grain.xp:launchXP;
+ const keys=c.LeafJobChapters.paths[job],last=keys.at(-1),totals=keys.map(()=>0);
+ const gain=c.gainXP;let dispatch=0;
+ c.gainXP=x=>{
+  gain(x);
+  const s=c.p.story.journal.surveys?.[last];
+  if(job!=='warrior'&&!dispatch&&s&&Object.keys(s.paid).length===4){
+   dispatch=sum(packs.dispatch[last].fields.map(f=>Math.round(c.xpToNextLevel(24+f.i)*.2)));gain(dispatch);
+  }
+ };
+ const {levels,kills,extra}=await journey(c,0,{train:true,survey:true,start(q){if(q.kind==='kill')totals[keys.indexOf(c.LeafJobChapters.active().key)]+=q.total}});
+ assert.equal(sum(totals)+sum(extra),kills);
+ const regular=totals.map((n,i)=>n-1+extra[i]);
+ if(job==='warrior')regular.unshift(city.kills,grain.kills[0],grain.kills[1]-1);
+ else assert(dispatch>0&&extra[3]===0);
+ return {keys:[...keys],levels,extra,dispatch,regular,carry:levels.at(-1)[1]};
+}
+async function late(job,carry,sideKills=40,echo=true){
+ const c=world(job);nativeXP(c);const {p}=c;
+ Object.assign(c,{leafSound:{setTheme(){},sfx(){}},mobs:[],MAPS:[],Story:{ids:{},here:()=>true,scatter(){},useLocalPortal(){return false}},Windhaven:{data:{springs:{}}},
+  StoryEvents:{active:()=>false,play:async()=> 'complete'},started:true,activeCharacterSlot:0,menuOpen:false,
+  spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),loadMap(i){p.map=i;p.story.place=c.MAPS[i].storyId;c.LeafFinale.enter()}});
+ Object.assign(p,{level:30,hp:150,coins:0,xp:carry,job,secondJob:'advanced',story:{journal:{}}});
+ for(const name of ['last-leaf','finale'])vm.runInContext(ev(name).replace('return {absorb,extras,install','return {patrolCredit,absorb,extras,install'),c);
+ const api=c.LeafFinale;api.install(c.MAPS,c.Story.ids);assert(api.begin());
+ const go=(i,k)=>c.loadMap(c.Story.ids['finale_'+i+'_'+k]);
+ const talk=async(x,y=574)=>{Object.assign(p,{x,y});assert(api.talk());await flush()};
+ const rows=[];
+ for(let i=0;i<6;i++){
+  const arc=p.story.journal.finale,book=arc.books[i],kills=[0,0,0],hp=[0,0,0];let echoes=0;
+  go(i,0);await talk(650);await talk(850);
+  const kill=k=>{
+   const m=(echo&&c.mobs.find(x=>x.alive&&x.echo))||c.mobs.find(x=>x.alive&&!x.elite);
+   assert(m);if(m.echo)echoes++;
+   if(k!==4){kills[k-1]++;hp[k-1]+=m.maxHP}
+   m.alive=false;api.killed(m);m.t=0;api.tick(.02);
+  };
+  go(i,1);const baseHP=c.mobs[0].maxHP,xp=c.mobs[0].xp;
+  api.patrolCredit(arc,i,book,1,20);
+  while(book.step===1){assert(kills[0]<200);kill(1)}
+  assert.equal(book.step,2);go(i,2);
+  for(let n=0;n<sideKills;n++)kill(2);
+  for(const b of c.MAPS[p.map].platforms.filter(b=>b.y>434).slice(0,3))await talk(b.x+b.w/2,b.y);
+  go(i,0);await talk(850);go(i,2);
+  for(const n of [740,1590,2430])await talk(n);
+  assert.equal(book.step,3);go(i,3);api.patrolCredit(arc,i,book,3,30);
+  while(book.step===3){assert(kills[2]<230);kill(3)}
+  assert.equal(book.step,4);let extra=0;
+  while(p.level<35+i*5){assert(++extra<500);kill(3)}
+  go(i,4);assert(c.mobs[0].finaleBoss);kill(4);await talk(760);await talk(650);
+  rows.push({level:30+i*5,goals:[api.goal(i,1),api.goal(i,3)],kills,extra,echoes,xp,baseHP,hp,equivalent:sum(hp)/baseHP,carry:p.xp});
+ }
+ assert(p.story.journal.finale.ended);return rows;
+}
+const span=xs=>sum(xs.slice(1).map((x,i)=>Math.abs(x-xs[i])));
+function atJob(job,keys){
+ const ctx=world(job),data={chars:0,lines:0,steps:0,moving:0,interaction:0,choices:0};
+ const speech=(words,pages=words.length)=>{
+  for(const s of words){const t=(Array.isArray(s)?s[1]:s).replace(/^@/,'').replaceAll('{name}','모험가');data.chars+=[...t].length}
+  data.lines+=pages;
+ };
+ if(job==='warrior'){
+  const segment=ev('chapter').split('function enterCity(){')[1].split('function tick(){')[0];
+  speech([...segment.matchAll(/say\('([^']+)'/g)].map(m=>m[1]));
+  data.moving+=sum([...segment.matchAll(/ms:([0-9]+)/g)].map(m=>+m[1]))/1000;
+  const dust=ev('chapter').split("id:'caldeon-sweeping-'")[1].split("},'field'")[0];
+  const lines=[...dust.matchAll(/line:'([^']+)'/g)].map(m=>m[1]);assert.equal(lines.length,3);speech(lines);
+  data.interaction+=90*.5; // Dust-clearing action budget, not a measured attack interval.
+ }
+ vm.runInContext(ev('trek'),ctx);
+ for(const key of keys){
+  const v=packs.reunion[key],b=v.choices[0],path=[1980*.64,...b.steps.map(s=>s.x),150];
+  speech([...v.intro,...b.start,...b.steps.flatMap(s=>s.lines),...v.ending]);
+  speech([v.title,v.question,...v.choices.map(s=>s.text)],1);
+  data.moving+=(span(path)-(path[0]-150))/walk;
+  data.interaction+=b.steps.length*1.5;data.choices++;
+  if(job==='warrior')continue;
+  for(const a of LeafWitnesses[key]){
+   const selected=a.choices[0];
+   speech([...a.intro,...selected.start,...selected.end]);
+   speech([a.title,a.question,...a.choices.map(s=>s.text)],1);
+  }
+  const d=packs.dispatch[key];
+  if(d){
+   speech([...d.intro,...d.ending,...d.fields.flatMap(f=>[...f.lead,...f.done])]);
+   speech([d.title,'사냥터 네 곳에서 부탁을 들어줄까요? 25레벨부터 마친 곳을 따로 보고할 수 있어요.도울게요나중에 올게요'],1);
+   data.steps+=sum(d.fields.map(f=>f.scene.goals.length));data.choices++;
+   data.interaction+=6*1.5; // field objects, offer, report
+   data.moving+=2*(1830-1070)/walk;
+   continue;
+  }
+  const h=packs.hearth[key];speech([...h.intro,...h.ending]);
+  speech([h.scene.title,h.ask,h.accept,'주민에게 맡기고 길을 나선다'],1);
+  data.steps+=h.scene.goals.length;data.choices++;
+  for(const [i,s] of Object.entries(packs.trek[key])){
+   ctx.LeafTrek.register(key,+i,s);
+   const map=ctx.MAPS.find(m=>m?.journey?.key===key&&m.journey.i===+i);
+   const branch=s.routes[0],steps=ctx.LeafTrek.route(map,0);
+   speech([...s.intro,...branch.lead,...steps.flatMap(o=>o.lines),...branch.ending]);
+   speech([s.title,'여기서 어떻게 할까?','직접 둘러보기','간단히 보기'],1);
+   data.choices++;
+   let x=map.width/2,y=574;
+   for(const o of steps){
+    if(y!==o.y||x<o.left||x>o.right){
+     if(y<574)data.moving+=Math.sqrt(2*(574-y)/1550);
+     if(o.climb){const a=o.climb;data.moving+=Math.abs(x-a.x)/walk+(a.bottom-a.top)/(a.type==='rope'?145:170);x=a.x}
+    }
+    data.moving+=Math.abs(x-o.x)/walk;x=o.x;y=o.y;
+    data.interaction+=o.pulse?2.25:1.5;
+    if(o.action==='down'){data.moving+=Math.sqrt(2*(574-y)/1550);y=574}
+   }
+   data.moving+=Math.abs(x-map.width/2)/walk+Math.sqrt(2*(574-y)/1550);
+  }
+ }
+ const motion=routes[job]; // no text duplicated
+ if(job!=='warrior'){assert.equal(motion.events,20);data.moving+=motion.walkSec;data.interaction+=motion.reserveSec+motion.actionSec}
+ return data;
+}
+const passage=LeafPassageStory.chapters.map((r,i)=>{
+ const parts=['brief','room1','room2','room3','finish','report'].flatMap(k=>LeafPassageStory.steps(i,k,{}));
+ const words=parts.flatMap(v=>v.lines||[]);return {chars:sum(words.map(v=>v.line.length)),lines:words.length,duration:sum(parts.map(v=>v.ms||0))/1000};
+});
+const coefficients=JSON.parse(ev('passage').match(/const coef=main\?(\[[^\]]+\])/)[1]);
+assert.equal(coefficients.length,9);
+const knobs=prev.assumptions;
+function model(job,e,l,extra,mode){
+ const mid=bands[job].slice(2,6),late=bands[job].slice(6);
+ const trial=mode==='slow'?2:mode==='fast'?0:1;
+ const sample=field.filter(v=>v.job===job);
+ const pace=prev.earlyKpm[job]*knobs.earlySpeed[trial],rate=knobs.cps[trial],portalSeconds=knobs.portalSec[trial];
+ const read=t=>t.chars/rate+advance*t.lines;
+ const mix=mode==='slow'?1.5:mode==='fast'?.75:1;
+ const rates=l.map((row,i)=>{
+  if(!i)return hist.combat.summary.kpm;
+  const sub=sample.find(s=>s.start===row.level);assert(sub);
+  const paired=i===5?[sub,prior.samples.find(v=>v.job===job)]:[sub];
+  const wall=sum(paired.map(v=>v.wall)),kills=sum(paired.map(v=>v.kills));
+  return kills*60/wall;
+ });
+ const dungeon=l.map((r,i)=>sum(coefficients.map((factor,k)=>{
+   const seconds=factor*60/rates[i]*mix,used=k<5?Math.min(8,seconds/1.42):0;
+   return seconds-.42*used;
+ })));
+ const dWalk=6*((2400-285-128)*2+2400-285-150)/walk;
+ const dStory=sum(passage.map(t=>read(t)+t.duration+7*.86));
+ const origins=story.originChars[job]-story.originChars.mage;
+ const report=LastLeaf.homecoming[job].flatMap(t=>LastLeaf.lines(t));
+ const bookText={chars:sum(report.map(t=>t.line.length))+origins,lines:report.length};
+ const midScript=job==='warrior'?[...story.warrior,story.roads.warrior[0]]:story.roads[job];
+ const earlyWalk=job==='warrior'
+   ?prev.warPath.reduce((acc,[paths,fixed],i)=>{
+     const back=i?1:2;
+     const ret=back*paths.length+(sum(paths)-back*paths.length)*knobs.walkBackFraction[trial];
+     // The prior model assumed just 12 transfers before the oath (16 outside cutscenes), and that
+     // the final 16-link Academy report always used a named city scroll.
+     return acc+fixed+sum(paths)+ret+(i===0?4:i===2?14*knobs.walkBackFraction[trial]:0);
+    },8+(e.extra[0]?10:0))
+   :8*4+10*e.extra.filter(n=>n>0).length;
+ // 9 legs per chapter including return for the letter. New chapter from
+ // the golden marker takes one transition, not two. Two for each return
+ // story, one additional passage entrance per chapter, one initial arrival.
+ const lateWalk=9*6+5+2*5+6+1;
+ const lateFight=sum(l.map((r,i)=>r.equivalent*60/rates[i]*mix));
+ const baseUnits=sum(l.map((r,i)=>sum(r.kills)*60/rates[i]*mix));
+ const q=knobs.goalSec[trial],act=knobs.interactSec[trial],detour=2*knobs.detoursPerArea[trial];
+ const manage=knobs.manageSec[trial],shops=knobs.equipmentStops[trial],train=knobs.extraPromotionStops[trial];
+ const earlyBoss=job==='warrior'?3:4;
+ const earlyBosses=earlyBoss*knobs.bossSec[trial];
+ const lateBosses=sum(l.slice(0,5).map((v,i)=>knobs.bossSec[trial]*(knobs.lateBossStartFactor[trial]+i*knobs.lateBossIncrement[trial])))+prior.boss[job].seconds;
+ const m={
+   dock:sum(prev.observedOpeningSec.flatMap(t=>Object.values(t))),
+   earlyHunt:sum(e.regular)*60/pace,earlyBosses,
+   earlyText:sum(midScript.map(t=>read(t)+(t.cutSec||0)))+read(extra),
+   earlyPortal:(earlyWalk+4*detour)*portalSeconds,
+   earlyEvents:sum(mid.map(t=>t.actions))*act+extra.moving+extra.interaction+extra.choices*2,
+   earlyPuzzles:q*sum(midScript.map(t=>t.goals||0))+extra.steps*[15,30,60][trial],
+   earlyPrep:(4*shops+2*train)*manage,
+   lateFight,lateBosses,
+   lateText:sum(story.late.map(t=>read(t)+(t.cutSec||0)))+read(bookText),
+   latePortal:(lateWalk+6*detour)*portalSeconds,
+   // In addition to rescue posts the player must accept and hand in each
+   // rescue, then request and deliver each villager errand. Only direct inputs.
+   lateEvents:sum(late.map(t=>t.actions))*act+(12*2+6*2)*1.5,
+   latePuzzles:q*sum(story.late.map(t=>t.goals+t.afterword.puzzle)),
+   latePrep:6*shops*manage,
+   dungeonStory:dStory,dungeonWalk:dWalk,dungeonFight:sum(dungeon),
+   retry:knobs.failedBossesPerChapter[trial]*(earlyBosses+lateBosses+(earlyWalk+lateWalk)/2*portalSeconds)
+ };
+ const byPart=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,v/60]));
+ const minutes=sum(Object.values(m))/60;
+ const byZone=Object.fromEntries(['dock','early','late','dungeon','retry'].map(k=>[k,sum(Object.entries(byPart).filter(([key])=>key.startsWith(k)).map(([,n])=>n))]));
+ return {minutes,byPart,byZone,earlyWalk,lateWalk,rates,evenHPMinutes:baseUnits/60,lateHuntOld:sum(late.map(t=>t.hunt))/60,rate,portalSeconds};
+}
+(async()=>{
+ const output={inputs:{cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
+  long55:prior.samples.map(({job,kills,wall})=>({job,kills,wall})),lowKpm:prev.earlyKpm,launchXP,city,grain,passage},jobs:{}};
+ for(const job of jobs){
+  const e=await early(job),arr=await late(job,e.carry),noHunt=await late(job,e.carry,0),text=atJob(job,e.keys);
+  const cases=Object.fromEntries(['fast','base','slow'].map(k=>[k,model(job,e,arr,text,k)]));
+  const {minutes,byPart,byZone,earlyWalk,lateWalk,rates}=cases.base;
+  const secondary=Object.fromEntries([['noField2',model(job,e,noHunt,text,'base').minutes],['allPortals',(earlyWalk+lateWalk+20)*portal/60],
+   ['noHPRatio',minutes-byPart.lateFight+cases.base.evenHPMinutes],['huntScaled1_5',minutes+.5*(byPart.lateFight+byPart.dungeonFight)]]);
+  output.jobs[job]={e,arr,text,cases,secondary,noField2:noHunt.map(t=>t.kills)};
+  console.log(job, {ordinary:e.regular,late:sum(arr.map(t=>sum(t.kills))),noSecond:sum(noHunt.map(t=>sum(t.kills))),fast:cases.fast.minutes.toFixed(1),ref:minutes.toFixed(1),slow:cases.slow.minutes.toFixed(1),zone:byZone,secondary,kpm:rates});
+ }
+ fs.writeFileSync(process.env.OUTPUT||path.resolve('duration-simulation.json'),JSON.stringify(output,null,2)+'\n');
+})().catch(err=>{console.error(err);process.exitCode=1});

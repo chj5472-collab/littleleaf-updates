@@ -1,0 +1,798 @@
+[
+  {
+    "id": 162520681873,
+    "loaded": {
+      "job": "warrior",
+      "slot": 0,
+      "name": "여울",
+      "career": "darkKnight",
+      "level": 60,
+      "area": "finale_5_0",
+      "x": 520,
+      "y": 574,
+      "dir": 1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "key": null,
+      "target": null,
+      "weapon": "greatsword",
+      "hp": 400,
+      "mp": 645,
+      "god": false,
+      "cd": 0,
+      "paused": false
+    },
+    "towns": [
+      "finale_0_0",
+      "finale_1_0",
+      "finale_2_0",
+      "finale_3_0",
+      "finale_4_0",
+      "finale_5_0"
+    ],
+    "deep": {
+      "job": "warrior",
+      "slot": 0,
+      "name": "여울",
+      "career": "darkKnight",
+      "level": 60,
+      "area": "finale_5_4",
+      "x": 1252.7620000000004,
+      "y": 574,
+      "dir": -1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "key": null,
+      "target": null,
+      "weapon": "greatsword",
+      "hp": 400,
+      "mp": 645,
+      "god": false,
+      "bossHP": 220400,
+      "bossX": 1126.0045813019924,
+      "cd": 0,
+      "paused": false
+    },
+    "hit": {
+      "job": "warrior",
+      "slot": 0,
+      "name": "여울",
+      "career": "darkKnight",
+      "level": 60,
+      "area": "finale_5_4",
+      "x": 1153.2600000000014,
+      "y": 574,
+      "dir": -1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "key": null,
+      "target": null,
+      "weapon": "greatsword",
+      "hp": 400,
+      "mp": 645,
+      "god": false,
+      "bossHP": 220282.8804,
+      "bossX": 1129.4178504726115,
+      "cd": 0,
+      "paused": false
+    },
+    "passed": {
+      "job": "warrior",
+      "career": "darkKnight",
+      "delta": 117.11960000000545,
+      "errors": []
+    }
+  },
+  {
+    "id": 162520682175,
+    "loaded": {
+      "job": "fighter",
+      "slot": 0,
+      "name": "해강",
+      "career": "qigong",
+      "level": 60,
+      "area": "finale_5_0",
+      "x": 520,
+      "y": 574,
+      "dir": 1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "key": null,
+      "target": null,
+      "weapon": "handWrap",
+      "hp": 380,
+      "mp": 645,
+      "god": false,
+      "cd": 0,
+      "paused": false
+    },
+    "towns": [
+      "finale_0_0",
+      "finale_1_0",
+      "finale_2_0",
+      "finale_3_0",
+      "finale_4_0",
+      "finale_5_0"
+    ],
+    "deep": {
+      "job": "fighter",
+      "slot": 0,
+      "name": "해강",
+      "career": "qigong",
+      "level": 60,
+      "area": "finale_5_4",
+      "x": 1248.394,
+      "y": 574,
+      "dir": -1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "key": null,
+      "target": null,
+      "weapon": "handWrap",
+      "hp": 380,
+      "mp": 645,
+      "god": false,
+      "bossHP": 220400,
+      "bossX": 1110.407002305597,
+      "cd": 0,
+      "paused": false
+    },
+    "hit": {
+      "job": "fighter",
+      "slot": 0,
+      "name": "해강",
+      "career": "qigong",
+      "level": 60,
+      "area": "finale_5_4",
+      "x": 1148.7360000000015,
+      "y": 574,
+      "dir": -1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "key": null,
+      "target": null,
+      "weapon": "handWrap",
+      "hp": 380,
+      "mp": 645,
+      "god": false,
+      "bossHP": 220300.0504,
+      "bossX": 1063.4976161778575,
+      "cd": 0,
+      "paused": false
+    },
+    "passed": {
+      "job": "fighter",
+      "career": "qigong",
+      "delta": 99.94959999999264,
+      "errors": []
+    }
+  },
+  {
+    "id": 162520682210,
+    "loaded": {
+      "job": "archer",
+      "slot": 0,
+      "name": "이슬궁",
+      "career": "shadowArcher",
+      "level": 60,
+      "area": "finale_5_0",
+      "x": 520,
+      "y": 574,
+      "dir": 1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "skill": "fanShot",
+      "rank": 1,
+      "key": "job6",
+      "target": "job6",
+      "weapon": "shortbow",
+      "hp": 310,
+      "mp": 645,
+      "god": false,
+      "cd": 0,
+      "paused": false
+    },
+    "towns": [
+      "finale_0_0",
+      "finale_1_0",
+      "finale_2_0",
+      "finale_3_0",
+      "finale_4_0",
+      "finale_5_0"
+    ],
+    "deep": {
+      "job": "archer",
+      "slot": 0,
+      "name": "이슬궁",
+      "career": "shadowArcher",
+      "level": 60,
+      "area": "finale_5_4",
+      "x": 1261.42,
+      "y": 574,
+      "dir": -1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "skill": "fanShot",
+      "rank": 1,
+      "key": "job6",
+      "target": "job6",
+      "weapon": "shortbow",
+      "hp": 310,
+      "mp": 645,
+      "god": false,
+      "bossHP": 220400,
+      "bossX": 1119.6383406406417,
+      "cd": 0,
+      "paused": false
+    },
+    "hit": {
+      "job": "archer",
+      "slot": 0,
+      "name": "이슬궁",
+      "career": "shadowArcher",
+      "level": 60,
+      "area": "finale_5_4",
+      "x": 1261.42,
+      "y": 574,
+      "dir": -1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "skill": "fanShot",
+      "rank": 1,
+      "key": "job6",
+      "target": "job6",
+      "weapon": "shortbow",
+      "hp": 310,
+      "mp": 629.0834999999992,
+      "god": false,
+      "bossHP": 220211.976,
+      "bossX": 1117.1162089170466,
+      "cd": 4.583299999999996,
+      "active": "fanShot",
+      "paused": false
+    },
+    "passed": {
+      "job": "archer",
+      "career": "shadowArcher",
+      "skill": "fanShot",
+      "delta": 188.0240000000049,
+      "errors": []
+    }
+  },
+  {
+    "id": 162520682378,
+    "loaded": {
+      "job": "mage",
+      "slot": 0,
+      "name": "나래",
+      "career": "druid",
+      "level": 60,
+      "area": "finale_5_0",
+      "x": 520,
+      "y": 574,
+      "dir": 1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "skill": "lightningChain",
+      "rank": 1,
+      "key": "job5",
+      "target": "job5",
+      "weapon": "staff",
+      "hp": 240,
+      "mp": 685,
+      "god": false,
+      "cd": 0,
+      "paused": false
+    },
+    "towns": [
+      "finale_0_0",
+      "finale_1_0",
+      "finale_2_0",
+      "finale_3_0",
+      "finale_4_0",
+      "finale_5_0"
+    ],
+    "deep": {
+      "job": "mage",
+      "slot": 0,
+      "name": "나래",
+      "career": "druid",
+      "level": 60,
+      "area": "finale_5_4",
+      "x": 1252.4845799999996,
+      "y": 574,
+      "dir": -1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "skill": "lightningChain",
+      "rank": 1,
+      "key": "job5",
+      "target": "job5",
+      "weapon": "staff",
+      "hp": 240,
+      "mp": 685,
+      "god": false,
+      "bossHP": 220400,
+      "bossX": 1117.4419813134746,
+      "cd": 0,
+      "paused": false
+    },
+    "hit": {
+      "job": "mage",
+      "slot": 0,
+      "name": "나래",
+      "career": "druid",
+      "level": 60,
+      "area": "finale_5_4",
+      "x": 1252.4845799999996,
+      "y": 574,
+      "dir": -1,
+      "ended": true,
+      "books": [
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ],
+        [
+          6,
+          true,
+          1,
+          0
+        ],
+        [
+          6,
+          true,
+          1,
+          1
+        ]
+      ],
+      "skill": "lightningChain",
+      "rank": 1,
+      "key": "job5",
+      "target": "job5",
+      "weapon": "staff",
+      "hp": 240,
+      "mp": 668.4139999999995,
+      "god": false,
+      "bossHP": 220198.676,
+      "bossX": 1108.873696901623,
+      "cd": 4.717199999999994,
+      "active": "lightningChain",
+      "paused": false
+    },
+    "passed": {
+      "job": "mage",
+      "career": "druid",
+      "skill": "lightningChain",
+      "delta": 201.32399999999325,
+      "errors": []
+    }
+  }
+]
