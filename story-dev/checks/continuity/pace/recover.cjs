@@ -1,0 +1,150 @@
+// Windows Node: set LEAF_TEST_DIST to the verified resources/dist, then
+// node story-dev/checks/continuity/pace/recover.cjs
+// Browser-free XP ledger. No character saves, injected kills or time estimates.
+'use strict';
+const assert=require('node:assert/strict');
+const {world,nativeXP,journey,flush}=require('../../../second-sim.cjs');
+const {hist}=require('./inputs.json');
+const baseline=require('./main-journey.json').main;
+assert(process.env.LEAF_TEST_DIST,'Set LEAF_TEST_DIST to the verified resources/dist directory');
+const jobs=['mage','archer','fighter','warrior'];
+const state=c=>[c.p.level,c.p.xp];
+const surveyBook=c=>c.p.story.journal.surveys||{};
+const routes=c=>Array.from(c.LeafJobChapters.paths[c.p.job]);
+const stamp=c=>JSON.stringify([c.p.story.journal.pilgrimage,c.p.story.monsterBook,c.p.kills]);
+function absolute(c){
+ let n=c.p.xp;
+ for(let level=10;level<c.p.level;level++)n+=c.xpToNextLevel(level);
+ return n;
+}
+function setup(job){
+ const c=world(job);
+ nativeXP(c);
+ // Same starting points as audit.cjs MAIN_JOURNEY=1. The warrior enters
+ // the shared chapter engine at Lv.25 after the main-only harvest.
+ c.p.xp=job==='warrior'?baseline.warrior.grain.xp:hist.carry.mage;
+ return c;
+}
+async function talk(c){
+ assert.equal(c.LeafJobChapters.archive()?.x,1070);
+ c.p.x=1070;
+ assert(c.LeafRoads.talk(),'Maren town interaction was not consumed');
+ await flush();
+}
+function training(c){
+ return {survey:false,trainingCap:3000,get train(){return !!c.LeafJobChapters.active()?.current()?.promotion}};
+}
+// Independent expectation from each chapter's own bestiary and reward levels.
+// No gathering, rubbing or regional dispatch is performed on this route.
+function expected(c,key){
+ const plan=c['Leaf'+key[0].toUpperCase()+key.slice(1)].plan();
+ const ids=Object.keys(plan.enemies),level=plan.rows[0].level;
+ const killed=id=>(c.p.story.monsterBook?.entries?.[key+'/'+id]?.kills||0)>0;
+ const species=ids.slice(0,-1).filter(killed).length;
+ assert(species>=4,key+' did not see four species');
+ assert(killed(ids.at(-1)),key+' missing boss kill');
+ const paid={0:Math.round(c.xpToNextLevel(level)*.2),3:Math.round(c.xpToNextLevel(level+4)*.2)};
+ return {key,species,paid,xp:paid[0]+paid[3]};
+}
+function checkReceipts(c,row,paid){
+ const book=surveyBook(c)[row.key];
+ assert(book,'survey not accepted: '+row.key);
+ assert.deepEqual(JSON.parse(JSON.stringify(book.paid)),paid?row.paid:{},row.key+' wrong receipts');
+ const list=c.LeafJobChapters.log();
+ for(let i=0;i<4;i++){
+  const id='survey:'+row.key+':'+i, q=list.find(v=>v.id===id);
+  const earned=i===0||i===3;
+  assert.equal(q?.status,earned?(paid?'completed':'ready'):'active',id);
+  if(earned)assert.equal(q.reward.xp,row.paid[i],id);
+ }
+}
+async function recover(c){
+ const j=c.LeafJobChapters,keys=routes(c),journal=surveyBook(c);
+ assert(j.active()?.current()?.promotion&&c.p.level<30);
+ assert.equal(c.MAPS[c.p.map].storyId,keys.at(-1));
+ const expectedRows=keys.map(key=>expected(c,key));
+ const initial=stamp(c),start=absolute(c),before=state(c);
+ const missing=expectedRows.filter(r=>!journal[r.key]);
+ const unpaid=expectedRows.filter(r=>!journal[r.key]?.paid?.[3]);
+ assert(missing.length>0);
+ await talk(c);
+ assert.equal(absolute(c),start,'accepting must not pay');
+ c.p.story=JSON.parse(JSON.stringify(c.p.story));
+ assert.deepEqual(Object.keys(surveyBook(c)).sort(),keys.slice().sort(),'All completed chapters must be accepted');
+ for(const r of expectedRows)checkReceipts(c,r,!unpaid.includes(r));
+ const xp=unpaid.reduce((s,r)=>s+r.xp,0);
+ await talk(c);
+ assert.equal(absolute(c)-start,xp,'XP must include only ready, unpaid rows');
+ c.p.story=JSON.parse(JSON.stringify(c.p.story));
+ for(const r of expectedRows)checkReceipts(c,r,true);
+ await talk(c);
+ assert.equal(absolute(c)-start,xp,'repeated report paid twice');
+ assert.equal(stamp(c),initial,'Maren changed a chapter, codex or kill total');
+ for(const r of expectedRows)checkReceipts(c,r,true);
+ return {before,after:state(c),accepted:missing.length*4,reported:unpaid.length*2,xp,regions:expectedRows};
+}
+async function compare(job){
+ const a=setup(job),b=setup(job);
+ const normal=await journey(a,0,training(a));
+ assert.equal(a.p.level,30);
+ assert.deepEqual(Object.keys(surveyBook(a)),[]);
+ // Lv.30 no longer offers cross-region recovery, even in the last town.
+ await talk(a);
+ assert.deepEqual(Object.keys(surveyBook(a)),[routes(a).at(-1)]);
+ let result;
+ // Bit 4 only enables the post-report hook in second-sim. Branch bits 1
+ // and 2 stay clear, preserving the control's target and inspection order.
+ const changed=await journey(b,4,{survey:false,trainingCap:3000,
+  get train(){return !!b.LeafJobChapters.active()?.current()?.promotion},
+  async reload(){
+   if(!result&&b.LeafJobChapters.active()?.current()?.promotion){
+    assert.deepEqual(Object.keys(surveyBook(b)),[]);
+    result=await recover(b);
+   }
+  }
+ });
+ assert(result);
+ assert.deepEqual(result.before,normal.beforeTraining.at(-1));
+ assert.deepEqual(changed.beforeTraining.at(-1),result.after);
+ assert.equal(b.p.level,30);
+ assert.equal(normal.kills-normal.extra.at(-1),changed.kills-changed.extra.at(-1));
+ assert(changed.extra.at(-1)<normal.extra.at(-1));
+ return {job,entryXP:job==='warrior'?baseline.warrior.grain.xp:hist.carry.mage,
+  chapterEnd:normal.beforeTraining,questKillsIncludingBosses:normal.kills-normal.extra.at(-1),
+  ...result,extraWithout:normal.extra.at(-1),extraWith:changed.extra.at(-1),
+  savedKills:normal.extra.at(-1)-changed.extra.at(-1),carry:[normal.levels.at(-1)[1],changed.levels.at(-1)[1]]};
+}
+async function localChecks(){
+ // Before the last town's first report only its own four lines can open.
+ const a=setup('mage'),last=a.LeafJobChapters.paths.mage.at(-1);
+ let visited=false;
+ await journey(a,0,{survey:false,async start(q){
+  if(q.id!=='vow:'+last+':0')return;
+  const x=a.p.x;
+  await talk(a);
+  assert.deepEqual(Object.keys(surveyBook(a)),[last]);
+  a.p.x=x;visited=true;
+ }});
+ assert(visited);
+ // After finishing the story, another town still accepts and pays locally.
+ // Returning to the last town must not re-award those receipts.
+ const b=setup('mage'),route=await journey(b,0,{survey:false});
+ const previous=routes(b).at(-2);
+ route.walk(previous);
+ const row=expected(b,previous),before=absolute(b);
+ await talk(b);
+ assert.deepEqual(Object.keys(surveyBook(b)),[previous]);
+ checkReceipts(b,row,false);
+ await talk(b);
+ assert.equal(absolute(b)-before,row.xp);
+ checkReceipts(b,row,true);
+ route.walk(last);
+ const res=await recover(b);
+ assert.equal(res.reported,6);
+ return {beforeFinalReport:true,otherTown:true,creditedEarlier:row.xp,remainingXP:res.xp};
+}
+(async()=>{
+ const results=[];
+ for(const job of jobs)results.push(await compare(job));
+ console.log(JSON.stringify({route:'main → late Maren reports only',results,scope:await localChecks()},null,2));
+})().catch(e=>{console.error(e);process.exitCode=1});
