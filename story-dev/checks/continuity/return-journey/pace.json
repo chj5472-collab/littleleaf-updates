@@ -1,0 +1,374 @@
+{
+  "build": "47a522d8",
+  "source": "5501850afa44da6f5caf6ad89ffbef6fdf65ec10",
+  "run": 52600502058,
+  "note": "분 단위 추정. sample은 29레벨에 메인을 마치고 남은 경험치에만 직전 빌드의 5분 측정값을 적용한 별도 계산.",
+  "results": [
+    {
+      "route": "main",
+      "job": "warrior",
+      "minutes": 540.76,
+      "fast": 397.84,
+      "slow": 799.09,
+      "zones": {
+        "dock": 71.48,
+        "early": 285.56,
+        "late": 180.43,
+        "dungeon": 3.29,
+        "retry": 0
+      },
+      "field30": 275,
+      "before30": {
+        "kills": 275,
+        "remaining": 2137.5
+      },
+      "beforeEachBoss": [
+        259,
+        220,
+        242,
+        259,
+        275,
+        288
+      ],
+      "sample": null
+    },
+    {
+      "route": "main",
+      "job": "mage",
+      "minutes": 517.5,
+      "fast": 396.59,
+      "slow": 735.32,
+      "zones": {
+        "dock": 71.48,
+        "early": 246.33,
+        "late": 196.4,
+        "dungeon": 3.29,
+        "retry": 0
+      },
+      "field30": 1075,
+      "before30": {
+        "kills": 411,
+        "remaining": 3193.5
+      },
+      "beforeEachBoss": [
+        259,
+        220,
+        242,
+        259,
+        275,
+        288
+      ],
+      "sample": {
+        "rate": 256.76,
+        "previous29": 22.95,
+        "field29": 12.44,
+        "revised": 506.99
+      }
+    },
+    {
+      "route": "main",
+      "job": "archer",
+      "minutes": 515.26,
+      "fast": 395.22,
+      "slow": 730.08,
+      "zones": {
+        "dock": 71.48,
+        "early": 259.11,
+        "late": 181.38,
+        "dungeon": 3.29,
+        "retry": 0
+      },
+      "field30": 1074,
+      "before30": {
+        "kills": 390,
+        "remaining": 3199.5
+      },
+      "beforeEachBoss": [
+        260,
+        219,
+        242,
+        259,
+        275,
+        288
+      ],
+      "sample": {
+        "rate": 200.77,
+        "previous29": 24.41,
+        "field29": 15.94,
+        "revised": 506.79
+      }
+    },
+    {
+      "route": "main",
+      "job": "fighter",
+      "minutes": 468.61,
+      "fast": 360.29,
+      "slow": 661.89,
+      "zones": {
+        "dock": 71.48,
+        "early": 244.67,
+        "late": 149.17,
+        "dungeon": 3.29,
+        "retry": 0
+      },
+      "field30": 1092,
+      "before30": {
+        "kills": 411,
+        "remaining": 3193.5
+      },
+      "beforeEachBoss": [
+        259,
+        220,
+        242,
+        259,
+        275,
+        288
+      ],
+      "sample": null
+    },
+    {
+      "route": "reports",
+      "job": "warrior",
+      "minutes": 517.43,
+      "fast": 372.99,
+      "slow": 769.09,
+      "zones": {
+        "dock": 71.48,
+        "early": 250.85,
+        "late": 167.39,
+        "dungeon": 27.72,
+        "retry": 0
+      },
+      "field30": 0,
+      "before30": {
+        "kills": 0,
+        "remaining": 0
+      },
+      "beforeEachBoss": [
+        109,
+        44,
+        49,
+        50,
+        53,
+        51
+      ],
+      "sample": null
+    },
+    {
+      "route": "reports",
+      "job": "mage",
+      "minutes": 480.35,
+      "fast": 357.89,
+      "slow": 692.32,
+      "zones": {
+        "dock": 71.48,
+        "early": 202.44,
+        "late": 177.41,
+        "dungeon": 29.02,
+        "retry": 0
+      },
+      "field30": 31,
+      "before30": {
+        "kills": 31,
+        "remaining": 240.5
+      },
+      "beforeEachBoss": [
+        114,
+        44,
+        49,
+        50,
+        52,
+        51
+      ],
+      "sample": {
+        "rate": 256.76,
+        "previous29": 1.73,
+        "field29": 0.94,
+        "revised": 479.56
+      }
+    },
+    {
+      "route": "reports",
+      "job": "archer",
+      "minutes": 475.21,
+      "fast": 354.06,
+      "slow": 683.81,
+      "zones": {
+        "dock": 71.48,
+        "early": 207.99,
+        "late": 167.95,
+        "dungeon": 27.8,
+        "retry": 0
+      },
+      "field30": 31,
+      "before30": {
+        "kills": 31,
+        "remaining": 252.5
+      },
+      "beforeEachBoss": [
+        114,
+        44,
+        49,
+        50,
+        52,
+        51
+      ],
+      "sample": {
+        "rate": 200.77,
+        "previous29": 1.94,
+        "field29": 1.26,
+        "revised": 474.53
+      }
+    },
+    {
+      "route": "reports",
+      "job": "fighter",
+      "minutes": 440.05,
+      "fast": 327.95,
+      "slow": 632.29,
+      "zones": {
+        "dock": 71.48,
+        "early": 194.4,
+        "late": 149.32,
+        "dungeon": 24.85,
+        "retry": 0
+      },
+      "field30": 29,
+      "before30": {
+        "kills": 29,
+        "remaining": 218.5
+      },
+      "beforeEachBoss": [
+        114,
+        44,
+        48,
+        51,
+        52,
+        51
+      ],
+      "sample": null
+    },
+    {
+      "route": "escorts",
+      "job": "warrior",
+      "minutes": 530,
+      "fast": 376.39,
+      "slow": 794.52,
+      "zones": {
+        "dock": 71.48,
+        "early": 250.85,
+        "late": 179.95,
+        "dungeon": 27.72,
+        "retry": 0
+      },
+      "field30": 0,
+      "before30": {
+        "kills": 0,
+        "remaining": 0
+      },
+      "beforeEachBoss": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sample": null
+    },
+    {
+      "route": "escorts",
+      "job": "mage",
+      "minutes": 491.58,
+      "fast": 360.28,
+      "slow": 715.73,
+      "zones": {
+        "dock": 71.48,
+        "early": 202.44,
+        "late": 188.64,
+        "dungeon": 29.02,
+        "retry": 0
+      },
+      "field30": 31,
+      "before30": {
+        "kills": 31,
+        "remaining": 240.5
+      },
+      "beforeEachBoss": [
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sample": {
+        "rate": 256.76,
+        "previous29": 1.73,
+        "field29": 0.94,
+        "revised": 490.78
+      }
+    },
+    {
+      "route": "escorts",
+      "job": "archer",
+      "minutes": 487.62,
+      "fast": 357.34,
+      "slow": 708.99,
+      "zones": {
+        "dock": 71.48,
+        "early": 207.99,
+        "late": 180.35,
+        "dungeon": 27.8,
+        "retry": 0
+      },
+      "field30": 31,
+      "before30": {
+        "kills": 31,
+        "remaining": 252.5
+      },
+      "beforeEachBoss": [
+        7,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sample": {
+        "rate": 200.77,
+        "previous29": 1.94,
+        "field29": 1.26,
+        "revised": 486.93
+      }
+    },
+    {
+      "route": "escorts",
+      "job": "fighter",
+      "minutes": 455.58,
+      "fast": 333.58,
+      "slow": 662.17,
+      "zones": {
+        "dock": 71.48,
+        "early": 194.4,
+        "late": 164.85,
+        "dungeon": 24.85,
+        "retry": 0
+      },
+      "field30": 29,
+      "before30": {
+        "kills": 29,
+        "remaining": 218.5
+      },
+      "beforeEachBoss": [
+        7,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sample": null
+    }
+  ]
+}

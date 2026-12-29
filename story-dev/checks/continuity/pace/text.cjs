@@ -35,9 +35,23 @@ const chapter=parse('events/job-chapters');
 const [jobs,oaths,tales,replies,insights,leads,firstWords,vows]=['paths','oaths','tales','replies','evidence','leads','firstWords','vows'].map(k=>variable(chapter,k));
 const story={roads:{},late:[],warrior:{}};
 const functionNode=(tree,id)=>nodes(tree).find(n=>n.type==='FunctionDeclaration'&&n.id?.name===id);
-const archive=nodes(functionNode(chapter,'archiveTalk')).filter(n=>n.type==='ArrayExpression'&&n.elements[0]?.name==='archivist').map(n=>val(n.elements[1]));
-if(archive.length!==3)throw Error('archive route changed');
-const finalOption=nodes(functionNode(parse('events/finale'),'epilogue')).filter(n=>n.type==='CallExpression'&&name(n)==='dialogue'&&literal(n.arguments[0])).map(n=>val(n.arguments[0])).slice(0,2);
+const archiveScript=decl(functionNode(chapter,'archiveTalk'),'lines');
+// Model the local offer on arrival with nothing done yet, then all four
+// assignments reported together. Include the adventurer's own reply.
+function offerText(n){
+ if(n.type==='ConditionalExpression')return offerText(n.alternate);
+ if(n.type==='MemberExpression'&&n.object.name==='ready')return '4';
+ if(n.type==='BinaryExpression'&&n.operator==='+')return offerText(n.left)+offerText(n.right);
+ return val(n);
+}
+const archive=[...archiveScript.consequent.elements,...archiveScript.alternate.elements].map(n=>offerText(n.elements[1]));
+if(archive.length!==6||archive.some(line=>!line))throw Error('archive route changed');
+const finalLines=nodes(functionNode(parse('events/finale'),'epilogue')).filter(n=>n.type==='CallExpression'&&name(n)==='dialogue'&&literal(n.arguments[0])).map(n=>val(n.arguments[0]));
+const finalOption=[...(process.env.ESCORT==='1'&&!main?['엘 심부름을']:[]),...(!main?['엘 편지가']:[]),'나 내일은'].map(start=>{
+ const matches=finalLines.filter(t=>t.startsWith(start));
+ if(matches.length!==1)throw Error('Unexpected epilogue '+start);
+ return matches[0];
+});
 
 for(const [job,keys] of Object.entries(jobs)){
  story.roads[job]=keys.map((k,i)=>{
@@ -73,7 +87,7 @@ story.lastMemory=Object.fromEntries(Object.keys(origins).map(job=>{
 story.originChars=Object.fromEntries(Object.entries(origins).map(([job,s])=>[job,s.length]));
 for(let i=0;i<6;i++){
  const ep=episodes[i],r=q[i],tasks=rescue[i];
- const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...(main?[finalOption[1]]:finalOption)]:[]].filter(Boolean)),...rows(choices[i].slice(0,3)),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[...letters[i].slice(4,6),desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))])];
+ const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),...rows(choices[i].slice(0,3)),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[letters[i][4],desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))])];
  const af=!main&&after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?.slice(0,3)||[])]:[];
  lines.push(...lettersBack);
  story.late.push({id:r[0],afterword:{...total(lettersBack),steps:af?.path?.length||0,puzzle:+!!af?.puzzle},...total(lines),goals:ep.goals.length,posts:tasks.reduce((a,n)=>a+n[6].length,0),cutSec:i===5?13.62:0});

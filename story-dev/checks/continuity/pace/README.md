@@ -1,5 +1,13 @@
 # 리틀리프 Lv.1~60 소요시간 추정
 
+## 47a522d8의 세 가지 진행 경로
+
+[직업별 결과](../RETURN-JOURNEY.md#플레이-시간과-사냥-부담) · [경로별 기록](../return-journey/pace.json)
+
+마렌과 나눈 대사, 수호자 보고와 주민의 답변을 현행 기준으로 계산했다. 길을 마지막까지 함께 걸으면 열리는 배웅 대사는 동행 경로에만 넣는다. 29레벨에 남은 경험치를 따로 기록해 직전 빌드의 5분 사냥 표본을 대입한 시간도 제시한다. 30레벨 이전 다른 구간에는 짧은 표본을 적용하지 않았다. 기본 입력 자료와 아래의 한계는 그대로 남는다.
+
+저장소 루트에서 LEAF_TEST_DIST를 설정하고 Node.js 24로 `node story-dev/checks/continuity/pace/sensitivity.cjs`를 실행한다. 출력의 각 PACE47 행이 직업 하나의 한 경로다.
+
 ## 메인 스토리만 진행했을 때 · 0578caf7
 
 추가 사냥이 어디에 몰리는지 확인하기 위해 [같은 빌드로 두 경로를 계산](<https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52565476917>)했다. 아래 숫자는 자동화 소요 시간이 아니다. [경험치와 시간 원자료](main-journey.json)에서 `main`은 메인만, `withRequests`는 선택 활동을 함께 한 경우다.

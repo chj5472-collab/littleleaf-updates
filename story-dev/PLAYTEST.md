@@ -1,5 +1,11 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-30 개발판 47a522d8
+
+[Windows 개발판과 변경 이력](checks/continuity/RETURN-JOURNEY.md) · [전직 경로](checks/continuity/return-journey/journey.json) · [최종 보스전](checks/continuity/return-journey/duels.json) · [예상 시간](checks/continuity/return-journey/pace.json)
+
+Windows 패키지에서 자동 검사 2,092건을 통과했다. 업데이트는 15개 파일을 받고 다시 열 때 추가 다운로드가 없었다. 캐릭터 네 직업의 첫 구간에서 갈라지는 2차 직업 13개를 전직, 여섯 장 보고, 엔딩 재접속과 심층 첫 공격까지 확인했다. 진행 검사는 개발자 보조와 저장 복사를 사용했다. 별도 슬롯에서 13직업으로 기록관 이안을 자동 키 입력만으로 잡고 보고했다. 1~60레벨 메인 중심 경로의 예상 시간은 약 7시간 49분~9시간 1분이다. 실제 첫 플레이 10시간 및 장기 밸런스는 미확정이다.
+
 ## 2026-12-30 개발판 229df8d5
 
 [Windows 다운로드와 검증 결과](checks/continuity/MAREN.md) · [네 직업 저장 확인](checks/continuity/maren/journey.json) · [5단계 사냥 표본](checks/continuity/maren/rank5.json)

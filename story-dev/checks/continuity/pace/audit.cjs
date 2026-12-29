@@ -63,6 +63,7 @@ async function early(job){
  const c=world(job);nativeXP(c);c.p.xp=job==='warrior'?grain.xp:launchXP;
  const keys=c.LeafJobChapters.paths[job],last=keys.at(-1),totals=keys.map(()=>0);
  const gain=c.gainXP;let dispatch=0;
+ const training29={kills:0,remaining:0};
  c.gainXP=x=>{
   gain(x);
   const s=c.p.story.journal.surveys?.[last];
@@ -77,6 +78,13 @@ async function early(job){
  const {levels,kills,extra}=await journey(c,0,{
   get train(){return !!c.LeafJobChapters.active()?.current()?.promotion},
   survey:!main,trainingCap:main?3000:700,
+  hit(m){
+   if(c.p.level===29&&c.LeafJobChapters.active()?.current()?.promotion){
+    if(!training29.kills)training29.remaining=c.xpToNextLevel(c.p.level)-c.p.xp;
+    training29.kills++;
+   }
+   m.alive=false;m.death=0;c.LeafRoads.killed(m);
+  },
   start(q){if(q.kind==='kill')totals[keys.indexOf(c.LeafJobChapters.active().key)]+=q.total}
  });
  assert(extra.slice(0,-1).every(n=>n===0));
@@ -85,7 +93,7 @@ async function early(job){
  const regular=totals.map((n,i)=>n-1+extra[i]);
  if(job==='warrior')regular.unshift(city.kills,grain.kills[0],grain.kills[1]-1);
  else assert(main?dispatch===0:dispatch>0);
- return {keys:[...keys],levels,extra,dispatch,regular,carry:levels.at(-1)[1]};
+ return {keys:[...keys],levels,extra,dispatch,regular,training29,carry:levels.at(-1)[1]};
 }
 async function late(job,carry,sideKills=40,echo=true){
  const c=world(job);nativeXP(c);const {p}=c;

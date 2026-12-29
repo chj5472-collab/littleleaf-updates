@@ -1,0 +1,2083 @@
+{
+  "build": "47a522d8",
+  "code": "5501850afa44da6f5caf6ad89ffbef6fdf65ec10",
+  "mode": "accelerated",
+  "description": "Separate warrior characters, restored 11th-level job slots for other promotions. Earlier failed harness runs are linked by originRun.",
+  "paths": {
+    "paladin": {
+      "id": 162757316001,
+      "job": "warrior",
+      "result": "success",
+      "created": "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "여울",
+        30,
+        "warrior",
+        "paladin",
+        "finale_0_0",
+        18
+      ],
+      "ending": [
+        0,
+        "여울",
+        60,
+        "warrior",
+        "paladin",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "warrior",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 100347
+      },
+      "rejoined": {
+        "job": "warrior",
+        "slot": 0,
+        "name": "여울",
+        "career": "paladin",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "key": null,
+        "target": null,
+        "weapon": "swordShield",
+        "hp": 400,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "warrior",
+        "career": "paladin",
+        "delta": 104.95999999999185,
+        "errors": []
+      },
+      "run": 52598307886,
+      "valid": true
+    },
+    "darkKnight": {
+      "id": 162759337617,
+      "job": "warrior",
+      "result": "success",
+      "created": "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "여울",
+        30,
+        "warrior",
+        "darkKnight",
+        "finale_0_0",
+        18
+      ],
+      "ending": [
+        0,
+        "여울",
+        60,
+        "warrior",
+        "darkKnight",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "warrior",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 100689
+      },
+      "rejoined": {
+        "job": "warrior",
+        "slot": 0,
+        "name": "여울",
+        "career": "darkKnight",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "key": null,
+        "target": null,
+        "weapon": "greatsword",
+        "hp": 400,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "warrior",
+        "career": "darkKnight",
+        "delta": 117.11960000000545,
+        "errors": []
+      },
+      "run": 52598893604,
+      "valid": true
+    },
+    "bladeDancer": {
+      "id": 162759337329,
+      "job": "warrior",
+      "result": "success",
+      "created": "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "여울",
+        30,
+        "warrior",
+        "bladeDancer",
+        "finale_0_0",
+        18
+      ],
+      "ending": [
+        0,
+        "여울",
+        60,
+        "warrior",
+        "bladeDancer",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "warrior",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 107934
+      },
+      "rejoined": {
+        "job": "warrior",
+        "slot": 0,
+        "name": "여울",
+        "career": "bladeDancer",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "key": null,
+        "target": null,
+        "weapon": "dualBlades",
+        "hp": 400,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "warrior",
+        "career": "bladeDancer",
+        "delta": 97.95999999999185,
+        "errors": []
+      },
+      "run": 52598893604,
+      "valid": true
+    },
+    "yokai": {
+      "id": 162766604753,
+      "job": "mage",
+      "result": "success",
+      "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "yokai",
+        "finale_0_0",
+        18
+      ],
+      "volley": {
+        "event": "skill-cast",
+        "elapsedMs": 47912,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 25,
+        "map": "vowelspring",
+        "quest": "vow:vowelspring:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.33199999999977,
+        "cooldown": 4.733599999999995,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      "retained": {
+        "event": "skill-retained",
+        "elapsedMs": 65031,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.33199999999977,
+        "cooldown": 4.733599999999995,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 65240,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "yokai",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "yokai",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 102462
+      },
+      "rejoined": {
+        "job": "mage",
+        "slot": 0,
+        "name": "나래",
+        "career": "yokai",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "lightningChain",
+        "rank": 1,
+        "key": "job5",
+        "target": "job5",
+        "weapon": "orb",
+        "hp": 240,
+        "mp": 720,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "mage",
+        "career": "yokai",
+        "skill": "lightningChain",
+        "delta": 201.41823999999906,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316309,
+      "reopened": "Loaded test character through slot screen mage [\"나래\",0,11,\"st_shore\",\"mage\",null,18]",
+      "valid": true
+    },
+    "druid": {
+      "id": 162766604267,
+      "job": "mage",
+      "result": "success",
+      "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "druid",
+        "finale_0_0",
+        18
+      ],
+      "volley": {
+        "event": "skill-cast",
+        "elapsedMs": 54942,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 25,
+        "map": "vowelspring",
+        "quest": "vow:vowelspring:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.4109999999999,
+        "cooldown": 4.717799999999992,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      "retained": {
+        "event": "skill-retained",
+        "elapsedMs": 74645,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.4109999999999,
+        "cooldown": 4.717799999999992,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 74934,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "druid",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "druid",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 108707
+      },
+      "rejoined": {
+        "job": "mage",
+        "slot": 0,
+        "name": "나래",
+        "career": "druid",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "lightningChain",
+        "rank": 1,
+        "key": "job5",
+        "target": "job5",
+        "weapon": "staff",
+        "hp": 240,
+        "mp": 685,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "mage",
+        "career": "druid",
+        "skill": "lightningChain",
+        "delta": 203.33723999999347,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316309,
+      "reopened": "Loaded test character through slot screen mage [\"나래\",0,11,\"st_shore\",\"mage\",null,18]",
+      "valid": true
+    },
+    "wildcard": {
+      "id": 162766604559,
+      "job": "fighter",
+      "result": "success",
+      "created": "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "해강",
+        30,
+        "fighter",
+        "wildcard",
+        "finale_0_0",
+        18
+      ],
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 66174,
+        "mode": "accelerated",
+        "job": "fighter",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "wildcard",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "해강",
+        60,
+        "fighter",
+        "wildcard",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "fighter",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 106765
+      },
+      "rejoined": {
+        "job": "fighter",
+        "slot": 0,
+        "name": "해강",
+        "career": "wildcard",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "key": null,
+        "target": null,
+        "weapon": "leatherFist",
+        "hp": 380,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "fighter",
+        "career": "wildcard",
+        "delta": 104.95999999999185,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316291,
+      "reopened": "Loaded test character through slot screen fighter [\"해강\",0,11,\"es_hill\",\"fighter\",null,18]",
+      "valid": true
+    },
+    "elementalMaster": {
+      "id": 162766604637,
+      "job": "mage",
+      "result": "success",
+      "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "elementalMaster",
+        "finale_0_0",
+        18
+      ],
+      "volley": {
+        "event": "skill-cast",
+        "elapsedMs": 54247,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 25,
+        "map": "vowelspring",
+        "quest": "vow:vowelspring:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.41249999999985,
+        "cooldown": 4.717499999999998,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      "retained": {
+        "event": "skill-retained",
+        "elapsedMs": 73788,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.41249999999985,
+        "cooldown": 4.717499999999998,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 74073,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "elementalMaster",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "elementalMaster",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 108241
+      },
+      "rejoined": {
+        "job": "mage",
+        "slot": 0,
+        "name": "나래",
+        "career": "elementalMaster",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "lightningChain",
+        "rank": 1,
+        "key": "job5",
+        "target": "job5",
+        "weapon": "distanceStaff",
+        "hp": 240,
+        "mp": 685,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "mage",
+        "career": "elementalMaster",
+        "skill": "lightningChain",
+        "delta": 228.28424000000814,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316309,
+      "reopened": "Loaded test character through slot screen mage [\"나래\",0,11,\"st_shore\",\"mage\",null,18]",
+      "valid": true
+    },
+    "mechanic": {
+      "id": 162766604714,
+      "job": "archer",
+      "result": "success",
+      "created": "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "이슬궁",
+        30,
+        "archer",
+        "mechanic",
+        "finale_0_0",
+        18
+      ],
+      "volley": {
+        "event": "skill-cast",
+        "elapsedMs": 50321,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 25,
+        "map": "nightpine",
+        "quest": "vow:nightpine:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "fanShot",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 279.07849999999974,
+        "cooldown": 4.58429999999999,
+        "weapon": "shortbow",
+        "mpBefore": 295
+      },
+      "retained": {
+        "event": "skill-retained",
+        "elapsedMs": 67883,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "fanShot",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 279.07849999999974,
+        "cooldown": 4.58429999999999,
+        "weapon": "shortbow",
+        "mpBefore": 295
+      },
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 68110,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "mechanic",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "이슬궁",
+        60,
+        "archer",
+        "mechanic",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "archer",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 103355
+      },
+      "rejoined": {
+        "job": "archer",
+        "slot": 0,
+        "name": "이슬궁",
+        "career": "mechanic",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "fanShot",
+        "rank": 1,
+        "key": "job6",
+        "target": "job6",
+        "weapon": "crossbow",
+        "hp": 310,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "archer",
+        "career": "mechanic",
+        "skill": "fanShot",
+        "delta": 218.42399999999907,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316303,
+      "reopened": "Loaded test character through slot screen archer [\"이슬궁\",0,11,\"pw_fern\",\"archer\",null,18]",
+      "valid": true
+    },
+    "shadowArcher": {
+      "id": 162766604720,
+      "job": "archer",
+      "result": "success",
+      "created": "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "이슬궁",
+        30,
+        "archer",
+        "shadowArcher",
+        "finale_0_0",
+        18
+      ],
+      "volley": {
+        "event": "skill-cast",
+        "elapsedMs": 53521,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 25,
+        "map": "nightpine",
+        "quest": "vow:nightpine:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "fanShot",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 278.9919999999998,
+        "cooldown": 4.601600000000003,
+        "weapon": "shortbow",
+        "mpBefore": 295
+      },
+      "retained": {
+        "event": "skill-retained",
+        "elapsedMs": 72381,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "fanShot",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 278.9919999999998,
+        "cooldown": 4.601600000000003,
+        "weapon": "shortbow",
+        "mpBefore": 295
+      },
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 72611,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "shadowArcher",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "이슬궁",
+        60,
+        "archer",
+        "shadowArcher",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "archer",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 107016
+      },
+      "rejoined": {
+        "job": "archer",
+        "slot": 0,
+        "name": "이슬궁",
+        "career": "shadowArcher",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "fanShot",
+        "rank": 1,
+        "key": "job6",
+        "target": "job6",
+        "weapon": "shortbow",
+        "hp": 310,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "archer",
+        "career": "shadowArcher",
+        "skill": "fanShot",
+        "delta": 188.0240000000049,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316303,
+      "reopened": "Loaded test character through slot screen archer [\"이슬궁\",0,11,\"pw_fern\",\"archer\",null,18]",
+      "valid": true
+    },
+    "scholar": {
+      "id": 162766604819,
+      "job": "mage",
+      "result": "success",
+      "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "scholar",
+        "finale_0_0",
+        18
+      ],
+      "volley": {
+        "event": "skill-cast",
+        "elapsedMs": 54073,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 25,
+        "map": "vowelspring",
+        "quest": "vow:vowelspring:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.3304999999998,
+        "cooldown": 4.7339000000000055,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      "retained": {
+        "event": "skill-retained",
+        "elapsedMs": 73063,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "lightningChain",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 318.3304999999998,
+        "cooldown": 4.7339000000000055,
+        "weapon": "staff",
+        "mpBefore": 335
+      },
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 73389,
+        "mode": "accelerated",
+        "job": "mage",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "scholar",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "scholar",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 107383
+      },
+      "rejoined": {
+        "job": "mage",
+        "slot": 0,
+        "name": "나래",
+        "career": "scholar",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "lightningChain",
+        "rank": 1,
+        "key": "job5",
+        "target": "job5",
+        "weapon": "broom",
+        "hp": 240,
+        "mp": 685,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "mage",
+        "career": "scholar",
+        "skill": "lightningChain",
+        "delta": 189.90424000000348,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316309,
+      "reopened": "Loaded test character through slot screen mage [\"나래\",0,11,\"st_shore\",\"mage\",null,18]",
+      "valid": true
+    },
+    "heavyArcher": {
+      "id": 162766604661,
+      "job": "archer",
+      "result": "success",
+      "created": "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "이슬궁",
+        30,
+        "archer",
+        "heavyArcher",
+        "finale_0_0",
+        18
+      ],
+      "volley": {
+        "event": "skill-cast",
+        "elapsedMs": 51649,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 25,
+        "map": "nightpine",
+        "quest": "vow:nightpine:0",
+        "progress": [
+          13,
+          13,
+          13,
+          0
+        ],
+        "id": "fanShot",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 279.0814999999996,
+        "cooldown": 4.583699999999992,
+        "weapon": "shortbow",
+        "mpBefore": 295
+      },
+      "retained": {
+        "event": "skill-retained",
+        "elapsedMs": 70031,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "id": "fanShot",
+        "code": "KeyJ",
+        "rank": 1,
+        "mpAfter": 279.0814999999996,
+        "cooldown": 4.583699999999992,
+        "weapon": "shortbow",
+        "mpBefore": 295
+      },
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 70303,
+        "mode": "accelerated",
+        "job": "archer",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "heavyArcher",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "이슬궁",
+        60,
+        "archer",
+        "heavyArcher",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "archer",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 107457
+      },
+      "rejoined": {
+        "job": "archer",
+        "slot": 0,
+        "name": "이슬궁",
+        "career": "heavyArcher",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "skill": "fanShot",
+        "rank": 1,
+        "key": "job6",
+        "target": "job6",
+        "weapon": "longbow",
+        "hp": 310,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "archer",
+        "career": "heavyArcher",
+        "skill": "fanShot",
+        "delta": 256.7811999999976,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316303,
+      "reopened": "Loaded test character through slot screen archer [\"이슬궁\",0,11,\"pw_fern\",\"archer\",null,18]",
+      "valid": true
+    },
+    "breaker": {
+      "id": 162766604808,
+      "job": "fighter",
+      "result": "success",
+      "created": "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "해강",
+        30,
+        "fighter",
+        "breaker",
+        "finale_0_0",
+        18
+      ],
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 65999,
+        "mode": "accelerated",
+        "job": "fighter",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "breaker",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "해강",
+        60,
+        "fighter",
+        "breaker",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "fighter",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 103641
+      },
+      "rejoined": {
+        "job": "fighter",
+        "slot": 0,
+        "name": "해강",
+        "career": "breaker",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "key": null,
+        "target": null,
+        "weapon": "ironFist",
+        "hp": 380,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "fighter",
+        "career": "breaker",
+        "delta": 58.48000000001048,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316291,
+      "reopened": "Loaded test character through slot screen fighter [\"해강\",0,11,\"es_hill\",\"fighter\",null,18]",
+      "valid": true
+    },
+    "qigong": {
+      "id": 162766604936,
+      "job": "fighter",
+      "result": "success",
+      "created": "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+      "handoff": [
+        0,
+        "해강",
+        30,
+        "fighter",
+        "qigong",
+        "finale_0_0",
+        18
+      ],
+      "promotion": {
+        "event": "promotion",
+        "elapsedMs": 70607,
+        "mode": "accelerated",
+        "job": "fighter",
+        "slot": 0,
+        "level": 30,
+        "map": "finale_0_0",
+        "progress": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "secondJob": "qigong",
+        "kills": 1,
+        "portals": 30,
+        "stagedHunts": 16,
+        "stagedBosses": 4,
+        "addedXP": 17045.5,
+        "clues": 32,
+        "accepts": 3,
+        "reports": 4
+      },
+      "ending": [
+        0,
+        "해강",
+        60,
+        "fighter",
+        "qigong",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "status": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "fighter",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 109124
+      },
+      "rejoined": {
+        "job": "fighter",
+        "slot": 0,
+        "name": "해강",
+        "career": "qigong",
+        "level": 60,
+        "area": "finale_5_0",
+        "x": 520,
+        "y": 574,
+        "dir": 1,
+        "ended": true,
+        "books": [
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ],
+          [
+            6,
+            true,
+            1,
+            0
+          ],
+          [
+            6,
+            true,
+            1,
+            1
+          ]
+        ],
+        "key": null,
+        "target": null,
+        "weapon": "handWrap",
+        "hp": 380,
+        "mp": 645,
+        "god": false,
+        "cd": 0,
+        "paused": false
+      },
+      "towns": [
+        "finale_0_0",
+        "finale_1_0",
+        "finale_2_0",
+        "finale_3_0",
+        "finale_4_0",
+        "finale_5_0"
+      ],
+      "deep": {
+        "job": "fighter",
+        "career": "qigong",
+        "delta": 98.95999999999185,
+        "errors": []
+      },
+      "run": 52601009802,
+      "originRun": 52598307886,
+      "originId": 162757316291,
+      "reopened": "Loaded test character through slot screen fighter [\"해강\",0,11,\"es_hill\",\"fighter\",null,18]",
+      "valid": true
+    }
+  }
+}

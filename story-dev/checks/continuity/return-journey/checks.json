@@ -1,0 +1,455 @@
+{
+  "build": "47a522d8",
+  "source": "5501850afa44da6f5caf6ad89ffbef6fdf65ec10",
+  "run": 52598739710,
+  "assets": [
+    {
+      "name": "LittleLeaf-Windows-Review",
+      "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52598739710/artifacts/18176874532",
+      "bytes": 1201335719,
+      "digest": "sha256:fd67ed99c9f78c14e5e24c644ef2b4521f82390c1ab6cb2cec00b4a7a6855f3c",
+      "expires": "2027-01-12T19:52:27Z"
+    },
+    {
+      "name": "LittleLeaf-Dev-Tester",
+      "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52598739710/artifacts/18179380287",
+      "bytes": 354688921,
+      "digest": "sha256:7a26e073451295705c64a6f7e56124d79ddc34a0a7547f39b4ff4e6ef2ff2249",
+      "expires": "2027-01-12T19:52:17Z"
+    }
+  ],
+  "results": [
+    "ℹ tests 2092",
+    "ℹ pass 2092",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "online 47a522d8 921 downloads 0",
+    "verified updater and reopen",
+    "UPGRADE 229df8d5 to 47a522d8 downloads 15 bytes 449111 reopen 0",
+    "LEARN mage 라이트닝 체인 [ 1, 4, 0, 22, 5 ]",
+    "LEARN archer 부채살 사격 [ 1, 4, 0, 22, 5 ]",
+    "Journal mage 종을 삼킨 고목 1 OK",
+    "Journal archer 활자지기 2 OK",
+    "Journal warrior 산길의 문지기 3 OK",
+    "Journal fighter 왕관의 잔향 4 OK",
+    "Journal mage 겨울의 정원사 5 OK",
+    "Journal archer 기록관 이안 6 OK",
+    "ROADPASS mage [4074.5,700,0,[4,0]]",
+    "ROADPASS archer [7574.5,700,4,[6,6,6,6,4,0]]",
+    "PASS letters 0 mage [ 0, 2, 1 ] save and reread",
+    "PASS letters 1 archer [ 0, 2, 1 ] save and reread",
+    "PASS letters 2 warrior [ 0, 2, 1 ] save and reread",
+    "PASS letters 3 fighter [ 0, 2, 1 ] save and reread",
+    "PASS letters 4 mage [ 0, 2, 1 ] save and reread",
+    "PASS letters 5 archer [ 0, 2, 1 ] save and reread",
+    "PASS afterword mage 0 medal 1200 credits true text true",
+    "PASS afterword archer 1 medal 1200 credits true text true",
+    "verified tester 47a522d8"
+  ],
+  "xp": [
+    {
+      "level": 30,
+      "before": {
+        "level": 29,
+        "xp": 3199.5,
+        "text": "EXP 3199.5 / 3200 · 99.9%",
+        "reader": "EXP 3199.5 / 3200 · 99.9%",
+        "width": 139.84375
+      },
+      "after": {
+        "level": 30,
+        "xp": 0,
+        "text": "EXP 0 / 3375 · 0.0%",
+        "reader": "EXP 0 / 3375 · 0.0%",
+        "width": 104.640625
+      }
+    },
+    {
+      "level": 35,
+      "before": {
+        "level": 34,
+        "xp": 4074.5,
+        "text": "EXP 4074.5 / 4075 · 99.9%",
+        "reader": "EXP 4074.5 / 4075 · 99.9%",
+        "width": 141.828125
+      },
+      "after": {
+        "level": 35,
+        "xp": 0,
+        "text": "EXP 0 / 4250 · 0.0%",
+        "reader": "EXP 0 / 4250 · 0.0%",
+        "width": 104.875
+      }
+    },
+    {
+      "level": 60,
+      "before": {
+        "level": 59,
+        "xp": 8449.5,
+        "text": "EXP 8449.5 / 8450 · 99.9%",
+        "reader": "EXP 8449.5 / 8450 · 99.9%",
+        "width": 141.828125
+      },
+      "after": {
+        "level": 60,
+        "xp": 0,
+        "text": "EXP · MAX",
+        "reader": "EXP · MAX",
+        "width": 57.46875
+      }
+    }
+  ],
+  "aim": [
+    {
+      "job": "mage",
+      "map": "unbound_6",
+      "events": [
+        {
+          "kind": "lightningChain",
+          "delta": 312.22800000000007,
+          "x": 182,
+          "height": 0,
+          "charged": false
+        }
+      ],
+      "mp": 408.5625000000009,
+      "cd": 3.687499999999991,
+      "ready": false
+    },
+    {
+      "job": "archer",
+      "map": "saltflight_6",
+      "events": [
+        {
+          "kind": "fanShot",
+          "delta": 305.9279999999999,
+          "x": 161,
+          "height": 116,
+          "charged": false
+        },
+        {
+          "kind": "bombArrow",
+          "delta": 174.8159999999998,
+          "x": 161,
+          "height": 116,
+          "charged": false
+        }
+      ],
+      "mp": 368.72300000000115,
+      "cd": 3.6553999999999855,
+      "ready": false
+    }
+  ],
+  "quests": [
+    {
+      "job": "archer",
+      "markers": [
+        {
+          "x": 650,
+          "y": 574,
+          "kind": "npc",
+          "name": "레온"
+        },
+        {
+          "x": 1340,
+          "y": 574,
+          "kind": "quest",
+          "name": "기억의 길 · 새벽지기 야영지"
+        }
+      ],
+      "tracking": "메인 퀘스트\n두 번째 아침\n불 꺼진 회랑\nSPACE · 기억의 길\n55레벨 달성\n54 / 55\n선택 · 마른 별 우물 생태 조사\n0/20마리 · +1,445 EXP"
+    },
+    {
+      "job": "mage",
+      "markers": [
+        {
+          "x": 650,
+          "y": 574,
+          "kind": "npc",
+          "name": "종이장이 피오"
+        },
+        {
+          "x": 1340,
+          "y": 574,
+          "kind": "quest",
+          "name": "기억의 길 · 물안개 종나루"
+        }
+      ],
+      "tracking": "메인 퀘스트\n물길에 쓴 이름\n마른 수문\nSPACE · 기억의 길\n35레벨 달성\n34 / 35\n선택 · 세 갈래 둑 생태 조사\n0/20마리 · +745 EXP"
+    }
+  ],
+  "oldKeys": {
+    "run": 52600004096,
+    "checks": [
+      {
+        "job": "mage",
+        "version": 2,
+        "pass": 1,
+        "key": "job1",
+        "id": "broomFlight",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "magicBolt",
+            "job6"
+          ],
+          [
+            "magicBolt",
+            "job6"
+          ]
+        ],
+        "level": 36,
+        "career": "scholar"
+      },
+      {
+        "job": "mage",
+        "version": 2,
+        "pass": 2,
+        "key": "job1",
+        "id": "broomFlight",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "magicBolt",
+            "job6"
+          ],
+          [
+            "magicBolt",
+            "job6"
+          ]
+        ],
+        "level": 36,
+        "career": "scholar"
+      },
+      {
+        "job": "mage",
+        "version": 3,
+        "pass": 1,
+        "key": "job6",
+        "id": "broomFlight",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "magicBolt",
+            "job6"
+          ],
+          [
+            "magicBolt",
+            "job6"
+          ]
+        ],
+        "level": 36,
+        "career": "scholar"
+      },
+      {
+        "job": "mage",
+        "version": 3,
+        "pass": 2,
+        "key": "job6",
+        "id": "broomFlight",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "magicBolt",
+            "job6"
+          ],
+          [
+            "magicBolt",
+            "job6"
+          ]
+        ],
+        "level": 36,
+        "career": "scholar"
+      },
+      {
+        "job": "mage",
+        "version": 4,
+        "pass": 1,
+        "key": "job6",
+        "id": "broomFlight",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "magicBolt",
+            "job6"
+          ],
+          [
+            "magicBolt",
+            "job6"
+          ]
+        ],
+        "level": 36,
+        "career": "scholar"
+      },
+      {
+        "job": "mage",
+        "version": 4,
+        "pass": 2,
+        "key": "job6",
+        "id": "broomFlight",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "magicBolt",
+            "job6"
+          ],
+          [
+            "magicBolt",
+            "job6"
+          ]
+        ],
+        "level": 36,
+        "career": "scholar"
+      },
+      {
+        "job": "archer",
+        "version": 2,
+        "pass": 1,
+        "key": "job1",
+        "id": "siegeMode",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "twinShot",
+            "job7"
+          ],
+          [
+            "twinShot",
+            "job7"
+          ]
+        ],
+        "level": 36,
+        "career": "heavyArcher"
+      },
+      {
+        "job": "archer",
+        "version": 2,
+        "pass": 2,
+        "key": "job1",
+        "id": "siegeMode",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "twinShot",
+            "job7"
+          ],
+          [
+            "twinShot",
+            "job7"
+          ]
+        ],
+        "level": 36,
+        "career": "heavyArcher"
+      },
+      {
+        "job": "archer",
+        "version": 3,
+        "pass": 1,
+        "key": "job7",
+        "id": "siegeMode",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "twinShot",
+            "job7"
+          ],
+          [
+            "twinShot",
+            "job7"
+          ]
+        ],
+        "level": 36,
+        "career": "heavyArcher"
+      },
+      {
+        "job": "archer",
+        "version": 3,
+        "pass": 2,
+        "key": "job7",
+        "id": "siegeMode",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "twinShot",
+            "job7"
+          ],
+          [
+            "twinShot",
+            "job7"
+          ]
+        ],
+        "level": 36,
+        "career": "heavyArcher"
+      },
+      {
+        "job": "archer",
+        "version": 4,
+        "pass": 1,
+        "key": "job7",
+        "id": "siegeMode",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "twinShot",
+            "job7"
+          ],
+          [
+            "twinShot",
+            "job7"
+          ]
+        ],
+        "level": 36,
+        "career": "heavyArcher"
+      },
+      {
+        "job": "archer",
+        "version": 4,
+        "pass": 2,
+        "key": "job7",
+        "id": "siegeMode",
+        "expected": "job1",
+        "first": 5,
+        "added": 0,
+        "layout": [
+          [
+            "twinShot",
+            "job7"
+          ],
+          [
+            "twinShot",
+            "job7"
+          ]
+        ],
+        "level": 36,
+        "career": "heavyArcher"
+      }
+    ],
+    "input": [
+      "KEYPRESS mage Digit5 [ 'magicBolt' ]",
+      "KEYPRESS archer Digit6 [ 'twinShot' ]"
+    ]
+  }
+}
