@@ -123,6 +123,41 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const direction=window.LeafChapter?.instruction();
   return direction?direction+' · '+Story.control('dropThrough'):'';
  }
+ // Keep the optional work in the same quest list. An unaccepted request
+ // is a link to its details, never a pinned quest or a new journal entry.
+ function opportunities(q,v){
+  if(!q||!v.split||q.type!=='main'||q.status==='completed'||!q.id.startsWith('vow:')||p.secondJob||p.level>=30)return [];
+  const here=MAPS[p.map]?.journey;
+  const training=q.objectives[0]?.kind==='level';
+  if(!training&&(!here||here.i!==0))return [];
+  const groups=new Map();
+  for(const r of v.quests){
+   if(r.type!=='side'||r.claimed||r.status==='completed'||p.story?.journal?.muted?.includes(r.id))continue;
+   const [kind,k]=r.id.split(':');
+   if(kind!=='survey'&&kind!=='dispatch')continue;
+   const local=here?.key===k&&here.i===0;
+   if(!local&&(!training||r.status!=='ready'))continue;
+   const tag=kind+':'+k;
+   if(!groups.has(tag))groups.set(tag,[]);
+   groups.get(tag).push(r);
+  }
+  const notes=[];
+  for(const group of groups.values()){
+   const ready=group.filter(r=>r.status==='ready');
+   const offered=group.filter(r=>r.status==='available');
+   const rows=ready.length?ready:offered;
+   if(!rows.length)continue;
+   const r=rows[0],area=MAPS[r.map]?.name||r.region;
+   const earned=rows.reduce((n,s)=>n+(s.reward?.xp||0),0);
+   const who=r.npc.replace(/^기록관 /,'');
+   const line=ready.length?who+'에게 '+ready.length+'건 보고':who+'에게 '+(r.id.startsWith('survey:')?'현장 조사':'부탁')+' 받기';
+   const place=here?.i===0&&here.key===r.id.split(':')[1]?'':area+' · ';
+   notes.push({id:r.id,priority:(ready.length?0:2)+(place?1:0),line:place+line,
+    detail:area+' · '+line+(ready.length?'  +'+number(earned)+' EXP':'  ('+rows.length+'건 완료 시 '+number(earned)+' EXP)'),
+    tracked:rows.length===1&&v.tracked.includes(r.id)});
+  }
+  return notes.sort((a,b)=>a.priority-b.priority);
+ }
  function showDetail(q,v){
   if(!q){detail.innerHTML='<div class="blank">'+ico('book',46)+'표시할 퀘스트가 없어요.</div>';return}
   const pinned=v.tracked.includes(q.id),complete=q.status==='completed',area=locationOf(q);
@@ -131,12 +166,15 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const status=complete?'완료':states[q.status];
   const issuedOnAccept=(q.id==='knife'||q.id==='gear')&&q.reward?.items?.length;
   const description=escape(q.description);
+  const offers=opportunities(q,v);
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section>'+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
    '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+((q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('vow:')||q.id.startsWith('dispatch:'))?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
    (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+reportLine(q)+
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
+   (offers.length?'<h3>함께 할 수 있는 일반 퀘스트</h3>'+offers.map(o=>
+    '<button class="jroffer" data-offer="'+escape(o.id)+'">'+ico('book',16)+'<span>'+escape(o.detail)+'</span> ›</button>').join(''):'')+
    (issuedOnAccept?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
    '<footer><small role="status">'+escape(notice||(full&&!complete?'최대 3개까지 추적할 수 있어요.':''))+'</small>'+
    '<button class="jrwhere">'+ico('pin',19)+'위치 확인</button>'+
@@ -152,6 +190,13 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(q.npcId==='tomas'||q.npcId==='gatherer')find('.leon').style.background='#e0bb7f url(assets/story/caldeon/portraits.webp) 0 '+(q.npcId==='tomas'?'66.666%':'100%')+' / 400% 400% no-repeat';
   if(q.npcId==='caldeonMilly')find('.leon').style.background='#e0bb7f url(assets/story/caldeon/milly-face.webp) center bottom / contain no-repeat';
   fillReward(q);
+  for(const button of detail.querySelectorAll('[data-offer]'))button.onclick=()=>{
+   if(!valid(v.slot))return;
+   const id=button.dataset.offer;
+   if(!log.snapshot().quests.some(r=>r.id===id&&r.type==='side'&&!r.claimed)){refresh(true);return}
+   category='side';selected=id;notice='';folded.clear();list.scrollTop=detail.scrollTop=0;refresh(true);
+   list.querySelector('button[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+  };
   find('.jrwhere').onclick=()=>{
    if(!valid(v.slot))return;
    if(!area){find('footer small').textContent='아직 방문하지 않은 지역이에요.';return}
@@ -200,12 +245,13 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    next?.focus({preventScroll:true});
   }
  }
- function splitHud(tracked,key){
+ function splitHud(tracked,key,v){
   summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
    const late=q.id.startsWith('lastleaf:')||q.id.startsWith('twins:');
    const tip=late&&!side&&q.surveyTip;
+   const offer=v&&opportunities(q,v).find(o=>!o.tracked);
    const localRequest=q.id.startsWith('dispatch:');
    const harvest=late||localRequest||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const vow=q.id.startsWith('vow:');
@@ -228,6 +274,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (passage?'<span class="jrturn">'+escape(passage)+'</span>':harvest&&q.region?'<span class="jrturn">'+escape(gate&&via===q.region?place:q.region)+'</span>'+
      (gate&&via!==q.region?'<span class="jrturn">'+escape(place)+'</span>':
       via&&via!==q.region?'<span class="jrturn">'+(interact?escape(Story.control('talk')):'다음 포탈')+' · '+escape(via)+'</span>':''):'')+goals+
+    (offer?'<span class="jrguide jrsurvey" data-offer="'+escape(offer.id)+'">선택 · '+escape(offer.line)+' ›</span>':'')+
     (late&&!side&&q.practice?'<span class="jrguide jrsurvey">첫 실전 · <b>'+escape(q.practice.heading)+'</b><br>'+escape(q.practice.detail)+'<br>선택 보상 · '+escape(q.practice.reward)+'</span>':'')+
     (q.survey&&late&&!side&&q.survey!==tip?.line?'<span class="jrguide">'+escape(q.survey)+'</span>':'')+
     (tip?'<span class="jrguide jrsurvey">선택 · '+escape(tip.area)+' 생태 조사<br>'+
@@ -239,7 +286,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  }
  function renderHud(v,key,direction){
   const tracked=v.tracked.map(id=>v.quests.find(q=>q.id===id)).filter(Boolean);
-  if(v.split)return splitHud(tracked,key);
+  if(v.split)return splitHud(tracked,key,v);
   const achieved=new Set();
   summary.innerHTML=ico('book',19)+(direction&&!tracked.length?'길 안내':'퀘스트 <small>'+tracked.length+' / 3</small>')+(key?'<kbd>'+escape(key)+'</kbd>':'');
   const markup=tracked.map(q=>{
@@ -360,7 +407,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  closeMenu=function(...args){if(dialog.open&&menuOpen==='questLog')return close();return nativeClose.apply(this,args)};
  openMenu=function(...args){if(dialog.open&&!window.LeafWindows)close();return nativeOpen.apply(this,args)};
  nav.onclick=()=>open();
- hud.onclick=e=>{if(valid(slot))open(e.target.closest('button')?.dataset.id)};
+ hud.onclick=e=>{if(valid(slot))open(e.target.closest('[data-offer]')?.dataset.offer||e.target.closest('button')?.dataset.id)};
  find('nav').onclick=e=>{
   const b=e.target.closest('button');if(!b||!valid(slot))return;
   category=b.dataset.type;selected=null;notice='';folded.clear();list.scrollTop=detail.scrollTop=0;

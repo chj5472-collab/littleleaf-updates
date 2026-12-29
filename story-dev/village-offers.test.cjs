@@ -1,0 +1,46 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const js=fs.readFileSync(__dirname+'/dist/gear/journal.js','utf8');
+const logic=js.slice(js.indexOf(' function opportunities('),js.indexOf(' function showDetail('));
+const MAPS=[{name:'산들 마을',journey:{key:'dawnwall',i:0}},{name:'기슭',journey:{key:'dawnwall',i:1}},{name:'지난 마을',journey:{key:'wordfall',i:0}}];
+function setup(){
+ const p={level:26,map:0,story:{journal:{muted:[]}}};
+ const list=vm.runInNewContext('(()=>{'+logic+';return opportunities})()',{p,MAPS,number:String});
+ const q={id:'vow:dawnwall:1',type:'main',status:'active',objectives:[{kind:'kill'}]};
+ const r=(i,status='available',k='dawnwall',map=0)=>({id:'survey:'+k+':'+i,map,type:'side',npc:'기록관 마렌',status,reward:{xp:100+i}});
+ const v={split:true,quests:[q],tracked:[q.id]};
+ return {p,q,v,r,show:()=>list(q,v)};
+}
+test('The offer link is optional and leaves the selected requests intact',()=>{
+ const {p,v,r,show}=setup();v.quests.push(r(0),r(1),r(2),r(3));
+ const old=JSON.stringify({p,v});
+ assert.equal(show()[0].id,r(0).id);assert.match(show()[0].detail,/4건 완료 시 406 EXP/);
+ assert.equal(old,JSON.stringify({p,v}));
+});
+test('Group only ready XP and prioritise it ahead of available work',()=>{
+ const {v,r,show}=setup();
+ v.quests.push({...r(1),id:'dispatch:dawnwall:1'},r(0,'active'),r(1,'ready'),r(2,'ready'),r(3,'completed'));
+ const a=show();assert.equal(a.length,2);assert.equal(a[0].id,r(1).id);
+ assert.match(a[0].detail,/2건 보고.*\+203 EXP/);assert.match(a[1].line,/부탁 받기/);
+});
+test('Muted, closed, claimed and already tracked hints do not duplicate a card',()=>{
+ const {p,v,r,show}=setup();
+ v.quests.push(r(0,'ready'),r(1,'ready'),r(2,'completed'),{...r(3,'ready'),claimed:true});
+ p.story.journal.muted=[r(0).id];v.tracked.push(r(1).id);
+ assert.equal(show().length,1);assert.equal(show()[0].tracked,true);
+ p.story.journal.muted.push(r(1).id);assert.equal(show().length,0);
+});
+test('Earlier reports can be found from training, not while working in another field',()=>{
+ const {p,v,q,r,show}=setup();p.map=1;
+ v.quests.push(r(1,'ready','wordfall',2));assert.equal(show().length,0);
+ q.id='vow:dawnwall';q.objectives=[{kind:'level'}];assert.match(show()[0].line,/지난 마을 · 마렌에게 1건 보고/);
+ p.level=30;assert.equal(show().length,0);
+});
+test('No stale hints after promotion or outside current job stories',()=>{
+ const {p,v,q,r,show}=setup();v.quests.push(r(0));
+ p.secondJob='druid';assert.equal(show().length,0);p.secondJob=null;
+ v.split=false;assert.equal(show().length,0);v.split=true;
+ q.id='lastleaf:0';assert.equal(show().length,0);q.id='vow:dawnwall:1';
+ q.status='completed';assert.equal(show().length,0);
+});

@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 const js=fs.readFileSync(__dirname+'/dist/gear/journal.js','utf8');
 const section=(s,e)=>js.slice(js.indexOf(' function '+s+'('),js.indexOf(' function '+e+'('));
 function open(q){
- const element=()=>({style:{},children:[],append(el){this.children.push(el)}});
+ const element=()=>({style:{},children:[],querySelectorAll:()=>[],append(el){this.children.push(el)}});
  const detail=element(),row=element(),pin=element(),ctx={
   detail,window:{},types:{main:'메인',side:'일반'},states:{},notice:'',
   ico:()=>'',symbol:()=>'',escape:String,number:String,reportLine:()=>'',portrait:()=>'',supplyIcon:()=>'',locationOf:()=>null,
@@ -11,7 +11,7 @@ function open(q){
   find:s=>s==='.rewards'?row:s==='.jrpin'?(detail.innerHTML.includes('class="jrpin"')?pin:null):element(),
   q:{id:'demo',type:'main',description:'',status:'active',objectives:[],...q}
  };
- vm.runInNewContext(section('fillReward','locationOf')+section('showDetail','draw')+'showDetail(q,{tracked:[],split:true})',ctx);
+ vm.runInNewContext(section('fillReward','locationOf')+section('opportunities','draw')+'showDetail(q,{tracked:[],split:true})',ctx);
  return {info:detail.innerHTML,reward:row.children.flatMap(entry=>entry.children.filter(s=>typeof s==='string')).join(' ')||row.textContent,pin:pin.onclick};
 }
 test('수락 전 일반 의뢰에는 추적 버튼과 핸들러가 없다',()=>{

@@ -277,3 +277,8 @@
  #jrhud .jrsection :is(.jrkind,.jrline,.jrturn){font-size:12px}
  #jrhud .jrsection :is(strong,b){font-size:13px}
 }
+
+#jrwin .jroffer{display:flex;gap:7px;align-items:center;text-align:left;border:1px solid #73978c;background:#e1f1e7;color:#174636;border-radius:5px;font-weight:700;font-size:14px;line-height:1.45;padding:7px 10px;width:100%;margin:5px 0}
+#jrwin .jroffer span{flex:1;word-break:keep-all;white-space:normal}
+#jrhud [data-offer]{color:#a5dfff}
+#jrhud [data-offer]:hover{text-decoration:underline}
