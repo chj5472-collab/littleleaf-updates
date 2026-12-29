@@ -127,10 +127,11 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const full=!pinned&&v.tracked.length>=3;
   const status=complete?'완료':states[q.status];
   const mode=q.type==='main'&&q.reward?.items?.length;
+  const description=escape(q.description);
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section>'+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
-   '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+escape(q.description)+'</p></div></div>'+
+   '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+(q.id.startsWith('lastleaf:')?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
    (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+reportLine(q)+
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
    (mode?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
@@ -197,6 +198,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
    const late=q.id.startsWith('lastleaf:');
+   const tip=late&&!side&&q.surveyTip;
    const harvest=late||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const vow=q.id.startsWith('vow:');
    const passage=!side&&window.LeafChapter?.passageHint?.();
@@ -218,7 +220,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (passage?'<span class="jrturn">'+escape(passage)+'</span>':harvest&&q.region?'<span class="jrturn">'+escape(gate&&via===q.region?place:q.region)+'</span>'+
      (gate&&via!==q.region?'<span class="jrturn">'+escape(place)+'</span>':
       via&&via!==q.region?'<span class="jrturn">'+(interact?escape(Story.control('talk')):'다음 포탈')+' · '+escape(via)+'</span>':''):'')+goals+
-    (q.survey&&late&&!side?'<span class="jrguide">'+escape(q.survey)+'</span>':'')+
+    (q.survey&&late&&!side&&q.survey!==tip?.line?'<span class="jrguide">'+escape(q.survey)+'</span>':'')+
+    (tip?'<span class="jrguide jrsurvey">선택 · '+escape(tip.area)+' 생태 조사<br>'+
+     number(tip.n)+'/'+number(tip.next)+'마리 · <b>+'+number(tip.xp)+' EXP</b></span>':'')+
     (localFinish?'<span class="jrturn">바닥에서 '+escape(Story.control('talk'))+' · 조사 마무리</span>':
      report?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+'</button>';
   }).join('');

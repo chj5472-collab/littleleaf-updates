@@ -19,3 +19,5 @@
 #ll-episode button:disabled{opacity:.52;cursor:default}
 #ll-episode button:enabled:hover,#ll-episode button:focus-visible{outline:2px solid #ffe6a6;filter:brightness(1.12)}
 #ll-episode button:enabled:active{transform:translateY(1px)}
+
+#ll-episode header .ep-clue{width:5cqw;height:5cqw;cursor:default;image-rendering:pixelated}

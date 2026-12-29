@@ -1,0 +1,63 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=f=>fs.readFileSync(__dirname+'/dist/'+f,'utf8');
+function setup(c,job='warrior',choice=0){
+ const books=Array.from({length:c+1},(_,i)=>({step:i<c?6:4,patrols:true,first:210,last:260,clues:[0,1,2],trail:[0,132,12,188],boss:i<c?1:0,response:choice}));
+ const current=books[c];current.seals=[0];
+ const arc={version:1,chapter:c,books,ended:false};
+ const g={MAPS:[],GROUND:574,Story:{ids:{},stages:[],current:()=>null,control:()=> 'SPACE'},Windhaven:{data:{springs:{}}},
+  LeafChapter:{log:()=>[]},LeafJobChapters:{log:()=>[]},LeafMilly:{quest:()=>null},LeafErrands:{quests:()=>[]},
+  p:{hp:300,job,secondJob:'chosen',level:33+c*5,xp:1027,story:{chapter:1,status:'done',journal:{finale:arc,entries:{},pins:[],muted:[]}}},
+  xpToNextLevel:l=>3200+175*(l-29),started:true,activeCharacterSlot:0,menuOpen:false};
+ g.window=g;vm.createContext(g);
+ for(const f of ['last-leaf','afterword','return-road','finale','quest-log'])vm.runInContext(read('events/'+f+'.js'),g);
+ g.LeafFinale.install(g.MAPS,g.Story.ids);
+ const go=(k,i=c)=>g.p.map=g.Story.ids['finale_'+i+'_'+k];go(3);
+ const source=read('gear/journal.js');
+ const display=vm.runInContext('(()=>{const hud={},summary={},ico=()=>"",symbol=()=>"",escape=String,number=n=>n.toLocaleString("ko-KR");'+
+  source.slice(source.indexOf(' function splitHud('),source.indexOf(' function renderHud('))+
+  'return v=>{splitHud(v.tracked.map(k=>v.quests.find(q=>q.id===k)));return hud.innerHTML}})()',g);
+ const readView=()=>{
+  const v=g.LeafQuestLog.snapshot(),q=v.quests.find(r=>r.id==='lastleaf:'+c);
+  assert(v.split);assert.deepEqual(Array.from(v.tracked),[q.id,'lastleaf:post:'+c]);
+  return {q,html:display(v)};
+ };
+ return {g,go,readView,current};
+}
+for(let chapter=0;chapter<6;chapter++)test('원정 '+(chapter+1)+'장 · 조사 보상과 전갈을 함께 표시하고 본래 경로 유지',()=>{
+ for(const job of ['warrior','mage','fighter','archer']){
+  const {g,go,readView,current}=setup(chapter,job,chapter%2),save=JSON.stringify(g.p);
+  const {q,html}=readView(),target=35+chapter*5;
+  const xp=Math.round(g.xpToNextLevel(target-3)*.2),needed=g.xpToNextLevel(target-2)+g.xpToNextLevel(target-1)-g.p.xp;
+  assert.equal(q.map,g.Story.ids['finale_'+chapter+'_3']);assert.equal(q.objectives[0].kind,'level');assert.equal(q.objectives[0].total,target);
+  assert.equal(q.surveyTip.area,g.LastLeaf.rows[chapter].places[2]);assert.equal(q.surveyTip.xp,xp);
+  assert(q.description.includes(needed.toLocaleString('ko-KR')+' EXP 남음'));
+  assert.equal((html.match(/생태 조사/g)||[]).length,1);
+  assert.equal((html.match(/전갈/g)||[]).length,chapter?1:0);
+  assert(html.includes('선택 · '+q.surveyTip.area+' 생태 조사'));
+  assert(html.includes('12/20마리'));assert(html.includes('+'+xp.toLocaleString('ko-KR')+' EXP'));
+  assert.equal(JSON.stringify(g.p),save);
+  current.trail[2]=20;assert(readView().html.includes('20/40마리'));
+  current.trail[2]=40;let after=readView();assert(!after.q.surveyTip);assert(!after.html.includes('생태 조사'));assert.equal(after.html.includes('전갈'),!!chapter);
+  current.trail[2]=25;g.p.level=target;after=readView();assert.equal(after.q.objectives[0].kind,'kill');assert(!after.q.surveyTip);
+  assert(!after.q.description.includes('EXP 남음'));assert.equal(after.html.includes('전갈'),!!chapter);
+  go(2);current.step=3;g.p.level=target-2;
+  const next=readView();assert.equal(next.q.map,g.Story.ids['finale_'+chapter+'_3']);
+  assert(next.html.includes('25/40마리'));assert(next.html.includes(q.surveyTip.area+' 생태 조사'));assert(!next.html.includes('전갈'));
+  go(3);current.trail[3]=0;const local=readView();
+  assert(!local.q.surveyTip);assert.equal((local.html.match(/생태 조사/g)||[]).length,1);
+  assert(local.html.includes('0/20마리'));assert(!local.html.includes(q.surveyTip.area+' 생태 조사'));
+ }
+});
+test('현재 지역의 미완료 조사 우선, 이전 저장 데이터와 후일담 방문 중 안내 보호',()=>{
+ const {g,readView,current,go}=setup(1);
+ current.trail=[0,17,40,42];assert.equal(readView().q.surveyTip.area,g.LastLeaf.rows[1].places[1]);
+ current.trail[3]=36;assert.equal(readView().q.surveyTip.area,g.LastLeaf.rows[1].places[3]);
+ delete current.trail;delete current.patrols;
+ go(0);assert.equal(readView().q.surveyTip.n,0);assert(!current.trail);
+ current.openedRoad=true;go(0,0);const visit=readView();
+ assert.match(visit.q.survey,/0\/3/);assert(!visit.q.surveyTip);assert(!visit.html.includes('생태 조사'));
+ go(3);current.step=3;current.patrols=true;
+ g.LeafFieldRescue={hint:()=>({active:true,short:'피난길 돕기',long:'주민을 안전한 곳으로 안내하세요.'})};
+ const rescue=readView();assert(rescue.html.includes('피난길 돕기'));assert(!rescue.q.surveyTip);
+});

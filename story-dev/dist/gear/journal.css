@@ -266,6 +266,11 @@
 #jrhud .jrtrack,#jrhud .jrtrack i{display:block;height:5px;border-radius:4px}
 #jrhud .jrtrack{margin-top:3px;background:#051c1b;overflow:hidden}
 #jrhud .jrtrack i{background:var(--accent)}
+#jrhud .jrsurvey{color:#b6edda;word-break:keep-all}
+#jrhud .jrsurvey b{color:#ffdf86;white-space:nowrap}
+@media(min-width:641px) and (max-width:900px) and (min-height:501px){
+ #jrhud:has(.jrmain[data-id^="lastleaf:"]){max-height:min(32vh,165px)}
+}
 #jrhud .jrturn{display:block;color:#cdff95;font-size:14px;margin-top:4px}
 @media(max-height:620px),(max-width:950px){
  #jrhud .jrsection{padding:4px 0}

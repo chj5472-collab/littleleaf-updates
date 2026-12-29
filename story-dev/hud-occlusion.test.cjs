@@ -20,6 +20,7 @@ function fixture(width,height,rackWidth,rackHeight){
  const world=box(0,0,width,height),toast=box(width/2-138,height-165,276,50);
  const rack=box(width-15-rackWidth,height-38-rackHeight,rackWidth,rackHeight);
  const nodes={world,toast,quickRack:rack,quickStack:{contains:n=>n===rack},
+  'leaf-guide':Object.assign(box(width/2-140,.2*height,280,50),{hidden:true}),
   questPanel:box(width-263,85,235,165),kingHUD:box(0,0,0,0)};
  const nav=box(width-540,24,512,42),logo=box(28,24,196,90);
  const ctx={W:1280,H:720,menuOpen:false,performance:{now:()=>time},addEventListener(){},
@@ -92,5 +93,19 @@ test('보스방에서 재접속 알림이 체력과 공격 예고, 퍼펙트 도
   const a=toast.getBoundingClientRect();
   assert(a.top>=h*.28+45);assert(a.bottom<rack.y);
   ctx.p.map=1;toast.textContent='다음 사냥터';run(640,574,300);assert(toast.getBoundingClientRect().top<a.top);
+ }
+});
+
+test('보리여울·동문 안내가 뜨거나 위치만 바뀌어도 기존 알림과 같은 자리를 쓰지 않는다',()=>{
+ for(const [w,h,rw,rh] of [[960,540,509,173],[1280,720,528,179]]){
+  const {run,show,nodes,toast,reads,writes}=fixture(w,h,rw,rh);
+  show();run(400);const old=toast.getBoundingClientRect(),guide=nodes['leaf-guide'];
+  guide.hidden=false;guide.y=old.top;run(400);
+  for(const top of ['64%','']){
+   const r=toast.getBoundingClientRect();assert(r.bottom<=guide.y-7||r.top>=guide.y+guide.h+7);
+   const n=reads(),k=writes();run(400);assert.equal(reads(),n);assert.equal(writes(),k);
+   guide.y=r.top;guide.style.top=top;run(400);
+  }
+  guide.hidden=true;run(400);assert.deepEqual(toast.getBoundingClientRect(),old);
  }
 });

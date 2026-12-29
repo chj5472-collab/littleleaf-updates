@@ -245,8 +245,12 @@ window.LeafHarvest=(()=>{
  const index=id=>Story.ids[id]??MAPS.findIndex(m=>m?.storyId===id);
  const journal=()=>p?.story?.journal;
  function unlocked(){
-  const w=journal()?.windhaven;
-  return p?.job==='warrior'&&!p.secondJob&&p.level>=15&&w?.arrivedJob==='warrior'&&w.palaceStep>=17&&w.patrol?.stage===9;
+  if(p?.job!=='warrior'||!(p.level>=15))return false;
+  const j=journal(),w=j?.windhaven;
+  // A finished harvest book proves access even on a migrated second-job save.
+  // Only the completed sentinel can reopen services, never an unfinished chapter.
+  if(p.secondJob)return j?.harvest?.i===22;
+  return w?.arrivedJob==='warrior'&&w.palaceStep>=17&&w.patrol?.stage===9;
  }
  // The two opening scenes only need the existing town and Kyle sheet.
  // Do not issue a field order until the map pack provides a walkable round trip.

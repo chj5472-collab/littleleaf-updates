@@ -757,6 +757,7 @@
   ["game.js","r.hits??=new Set();const targets=mobs.filter","r.hits??=new Set();const targets=atHand&&r.pierce===1?[atHand]:mobs.filter"],
   ["game.js","m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null","m=>m===atHand||m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null"],
   ["game.js","function showPlayerDamage(amount){","function showPlayerDamage(amount){\n if(!(Math.round(amount)>0))return;"],
+  ["index.html", "<script src=\"events/finale.js\"></script>", "<script src=\"events/road-voices.js\"></script><script src=\"events/road-cases.js\"></script><script src=\"events/mage-puzzle.js\"></script><script src=\"events/archer-puzzle.js\"></script><script src=\"events/fighter-puzzle.js\"></script><script src=\"events/warrior-puzzle.js\"></script><script src=\"events/finale.js\"></script>"],
   ["index.html","<script src=\"events/finale.js\"></script>","<link rel=\"stylesheet\" href=\"events/episodes.css\"><script src=\"events/episodes.js\"></script><script src=\"events/episode-crossing.js\"></script><script src=\"events/episode-signals.js\"></script><script src=\"events/episode-tomorrow.js\"></script><script src=\"events/finale.js\"></script>"],
   ["index.html","<script src=\"events/finale.js\"></script>","<script src=\"events/field-rescue.js\"></script><script src=\"events/afterword.js\"></script><script src=\"events/return-road.js\"></script><script src=\"events/finale.js\"></script>"]
 ]

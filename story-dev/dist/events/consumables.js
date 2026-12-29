@@ -181,17 +181,22 @@ window.LeafConsumables=(()=>{
   }
   if(current)return;
   if(here.finale)return window.LeafExpeditionShop?.home(here,d);
+  let harvestHome;
   if(here.journey){
    const home=window.LeafRoads?.home(),hub=MAPS[home];
    if(!hub||home===p.map)return;
    if(!hub.closed&&!hub.returnBlocked&&!window.LeafSprings?.dry(hub)&&
-      (d.visited[hub.storyId]||p.story.springs?.active?.[hub.spring?.id]))return home;
+      (d.visited[hub.storyId]||p.story.springs?.active?.[hub.spring?.id])){
+    // The harvest route shares one journey key across two towns. Compare both by open links.
+    if(!here.harvest||!here.returnLinks?.length)return home;
+    harvestHome=home;
+   }
   }
   // Only nearest-town scrolls measure distance along currently open links.
   const seen=new Set([origin]),queue=[origin];
   for(let i=0;i<queue.length;i++){
    const index=queue[i],map=MAPS[index];
-   if(eligible(index,d))return index;
+   if(index===harvestHome||eligible(index,d))return index;
    const links=Array.isArray(map.returnLinks)?map.returnLinks.slice():[];
    if(window.LeafChapter?.travel?.()){
     for(const e of map.fieldLinks||[])if(LeafChapter.open(e))links.push(e.to);

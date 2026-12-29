@@ -399,7 +399,8 @@ window.LeafRoads=(()=>{
  function damage(m,amount,basic,interval){
   if(!m.road||amount<=0)return amount;
   const scale=basic&&interval>0?Math.pow(interval/.42,.62):1;
-  return amount*scale*(1-(m.armorPct||0)/100);
+  const insight=m.roadBoss&&window.LeafRoadCases?.solved(m.source);
+  return amount*scale*(1-(m.armorPct||0)/100)*(insight?1.15:1);
  }
  function install(){
   if(books.size)return;
@@ -428,7 +429,15 @@ window.LeafRoads=(()=>{
     }
     if(hunt){
      ladders(map);
-     if(rangeArt[key])populate(map);
+     if(rangeArt[key]){
+      populate(map);
+      // The equipment table uses a recommended band. Show only levels that
+      // actually spawn here on portals, the world map and the travel log.
+      const foes=Object.keys(plan.enemies);
+      for(const slot of hunt.slots)slot.level??=min+foes.indexOf(slot.monsterId)%3;
+      const levels=hunt.slots.map(slot=>slot.level),lo=Math.min(...levels),hi=Math.max(...levels);
+      map.range='Lv.'+lo+(lo===hi?'':'~'+hi);
+     }
      if(platforms.length)map.leafField.jumpRoom=230;
     }
     ids.set(id,MAPS.push(map)-1);
@@ -1227,7 +1236,7 @@ window.LeafRoads=(()=>{
   D:'몸을 낮춘 다음 한 방향으로 돌진해요. 뛰어넘은 뒤 뒤를 노리세요.',
   J:'뛰어올라 길을 막아요. 몸을 웅크리는 동안 착지 지점에서 벗어나세요.',
   R:'멀리서도 사냥감을 발견해요. 발사체를 피한 다음 거리를 좁히세요.',
-  F:'공중을 맴돌며 틈을 엿봐요. 날아가는 높이에 맞춰 공격하세요.',
+  F:'가까이 다가가면 뒤로 물러나요. 도망갈 길을 막거나 멀리서 공격하세요.',
   H:'발소리를 듣고 빠르게 따라와요. 발판 끝에 몰리지 않도록 조심하세요.',
   G:'단단한 몸으로 길목을 지켜요. 좁은 발판에서는 한 마리씩 상대하세요.'
  };
@@ -1391,7 +1400,7 @@ window.LeafRoads=(()=>{
  }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
-  if(LeafJobChapters.speak?.())return true;
+  if(LeafJobChapters.speak?.()||window.LeafRoadCases?.talk())return true;
   if(current().harvest&&LeafHarvestMaps.inspect())return true;
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
@@ -1683,7 +1692,8 @@ window.LeafRoads=(()=>{
    if(rangeArt[map.journey.key])npcs.push('기록관 마렌');
    npcs.push('대장장이 · 보급품');
   }
-  return {monster:row?.monsters.map(v=>v.name).join(' · ')||'',level:row?row.min+'~'+row.max:null,npcs:[...new Set(npcs)]};
+  const level=row?.kind==='boss'?String(map.min):row?map.range.replace('Lv.',''):null;
+  return {monster:row?.monsters.map(v=>v.name).join(' · ')||'',level,npcs:[...new Set(npcs)]};
  }
  // Per-channel debounce keeps simultaneous area damage from stacking audio peaks.
  const lastCue=new WeakMap();
@@ -2553,7 +2563,7 @@ window.LeafRoads=(()=>{
   g.fillStyle='#120f21ec';g.fillRect(-half-9,-5,bar+18,51);
   g.strokeStyle=color;g.lineWidth=2;g.strokeRect(-half-7,-3,bar+14,47);
   g.fillStyle='#fff2d1';g.font='bold 16px system-ui';
-  g.fillText('Lv.'+m.level+'   '+m.name,0,11);
+  g.fillText('Lv.'+m.level+'   '+m.name+(window.LeafRoadCases?.solved(m.source)?'   ·   약점 +15%':''),0,11,bar-120);
   g.font='bold 13px system-ui';g.fillStyle=late?'#ff9278':color;
   g.fillText(late?'2단계':'1단계',-half+26,11);
   g.fillText(Math.ceil(hp*100)+'%',half-28,11);
@@ -2642,6 +2652,11 @@ window.LeafRoads=(()=>{
   }
   if(j){
    const q=objective(),book=books.get(j.key),a=palette[j.style];
+   const spot=j.story&&window.LeafRoadCases?.spot();
+   if(spot){
+    clue(g,j,spot.x,t,2,3,false);
+    if(canPrompt)tag(g,spot.x,close(spot.x,100)?382:440,spot.title+(close(spot.x,100)?' · '+Story.control('talk'):' · 선택'),'#95edf9');
+   }
    const archive=LeafJobChapters.archive?.();
    if(archive){
     if(archive.rows){
@@ -2740,7 +2755,14 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint});
+ function caseArt(){
+  const art=scenery(current().journey),cell=art.first+6;
+  return {
+   icon(g){if(art.clues?.naturalWidth)g.drawImage(art.clues,cell%4*104,Math.floor(cell/4)*104,104,104,0,0,104,104)},
+   draw(g){if(art.vista?.naturalWidth)g.drawImage(art.vista,Math.floor((art.vista.naturalWidth-960)/2),art.top+54,960,376,0,0,960,376)}
+  };
+ }
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt});
 })();
 
 

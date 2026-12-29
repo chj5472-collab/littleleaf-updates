@@ -278,16 +278,63 @@ window.LeafJobChapters=(()=>{
   if(q.count===19)msg(q.name+' 수련 완료 · '+q.who+' 교관에게 돌아가세요.');
   save();hud();return true;
  }
+ // The instructor stays to hear from the hero after training. These visits
+ // never spend SP or create another quest, even on a pre-existing final save.
+ const coaching={
+  darkKnight:['abyssJudgment','적이 사방에서 덤벼들면 어디부터 벨 텐가?','먼저 심연의 손아귀로 한곳에 모으겠습니다. 검이 닿는 곳으로요.','그래. 흑염십자참을 거기에 꽂게. 흩어진 영혼도 놓치지 말고.'],
+  paladin:['archangel','자네 방패엔 안쪽까지 흠집이 났군.','누굴 감싸다 보니 자꾸 뒤로 밀려서요.','다음엔 홀리 쉴드로 한 걸음 먼저 들어가 보게. 체력을 되찾을 틈도 생길 거야.'],
+  bladeDancer:['hundredFlash','마지막 칼자국만 유난히 깊어. 왜 그랬나?','발을 뺄 틈이 없어서 억지로 밀고 나갔습니다.','다음엔 돌진 한 번을 아껴 두게. 검무를 마치고 돌아올 길도 있어야지.'],
+  elementalMaster:['elementalVortex','옷깃엔 서리가 내렸는데 소매는 그을렸네. 무슨 실험을 한 거야?','두 원소를 한꺼번에 터뜨리면 어떻게 되나 궁금해서요.','그럼 이번엔 적에게 불과 얼음이 함께 남았을 때 원소 폭발을 써 봐. 넌 좀 떨어져 있고.'],
+  druid:['druidWorldTree','여기까지 오느라 꽃이 많이 시들었지?','네. 전투가 끝나면 땅에 비료가 남던데, 그걸 써 볼까요?','생명의 정원에 뿌려 봐. 다음에 네가 그 길을 지날 때는 꽃이 먼저 반겨 줄 거야.'],
+  scholar:['lastWish','밤새 하늘을 보고 있더니, 새 별자리를 찾았어?','아뇨. 지붕에 가려져서 별 두 개가 자꾸 끊겨요.','빗자루로 조금만 더 올라가서 별자리 잇기를 써 봐. 땅에 닿을 때 빗자루 타기를 한 번 더 누르면 내려올 수 있어.'],
+  yokai:['nightParade','네가 오는 소리는 늘 요란하더니 오늘은 무척 조용하네.','…또 저 혼자 앞서 왔네요. 다들 어디로 갔지?','친구들이 설 자리를 보고 집합을 써 봐. 네 앞에 옹기종기 모일 거야.'],
+  shadowArcher:['shadowLegion','땅에 발을 디뎌야만 방향을 바꿀 수 있다고 생각했니?','발밑까지 공격이 따라와서 착지할 곳이 없었어요.','공중에서 한 번 더 뛰어 봐. 그림자가 먼저 내려가도록 잠깐 기다려 주렴.'],
+  heavyArcher:['siegeMarch','왜 아까 그 자리에서 활을 옮겼니?','더 멀리 보이긴 했는데 시위를 당기는 동안 등을 지킬 수가 없었어요.','잘 옮겼어. 엄폐할 곳에서 시즈모드를 켜고, 차지 샷은 적이 한 줄로 들어설 때 놓으렴.'],
+  mechanic:['ragnarok','어제는 태엽새가 혼자 남아서 한참을 날더구나.','레이저 암을 너무 멀리 놨나 봐요. 한쪽을 지키면 다른 쪽이 비어요.','두 장치가 함께 닿는 곳을 찾아봐. 그 사이로 적을 끌어들이는 건 네 몫이야.'],
+  qigong:['spiritBomb','네 손바닥보다 발끝이 먼저 떨린다.','뛰어오르면서 기공파를 쓰려니까 자꾸 힘이 빠져요.','발을 땅에 붙여라. 적이 한 줄로 다가오는 걸 보고 숨을 내쉬며 밀어 봐.'],
+  wildcard:['cardBarrage','이 카드 한 장은 왜 내 등에 붙어 있느냐?','…설마요. 아직 손가락을 튕기지도 않았는데요.','그거부터 떼어 다오. 여러 녀석에게 카드를 붙인 다음에야 카드 스냅을 쓰는 버릇은 잘 들였다만.'],
+  breaker:['zeroImpact','잡고 나서 왜 한참을 기다렸느냐?','아이언 그랩에 몸이 먼저 끌려가서 자세를 다시 잡았어요.','그 기세를 빌려라. 상대에게 닿자마자 그라운드 어퍼컷으로 들어 올리는 거다.']
+ };
+ const homeNews={
+  warrior:['동문을 고쳤다네. 목수한테 문턱만은 그대로 두라고 했지.','아래에서 세 번째 눈금도 남아 있습니까?','그럼. 그런데 오늘 아침엔 그 옆에 더 작은 금이 하나 생겼어.','…내년에 한 뼘 더 자랐는지 같이 보러 가시죠.'],
+  mage:['이나한테 편지가 왔어. 같은 이름이 종이 한 장에 빼곡하더라.','설마 또 지워지는 거예요?','아니. 동생이 제 이름을 쓰는 법을 배웠대. 제일 잘 쓴 걸 네가 골라 달라는구나.','여기요. 끝에 잎사귀를 그려 놓은 이 글씨가 좋아요.'],
+  archer:['서린이 돛을 새로 달았대. 온통 손바닥 자국이야.','마지막 배에서 손 흔들던 아이도 거기 있었을까요?','제일 높은 자국이 그 아이 거야. 서린이 목말을 태워 줬대.','그럼 멀리서도 알아보겠어요. 이번엔 제가 먼저 손을 흔들어야겠네요.'],
+  fighter:['어제 강철이 졌다. 딸애랑 팔씨름을 했거든.','이번엔 지고 나서 뭐라고 했대요?','한 판만 더 하자더군. 딸애가 자야 한다니까 얼른 이불을 펴 주고.','다행이네요. 이젠 둘 다 푹 잘 수 있겠어요.']
+ };
+ function mentorHere(){
+  const f=map()?.finale;
+  return !!(f?.chapter>=4&&f.stage===0&&p.level>=50&&teachers[p.job]&&Object.hasOwn(coaching,p.secondJob));
+ }
+ function mentorVisit(){
+  if(!started||playing||menuOpen||Story.paused||window.leafLoading||p.hp<=0||!mentorHere()||!near(1190)||Math.abs(p.x-1190)>74)return false;
+  const m=mastery();
+  if(m&&!m.done)return training();
+  const [id,...lines]=coaching[p.secondJob],who=teachers[p.job],ended=p.story.journal.finale?.ended;
+  const words=ended?homeNews[p.job]:lines;
+  const steps=words.map((line,i)=>[i%2?'모험가':who,line,ended&&i===3?'happy':'neutral']);
+  if(!m&&!p.jobSkills?.[id]&&typeof JOB_SKILLS!=='undefined'&&JOB_SKILLS[id]){
+   const text=JOB_SKILLS[id].freeSP?'스킬 창에서 무료로 익힐 수 있어.':'배울 때 2차 SP 한 점이 필요해.';
+   steps.push([who,JOB_SKILLS[id].name+'도 익혀 두면 좋겠군. '+text]);
+  }
+  void play(steps,()=>{});return true;
+ }
  function masteryDraw(g){
-  const m=mastery();if(!m?.here||m.done)return;
+  if(!mentorHere())return;
+  const m=mastery();
   LeafRoads.drawMentor(g,p.job,1190,performance.now()/1000);
-  Story.npcName(g,m.who+' 교관',1190,GROUND-150,undefined,m.status==='ready'?'report':m.status==='available'?'sideOffer':null);
+  Story.npcName(g,teachers[p.job]+' 교관',1190,GROUND-150,undefined,m?.status==='ready'?'report':m?.status==='available'?'sideOffer':null);
  }
  function training(){
-  const m=mastery();if(!m?.here||m.done||Math.abs(p.x-1190)>72||!near(1190))return false;
+  const m=mastery();if(!m?.here||m.done||Math.abs(p.x-1190)>74||!near(1190))return false;
   if(m.status==='active'){msg(m.name+' 수련 · 원정지 몬스터 '+m.count+' / 20');return true}
   const report=m.status==='ready';
-  void play(report?[[m.who,'돌아왔구나. 네가 몸으로 익힌 감각을 기억해.'],[m.who,'이제 '+m.name+' 기술을 쓸 수 있을 거다.']]:
+  const reply={
+   darkKnight:['마지막에 검을 멈출 수도 있었습니다. 제가 원하면요.','그거면 됐네. 이제 심연의 심판을 어디에 내릴지도 자네가 정하게.'],
+   druid:['눈을 감으니까 제 발밑으로 뿌리가 지나가는 게 느껴졌어요.','세계수 강림을 쓸 때 그 자리에 손을 얹어 봐. 나무가 네 목소리를 기억할 거야.'],
+   heavyArcher:['활을 고정하기 전에 적이 어디로 올지부터 살폈어요.','네가 골라 둔 그 길로 공성 행진을 시작해 보렴. 이제 성문도 버티기 힘들겠구나.'],
+   shadowArcher:['제가 시위를 놓기도 전에 그림자가 먼저 활을 들었어요.','이젠 발밑을 보지 않아도 되겠구나. 그림자 군단이 네 등을 지켜 줄 거야.']
+  }[p.secondJob];
+  void play(report?[[m.who,'돌아왔구나. 이번엔 어땠니?'],['모험가',reply[0]],[m.who,reply[1]]]:
    [[m.who,m.line],[m.who,'이곳과 다음 원정지에서 몬스터 스무 마리를 쓰러뜨리고 내게 와. '+m.name+' 기술을 가르쳐 줄게.']],()=>{
     const q=mastery();if(!q?.here||q.id!==m.id||q.status!==m.status)return;
     (p.story.journal.mastery??={})[m.id]=report?20:0;
@@ -310,12 +357,10 @@ window.LeafJobChapters=(()=>{
   const s=journal().surveys?.[key],level=plan.rows[0].level;
   const kills=id=>p.story.monsterBook?.entries?.[key+'/'+id]?.kills||0;
   const enemies=Object.keys(plan.enemies),species=enemies.slice(0,-1).filter(kills).length;
-  const samples=new Set();
-  for(const id of fields)for(let i=0;i<3;i++){
-   if(p.story.gathering?.cooldowns?.[id+':g'+i])samples.add(id);
-  }
-  const visited=fields.filter(id=>samples.has(id)),clue=plan.rows.find(q=>q.kind==='inspect'&&q.total===3);
-  const missed=fields.find(id=>id!==clue.map&&!samples.has(id));
+  const gathered=p.story.gathering?.cooldowns;
+  const visited=fields.filter(id=>gathered&&LeafRoads.gatherNodes(MAPS[Story.ids[id]]).some(node=>gathered[node.id]));
+  const clue=plan.rows.find(q=>q.kind==='inspect'&&q.total===3);
+  const missed=fields.find(id=>id!==clue.map&&!visited.includes(id));
   const unrecorded=fields.find(id=>MAPS[Story.ids[id]]?.journey?.hunt?.slots.some(slot=>!kills(slot.monsterId)));
   const targets=[
    ['야생동물 관찰','서로 다른 일반 몬스터 4종 처치',Math.min(4,species),4,unrecorded||fields[0]],
@@ -392,15 +437,16 @@ window.LeafJobChapters=(()=>{
   playing=true;
   try{
    const speaker=lines[0][0],steps=[];
-   const x=speaker==='모험가'?null:landing()?350:map()?.journey?.i===0?(speaker===archivist?archiveX:map().width/2):null;
+   const atCamp=speaker===teachers[p.job]&&mentorHere(),gap=atCamp?70:94;
+   const x=speaker==='모험가'?null:atCamp?1190:landing()?350:map()?.journey?.i===0?(speaker===archivist?archiveX:map().width/2):null;
    if(x!=null&&p.y===GROUND&&near(x)){
-    const side=p.x<x?-1:1,distance=94-Math.abs(p.x-x);
-    if(distance>2)steps.push({type:'walk',x:x+94*side,ms:Math.max(90,Math.round(distance*1000/260))});
+    const side=p.x<x?-1:1,distance=gap-Math.abs(p.x-x);
+    if(distance>2)steps.push({type:'walk',x:x+gap*side,ms:Math.max(90,Math.round(distance*1000/260))});
     steps.push({type:'face',dir:-side});
    }
    steps.push({type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker,roadSpeaker:speaker!=='모험가'}))});
    const result=await StoryEvents.play(steps);
-   if((result==='complete'||result==='skip')&&started&&slot===activeCharacterSlot&&p===hero&&p.map===room&&p.story===story&&p.hp>0)finish();
+   if((result==='complete'||result==='skip')&&started&&slot===activeCharacterSlot&&p===hero&&p.map===room&&p.story===story&&p.hp>0)finish(result);
   }finally{playing=false}
  }
  function speak(){
@@ -425,14 +471,18 @@ window.LeafJobChapters=(()=>{
    return true;
   }
   const plan=api.plan(),next=plan.rows[serial(api.key)+1],name=plan.people[q.target];
-  const lines=q.kind==='talk'?[[name,q.line],['모험가',replies[api.key][next?0:1]]]:[['모험가',q.line,'serious']];
-  if(q.kind==='talk'&&next)lines.push([name,leads[api.key]]);
-  void play(lines,()=>{
+  const witness=plan.people[q.who],voices=window.LeafRoadVoices?.[api.key];
+  const exchange=part=>(voices?.[part]||[]).map((text,i)=>[i%2?'모험가':witness,text]);
+  const lines=q.kind==='talk'?[...exchange(next?'open':'close'),[name,q.line],['모험가',replies[api.key][next?0:1]]]:[['모험가',q.line,'serious']];
+  if(q.kind==='talk')lines.push(...(next?[[name,leads[api.key]]]:exchange('bridge')));
+  if(serial(api.key)===6)lines.push(...exchange('middle'));
+  void play(lines,result=>{
    if(api.current()?.id!==q.id)return;
    const book=journal().pilgrimage??={};
    book[api.key]={step:serial(api.key)+1,count:0,seen:[]};
    const xp=levelXP(q.level);gainXP(xp);
    save();hud();msg(q.title+' · '+xp+' EXP');
+   if(result==='complete'&&q.kind==='inspect'&&q.total===3)window.LeafRoadCases?.offer();
   });
   return true;
  }
@@ -449,6 +499,6 @@ window.LeafJobChapters=(()=>{
   void play([[npc.name,npc.line]],()=>{});
   return true;
  }
- return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,resident,visit,conclude,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
+ return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,resident,visit,conclude,mentorVisit,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
   seen:key=>data()?.[key]?.seen||[]});
 })();

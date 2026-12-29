@@ -4,8 +4,8 @@
 window.LeafQuestOverlap=(()=>{
  const board=document.getElementById('questPanel'),world=document.getElementById('world');
  const stack=document.getElementById('quickStack'),rack=document.getElementById('quickRack');
- const toast=document.getElementById('toast');
- const fixed=toast?[document.getElementById('kingHUD'),document.querySelector?.('.topnav'),
+ const toast=document.getElementById('toast'),guide=document.getElementById('leaf-guide');
+ const fixed=toast?[guide,document.getElementById('kingHUD'),document.querySelector?.('.topnav'),
   document.querySelector?.('.location'),document.querySelector?.('.status.panel'),
   document.getElementById('quickBuffs')].filter(Boolean):[];
  for(const node of document.querySelectorAll('[data-leaf-overlap]'))node.removeAttribute('data-leaf-overlap');
@@ -13,7 +13,7 @@ window.LeafQuestOverlap=(()=>{
  const panels=[];
  if(board)panels.push({node:board});
  if(stack&&rack)panels.push({node:rack});
- let expires=0,zoom=1,cutout='',caption='',toastBox,headroom=[],shift=0,positioned=false;
+ let guideLane=null,expires=0,zoom=1,cutout='',caption='',toastBox,headroom=[],shift=0,positioned=false;
  const invalidate=()=>{expires=0;positioned=false};
  if(window.ResizeObserver){
   const observer=new ResizeObserver(invalidate);
@@ -38,7 +38,7 @@ window.LeafQuestOverlap=(()=>{
    // The previous translate is already included in getBoundingClientRect.
    // Recover the default anchor so successive measurements cannot drift.
    toastBox=bounds(toast,shift);
-   headroom=fixed.map(n=>bounds(n)).concat(panels.map(p=>p.box)).filter(Boolean);
+   headroom=fixed.map(n=>n===guide&&!guideLane?null:bounds(n)).concat(panels.map(p=>p.box)).filter(Boolean);
    // The painted road-boss HP and cast timer have no DOM rectangle.
    // Reserve the whole warning strip even on a fresh rejoin before the
    // perfect badge is visible, when an unspent-skill notice can still be up.
@@ -103,6 +103,10 @@ window.LeafQuestOverlap=(()=>{
   const editing=windows&&(windows.has('skills')||windows.has('settings')||windows.has('inventory')||windows.has('character'));
   const message=toast&&!toast.hidden&&!menuOpen&&!window.leafLoading&&toast.style?.opacity==='1'?toast.textContent:'';
   if(message!==caption){caption=message;positioned=false;if(caption)invalidate()}
+  // The tutorial guide switches between upper and lower lanes when climbing.
+  // The box can change position without an observer resize.
+  const lane=caption&&guide&&!guide.hidden?guide.style?.top||'upper':null;
+  if(lane!==guideLane){guideLane=lane;invalidate()}
   for(const panel of panels){
    const n=panel.node,show=!n.hidden&&!menuOpen&&!window.leafLoading&&
     (n!==rack||!editing&&!stack.hidden&&stack.contains(rack));

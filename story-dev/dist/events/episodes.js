@@ -68,19 +68,22 @@ window.LeafEpisodes=(()=>{
    ['KeyH','hint'],['Backspace','undo'],['Enter','use'],[bindings.left,'left'],[bindings.right,'right'],
    [bindings.jump,'up'],[bindings.dropThrough,'down'],[readKey(),'use']].filter(([k])=>k));
  }
- function open(c,a,check,backdrop){
-  const scene=spec(c,a),mark=a.episode;
+ function open(c,a,check,backdrop,field){
+  const scene=field?.scene||spec(c,a),mark=a.episode;
   if(!scene||!check()||active||Story.paused||menuOpen||window.leafLoading)return Promise.resolve(false);
   if(mark.won)return Promise.resolve(true);
   const env={chapter:c,job:p.job,time:0,prev:null,elapsed:1,key:useName(),action:'',errors:0,advised:false,
    keepsake:c===5&&!!p.story.journal.finale.books[4]?.episode?.state?.extra,
-   prior:p.story.journal.finale.books.slice(0,c).map(b=>b?.response??null)};
+   prior:field?[]:p.story.journal.finale.books.slice(0,c).map(b=>b?.response??null)};
   let s=validState(scene,mark.state)?copy(mark.state):scene.initial(env);
   if(!validState(scene,s))throw Error(scene.title);
   const dialog=create('dialog');dialog.id='ll-episode';dialog.dataset.chapter=c;dialog.setAttribute('aria-labelledby','ll-episode-title');
   const top=create('header',dialog),relic=create('img',top);
-  relic.src='assets/story/finale/relic-'+c+'.webp';relic.alt='';
-  const pair=create('div',top);create('small',pair,null,LastLeaf.rows[c].places[2]);
+  if(field){
+   const icon=create('canvas',null);icon.width=icon.height=104;
+   field.icon(icon.getContext('2d'));icon.className='ep-clue';relic.replaceWith(icon);
+  }else{relic.src='assets/story/finale/relic-'+c+'.webp';relic.alt=''}
+  const pair=create('div',top);create('small',pair,null,field?.area||LastLeaf.rows[c].places[2]);
   create('h2',pair,null,scene.title).id='ll-episode-title';
   const status=create('strong',top,'ep-status');
   const canvas=create('canvas',dialog);canvas.width=960;canvas.height=376;canvas.setAttribute('aria-label',scene.title+' 현장');
@@ -102,8 +105,8 @@ window.LeafEpisodes=(()=>{
   function update(text='',kind=''){
    dialog.dataset.step=s.step;dialog.dataset.won=String(won);
    status.textContent=won?'조사 완료':(s.step+1)+' / '+scene.goals.length+'   '+label(scene,s.step);
-   goal.textContent=won?'이제 세 번째 단서를 확인하세요.':scene.help(s,env);
-   note.textContent=text||(mark.state?'마지막으로 살펴본 자리에서 이어갑니다.':'막히면 힌트를 눌러 다음 행동을 확인하세요.');
+   goal.textContent=won?(field?.reward||'이제 세 번째 단서를 확인하세요.'):scene.help(s,env);
+   note.textContent=text||(mark.state?'마지막으로 살펴본 자리에서 이어갑니다.':typeof scene.start==='string'?scene.start:'막히면 힌트를 눌러 다음 행동을 확인하세요.');
    note.dataset.kind=kind;
    btns.undo.disabled=!undo.length||won;btns.hint.disabled=won;
    for(const k of Object.keys(arrows))btns[k].disabled=won;
@@ -174,7 +177,8 @@ window.LeafEpisodes=(()=>{
    g.save();
    try{
     g.imageSmoothingEnabled=false;g.fillStyle='#122d32';g.fillRect(0,0,960,376);
-    if(backdrop?.naturalWidth){
+    if(field){field.draw(g);g.fillStyle='rgba(7,23,32,.48)';g.fillRect(0,0,960,376)}
+    else if(backdrop?.naturalWidth){
      const w=backdrop.naturalWidth,h=backdrop.naturalHeight,scale=Math.max(960/w,376/h);
      g.drawImage(backdrop,Math.floor((960-w*scale)/2),Math.floor((376-h*scale)/2),w*scale,h*scale);
      g.fillStyle='rgba(7,23,32,.42)';g.fillRect(0,0,960,376);

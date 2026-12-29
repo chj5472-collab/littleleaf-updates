@@ -53,7 +53,11 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   assert.equal(fields.length,4);
   assert.equal(part.filter(m=>m.journey.story).length,1);
   for(const [i,m] of fields.entries()){
-   assert.equal(m.range,'Lv.'+(base+i)+'~'+(base+i+2));
+   const hunt=m.journey.hunt;
+   assert.equal(hunt.min,base+i);assert.equal(hunt.max,base+i+2);
+   const levels=hunt.slots.map(s=>s.level).filter(Number.isFinite);
+   const lo=levels.length?Math.min(...levels):hunt.min,hi=levels.length?Math.max(...levels):hunt.max;
+   assert.equal(m.range,'Lv.'+lo+(lo===hi?'':'~'+hi));
    for(const slot of m.journey.hunt.slots)assert(slot.y===574||m.platforms.some(b=>b.y===slot.y&&b.x+52<=slot.x&&slot.x+52<=b.x+b.w));
   }
  }

@@ -166,3 +166,22 @@ test('Scene loading verifies loaded WebP pixels after decode rejection and still
  await verify({complete:true,naturalWidth:200});
  assert.equal(closed,1);
 });
+for(const second of ['darkKnight','bladeDancer','paladin']){
+ test(second+' · 동문을 지난 뒤 보리여울의 남은 의뢰를 시작해도 수확제와 지급 기록은 그대로다',()=>{
+  const {c,a,p,talk}=world(),book=p.story.journal;
+  p.level=60;p.secondJob=second;
+  assert(!c.LeafHarvest.unlocked());
+  book.harvest={i:21,items:0,kills:0,sites:[],paid:[],accepted:false};
+  assert(!c.LeafHarvest.unlocked());assert(!a.quests().some(q=>q.id==='side:albert-1'));
+  book.harvest.i=22;book.harvest.paid[21]=510;
+  const previous=JSON.stringify(book.harvest);
+  assert(c.LeafHarvest.unlocked());
+  for(const id of ['side:lost-sheep','side:albert-1'])assert.equal(a.quests().find(q=>q.id===id)?.status,'available',id);
+  assert(c.LeafHarvest.log().every(q=>q.claimed));
+  assert.equal(c.LeafHarvest.board(),false);assert(!c.LeafHarvest.guidance());
+  talk(620);
+  assert.equal(a.quests().find(q=>q.id==='side:albert-1')?.status,'active');
+  assert.equal(JSON.stringify(book.harvest),previous);
+  p.job='archer';assert(!c.LeafHarvest.unlocked());
+ });
+}
