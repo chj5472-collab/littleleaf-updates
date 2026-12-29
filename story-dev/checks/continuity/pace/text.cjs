@@ -59,6 +59,16 @@ for(const tag of ['signals','tomorrow','crossing']){
  }
 }
 if(process.env.PEEK)console.error(q?.[0]?.length,choices?.[0]?.length,news?.map(x=>x.length),traces?.map(x=>x.length),rescue?.map(x=>x.length),Object.values(episodes).map(i=>i.goals?.length),Object.keys(episodes),story.roads.mage[0]);
+// The sixth clue falls back to a profession-specific memory instead of discoveries[5].
+// The modeled route completes all five afterwords and takes the slippers.
+const lastReply=variable(functionNode(finale,'memory'),'reply');
+const slippers=val(decl(functionNode(finale,'epilogue'),'memory').consequent);
+story.lastMemory=Object.fromEntries(Object.keys(origins).map(job=>{
+ const last=q[5][10],clue=job==='warrior'?last:last.replace(/그럼 수확제[^|]+/,lastReply[job]);
+ const lines=spoken([clue,slippers]);
+ if(lines.length!==8)throw Error('Final discovery or epilogue changed');
+ return [job,total(lines)];
+}));
 story.originChars=Object.fromEntries(Object.entries(origins).map(([job,s])=>[job,s.length]));
 for(let i=0;i<6;i++){
  const ep=episodes[i],r=q[i],tasks=rescue[i];

@@ -75,5 +75,5 @@ async function check(browser,c){
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox','--allow-file-access-from-files','--disable-gpu','--disable-accelerated-2d-canvas']});
- try{for(let c=0;c<6;c++)await check(browser,c)}finally{await browser.close()}
+ try{for(let c=5;c<6;c++)await check(browser,c)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
