@@ -104,14 +104,15 @@ window.LeafEpisodes=(()=>{
   let last=start-2000,stamp=0,raf,lastKey=0,finish,won=false;
   function update(text='',kind=''){
    dialog.dataset.step=s.step;dialog.dataset.won=String(won);
-   status.textContent=won?'조사 완료':(s.step+1)+' / '+scene.goals.length+'   '+label(scene,s.step);
+   status.textContent=won?(scene.doneTitle||'조사 완료'):(scene.status?.(s)??((s.step+1)+' / '+scene.goals.length+'   '+label(scene,s.step)));
    goal.textContent=won?(field?.reward||'이제 세 번째 단서를 확인하세요.'):scene.help(s,env);
-   note.textContent=text||(mark.state?'마지막으로 살펴본 자리에서 이어갑니다.':typeof scene.start==='string'?scene.start:'막히면 힌트를 눌러 다음 행동을 확인하세요.');
+   note.textContent=text||(env.action&&scene.movementNote?.(s))||(mark.state?'마지막으로 살펴본 자리에서 이어갑니다.':typeof scene.start==='string'?scene.start:'막히면 힌트를 눌러 다음 행동을 확인하세요.');
    note.dataset.kind=kind;
    btns.undo.disabled=!undo.length||won;btns.hint.disabled=won;
    for(const k of Object.keys(arrows))btns[k].disabled=won;
-   btns.use.textContent=env.key+' · '+(won?'계속':'사용');
-   btns.use.setAttribute('aria-label',won?'계속':'사용');
+   const useLabel=won?'계속':scene.useLabel||'사용';
+   btns.use.textContent=env.key+' · '+useLabel;
+   btns.use.setAttribute('aria-label',useLabel);
   }
   function close(done){
    if(active!==dialog)return;
