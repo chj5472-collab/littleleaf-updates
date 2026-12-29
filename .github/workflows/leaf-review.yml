@@ -1,0 +1,111 @@
+name: LittleLeaf isolated review
+on:
+  push:
+    branches: [review/windows-finale]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Assemble offline review from verified Windows runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
+          Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
+          if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
+          $dir = Join-Path $env:RUNNER_TEMP 'leaf675'
+          $p=Start-Process $base -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Base install failed'}
+          if (!(Test-Path "$dir/resources/dist/game.js")) {throw 'Missing runtime'}
+          if (!(Test-Path "$dir/LittleLeaf.exe")) {
+            $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -NotMatch '^(Uninstall|unins|elevate|chrome)' | Select-Object -First 1
+            Copy-Item $exe.FullName "$dir/LittleLeaf.exe"
+          }
+          node story-dev/make-portable.cjs $dir review
+          Copy-Item story-dev/FINALE.md review/READ-ME.md
+          Copy-Item story-dev/CLASSES.md,story-dev/REGIONS.md -Destination review/
+          npm install --no-save --ignore-scripts playwright@1.56.1 @napi-rs/canvas@0.1.100
+          node -e "require('@napi-rs/canvas')"
+          $env:LEAF_TEST_DIST="$dir/resources/dist"
+          $tests=Get-ChildItem story-dev -Filter '*.test.cjs' | ForEach-Object FullName
+          Push-Location story-dev
+          try {
+            node --test --test-concurrency=3 --test-reporter=spec @tests > ../tests.log
+          } finally {
+            Pop-Location
+            Get-Content tests.log -Tail 80 | ForEach-Object { $_.Substring(0,[Math]::Min(380,$_.Length)) }
+            Select-String -Path tests.log -Pattern '✖|ℹ fail|ℹ pass|^Error:|claimed title|ℹ skipped' | Select-Object -First 50 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(280,$_.Line.Length)) }
+          }
+          node --expose-internals story-dev/checks/continuity/pace/recover.cjs
+          node story-dev/verify-online.cjs
+          node story-dev/make-snapshot.cjs
+          node story-dev/verify-increment.cjs 3bec52380b3a5a35769c2445f4b6fa919438a7fe 4112a687 "$dir/resources/dist"
+          Copy-Item story-dev/PROGRESS.md review/
+          $env:LITTLELEAF_OFFLINE='1'
+          $game=Start-Process (Resolve-Path 'review/LittleLeaf.exe') -PassThru
+          try {
+            Start-Sleep -Seconds 18
+            $game.Refresh()
+            Write-Host $game.MainWindowTitle
+            if ($game.HasExited -or !$game.Responding -or $game.MainWindowTitle -notmatch '리틀리프|LittleLeaf') {throw 'Launcher failed'}
+          } finally { if (!$game.HasExited) { $game.Kill($true) } }
+          $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
+          $env:GAME="$dir/resources/dist"
+          Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
+          node story-dev/patch.cjs $env:GAME $env:GAME
+          $env:SAMPLE_SECONDS='24'
+          $env:LEARN_FIRST='1'
+          foreach ($job in @('mage','archer')){
+            $env:OUTPUT=Join-Path $env:RUNNER_TEMP "quick-$job"
+            node story-dev/checks/continuity/level22-sample.cjs $job
+          }
+          Remove-Item Env:SAMPLE_SECONDS,Env:LEARN_FIRST,Env:OUTPUT
+          node story-dev/choice-play.cjs
+          node story-dev/checks/continuity/journal-play.cjs
+          node story-dev/checks/continuity/xp-play.cjs
+          node story-dev/checks/continuity/volley-boss.cjs
+          node story-dev/checks/continuity/expedition-prep.cjs
+          node story-dev/checks/continuity/keeper-return.cjs
+          node story-dev/checks/continuity/wayboard-play.cjs
+          $env:ROAD_PICTURES='1'
+          node story-dev/checks/continuity/roads-ahead.cjs
+          node story-dev/checks/continuity/letters-play.cjs
+          node story-dev/checks/continuity/afterword-return.cjs
+          $out=New-Item -ItemType Directory -Path ./Tester
+          $names=@('asset-path.cjs','base.json','patch.cjs','dist','fullscreen.cjs','lab.js','main.cjs','package.json','rules.json','story.js','update.cjs','Start-Offline.cmd','Start-Story.cmd','FINALE.md','CLASSES.md','REGIONS.md','PLAYTEST.md')
+          foreach ($n in $names){Copy-Item "story-dev/$n" $out.FullName -Recurse}
+          Copy-Item 'review/resources/app/snapshot.json' $out.FullName
+          node -e "const fs=require('fs'),path=require('path'),test=require('./Tester/update.cjs'),assert=require('assert');const build=test.create(path.resolve('review/resources/dist'),fs.mkdtempSync(path.resolve(process.env.RUNNER_TEMP,'tester-'))).local();assert.equal(build.id,test.hash(fs.readFileSync('Tester/snapshot.json')).slice(0,8));console.log('verified tester',build.id)"
+          Copy-Item 'story-dev/PLAYTEST.md' review/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LittleLeaf-Dev-Tester
+          path: Tester/
+          retention-days: 14
+          compression-level: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-log
+          path: tests.log
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LittleLeaf-Windows-Review
+          path: review/
+          retention-days: 14
+          compression-level: 2
+          if-no-files-found: error
