@@ -324,6 +324,12 @@ window.LeafJobChapters=(()=>{
   }
   void play(steps,()=>{});return true;
  }
+ function mentorPin(){
+  if(!mentorHere())return;
+  const m=mastery(),s=m?.status,quest=s==='ready'||s==='available';
+  const label=s==='ready'?' · 보고':s==='available'?' · 수련 시작':s==='active'?' · 수련 중':'';
+  return {x:1190,y:GROUND,name:teachers[p.job]+' 교관'+label,kind:quest?'questNpc':'npc'};
+ }
  function masteryDraw(g){
   if(!mentorHere())return;
   const m=mastery();
@@ -736,6 +742,6 @@ window.LeafJobChapters=(()=>{
   });
   return true;
  }
- return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,resident,visit,conclude,mentorVisit,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
+ return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
   townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();

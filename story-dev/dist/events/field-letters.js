@@ -209,6 +209,10 @@ window.LeafFieldLetters=(()=>{
  function read(hero,c){
   if(!hero?.story?.journal?.finale?.books?.[c]?.posted||!rows[c])return;
   const [speaker,...lines]=letters[c];
+  if(c===5&&!hero.story.journal.finale.ended){
+   lines[0]='편지함 세 개에 다 불이 들어왔네. 막상 펜을 들고 보니 첫 줄밖에 못 쓰겠구먼.';
+   lines[1]='마지막 줄은 비워 둘 테니 돌아오면 자네가 채워 주게. 무슨 소식이든 제일 먼저 듣고 싶네.';
+  }
   return [{name:rows[c].name+' · '+speaker+'의 편지',mail:true,
     lines:[lines.map(line=>({speaker,line,npcId:'resident'}))]}];
  }
