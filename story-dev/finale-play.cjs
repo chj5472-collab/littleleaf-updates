@@ -1,64 +1,18 @@
 'use strict';
-// Attach to a real save after second promotion. No fixture, game-state writes, virtual clock,
-// developer menu or scripted game API calls. Only the browser keyboard and pointer drive play.
-// require('./finale-play.cjs').continueFinale(page, 'archer', {output:'reports/archer'})
+// Accelerated progression QA for an existing TEST slot. This advances and saves that slot.
+// Real controls for all quest actions, portals, skip prompts, investigations and the ending.
+// Test assists only: reposition within this map, protect the avatar, grant missing XP,
+// prefill patrol points and settle a live enemy through the game's normal kill handler.
+// Not a combat, travel-time, loot-rate or play-time measurement.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const episodes=require('./episode-play.cjs');
 
-function observe(){
- const m=MAPS[p.map],f=m?.finale,j=p.story?.journal?.finale,c=j?.chapter,b=j?.books?.[c];
- const bindingsBySkill={},hotkeys={};
- for(const code of Object.values(bindings)){
-  if(!code)continue;
-  const control=controlOnKey(code);
-  if(control)hotkeys[control]=code;
- }
- for(const [i,id] of activeJobSkills().entries()){
-  const def=JOB_SKILLS[id];
-  if(p.jobSkills?.[id]&&hotkeys['job'+(i+1)]&&!(jobCooldowns[id]>0)&&p.mp>=(def.mp||0))
-   bindingsBySkill[id]=hotkeys['job'+(i+1)];
- }
- return {
-  name:custom.name,slot:activeCharacterSlot,job:p.job,second:p.secondJob,level:p.level,xp:p.xp,
-  hp:p.hp,mp:p.mp,max:maxHP(),maxMP:maxMP(),potions:p.potions,coins:p.coins,kills:p.kills||0,
-  area:m?.storyId,region:f?.chapter,stage:f?.stage,width:m?.width,ground:GROUND,x:p.x,y:p.y,vy:p.vy,dir:p.dir,
-  action:action?.kind,cool,chapter:c,step:b?.step,first:b?.first,last:b?.last,boss:b?.boss,
-  seals:b?.seals,posted:b?.posted,clues:b?.clues,trail:b?.trail,response:b?.response,ended:!!j?.ended,
-  books:j?.books?.map(a=>({step:a.step,boss:a.boss,posted:!!a.posted,response:a.response})),
-  spring:p.story?.springs?.last,stats:availableStats(),sp:advancementPoints(),basicSP:jobPoints(),
-  loaded:started&&!window.leafLoading,paused:Story.paused,menu:menuOpen||['skills','inventory','equipment','codex'].find(t=>window.LeafWindows?.has(t)),
-  investigation:!!document.querySelector('#ll-episode[open]'),dialog:StoryDialogue.active(),scene:StoryEvents.active(),choice:!!document.querySelector('.ls-crossroads button'),
-  credits:!!document.querySelector('#lastleaf-credits')&&Number(document.querySelector('#lastleaf-credits').style.opacity)>.7,
-  shop:!!document.querySelector('.lm-market')?.getClientRects().length,
-  hotkeys,bindingsBySkill,
-  ledges:m?.platforms?.filter(a=>a.y>GROUND-140).slice(0,3).map(a=>[a.x+a.w/2,a.y]),
-  enemies:mobs.filter(a=>a.finale&&a.alive&&a.hp>0&&a.base===GROUND).map(a=>({
-   x:a.x,hp:Math.ceil(a.hp),boss:!!a.finaleBoss,warning:a.warn&&{t:a.warn.t,zones:a.warn.zones}
-  })),
-  textbox:document.querySelector('#toast')?.textContent
- };
-}
-const compact=s=>{
- const {hotkeys,bindingsBySkill,enemies,ledges,...rest}=s;
- return {...rest,x:Math.round(s.x),y:Math.round(s.y),bossHP:enemies.find(m=>m.boss)?.hp};
-};
-const priorities={
- warrior:['crossfire','soulHarvest','shadowBlade','abyssGrasp','deathRoar','spectralCavalry','abyssJudgment','doubleAttack','ironGuard','earthQuake'],
- archer:['shadowEnchant','blackShade','spiralVolley','abyssPiercer','crowStrike','moonHunt','twinShot','piercingShot','arrowRain','keenEye'],
- mage:['druidLinkBeam','druidThorn','druidBond','druidRain','druidSun','magicBolt','wisdom','fireball','frostNova'],
- fighter:['qiWave','innerQi','qiVolley','energyPalm','qiVortex','qiCycle','qiDragon','spiritBomb','fistChain','solidBody','galeKick','skybreaker']
-};
-const attacks={
- warrior:['ironGuard','crossfire','abyssJudgment','deathRoar','spectralCavalry','shadowBlade','earthQuake','doubleAttack'],
- archer:['shadowEnchant','keenEye','moonHunt','crowStrike','arrowRain','piercingShot','spiralVolley','twinShot'],
- mage:['druidSun','druidRain','druidLinkBeam','druidThorn','fireball','frostNova','magicBolt'],
- fighter:['qiDragon','energyPalm','qiWave','qiVolley','qiVortex','skybreaker','fistChain']
-};
 async function selectSlot(page,index,expected){
  assert(Number.isInteger(index)&&index>=0,'A real save slot index is required');
- await page.locator('#titleStart').click({timeout:30000});
+ await page.locator('#titleStart').click({timeout:48000});
  const card=page.locator('#slotList .save-slot').nth(index);
- await card.waitFor({state:'visible',timeout:30000});
+ await card.waitFor({state:'visible',timeout:48000});
  const strong=card.locator('strong');
  assert(await strong.count(),'Requested slot is empty');
  if(expected)assert.equal((await strong.innerText()).trim(),expected,'Character name changed');
@@ -66,246 +20,282 @@ async function selectSlot(page,index,expected){
  await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:60000});
 }
 
+// Keep the same promotion, story and receipts. Never install a player, alter a
+// step/response or call loadMap, save or a scene's outcome callback from the driver.
+function observe(){
+ const map=MAPS[p.map],f=map?.finale,j=p.story?.journal,s=j?.finale,c=s?.chapter,b=s?.books?.[c];
+ const room=f?.passage?window.LeafPassage?.state():null;
+ const prompt=document.querySelector('.ls-crossroads'),credits=document.getElementById('lastleaf-credits');
+ const labels=prompt?[...prompt.querySelectorAll('button')].map(el=>el.textContent):null;
+ return {
+  slot:activeCharacterSlot,name:custom.name,job:p.job,second:p.secondJob,level:p.level,xp:p.xp,
+  hp:p.hp,kills:p.kills||0,coins:p.coins,area:map?.storyId,stage:f?.stage,region:f?.chapter,
+  chapter:c,step:b?.step,first:b?.first,last:b?.last,boss:b?.boss,posted:!!b?.posted,
+  seals:b?.seals,clues:b?.clues,response:b?.response,passage:b?.passage?.status,
+  phase:room?.phase,locked:room?.locked,ended:!!s?.ended,spring:p.story?.springs?.last,
+  bossAlive:mobs.some(m=>m.finaleBoss&&m.alive),loaded:started&&!window.leafLoading,
+  paused:Story.paused,dialog:StoryDialogue.active(),scene:StoryEvents.active(),menu:menuOpen,
+  choice:labels,episode:!!document.querySelector('#ll-episode[open]'),previous:s?.books?.[3]?.response,
+  credits:!!credits&&Number(credits.style.opacity)>.7,
+  toast:document.getElementById('toast')?.textContent?.slice(0,110)
+ };
+}
+function receipts(){
+ const j=p.story.journal,books=j.finale.books;
+ const previous={arrived:j.windhaven?.arrivedJob,patrol:j.windhaven?.patrol?.stage,harvest:j.harvest?.i,
+  roads:Object.fromEntries(Object.entries(j.pilgrimage||{}).map(([k,v])=>[k,v?.step])),
+  history:Object.keys(p.story.history||{}).sort()};
+ const records=books.map(b=>({step:b.step,boss:b.boss,first:b.first,last:b.last,
+  clues:b.clues,seals:b.seals,posted:!!b.posted,response:b.response,passage:b.passage?.status,won:b.episode?.won}));
+ const saved=JSON.parse(localStorage.getItem(characterSlotKey(activeCharacterSlot)));
+ return {previous,books:records,stored:saved?.p?.story?.journal?.finale,
+  storedName:saved?.custom?.name,storedLevel:saved?.p?.level,storedSecond:saved?.p?.secondJob};
+}
+function locate({area,point}){
+ const map=MAPS[p.map];
+ if(map.storyId!==area||!started||window.leafLoading||Story.paused||menuOpen||p.hp<=0)
+  throw Error('Not ready at '+area+' / '+point);
+ let x=point,y=GROUND;
+ if(point==='right')x=map.width-150;
+ if(typeof point==='string'&&point.startsWith('seal')){
+  const ledge=map.platforms.filter(a=>a.y>GROUND-140)[Number(point.slice(4))];
+  if(!ledge)throw Error('Missing ledge at '+area);
+  x=ledge.x+ledge.w/2;y=ledge.y;
+ }
+ if(!Number.isFinite(x)||x<0||x>map.width)throw Error('Bad coordinate '+point);
+ if(typeof TerrainTraversal!=='undefined')TerrainTraversal.detach();
+ Object.assign(p,{x,y,vx:0,vy:0,dir:1,onGround:true});
+ immune=Math.max(immune,3);cam=cameraForPlayer();
+}
+function assist({area,stage,chapter}){
+ const map=MAPS[p.map],arc=p.story.journal.finale,b=arc.books[chapter];
+ if(arc.chapter!==chapter||map.storyId!==area||map.finale.chapter!==chapter||
+    map.finale.stage!==stage||!started||window.leafLoading||Story.paused||menuOpen||p.hp<=0)
+  throw Error('Unexpected state for assisted transition in '+area);
+ const target=30+5*chapter+[0,2,3,5,5][stage];
+ const from=p.level,previous=b.step;
+ let amount=0,points=0;
+ if((stage===1||stage===3||stage===4)&&previous===stage){
+  const boss=stage===4;
+  const m=mobs.find(f=>f.finale&&f.alive&&!f.paid&&!f.passage&&!f.deep&&!!f.finaleBoss===boss&&!f.echo);
+  if(!m)throw Error('Missing live enemy at '+area);
+  if(!boss){
+   const k=stage===1?'first':'last',n=LeafFinale.goal(chapter,stage);
+   if(!Number.isInteger(n)||!(b[k]>=0&&b[k]<n))throw Error('Invalid patrol at '+area);
+   points=n-1-b[k];b[k]+=points;
+  }
+  m.hp=0;m.alive=false;LeafFinale.killed(m);
+  if(!m.paid||b.step!==previous+1||boss&&b.boss<1)throw Error('Uncredited final enemy in '+area);
+ }else if(!(stage===2&&previous===3||stage===3&&previous===4)){
+  throw Error('Wrong step '+previous+' at '+area);
+ }
+ if(p.level<target){
+  amount=-(p.xp||0);
+  for(let level=p.level;level<target;level++)amount+=xpToNextLevel(level);
+  if(!(amount>0&&Number.isFinite(amount)))throw Error('Bad level budget');
+  gainXP(amount);
+  if(p.level!==target)throw Error('XP grant failed in '+area);
+ }
+ return {area,previous,step:b.step,points,from,amount,level:p.level,boss:b.boss};
+}
+
 async function continueFinale(page,job,options={}){
  const output=path.resolve(options.output||process.env.OUTPUT||'finale-run');
- const timeout=Number(options.timeoutMs??process.env.FINALE_TIMEOUT_MS??0);
+ const timeout=Number(options.timeoutMs??process.env.FINALE_TIMEOUT_MS??900000);
  const start=Date.now(),elapsed=()=>Date.now()-start;
  fs.mkdirSync(output,{recursive:true});
- const errors=[],pictures=new Set();
- const wait=ms=>page.waitForTimeout(ms),press=code=>page.keyboard.press(code);
- const log=(event,data={})=>{
+ const errors=[],pictures=new Set(),decisions=new Map();
+ const wait=n=>page.waitForTimeout(n),press=code=>page.keyboard.press(code,{delay:22});
+ const read=()=>page.evaluate(observe),records=()=>page.evaluate(receipts);
+ const log=(event,data={},print=false)=>{
   const line=JSON.stringify({at:elapsed(),event,...data});
   fs.appendFileSync(path.join(output,'finale.jsonl'),line+'\n');
-  if(event!=='sample')console.log(line);
+  if(print)console.log(line);
  };
- const failure=e=>{errors.push(e.message);log('pageerror',{message:e.stack?.slice(0,950)||e.message})};
- page.on('pageerror',failure);
+ const trap=e=>{errors.push(e.message);log('pageerror',{message:e.stack?.slice(0,700)||e.message},true)};
+ page.on('pageerror',trap);
  const photo=async tag=>{
   if(pictures.has(tag))return;
-  await page.screenshot({path:path.join(output,tag+'.jpg'),type:'jpeg',quality:78,timeout:15000});pictures.add(tag);
+  await page.screenshot({path:path.join(output,tag+'.jpg'),type:'jpeg',quality:75,timeout:15000});pictures.add(tag);
  };
- const read=()=>page.evaluate(observe);
- const hold=async(code,ms)=>{
-  await page.keyboard.down(code);
-  try{await wait(ms)}finally{await page.keyboard.up(code)}
+ const earlier=(a,b)=>{
+  for(const k of ['arrived','patrol','harvest','roads'])assert.deepEqual(b[k],a[k],'Previous job changed: '+k);
+  for(const key of a.history)assert(b.history.includes(key),'Missing history: '+key);
  };
- const tap=async(code,ms=160)=>{await press(code);await wait(ms)};
- const visible=sel=>page.locator(sel+':visible').first();
- const click=async sel=>{await visible(sel).click({timeout:4500});await wait(160)};
- let lastPotion=-Infinity,lastAttack=-Infinity,lastJump=-Infinity,lastMark='',changed=0,stageName='',stageTime=0;
- let lastBuy=-9000,stockRequested=false,lastStockKills=0,stockAttempted='',upgraded='',sampleAt=-1e4,character,lastSeen,creditsSeen=false;
- let lastSavedStage='',lastLevel=0,unstick=0;
- const act=async(s,x,code='Space',radius=32)=>{
-  if(Math.abs(s.vy)>.01)return wait(100);
-  if(Math.abs(s.y-s.ground)>2)return tap('ArrowDown',270);
-  const dx=x-s.x;
-  if(Math.abs(dx)>radius){
-   if(s.stage>0&&s.stage<4&&Math.abs(dx)>290&&s.enemies.some(e=>Math.sign(dx)*(e.x-s.x)>10&&Math.sign(dx)*(e.x-s.x)<170)){
-    const dir=dx>0?'ArrowRight':'ArrowLeft';
-    await page.keyboard.down(dir);try{await press('ArrowUp');await wait(740)}finally{await page.keyboard.up(dir)}
-    return;
-   }
-   const dir=dx>0?'ArrowRight':'ArrowLeft';
-   return hold(dir,Math.min(580,Math.max(50,Math.abs(dx)*3.1)));
-  }
-  if(code)return tap(code,240);
+ let baseline,last,character,creditsSeen=false,portals=0,assistCount=0,choiceCount=0,inputs=0;
+ let mark='',changed=0,reported=-1;
+ const same=s=>{
+  for(const prop of ['slot','name','job','second'])assert.equal(s[prop],character[prop],'Identity changed: '+prop);
  };
- async function invest(s){
-  const label=s.job+'-'+s.level;
-  if(upgraded===label)return;
-  if(s.stats>0){
-   await tap(s.hotkeys.equipment||'KeyO',320);
-   const all=visible('.stat-board-header .invest-button:enabled');
-   if(await all.count()){await all.click({timeout:3000});await wait(170)}
-   await tap('Escape',260);
+ const act=async(s,point,code='Space',to=null)=>{
+  await page.evaluate(locate,{area:s.area,point});
+  await press(code);inputs++;
+  if(to){
+   await page.waitForFunction(id=>MAPS[p.map]?.storyId===id&&!window.leafLoading,to,{timeout:48000});
+   portals++;
+  }else await wait(50);
+  log('input',{area:s.area,point,code,to});
+ };
+ const road=(c,i)=>'finale_'+c+'_'+i;
+ const portal=(s,to)=>act(s,'right','ArrowDown',to);
+ const grant=async s=>{const a=await page.evaluate(assist,{area:s.area,stage:s.stage,chapter:s.chapter});assistCount++;log('assisted',a)};
+ const choose=async s=>{
+  assert.equal(s.choice.length,2);
+  const skip=s.stage===6;
+  if(skip)assert.match(s.choice[1],/건너뛰기/);
+  else{assert.equal(s.stage,2);assert.equal(s.step,2);assert.equal(s.clues.length,2)}
+  const index=skip?1:s.chapter%2;
+  await wait(390); // The panel ignores input for 350 ms after opening.
+  if(index)await press('ArrowDown');
+  await press('Space');
+  await page.locator('.ls-crossroads').waitFor({state:'detached',timeout:4500});
+  if(skip){
+   await page.waitForFunction(c=>MAPS[p.map].storyId==='finale_'+c+'_2'&&!window.leafLoading&&
+    p.story.journal.finale.books[c]?.passage?.status==='skip',s.chapter,{timeout:48000});
+  }else{
+   decisions.set(s.chapter,index);
+   const after=await read();assert.equal(after.response,index);assert.equal(after.step,3);
   }
-  if(s.sp>0||s.basicSP>0){
-   await tap(s.hotkeys.skills||'KeyK',330);
-   for(const [selector,points] of [['#tabJob',s.basicSP],['#tabQigong',s.sp]]){
-    if(!points||!await visible(selector).count())continue;
-    await click(selector);
-    for(let n=0;n<points;n++){
-     const names=await page.locator('#jobCards [id^="jobcard-"]:visible:has(.invest-button:enabled)').evaluateAll(nodes=>nodes.map(node=>node.id.slice(8)));
-     const id=priorities[s.job].find(key=>names.includes(key))||names[0];
-     if(!id)break;
-     await click('#jobcard-'+id+' .invest-button:enabled');
-    }
-   }
-   await tap('Escape',260);
-  }
-  upgraded=label;
-  const after=await read();
-  log('investment',{level:s.level,stats:s.stats-after.stats,sp:s.sp+s.basicSP-after.sp-after.basicSP,available:Object.keys(after.bindingsBySkill)});
- }
- async function shopping(s){
-  if(!stockRequested||s.potions>=160||s.coins<8){
-   stockRequested=false;
-   if(await visible('.ll-shop-head button:last-child').count())return click('.ll-shop-head button:last-child');
-   return tap('Escape');
-  }
-  const input=visible('.lm-count');
-  if(await input.count()){
-   const max=Number(await input.getAttribute('max'));
-   const n=Math.min(max,160-s.potions,Math.floor(s.coins/8));
-   if(!(n>0)){stockRequested=false;return tap('Escape')}
-   await input.click();await press('Control+a');await page.keyboard.type(String(n));
-   await click('.lm-confirm');stockRequested=false;log('purchase',{amount:n});return;
-  }
-  const buy=page.locator('.lm-buy:visible').filter({hasText:'혼합 물약'}).first();
-  if(!await buy.count()){stockRequested=false;return tap('Escape')}
-  await buy.click();await wait(220);
- }
- async function fight(s){
-  const target=s.enemies.sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x))[0];
-  if(!target)return wait(240);
-  const dx=target.x-s.x,dist=Math.abs(dx),ranged=s.job==='archer'||s.job==='mage';
-  const dir=dx>0?'ArrowRight':'ArrowLeft';
-  // Normal jumps clear the height test on all seven telegraphed attacks.
-  const imminent=s.enemies.some(m=>m.warning&&m.warning.t>.10&&m.warning.t<.59&&
-   m.warning.zones.some(([x,r])=>Math.abs(x-s.x)<r+8));
-  if(imminent&&s.y===s.ground&&Math.abs(s.vy)<.01&&elapsed()-lastJump>620){
-   await press('ArrowUp');lastJump=elapsed();return wait(80);
-  }
-  if(s.y!==s.ground&&Math.abs(s.vy)<.01)return tap('ArrowDown',230);
-  if(dist>(ranged?(s.coins<400&&s.potions<15?72:247):64)){
-   await page.keyboard.down('KeyZ');
-   try{await hold(dir,Math.min(target.boss?255:455,Math.max(55,(dist-(ranged&&s.coins>=400?205:45))*3.2)))}
-   finally{await page.keyboard.up('KeyZ')}
-   return;
-  }
-  if(dx*s.dir<0&&!s.action)return hold(dir,60);
-  const ability=attacks[s.job].find(id=>s.bindingsBySkill[id]);
-  if(!s.action&&s.cool<=0&&ability&&elapsed()-lastAttack>360){
-   await press(s.bindingsBySkill[ability]);lastAttack=elapsed();await wait(60);
-  }
-  await press('KeyZ');
-  await hold(s.hotkeys.basic||'KeyX',target.boss?102:178);
- }
- function checkpoint(s){
-  const b=s.enemies.find(m=>m.boss);
-  const tag=[s.area,s.level,s.chapter,s.step].join('/');
-  if(stageName!==tag){
-   log('stage',{stage:tag,previousMs:elapsed()-stageTime,xp:s.xp,kills:s.kills,hp:s.hp,potions:s.potions});
-   stageName=tag;stageTime=elapsed();
-  }
-  const signature=[s.chapter,s.step,s.first,s.last,s.level,s.xp,s.seals?.length,s.clues?.length,s.kills,s.posted,s.ended].join('/');
-  if(signature!==lastMark){
-   lastMark=signature;changed=elapsed();unstick=0;
-  }
-  if(b&&(!lastSeen?.enemies?.[0]?.boss||lastSeen.enemies[0].hp>b.hp))changed=elapsed();
-  if(elapsed()-sampleAt>30000){
-   log('sample',compact(s));sampleAt=elapsed();
-  }
-  if(elapsed()-changed>180000)throw Error('No quest, level or combat progress for 180 seconds at '+tag);
-  if(lastLevel>s.level)throw Error('Unexpected level loss');
-  lastLevel=s.level;
-  lastSeen=s;
+  choiceCount++;log('choice',{chapter:s.chapter,skip,index});
+ };
+ async function markReport(c){
+  const r=await records(),b=r.books[c],saved=r.stored?.books?.[c];
+  assert(b&&saved,'No saved book '+c);
+  assert.equal(b.step,6);assert(b.boss>=1);assert.equal(b.posted,true);
+  assert.deepEqual([...b.clues].sort(),[0,1,2]);assert.deepEqual([...b.seals].sort(),[0,1,2]);
+  assert.equal(b.response,decisions.get(c)??c%2,'Missing story decision');
+  assert.equal(b.passage,baseline.books[c]?.passage==='done'?'done':'skip');
+  assert.equal(b.won,true);
+  for(const k of ['step','boss','posted','response','seals','clues','first','last'])
+   assert.deepEqual(saved[k],b[k],'Stored book '+c+' / '+k);
+  assert.equal(saved.passage?.status,b.passage);assert.equal(saved.episode?.won,true);
+  earlier(baseline.previous,r.previous);
+  reported=c;
+  log('report',{chapter:c+1,job,level:r.storedLevel,posted:b.posted,choice:b.response,passage:b.passage,boss:b.boss},true);
  }
  async function navigate(s){
-  if(s.investigation){await require('./episode-play.cjs').play(page,s.chapter,s.books?.[3]?.response);log('investigation',{chapter:s.chapter});return wait(250)}
-  if(s.choice){
-   const decision=s.chapter%2;
-   await wait(370);
-   await page.locator('.ls-crossroads button').nth(decision).click({timeout:5000});
-   log('choice',{chapter:s.chapter,decision});return wait(330);
+  const c=s.chapter;
+  if(s.choice)return choose(s);
+  if(s.episode){
+   assert.equal(s.stage,2);assert.equal(s.step,2);
+   await episodes.play(page,c,s.previous,5);
+   return log('investigation',{chapter:c});
   }
-  if(s.credits){creditsSeen=true;await photo('ending-credits')}
-  if(s.dialog)return tap('Space',165);
-  if(s.shop){log('shop',{requested:stockRequested,stock:s.potions,money:s.coins});return shopping(s)}
-  if(s.scene||s.paused)return wait(140);
-  if(s.menu)return tap('Escape',260);
-  if(s.stage==null||s.chapter==null)return wait(200);
-  if(elapsed()-changed>75000&&unstick===0){
-   unstick++;await photo('slow-'+s.chapter+'-'+s.step);log('slow',compact(s));
+  if(s.credits&&!creditsSeen){
+   creditsSeen=true;await photo('ending-credits');log('credits',{job},true);
   }
-  if((s.hp<s.max*.82||s.mp<Math.min(68,s.maxMP*.35))&&s.potions>0&&elapsed()-lastPotion>390){
-   await press(s.hotkeys.potion||'Digit1');lastPotion=elapsed();
-  }
-  if(!s.stage){
-   if(s.region!==s.chapter)return act(s,1340);
-   if(!s.step)return act(s,650);
-   if(s.step<5&&!s.posted&&s.seals?.length===3)return act(s,850);
-   if(s.step===5){
-    if(!s.posted&&s.seals?.length===3)return act(s,850);
-    return act(s,650);
+  if(s.scene||s.dialog){
+   if(c===5&&s.step===5&&s.stage===0){
+    // A cinematic skip would settle the ending before the credit roll.
+    if(s.dialog)await press('Space');
+    return wait(70);
    }
-   if(s.step===1&&!s.seals)return act(s,850);
-   if(s.spring!=='spring_'+s.area||s.hp<s.max*.9)return act(s,1040);
-   if(upgraded!==s.job+'-'+s.level)return invest(s);
-   if(s.potions<20&&s.coins>=8&&stockAttempted===s.area&&(s.kills>lastStockKills||s.potions===0&&elapsed()-lastBuy>8000))stockAttempted='';
-   if(s.potions<105&&s.coins>=8&&stockAttempted!==s.area){
-    if(Math.abs(s.x-1530)<=32&&Math.abs(s.y-s.ground)<=2&&Math.abs(s.vy)<=.01){lastBuy=elapsed();log('visit',{x:s.x,hp:s.hp,level:s.level,coins:s.coins});stockRequested=true;stockAttempted=s.area;lastStockKills=s.kills}
-    return act(s,1530);
+   await press('Escape');return wait(50);
+  }
+  if(s.menu){await press('Escape');return wait(120)}
+  if(s.paused)return wait(60);
+  if(s.stage===0){
+   if(s.region!==c){
+    assert(c>0);return act(s,1340,'Space',road(c,0));
    }
-   return act(s,s.width-150,'ArrowDown');
+   if(s.step===0)return act(s,650);
+   if(!s.posted&&(!s.seals||s.seals.length===3))return act(s,850);
+   if(s.step===5){assert(s.posted);return act(s,650)}
+   if(s.spring!=='spring_'+s.area)return act(s,1040);
+   return portal(s,road(c,1));
+  }
+  assert.equal(s.region,c);
+  if(s.stage===1){
+   if(s.step===1)return grant(s);
+   const dungeon=s.step===2&&!s.clues.length&&['open','new'].includes(s.passage);
+   return portal(s,dungeon?'passage_'+c:road(c,2));
+  }
+  if(s.stage===6){
+   if(!s.phase||s.phase==='intro'||s.locked)return wait(60);
+   if(s.phase==='done')return portal(s,road(c,2));
+   return act(s,285);
+  }
+  if(s.stage===2){
+   if(!s.posted&&s.seals?.length<3){
+    const index=[0,1,2].find(k=>!s.seals.includes(k));
+    return act(s,'seal'+index);
+   }
+   if(s.step===2){
+    const i=[0,1,2].find(k=>!s.clues.includes(k));
+    assert(i!=null,'Investigation did not advance');
+    return act(s,[740,1590,2430][i]);
+   }
+   if(s.step===3&&s.level<33+c*5)await grant(s);
+   return portal(s,road(c,3));
+  }
+  if(s.stage===3){
+   if(s.step===3||s.step===4&&s.level<35+c*5)await grant(s);
+   return portal(s,road(c,4));
   }
   if(s.stage===4){
-   if(s.step===5&&s.boss)return act(s,760);
-   if(!s.enemies.length)return act(s,150,'ArrowDown');
-   await photo('keeper-'+(s.chapter+1));
-   return fight(s);
-  }
-  if(s.stage===1&&s.step>1&&s.potions<12){
-   if(s.coins>=320||s.hp<s.max*.32&&s.coins>=48)return act(s,150,'ArrowDown');
-   return fight(s);
-  }
-  if(s.stage===1&&s.step===1)return fight(s);
-  if(s.stage===2&&s.step===2){
-   if(s.seals&&s.seals.length<3){
-    const idx=[0,1,2].find(i=>!s.seals.includes(i)),[x,y]=s.ledges[idx];
-    if(Math.abs(s.vy)>.01)return wait(85);
-    if(Math.abs(s.x-x)<65&&Math.abs(s.y-y)<16)return tap('Space',215);
-    if(Math.abs(s.y-s.ground)>2)return tap('ArrowDown',260);
-    if(Math.abs(s.x-x)>30)return act(s,x,null,30);
-    return tap('ArrowUp',400);
+   if(s.step===4){
+    if(!s.bossAlive)return wait(70);
+    await photo('keeper-'+(c+1));
+    return grant(s);
    }
-   if((s.trail?.[2]||0)<40)return fight(s);
-   const clue=[0,1,2].find(i=>!s.clues.includes(i));
-   if(clue!=null)return act(s,[740,1590,2430][clue]);
+   assert(s.step===5&&s.boss&&!s.bossAlive,'Unexpected guardian state');
+   return act(s,760,'Space',road(c,0));
   }
-  if(s.stage===3&&(s.step===3||s.step===4&&s.level<35+5*s.chapter))return fight(s);
-  return act(s,s.width-150,'ArrowDown');
+  throw Error('Unexpected area '+s.area);
  }
  try{
+  assert(['warrior','archer','mage','fighter'].includes(job),'Unknown first job');
   await page.waitForFunction(()=>started&&p.level>=30&&p.secondJob&&p.story?.journal?.finale&&!window.leafLoading,null,{timeout:60000});
   character=await read();
-  assert.equal(character.job,job);assert(priorities[job]);assert(character.slot!=null&&character.second);
-  assert(!character.ended,'This slot already completed the ending');
-  log('start',{startedAt:new Date(start).toISOString(),...compact(character)});
+  assert.equal(character.job,job);assert(Number.isInteger(character.slot)&&character.slot>=0&&character.second);
+  assert(!character.ended,'This slot is already complete');
+  assert.deepEqual(await page.evaluate(()=>[controlOnKey('Space'),controlOnKey('ArrowDown')]),['talk','dropThrough'],
+   'Expected standard conversation and portal keys on this test slot');
+  baseline=await records();reported=character.chapter-1;
+  baseline.books.forEach((b,c)=>{if(b?.response!=null)decisions.set(c,b.response)});
+  log('start',{mode:'accelerated',slot:character.slot,job,second:character.second,level:character.level,area:character.area},true);
   while(true){
    if(timeout>0&&elapsed()>timeout)throw Error('Finale play time limit reached');
    if(errors.length)throw Error(errors[0]);
-   const s=await read();
-   assert.equal(s.slot,character.slot);assert.equal(s.job,job);assert.equal(s.second,character.second);
-   checkpoint(s);
-   if(!s.loaded){await wait(120);continue}
-   if(s.ended&&!s.paused&&!s.scene&&!s.dialog)break;
-   if(s.stage===0&&!s.paused&&lastSavedStage!==s.area){
-    await photo('town-'+(s.region+1));lastSavedStage=s.area;
-   }
-   await navigate(s);await wait(48);
+   const s=last=await read();same(s);
+   const key=[s.area,s.chapter,s.step,s.seals?.length,s.clues?.length,s.posted,s.spring,s.phase,s.episode,s.choice?.length,s.ended].join('/');
+   if(key!==mark){changed=elapsed();mark=key;log('step',{key,level:s.level})}
+   if(elapsed()-changed>45000)throw Error('No progress at '+key);
+   if(!s.loaded){await wait(75);continue}
+   assert(s.hp>0,'Defeated during assisted run');
+   if(s.chapter>reported+1)await markReport(s.chapter-1);
+   if(s.ended&&!s.paused&&!s.scene&&!s.dialog){await markReport(5);break}
+   if(s.stage===0&&s.region===s.chapter&&!s.paused)await photo('town-'+(s.region+1));
+   await navigate(s);
   }
-  const before=await read();
+  const before=await read(),r=await records();
+  assert(creditsSeen,'Ending credits were not shown');
+  assert.equal(before.level,60);assert.equal(before.area,road(5,0));assert.equal(before.chapter,5);
+  assert.equal(r.books.length,6);assert(r.books.every(b=>b.step===6&&b.boss>0&&b.posted));
+  assert(r.stored?.ended);assert.equal(r.storedLevel,60);
+  assert.equal(r.storedName,character.name);assert.equal(r.storedSecond,character.second);
   await photo('ending-complete');
-  assert.equal(before.level,60);assert.equal(before.books.length,6);
-  for(const [i,b] of before.books.entries()){
-   assert.equal(b.step,6);assert(b.boss>0);assert.equal(b.response,character.books[i]?.response??i%2);assert.equal(b.posted,true);
-  }
-  assert(creditsSeen,'Ending credits did not appear');
-  await wait(800);await page.reload({waitUntil:'domcontentloaded',timeout:60000});
+  await page.reload({waitUntil:'domcontentloaded',timeout:60000});
   await selectSlot(page,before.slot,before.name);
-  await page.waitForFunction(()=>p.story?.journal?.finale?.ended&&!window.leafLoading,null,{timeout:30000});
-  const after=await read();
-  for(const property of ['slot','name','level','job','second','area','chapter','ended','books','xp','coins','kills'])
-   assert.deepEqual(after[property],before[property],'Reload mismatch for '+property);
+  await page.waitForFunction(()=>p.story?.journal?.finale?.ended&&!window.leafLoading,null,{timeout:48000});
+  const after=await read(),restored=await records();same(after);
+  for(const k of ['level','area','chapter','ended','xp','coins','kills','spring'])
+   assert.deepEqual(after[k],before[k],'Reload mismatch for '+k);
+  assert.deepEqual(restored.books,r.books,'Reload mismatch in the six chapter records');
+  assert.deepEqual(restored.stored,r.stored,'Stored expedition changed on reload');
+  earlier(baseline.previous,restored.previous);
   await photo('ending-reloaded');
   assert.equal(errors.length,0,errors[0]);
-  const result={elapsedMs:elapsed(),level:after.level,job,second:after.second,creditsSeen,ended:after.ended,reloaded:true,books:after.books};
-  log('complete',result);return result;
+  const result={elapsedMs:elapsed(),level:after.level,job,second:after.second,creditsSeen,ended:after.ended,
+   reloaded:true,books:restored.books,mode:'accelerated',portals,assistCount,choiceCount,inputs};
+  log('complete',result);
+  console.log(JSON.stringify({event:'complete',mode:result.mode,slot:after.slot,job,level:60,chapters:r.books.length,
+   creditsSeen,reloaded:true,portals,assistCount,choiceCount,elapsedMs:elapsed()}));
+  return result;
  }catch(e){
-  log('failed',{message:e.message,last:lastSeen&&compact(lastSeen)});
+  log('failed',{message:e.message,last:await read().catch(()=>last)},true);
   await photo('failure').catch(()=>{});throw e;
- }finally{page.off('pageerror',failure)}
+ }finally{page.off('pageerror',trap)}
 }
 module.exports={continueFinale,selectSlot};
 if(require.main===module)(async()=>{

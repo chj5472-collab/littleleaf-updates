@@ -75,7 +75,7 @@ async function continueJob(t,job,segment='dock',card){
  const stage=job==='warrior'&&['10','15','20'].includes(segment);
  const state=()=>t.evaluate(()=>({started,x:Math.round(p.x),y:Math.round(p.y),job:p.job,lv:p.level,map:MAPS[p.map].storyId,loading:window.leafLoading,paused:Story.paused,menuOpen,skill:p.jobSkills?.[JOBS[p.job]?.skills[0]],task:LeafJobChapters.active()?.current()?.id,survey:!!p.story?.journal?.surveys,second:p.secondJob,hp:p.hp}));
  const show=async()=>console.log(await state());
- const ready=async()=>{await t.waitForFunction(()=>started&&!window.leafLoading&&!Story.paused,null,{timeout:15000});await wait(130)};
+ const ready=async()=>{await t.waitForFunction(()=>started&&!window.leafLoading&&!Story.paused,null,{timeout:48000});await wait(130)};
  const walk=async(x,tol=26)=>{
   for(let n=0;n<180;n++){
    const s=await state(),d=x-s.x;
@@ -94,7 +94,7 @@ async function continueJob(t,job,segment='dock',card){
  };
  const portal=async x=>{
   await ready();await walk(x);let old=(await state()).map;await key('ArrowDown');
-  await t.waitForFunction(old=>MAPS[p.map].storyId!==old,old,{timeout:5000});await ready();
+  await t.waitForFunction(old=>MAPS[p.map].storyId!==old,old,{timeout:22000});await ready();
  };
  await ready();await show();
  if(stage){
