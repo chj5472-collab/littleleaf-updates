@@ -1,5 +1,13 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-29 개발판 9c5666ee
+
+[최신 Windows 다운로드, 현장 검사, 저장 유지와 남은 제한](checks/continuity/TRAILS.md) · [22레벨 사냥 기록](checks/continuity/level22-sample.json) · [구간별 추정](checks/continuity/pace/README.md)
+
+- 로컬과 Windows 각각 2,003건 통과, 생략 0건. 063bd054에서의 증분 업데이트는 5개, 재시작 때 0개였다.
+- 별도 저장에서 열어 본 Q의 미수락 의뢰, 수확제 훈장, 승선권, M과 P의 원정 정보가 정상 표시됐다. 엔딩 저장 네 개에서 거점과 심층 공격을 확인했다.
+- 첫 플레이 약 10시간 목표에는 아직 미달한다. 일반 의뢰와 발자국을 모두 포함해 7시간 16분~8시간 41분으로 추정한다.
+
 ## 2026-12-29 개발판 2c3ecb58
 
 [Windows 다운로드와 자동 업데이트](checks/continuity/README.md) · [직업별 저장과 전직 검사](checks/continuity/results.json) · [첫 회차 소요 시간 추정](checks/continuity/pace/README.md)

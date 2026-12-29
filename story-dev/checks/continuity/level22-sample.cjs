@@ -1,0 +1,137 @@
+'use strict';
+// Separate test profile with a staged level-22 save. Real keys during each sample.
+const {chromium}=require('playwright');
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const game=path.resolve(process.env.GAME||path.join(__dirname,'../game'));
+const url=process.env.LEAF_TEST_URL||pathToFileURL(path.join(game,'index.html')).href;
+const chrome=process.env.CHROME||[chromium.executablePath(),path.resolve(__dirname,'../../review-asset-18058902187/chromium')].find(f=>fs.existsSync(f));
+const cfgs=[
+ {job:'mage',weapon:'staff',id:'lightningChain',icon:'chain',last:'meteor'},
+ {job:'archer',weapon:'shortbow',id:'fanShot',icon:'fan',last:'arrowRain'}
+];
+const names=process.argv.slice(2);
+assert.equal(names.length,1);
+if(!process.env.OUTPUT)throw Error('Set OUTPUT to an empty directory for this run');
+fs.mkdirSync(process.env.OUTPUT,{recursive:true});
+assert(names.every(n=>cfgs.some(c=>n===c.job)));
+const args=['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage'];
+function prep({job,weapon,id}){
+ started=true;characterCreated=true;activeCharacterSlot=0;custom.name='연속기검수';
+ p.story={id:'patrol',items:[],history:{},status:'done',chapter:1,journal:{windhaven:{},pins:[],entries:{},muted:[]}};
+ p.level=10;p.xp=0;LeafChapter.debugRouteStart({job,map:Story.ids['landing_'+job]});
+ setFirstJob(job);p.level=22;p.secondJob=null;
+ const j=p.story.journal;
+ j.pilgrimage={};j.windhaven.arrivedJob=job;
+ delete j.windhaven.debugReplay;delete j.windhaven.farewellJob;delete j.windhaven.passageJob;
+ p.equipment={weapon,armor:false};
+ for(const [i,k] of JOBS[job].skills.entries())p.jobSkills[k]=k===id?1:[4,4,4,0,0,0][i]||0;
+ initJobState();initializeStats();
+ p.stats[mainStat()]=(p.stats[mainStat()]||0)+Math.floor(availableStats()*.75);
+ p.stats.vigor=(p.stats.vigor||0)+availableStats();
+ p.hp=maxHP();p.mp=maxMP();p.potions=65;
+ const keys=LeafJobChapters.paths[job];
+ for(const key of keys.slice(0,2))j.pilgrimage[key]={step:13,count:0,seen:[]};
+ j.pilgrimage[keys[2]]={step:5,count:0,seen:[]};
+ p.map=Story.ids[keys[2]];p.story.place=keys[2];
+ p.coins=700;p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
+ p.story.consumables={counts:{return_windhaven:0,mixed_potion:65},visited:{windhaven:true},until:{}};
+ loadMap(p.map);StoryLedger.session(p,0);save();
+ return {level:p.level,skills:jobSkillIds(),name:JOB_SKILLS[id]?.name};
+}
+function stageField({job,id}){
+ const k=LeafJobChapters.paths[job][2],list=MAPS.filter(m=>m.journey?.key===k);
+ const field=list.find(m=>m.journey.hunt&&m.min===22);
+ if(!field||!field.journey.hunt)throw Error('No matching field '+k);
+ const control=keyboardControl(id);
+ 
+ loadMap(Story.ids[field.storyId]);save();
+ return {map:field.storyId,field:field.name,control,rank:p.jobSkills[id],level:p.level,skill:JOB_SKILLS[id].name};
+}
+(async()=>{
+ const b=await chromium.launch({executablePath:chrome,args,headless:true});
+ try{
+  const cfg=cfgs.find(x=>x.job===names[0]),t=await b.newPage({viewport:{width:1280,height:720}}),errors=[];
+  t.on('pageerror',e=>errors.push(e.message));t.setDefaultTimeout(10000);
+  await t.goto(url,{waitUntil:'domcontentloaded'});await t.waitForTimeout(350);
+  await t.evaluate(prep,cfg);
+  const ready=()=>t.waitForFunction(()=>started&&!window.leafLoading&&!Story.paused&&!menuOpen&&!StoryEvents.active());
+  await ready();
+  const field=await t.evaluate(stageField,cfg);await ready();
+  await t.waitForFunction(()=>mobs.filter(m=>m.alive&&m.road).length>=MAPS[p.map].journey.hunt.slots.length&&!action);
+  const start=await t.evaluate(({id})=>{
+    const ctrl=keyboardControl(id);
+    return {ctrl,code:Object.values(bindings).find(k=>k&&controlOnKey(k)===ctrl),potion:bindings.potion,basic:bindings.basic,
+      next:xpToNextLevel(p.level),hp:p.hp,mp:p.mp,potions:p.potions,stats:p.stats,atk:basicPower(),x:p.x,y:p.y,width:MAPS[p.map].width,
+      targets:mobs.filter(m=>m.alive&&m.road).map(m=>[Math.round(m.x),Math.round(m.y),m.hp])}
+  },cfg);console.log({field,start,errors});
+  await t.reload({waitUntil:"domcontentloaded"});await t.click("#titleStart");await t.click(".save-slot:not(.empty-slot)");await t.click("#enterSlot");await ready();
+  const begin=await t.evaluate(({id})=>{
+    const raw=damageMob;
+    const q=window.__sample={kills:0,xp:0,hits:0,basic:0,casts:[],clock:time,wall:performance.now(),native:0,begin:p.xp,initial:p.level,seen:[]};
+    damageMob=function(m,kind,...rest){
+     const hp=m.hp,alive=m.alive;
+     const ret=raw.call(this,m,kind,...rest);
+     if(alive&&m.hp<hp){
+      if(!m.alive||m.hp<=0)q.kills++;
+      if(kind===id){
+       q.hits++;if(!q.last||time-q.last>2)q.seen.push(0);
+       q.last=time;q.seen[q.seen.length-1]++;
+      }else q.basic++;
+     }
+     return ret;
+    };
+    const cast=castJobSkill;
+    castJobSkill=function(k,...others){
+     const mp=p.mp,v=cast.call(this,k,...others);
+     if(k===id&&mp>p.mp)q.casts.push([+(time-q.clock).toFixed(3),mp-p.mp]);
+     return v;
+    };
+    return {name:MAPS[p.map].name,level:p.level,xp:p.xp,mp:p.mp,hp:p.hp,rank:p.jobSkills[id],potions:p.potions,power:basicPower(),weapon:p.equipment?.weapon};
+  },cfg);
+  console.log('begin',begin);
+  assert.equal(begin.name,field.field);assert.equal(begin.level,22);assert.equal(begin.rank,1);
+  let walk='',dir=1,next=30,shot=false;
+  const history=[],limit=Number(process.env.SAMPLE_SECONDS||300);
+  const walkTo=async key=>{if(walk===key)return;if(walk)await t.keyboard.up(walk);if(key)await t.keyboard.down(key);walk=key};
+  while(true){
+    const v=await t.evaluate(({id})=>{
+      const q=window.__sample;
+      const d=p.dir||1;
+      const around=mobs.filter(m=>m.alive&&m.road&&Math.abs(m.y-p.y)<60).map(m=>Math.round(m.x-p.x));
+      const near=mobs.filter(m=>m.alive&&m.road&&Math.abs(m.y-p.y)<310).map(m=>Math.round(m.x-p.x));
+      let xp=p.xp-q.begin;
+      for(let lv=q.initial;lv<p.level;lv++)xp+=xpToNextLevel(lv);
+      return {wall:+((performance.now()-q.wall)/1000).toFixed(2),elapsed:+(time-q.clock).toFixed(2),
+       x:Math.round(p.x),d,around,near,act:action?.kind,ready:(jobCooldowns[id]||0)<=0,mp:p.mp,hp:p.hp,potions:p.potions,
+       kills:q.kills,hits:q.hits,casts:q.casts.length,basic:q.basic,xp,level:p.level,menu:menuOpen,stop:Story.paused||StoryEvents.active()};
+    },cfg);
+    if(v.wall>=next||v.wall>=limit||v.hp<=0||v.stop||v.menu){
+     const {around,near,...record}=v;console.log('reading',JSON.stringify(record));history.push(record);next+=30;
+     if(v.wall>=limit||v.hp<=0||v.stop||v.menu)break;
+    }
+    if(v.x>start.width-245)dir=-1;
+    if(v.x<200)dir=1;
+    const ahead=v.around.some(dx=>dx*dir>-25&&dx*dir<390);
+    const line=v.near.some(dx=>dx*dir>=0&&dx*dir<530);
+    const face=v.d===dir;
+    const use=v.ready&&line&&v.mp>=18;
+    await walkTo(face&&(ahead||use)?'':dir>0?'ArrowRight':'ArrowLeft');
+    if(v.hp<start.hp*.58||v.mp<22)await t.keyboard.press(start.potion,{delay:22});
+    if(face&&!v.act&&(use||ahead)){
+     await t.keyboard.press(use?start.code:start.basic,{delay:39});
+     if(use&&!shot&&v.hits>0){
+      shot=true;await t.waitForTimeout(390);await t.screenshot({path:path.join(process.env.OUTPUT,cfg.job+'-field.jpg'),quality:85});
+     }
+    }
+    await t.waitForTimeout(90);
+  }
+  await walkTo('');
+  const totals=await t.evaluate(()=>({bursts:__sample.seen,charges:__sample.casts}));
+  const last=history.at(-1),perMinute=+(last.xp*60/last.wall).toFixed(2);
+  console.log('end',JSON.stringify({last,perMinute,totals,errors}));
+  fs.writeFileSync(path.join(process.env.OUTPUT,cfg.job+'.json'),JSON.stringify({field,start,begin,history,totals,perMinute,errors},null,2)+'\n');
+  assert.deepEqual(errors,[]);assert(last.xp>0&&last.hits>0);assert(last.wall>=limit);
+  assert(totals.bursts.length>0&&totals.bursts.every(n=>n<=(cfg.job==='mage'?6:5)));
+ }finally{await b.close()}
+})().catch(e=>{console.log(e.stack);process.exitCode=1});
