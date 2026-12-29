@@ -13,7 +13,7 @@ window.LeafTrekArt=(()=>{
   tidebreak:{발자국:110,널빤지:409,'솔의 손':508,'소라 껍데기':109,'빈 소라':109,'경사진 판':315,'매듭 표시':200,바람받이:415,물받이:310,거름망:210,비단실:106,버팀쇠:207,'앞치마 끈':200},
   cinderpit:{심판석:114,발구름판:315,판정판:10,'흰 수건':303,통풍구:206,'심판의 손':508,'소풍 바구니':313,'빈 식탁':314,'보온 천':303,'등불 고리':207,'그림자 판':10,줄감개:106}
  };
- const code=(key,item)=>art[key]?.[item];
+ const code=(key,item)=>art[key]?.[item]??window.LeafFirstTrails?.code(key,item);
  function item(g,key,name,x,y,size,t){
   const {icon,star}=LeafReunionArt,k=code(key,name);
   if(k==null)return;
