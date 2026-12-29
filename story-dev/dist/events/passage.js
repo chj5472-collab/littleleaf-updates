@@ -142,7 +142,10 @@ window.LeafPassage=(()=>{
  function portal(){
   const m=current(),f=m?.finale,c=f?.chapter;
   if(!f||!ready())return !!f?.passage;
-  if(f.stage===1&&receipt(c)&&at(m.width-150,139))return jump(key(c));
+  // Use exactly the bounds of Story.useLocalPortal, including fractional walk positions.
+  if(f.stage===1&&receipt(c)&&Math.abs(p.x-(m.width-150))<140&&Math.abs(p.y-GROUND)<=20){
+   jump(key(c));return true;
+  }
   if(!f.passage)return false;
   // Always consume travel inside a passage. A generic local link must never
   // let a dash cross a sealed room or send a damaged save to another chapter.

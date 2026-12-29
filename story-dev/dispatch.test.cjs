@@ -35,7 +35,7 @@ for(const job of roles){
   assert.equal(c.LeafDispatch.spot().mark,'sideOffer');
   assert.equal(rows().length,4);assert(rows().every(q=>q.status==='available'&&q.id.includes(key)));
   assert(c.LeafRoads.dialogueFace(c.LeafDispatch.spot().name));
-  c.p.level=24;assert(!rows().length&&!c.LeafDispatch.spot());c.p.level=25;
+  c.p.level=24;assert.equal(rows().length,4);assert.equal(c.LeafDispatch.spot().mark,'sideOffer');c.p.level=25;
   const prior=c.p.story.journal.pilgrimage[c.LeafJobChapters.paths[job][2]];
   prior.step=12;assert(!rows().length&&!c.LeafDispatch.spot());prior.step=13;
   enter(1);assert(!c.LeafDispatch.spot());enter();
@@ -98,3 +98,13 @@ for(const job of roles){
   await say();assert.equal(c.xp,500);
  });
 }
+
+for(const role of roles)test(role+' may help on arrival and report only from level 25',async()=>{
+ const {c,enter,book,rows,say}=setup(role);c.p.level=23;
+ await say();assert(book());
+ enter(1);await say();assert(book().marks[1].won);
+ enter();await say();assert.equal(c.xp,0);assert(!book().paid[1]);
+ assert.equal(rows().find(q=>q.level===25).objectives[0].kind,'level');
+ c.p.level=25;assert.equal(c.LeafDispatch.spot().mark,'report');
+ await say();assert.equal(c.xp,500);await say();assert.equal(c.xp,500);
+});

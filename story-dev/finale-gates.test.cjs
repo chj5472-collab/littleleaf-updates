@@ -1,0 +1,116 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const files=['last-leaf','springs','memory-groves','passage-story','passage','job-chapters','finale'];
+const scripts=files.map(name=>{
+ const file=path.join(__dirname,'dist','events',name+'.js');
+ return new vm.Script(fs.readFileSync(file,'utf8'),{filename:file});
+});
+function expedition(chapter,job='warrior',secondJob='darkKnight'){
+ const ids={dawnwall:0},events=[],saves=[];
+ const books=Array.from({length:chapter+1},(_,i)=>({step:i===chapter?2:6,first:0,last:0,clues:[],patrols:true,boss:i===chapter?0:1}));
+ const journal={finale:{chapter,books,ended:false}},book=books[chapter];
+ const p={map:0,x:850,y:574,vx:0,vy:0,hp:250,mp:80,level:30+chapter*5,xp:0,kills:0,
+  job,secondJob,story:{journal,id:'patrol',status:'done'}};
+ const maps=[{storyId:'dawnwall',width:2880,journey:{i:0,key:'dawnwall'}}];
+ const g={p,MAPS:maps,GROUND:574,started:true,activeCharacterSlot:0,menuOpen:null,cam:0,mobs:[],
+  Windhaven:{data:{springs:{}}},cameraForPlayer:()=>0,CustomEvent:class{},dispatchEvent(){},performance,
+  maxHP:()=>310,maxMP:()=>230,hud(){},msg(){},xpToNextLevel:()=>5000,gainXP(n){p.xp+=n;g.save()},
+  save(){saves.push(JSON.parse(JSON.stringify(p)));return true},
+  StoryEvents:{active:()=>false,async play(steps){events.push(steps);return 'complete'}},
+  Story:{ids,paused:false,scatter(){},useLocalPortal(){
+   // The ordinary door still accepts partial pixels (story.js). A missed
+   // passage override would silently send the hero straight to field two.
+   const e=maps[p.map].localLinks.find(d=>Math.abs(p.x-d.x)<140&&Math.abs(p.y-g.GROUND)<=20);
+   if(!e)return false;
+   g.loadMap(ids[e.to]);p.x=e.arrival;return true;
+  }},
+  spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),
+  loadMap(index){
+   assert.ok(maps[index]);Object.assign(p,{map:index,x:220,y:g.GROUND,vx:0,vy:0});
+   p.story.place=maps[index].storyId;g.mobs=[];
+   if(maps[index].finale)g.LeafFinale.enter();
+  }
+ };
+ g.window=g;vm.createContext(g);
+ for(const script of scripts)script.runInContext(g);
+ g.LeafFinale.install(maps,ids);
+ book.passage=g.LeafPassage.fresh();
+ return {g,p,ids,maps,journal,book,events,saves,go:id=>g.loadMap(ids[id]),f:g.LeafFinale};
+}
+const bounds=[[139.5,0,true],[-139.5,-20,true],[139.5,20,true],[0,-20,true],[140,0,false],[-140,0,false],[0,21,false],[0,-21,false]];
+function checkGate(w,from,x,to){
+ for(const [dx,dy,inside] of bounds){
+  w.go(from);
+  Object.assign(w.p,{x:x+dx,y:w.g.GROUND+dy});
+  const label=from+' → '+to+' at ('+dx+', '+dy+')';
+  assert.equal(w.f.portal(),inside,label);
+  assert.equal(w.maps[w.p.map].storyId,inside?to:from,label);
+ }
+}
+for(const c of [0,1,2,3,4,5])test('chapter '+(c+1)+' · first field gate precedence at fractional and vertical edges',()=>{
+ const w=expedition(c),from='finale_'+c+'_1',x=w.maps[w.ids[from]].width-150;
+ checkGate(w,from,x,'passage_'+c);
+ assert.equal(w.book.step,2);assert.equal(w.book.passage.status,'open');
+ w.book.passage.status='skip';
+ checkGate(w,from,x,'finale_'+c+'_2');
+ assert.equal(w.book.passage.status,'skip');
+});
+test('chapter 1 · both the expedition exit and the gate back use travel range',()=>{
+ const w=expedition(0);
+ checkGate(w,'finale_0_0',150,'dawnwall');
+ checkGate(w,'dawnwall',850,'finale_0_0');
+});
+test('chapter 6 · sanctuary exit keeps the ordinary travel range',()=>{
+ const w=expedition(5),id='finale_5_4';
+ w.p.level=60;Object.assign(w.book,{step:5,boss:1});
+ checkGate(w,id,w.maps[w.ids[id]].width-150,'finale_5_0');
+ assert.equal(w.book.step,5);assert.equal(w.book.boss,1);
+});
+test('chapter 5 · the spring wins at x1120 and remains the revive point after a chapter 6 lesson',async()=>{
+ const w=expedition(5),{p,g,journal,go,f,events}=w;
+ go('finale_4_0');p.x=1120;
+ assert.equal(f.talk(),true);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(events.length,0);assert.equal(journal.mastery,undefined);
+ assert.equal(p.story.springs.last,'spring_finale_4_0');
+ assert.equal(p.hp,g.maxHP());assert.equal(p.mp,g.maxMP());
+ go('finale_5_0');p.x=1190;
+ assert.equal(f.talk(),true);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(events.length,1);assert.equal(journal.mastery.abyssJudgment,0);
+ assert.equal(p.story.springs.last,'spring_finale_4_0');
+ go('passage_5');p.hp=0;assert.equal(g.LeafSprings.revive(),true);
+ assert.equal(p.map,w.ids.finale_4_0);assert.equal(p.x,1040);
+ assert.equal(journal.mastery.abyssJudgment,0);
+});
+for(const [job,second,id] of [['warrior','darkKnight','abyssJudgment'],['mage','druid','druidWorldTree'],
+ ['archer','heavyArcher','siegeMarch'],['archer','shadowArcher','shadowLegion']]){
+ test(second+' · only patrol fields can be the local mastery target',()=>{
+  for(const c of [4,5]){
+   const w=expedition(c,job,second),base='finale_'+c+'_';
+   w.journal.mastery={[id]:5};
+   const quest=()=>w.g.LeafJobChapters.log().find(q=>q.id==='mastery:'+id);
+   for(const from of [base+0,base+1,base+2,base+3,base+4,'memory_grove_'+c,'passage_'+c]){
+    w.go(from);
+    const stage=w.maps[w.p.map].finale.stage,target=[1,2,3].includes(stage)?from:base+1;
+    const q=quest();assert.equal(q.status,'active');assert.equal(q.map,w.ids[target],from);
+    assert.equal(q.region,w.maps[w.ids[target]].name);
+   }
+   w.journal.mastery[id]=20;
+   assert.equal(quest().status,'ready');assert.equal(quest().map,w.ids[base+0]);
+  }
+ });
+}
+test('one kill crossing both thresholds never saves partial mastery or patrol progress',()=>{
+ const w=expedition(4),{journal,book,f,g,saves}=w;
+ journal.mastery={abyssJudgment:19};book.step=1;book.first=f.goal(4,1)-1;
+ w.go('finale_4_1');saves.length=0;
+ const enemy=g.mobs[0];enemy.alive=false;
+ f.killed(enemy);f.killed(enemy);
+ assert.ok(saves.length);
+ for(const saved of saves){
+  const j=saved.story.journal;
+  assert.equal(j.mastery.abyssJudgment,20);assert.equal(j.finale.books[4].step,2);
+  assert.equal(j.finale.books[4].first,f.goal(4,1));assert.equal(saved.kills,1);
+  assert.equal(saved.xp,w.p.xp);
+ }
+});

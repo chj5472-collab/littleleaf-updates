@@ -92,7 +92,13 @@ window.LeafSprings=(()=>{
  function draw(g){
   const s=current().spring;
   if(!valid(s)||!p.story||dry(current())||!near(s)||Story.paused)return;
-  text(g,'생명의 샘 · '+(unlocked(s)?'회복':'활성화')+'  '+Story.control('talk'),s.x,s.y-(s.id==='spring_sunleaf'?318:s.id==='spring_caldeon'?234:185),16,'#b9fff7');
+  const label='생명의 샘 · '+(unlocked(s)?'회복':'활성화')+'  '+Story.control('talk');
+  const y=s.y-(s.id==='spring_sunleaf'?318:s.id==='spring_caldeon'?234:185);
+  // Use the same backing as the field signs, even across the brightest water.
+  g.save();g.font='600 16px system-ui';g.textAlign='center';g.textBaseline='alphabetic';
+  const w=Math.ceil(g.measureText(label).width)+26;
+  g.fillStyle='#111728dc';g.beginPath();g.roundRect(s.x-w/2,y-20,w,30,9);g.fill();
+  g.fillStyle='#b9fff7';g.fillText(label,s.x,y);g.restore();
  }
  return Object.freeze({arrive,tick,interact,land,revive,dry,snapshot,draw});
 })();
