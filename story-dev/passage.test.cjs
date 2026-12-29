@@ -224,3 +224,69 @@ test('발자국 경고는 그려진 높이만 맞고 발판 아래로 통과한 
   Object.assign(g.p,{x:v.x,y:height});assert.equal(f.strike(m,.05),hit,'feet '+height);
  }
 });
+
+test('Every chapter can cooperate on real shelves, recover a field action, and secure the last hit',async()=>{
+ for(let c=0;c<6;c++){
+  const {g,api,f,tick,win,enter,page,restart,hit,go}=world(c);
+  await enter();const map=g.p.map,patrolKills=g.p.kills;
+  assert(f.portal());assert.equal(g.p.map,map);
+  for(let n=1;n<=3;n++){
+   await win();
+   const old=g.mobs[0];g.p.x=2400*(n-1)+1060;
+   assert(f.talk());assert.equal(api.state().phase,'guide');
+   assert.equal(g.mobs.length,0);f.killed(old);assert.equal(page().wave,1);
+   for(let i=0;i<=n;i++){
+    restart();const q=api.state().guide;
+    assert.equal(q.i,i);assert.equal(q.total,n+1);
+    if(q.y!==574)assert(g.MAPS[map].platforms.some(b=>b.y===q.y&&b.x+75<=q.x&&b.x+b.w-75>=q.x));
+    Object.assign(g.p,{x:q.x,y:q.y,dir:q.dir,vx:0,vy:0});f.draw();
+    if(c===0){
+     await tick();assert.equal(api.state().guide.i,i);
+     g.p.y=q.y-22;g.p.vy=3;await tick();g.p.vy=0;g.p.y=q.y;await tick();
+    }else if(c===1||c===2){
+     if(c===2){g.p.dir=-q.dir;assert(f.talk());assert.equal(api.state().guide.i,i);g.p.dir=q.dir}
+     assert(f.talk());if(c===2){f.draw();await tick(.5)}
+    }else if(c===3||c===4){
+     if(c===3){g.p.dir=-q.dir;await tick(1);assert.equal(api.state().guide.i,i);g.p.dir=q.dir}
+     await tick(.1);f.draw();await tick(.81);
+    }else{
+     await tick();assert(api.state().guide.echo);f.draw();
+     g.p.x+=105;await tick();
+    }
+   }
+   assert.equal(page().teamwork,(1<<n)-1);assert.equal(page().guiding,undefined);
+   assert.equal(page().wave,2);g.p.y=574;await tick(.6);
+   if(n!==3){
+    await win();g.p.x=n*2400-84;await tick();await tick();await tick();
+   }else{
+    const boss=g.mobs[0];hit(boss,boss.maxHP*2);g.choice=1;
+    assert.equal(api.state().phase,'finish');assert(f.talk());await flush();
+    assert.equal(page().status,'open');assert.equal(g.p.map,map);
+    go('finale_'+c+'_0');g.p.x=650;assert(f.talk());await flush();
+    assert.equal(g.p.map,map);await tick();assert.equal(page().status,'done');
+    assert.equal(g.events.filter(x=>x==='finish').length,1);
+   }
+  }
+  assert.deepEqual(g.facts,[]);assert.equal(g.p.kills,patrolKills);
+ }
+});
+test('An abandoned or malformed guide restarts only the outstanding formation',async()=>{
+ const {g,api,f,enter,win,tick,restart,page}=world(1);
+ await enter();await win();g.p.x=1060;assert(f.talk());g.p.x=520;g.choice=2;
+ assert(f.talk());await flush();await tick(.6);
+ assert.equal(api.state().phase,'battle');assert.equal(page().wave,1);
+ assert.equal(page().guiding,undefined);
+ for(const i of [-1,2,1.1,'0',null]){
+  page().guiding={v:1,n:1,c:1,i};g.save();restart();await tick();
+  assert.equal(api.state().phase,'battle');assert.equal(page().wave,1);
+ }
+});
+test('Edda holds the telegraphed facing through a cancelled strike',async()=>{
+ const {g,api,f,tick,enter}=world(3);await enter();
+ const m=g.mobs[0];m.cd=0;g.p.x=m.x+50;f.strike(m,.1);
+ assert.equal(m.warn.dir,1);
+ Object.assign(g.p,api.state().pad);await tick(.18);assert.equal(m.warn,null);
+ g.p.x=m.x+28;assert.equal(f.absorb(m,100),142);
+ g.p.x=m.x-28;assert(Math.abs(f.absorb(m,100)-191.7)<.001);
+ await tick(8.1);assert.equal(f.absorb(m,100),100);
+});
