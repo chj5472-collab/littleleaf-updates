@@ -491,6 +491,12 @@ window.LeafFinale=(()=>{
   if(full<amount)m.barrier=time+1.1;
   return full+(m.deep ? .2 : m.brokenUntil>time ? .42 : .075)*(amount-full);
  }
+ // Danger starts at the marked floor. Feet below that floor have left
+ // the telegraph, including a drop through a platform during the windup.
+ const warningHeight=w=>w.k===2?28:74;
+ function warningHit(w,x,y){
+  return y<=w.y&&y>w.y-warningHeight(w)&&w.zones.some(([center,r])=>Math.abs(x-center)<r);
+ }
  function strike(m,dt){
   if(m.passage)return window.LeafPassage?.strike(m,dt)||false;
   if(!m.alive||m.stun>0&&!m.boss)return false;
@@ -532,7 +538,7 @@ window.LeafFinale=(()=>{
   }
   if(!boss)window.LeafFieldRescue?.hit(m,w);
   else window.LeafKeepers?.end(m,w);
-  if(immune<=0&&Math.abs(p.y-w.y)<(w.k===2?28:74)&&w.zones.some(([x,r])=>Math.abs(x-p.x)<r)){
+  if(immune<=0&&warningHit(w,p.x,p.y)){
    if(m.role==='ink'){p.mp=Math.max(0,p.mp-6);msg('먹물에 물들어 MP가 6 줄었어요.')}leafSound.play('hit');return true
   }
   return false;
@@ -543,7 +549,7 @@ window.LeafFinale=(()=>{
   if(m.warn&&!m.passage){
    ctx.save();const w=m.warn;
    for(const [x,r] of w.zones){
-    ctx.fillStyle='#a9202044';ctx.fillRect(x-r,w.y-(w.k===2?28:74),r*2,w.k===2?28:74);
+    ctx.fillStyle='#a9202044';ctx.fillRect(x-r,w.y-warningHeight(w),r*2,warningHeight(w));
     ctx.fillStyle='#ffad55';ctx.fillRect(x-r,w.y-5,r*2,4);ctx.fillStyle='#ff4d35';ctx.fillRect(x-r,w.y-9,2*r*(1-w.t/w.delay),4);
    }
    ctx.restore();
@@ -866,5 +872,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {absorb,extras,install,begin,nextStop,returnGate,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal};
+ return {absorb,extras,install,begin,nextStop,returnGate,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
 })();

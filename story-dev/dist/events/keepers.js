@@ -46,7 +46,7 @@ window.LeafKeepers=(()=>{
  ];
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
  const cuts=(w,x)=>w.zones.some(([u,r])=>Math.abs(u-x)<r);
- const dangerous=w=>Math.abs(p.y-w.y)<(w.k===2?28:74)&&cuts(w,p.x);
+ const dangerous=w=>window.LeafFinale.warningHit(w,p.x,p.y);
  function page(m){
   if(!m||m.deep||m.finaleRematch||!m.finaleBoss||!m.boss||!m.alive||m!==mobs[0]||!(p.hp>0))return;
   const f=MAPS[p.map]?.finale,s=p.story?.journal?.finale;

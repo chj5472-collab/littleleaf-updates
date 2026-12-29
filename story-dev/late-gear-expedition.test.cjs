@@ -119,3 +119,40 @@ test('actual field routes supply equipment at each tier and ore for workshop upg
   assert.equal(row.enhance,1);assert.equal(p.gear.forgeShards,before-2);live.close();
  }
 });
+test('each expedition smith supplies local recipes and bulk potions, with ordinary price and stack limits',()=>{
+ const {c,p,enter}=create(),a=c.LeafConsumables;
+ p.x=400;
+ for(let chapter=0;chapter<6;chapter++){
+  enter(chapter,0);p.x=400;
+  const list=c.LeafLife.recipes(p,4+chapter);
+  for(const kind of ['hp_potion','mp_potion']){
+   const r=list.find(v=>v.kind===kind),[material,count]=r.cost[0];
+   assert.equal(count,1);
+   assert.equal(r.amount,4+Math.floor(chapter/2));
+   assert(c.LeafMaterials.get(material)?.name);
+   assert.equal(a.snapshot().shop,'road');
+   assert(a.snapshot().stock.includes(kind));
+   for(const n of [20,50]){
+    p.coins=n*10-1;
+    const before=a.snapshot().counts[kind];
+    assert(!a.buy(kind,n,0).ok);
+    assert.equal(a.snapshot().counts[kind],before);
+    p.coins++;
+    assert(a.buy(kind,n,0).ok);assert.equal(p.coins,0);
+    assert.equal(a.snapshot().counts[kind],before+n);
+   }
+  }
+ }
+ p.coins=1000;
+ p.story.consumables.counts.hp_potion=950;
+ assert.equal(a.buy('hp_potion',50,0).code,'stack');
+ assert.equal(p.coins,1000);assert.equal(a.snapshot().counts.hp_potion,950);
+});
+test('expedition names keep the family name without duplicated possessives',()=>{
+ const {c,p}=create();
+ for(const [level,name] of [[45,'깊은 맹세의'],[50,'밤의 파수'],[55,'새벽의 불꽃'],[60,'마지막 잎새의']]){
+  const pieces=c.LeafFirstJob.craftPool(p,level);
+  assert.equal(pieces.length,7);
+  for(const part of pieces)assert(part.name.startsWith(name+' '),part.name);
+ }
+});

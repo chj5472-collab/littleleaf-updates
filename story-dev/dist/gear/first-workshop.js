@@ -156,6 +156,21 @@ window.LeafFirstWorkshop=(()=>{
     if(herb)list.append(el('p','lfw-tip','사냥터에서 '+herb.name+'를 모아 도감의 제작 탭을 열어 보세요. '+
      herb.name+' '+heal.cost[0][1]+'개로 '+heal.name+' '+heal.amount+'개를 만들 수 있어요.'));
    }
+   const expedition=MAPS[p.map]?.finale;
+   if(expedition?.stage===0&&window.LeafMaterials&&window.LeafLife?.recipes){
+    const local=window.LeafLife.recipes(p,4+expedition.chapter);
+    const tips=[];
+    for(const kind of ['hp_potion','mp_potion']){
+     const recipe=local.find(r=>r.kind===kind);
+     if(recipe?.cost.length!==1)continue;
+     const [raw,need]=recipe.cost[0],material=window.LeafMaterials.get(raw);
+     if(material)tips.push(material.name+' '+need+'개 → '+recipe.name+' '+recipe.amount+'개');
+    }
+    if(tips.length){
+     list.append(el('strong','','도감 · 제작'));
+     for(const tip of tips)list.append(el('p','lfw-recipe',tip));
+    }
+   }
    const rate=1+(api.stat?.(p,'healing')||0)/100;
    for(const id of s.stock){
     const it=items[id],line=el('div','lfw-line');
@@ -165,16 +180,28 @@ window.LeafFirstWorkshop=(()=>{
      el('b','',it.buy+' 코인'),el('small','',s.counts[id]+'개 보유'));
     product.append(el('span','lfw-effect',effect));
     line.append(product);
-    for(const n of [1,5])line.append(button(n+'개 · '+it.buy*n+' 코인',()=>{
-     const total=it.buy*n,balance=p.coins;
-     list.scrollTop=0;
-     list.replaceChildren(el('strong','',it.name+' '+n+'개'),el('p','',total+' 코인에 구매할까요?'),
-      el('p','lfw-result','구매 후 '+(balance-total)+' 코인'),
-      button('취소',()=>draw()),button('구매 확정',()=>{
-       if(balance!==p.coins)return draw('보유 코인이 바뀌었어요.');
-       draw(a.buy(id,n,activeCharacterSlot).message);
-      }));
-    },it.buy*n>p.coins||s.counts[id]+n>it.maxStack));
+    const bulk=expedition?.stage===0&&it.group==='potion';
+    const choices=bulk?el('div','lfw-amounts'):line;
+    for(const n of bulk?[1,5,20,50]:[1,5]){
+     const total=it.buy*n,price=n+'개 · '+total+' 코인';
+     const buy=button(bulk?n+'개':price,()=>{
+      const balance=p.coins;
+      list.scrollTop=0;
+      list.replaceChildren(el('strong','',it.name+' '+n+'개'),el('p','',total+' 코인에 구매할까요?'),
+       el('p','lfw-result','구매 후 '+(balance-total)+' 코인'),
+       button('취소',()=>draw()),button('구매 확정',()=>{
+        if(balance!==p.coins)return draw('보유 코인이 바뀌었어요.');
+        if(a.snapshot().counts[id]!==s.counts[id])return draw('보유 수량이 바뀌었어요.');
+        draw(a.buy(id,n,activeCharacterSlot).message);
+       }));
+     },total>p.coins||s.counts[id]+n>it.maxStack);
+     if(bulk){
+      buy.title=price;
+      buy.setAttribute('aria-label',it.name+' '+price);
+     }
+     choices.append(buy);
+    }
+    if(bulk)line.append(choices);
     detail.append(line);
    }
   }

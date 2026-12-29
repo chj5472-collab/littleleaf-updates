@@ -137,3 +137,6 @@
 .leaf-parchment .lfw .lfw-list .leaf-buyback{background:#fae8c2;color:#1b4939;border:1px solid #c3965e}
 .leaf-parchment .lfw .lfw-list .leaf-buyback p{color:#68411d}
 .leaf-parchment .lfw .lfw-list .leaf-buyback button:is(:hover,:focus-visible) b{color:#ffde8e}
+.lfw .lfw-amounts{display:grid;grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:4px}
+.lfw .lfw-amounts button{min-width:0;margin:0;padding:6px 0;font-variant-numeric:tabular-nums}
+.lfw .lfw-recipe{margin:6px 0;font-size:14px;line-height:1.55;word-break:keep-all}
