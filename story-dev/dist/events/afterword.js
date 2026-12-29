@@ -97,15 +97,21 @@ window.LeafAfterword=(()=>{
   const step=saved?.choice===choice&&Number.isInteger(saved.step)&&saved.step>=0&&saved.step<=3?saved.step:0;
   return {s,a,r,choice,step};
  }
- function info(c=page()?.chapter){
+ function info(c=page()?.chapter,late=false){
   const data=branch(c);if(!data)return null;
   const {s,a,r,choice,step}=data;
-  if(s.ended||s.chapter!==c||a.step!==4||a.boss)return null;
+  if(late){
+   if(!(a.boss>=1)||!(a.step===5||a.step===6)||step===3)return null;
+  }else if(s.ended||s.chapter!==c||a.step!==4||a.boss)return null;
   const {guide,speaker:[npcId,npc]}=LastLeaf.rows[c-1];
   const {title,request,thanks,aid}=r,done=step===3;
-  return {chapter:c,town:c-1,title,guide,npcId,npc,choice,step,total:3,done,x:done?1340:posts[r.path[step]],
+  return {chapter:c,town:c-1,late,title,guide,npcId,npc,choice,step,total:3,done,x:done?1340:posts[r.path[step]],
    hint:done?'기억의 길로 돌아가기':r.hints[step],request,thanks,aid};
  }
+ // Only the town can reopen an unfinished conversation. The field shortcut
+ // and the original boss aid remain limited to the first encounter.
+ const pending=c=>info(c,true);
+ const local=c=>info(c)||pending(c);
  function help(c){
   const data=branch(c);
   if(!data||data.step!==3||![4,5,6].includes(data.a.step))return null;
@@ -120,24 +126,26 @@ window.LeafAfterword=(()=>{
  function talk(play){
   const f=here();
   if(f?.stage!==0||!started||p.hp<=0||window.leafLoading||Story.paused||menuOpen||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0)return false;
-  const c=f.chapter+1,v=info(c);
-  if(!v||v.done||!page().books[c].openedRoad||!posts.some(near))return false;
+  const c=f.chapter+1,v=local(c);
+  if(!v||v.done||(!v.late&&!page().books[c].openedRoad)||!posts.some(near))return false;
   const {s,a,r,choice,step}=branch(c),hero=p,slot=activeCharacterSlot,map=p.map;
   if(!near(v.x)){
    message((step===1&&r.wrong?r.wrong:v.hint)+' · '+(p.x<v.x?'오른쪽 →':'← 왼쪽'));return true;
   }
   const current=()=>started&&p===hero&&p.hp>0&&activeCharacterSlot===slot&&p.map===map&&page()===s&&s.books[c]===a&&
-   s.books[c-1]?.response===choice&&a.openedRoad&&info(c)?.step===step;
+   s.books[c-1]?.response===choice&&(v.late||a.openedRoad)&&local(c)?.late===v.late&&local(c)?.step===step;
   function commit(){
    if(!current())return;
    const old=a.afterword,next=step+1;
    a.afterword={choice,step:next};
-   if(save()===false){
+   let ok=false;
+   try{ok=save()===true}catch{}
+   if(!ok){
     if(old===undefined)delete a.afterword;else a.afterword=old;
     message('저장 공간을 확인하고 이 자리에서 다시 시도하세요.');return;
    }
    sound(next===3?'questDone':'portal');
-   message(next===3?r.aid+' 획득 · 왼쪽 기억의 길로 돌아가세요.':step===0?r.hints[1]:r.middle);
+   message(next===3?(v.late?r.title+' · '+r.aid+'의 기억을 간직했어요.':r.aid+' 획득 · 왼쪽 기억의 길로 돌아가세요.'):step===0?r.hints[1]:r.middle);
    hud();
   }
   // Nothing advances while a dialogue is open. The shared scene runner
@@ -151,7 +159,10 @@ window.LeafAfterword=(()=>{
     else if(reply===0||reply===1)message(again);
    });
   }else if(step===1)commit();
-  else void play([{type:'dialogue',lines:LastLeaf.lines(step===0?r.open:r.thanks)}],commit);
+  else{
+   const text=step===0?(v.late&&!a.openedRoad?r.request+'|':'')+r.open:r.thanks;
+   void play([{type:'dialogue',lines:LastLeaf.lines(text)}],commit);
+  }
   return true;
  }
  // The props stay beside the street after the visit. Draw in local pixel
@@ -355,8 +366,8 @@ window.LeafAfterword=(()=>{
  const paint=[river,street,cart,guard,door];
  function draw(g,t,mark){
   const f=here();if(f?.stage!==0)return;
-  const c=f.chapter+1,visit=info(c);
-  if(visit?!page().books[c].openedRoad:!help(c))return;
+  const c=f.chapter+1,visit=local(c);
+  if(visit?!visit.late&&!page().books[c].openedRoad:!help(c))return;
   const {r,step}=branch(c);
   if(reduced.matches||!Number.isFinite(t))t=0;
   g.save();g.translate(posts[0],GROUND);
@@ -370,5 +381,5 @@ window.LeafAfterword=(()=>{
   if(!visit||visit.done||Story.paused||window.leafLoading||typeof mark!=='function')return;
   mark(visit.x,GROUND-174,(near(visit.x)?key()+' · ':'')+visit.hint+'  '+(step+1)+'/3');
  }
- return Object.freeze({info,help,talk,draw});
+ return Object.freeze({info:c=>info(c),pending,help,talk,draw});
 })();
