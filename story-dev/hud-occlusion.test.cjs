@@ -109,3 +109,18 @@ test('보리여울·동문 안내가 뜨거나 위치만 바뀌어도 기존 알
   guide.hidden=true;run(400);assert.deepEqual(toast.getBoundingClientRect(),old);
  }
 });
+
+test('퀘스트 목록은 단축키 크기와 겹치는 가로 구간을 읽고 목록 높이만 제한한다',()=>{
+ const {run,nodes,rack,resize,writes}=fixture(960,540,509,173);
+ const limits={},hud={style:{setProperty(k,v){limits[k]=v},removeProperty(k){delete limits[k]}},offsetHeight:226,
+  getBoundingClientRect(){return {left:710,right:920,top:121,width:210,height:this.offsetHeight}}};
+ nodes.questPanel.querySelector=id=>id==='#jrhud'?hud:null;
+ run(110);assert.equal(limits['--jr-room'],'199px');
+ hud.offsetHeight=199;resize();run(110);assert.equal(limits['--jr-room'],'199px');
+ rack.y-=65;resize();run(110);assert.equal(limits['--jr-room'],'134px');
+ const changes=writes();run(110);assert.equal(writes(),changes);
+ nodes.quickStack.hidden=true;run(110);assert.deepEqual(limits,{});
+ nodes.quickStack.hidden=false;run(110);assert.equal(limits['--jr-room'],'134px');
+ rack.x=10;run(110,574,300);assert.deepEqual(limits,{});
+ assert.equal(rack.w,509);assert.equal(rack.h,173);
+});
