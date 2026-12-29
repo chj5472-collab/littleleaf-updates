@@ -113,7 +113,7 @@
 .leaf-parchment #game details#questPanel.jr-live>summary,.leaf-parchment #game details#questPanel.jr-live .quest-paper{padding:0;background:none;border:none;box-shadow:none;color:inherit}
 #questPanel.jr-live .jrhead{flex:1;border:none;display:flex;align-items:center}
 #questPanel .jrhead kbd{margin-left:auto}
-#jrhud{position:relative;max-height:min(42vh,320px);overflow:auto;scrollbar-width:thin;color:#fff4d4;overscroll-behavior:contain}
+#jrhud{position:relative;max-height:min(42vh,320px,var(--jr-room,320px));overflow:auto;scrollbar-width:thin;color:#fff4d4;overscroll-behavior:contain}
 #jrhud .jrcard,#jrhud .jrempty{display:block;text-align:left;width:100%;padding:0 1px 10px;border-top:1px solid #c9a75980;border-radius:0;white-space:normal;position:relative}
 #jrhud .jrempty{padding:9px 1px;font-size:14px}
 #jrhud .jrcard:hover{background:#c7eb8112}
@@ -165,7 +165,7 @@
  .leaf-parchment #game details#questPanel.jr-live{padding-inline:5px}
  .leaf-parchment #game details#questPanel.jr-live>summary{min-height:18px}
  #questPanel.jr-live .jrhead{font-size:11px;height:20px}
- #jrhud{max-height:78px}
+ #jrhud{max-height:min(78px,var(--jr-room,78px))}
  #jrhud .jrquest{font-size:13px;margin:2px 0;gap:4px}
  #jrhud .jrquest small,#jrhud .jrguide,#jrhud .jrf,#jrhud .tally{font-size:11px}
  #jrhud .jrguide{margin-top:1px}
@@ -177,7 +177,7 @@
  #jrhud .jrquest svg{width:14px;height:14px}
 }
 @media(max-height:400px),(orientation:portrait) and (max-height:660px){
- #jrhud{max-height:52px}
+ #jrhud{max-height:min(52px,var(--jr-room,52px))}
 }
 @media(max-width:405px),(max-height:410px){
  .leaf-parchment #game .topnav button.navbutton{font-size:11px;padding-inline:3px}
@@ -269,7 +269,7 @@
 #jrhud .jrsurvey{color:#b6edda;word-break:keep-all}
 #jrhud .jrsurvey b{color:#ffdf86;white-space:nowrap}
 @media(min-width:641px) and (max-width:900px) and (min-height:501px){
- #jrhud:has(.jrmain[data-id^="lastleaf:"]){max-height:min(32vh,165px)}
+ #jrhud:has(.jrmain[data-id^="lastleaf:"]){max-height:min(32vh,165px,var(--jr-room,165px))}
 }
 #jrhud .jrturn{display:block;color:#cdff95;font-size:14px;margin-top:4px}
 @media(max-height:620px),(max-width:950px){

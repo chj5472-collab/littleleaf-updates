@@ -142,6 +142,13 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(!q||!v.split||q.type!=='main'||q.status==='completed'||!q.id.startsWith('vow:')||p.secondJob||p.level>=30)return [];
   const here=MAPS[p.map]?.journey;
   const training=q.objectives[0]?.kind==='level';
+  const field=v.quests.find(row=>row.fieldNote&&!row.claimed&&row.status!=='completed'&&
+   !p.story?.journal?.muted?.includes(row.id));
+  const currentSite=field&&!v.tracked.includes(field.id);
+  if(!training&&currentSite){
+   const word=field.fieldNote;
+   return [{id:field.id,priority:0,line:word,detail:word+' · 마렌에게 보고 시 '+number(field.reward.xp)+' EXP',tracked:false}];
+  }
   if(!training&&(!here||here.i!==0))return [];
   const groups=new Map();
   for(const r of v.quests){
@@ -149,8 +156,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const [kind,k]=r.id.split(':');
    if(kind!=='survey'&&kind!=='dispatch')continue;
    const local=here?.key===k&&here.i===0;
-   if(!local&&(!training||r.status!=='ready'))continue;
-   const tag=kind+':'+k;
+   if(!local&&(!training||r.status!=='ready'&&!r.reportAt&&!(kind==='dispatch'&&k===q.id.split(':')[1])))continue;
+   const tag=kind+':'+(training&&r.reportAt||k);
    if(!groups.has(tag))groups.set(tag,[]);
    groups.get(tag).push(r);
   }
@@ -160,14 +167,26 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const offered=group.filter(r=>r.status==='available');
    const rows=ready.length?ready:offered;
    if(!rows.length)continue;
-   const r=rows[0],area=MAPS[r.map]?.name||r.region;
+   const bundle=training&&offered.some(row=>row.reportAt===q.id.split(':')[1]&&row.id.startsWith('survey:'));
+   const credited=(bundle?ready:[]).concat(offered.filter(row=>row.objectives?.some(o=>o.total>0&&o.count>=o.total)));
+   const r=ready[0]||credited[0]||rows[0],area=MAPS[r.map]?.name||r.region;
    const earned=rows.reduce((n,s)=>n+(s.reward?.xp||0),0);
    const who=r.npc.replace(/^기록관 /,'');
    const line=ready.length?who+'에게 '+ready.length+'건 보고':who+'에게 '+(r.id.startsWith('survey:')?'현장 조사':'부탁')+' 받기';
-   const place=here?.i===0&&here.key===r.id.split(':')[1]?'':area+' · ';
+   const place=here?.i===0&&here.key===(r.reportAt||r.id.split(':')[1])?'':area+' · ';
+   if((bundle||!ready.length)&&credited.length){
+    const sum=credited.reduce((n,x)=>n+(x.reward?.xp||0),0);
+    notes.push({id:bundle?offered[0].id:r.id,priority:1,line:place+'마렌 · 기존 기록 '+credited.length+'건',
+     detail:area+' · 마렌에게 수락 후 '+credited.length+'건 보고  +'+number(sum)+' EXP',tracked:false});
+    continue;
+   }
    notes.push({id:r.id,priority:(ready.length?0:2)+(place?1:0),line:place+line,
     detail:area+' · '+line+(ready.length?'  +'+number(earned)+' EXP':'  ('+rows.length+'건 완료 시 '+number(earned)+' EXP)'),
     tracked:rows.length===1&&v.tracked.includes(r.id)});
+  }
+  if(training&&currentSite){
+   notes.push({id:field.id,priority:1.5,line:field.fieldNote,
+    detail:field.fieldNote+' · 마렌에게 보고 시 '+number(field.reward.xp)+' EXP',tracked:false});
   }
   return notes.sort((a,b)=>a.priority-b.priority);
  }
@@ -183,7 +202,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section>'+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
-   '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+((q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('vow:')||q.id.startsWith('dispatch:'))?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
+   '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+((q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('vow:')||q.id.startsWith('dispatch:')||q.id.startsWith('survey:'))?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
    (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+reportLine(q)+
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
    (offers.length?'<h3>함께 할 수 있는 일반 퀘스트</h3>'+offers.map(o=>
@@ -195,7 +214,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(area&&views.has(area.id))find('.jrhero').style.setProperty('--scenery','url("../assets/story/world-atlas/views/'+area.id+'.webp")');
   find('.leon').style.background='#e0bb7f url(dialogue/'+portrait(q);
   if(typeof StoryDialogue!=='undefined')StoryDialogue.paintSpeaker?.(find('.leon'),q.npcName||q.npc,q.description,'neutral',q.npcId);
-  if(q.id.startsWith('vow:')||q.id.startsWith('dispatch:')){
+  if(q.id.startsWith('vow:')||q.id.startsWith('dispatch:')||q.id.startsWith('survey:')){
    const f=window.LeafRoads?.dialogueFace?.(q.npc);
    if(f)find('.leon').style.background='#e0bb7f url('+f.url+') '+(f.x/136*25)+'% '+(f.y/160/((f.page?7:6)-1)*100)+'% / 500% '+(f.page?700:600)+'% no-repeat';
   }
@@ -287,6 +306,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (passage?'<span class="jrturn">'+escape(passage)+'</span>':harvest&&q.region?'<span class="jrturn">'+escape(gate&&via===q.region?place:q.region)+'</span>'+
      (gate&&via!==q.region?'<span class="jrturn">'+escape(place)+'</span>':
       via&&via!==q.region?'<span class="jrturn">'+(interact?escape(Story.control('talk')):'다음 포탈')+' · '+escape(via)+'</span>':''):'')+goals+
+    (side&&q.fieldNote?'<span class="jrturn">'+escape(q.fieldNote)+'</span>':'')+
     (offer?'<span class="jrguide jrsurvey" data-offer="'+escape(offer.id)+'">선택 · '+escape(offer.line)+' ›</span>':'')+
     (late&&!side&&q.practice?'<span class="jrguide jrsurvey">첫 실전 · <b>'+escape(q.practice.heading)+'</b><br>'+escape(q.practice.detail)+'<br>선택 보상 · '+escape(q.practice.reward)+'</span>':'')+
     (q.survey&&late&&!side&&q.survey!==tip?.line?'<span class="jrguide">'+escape(q.survey)+'</span>':'')+
