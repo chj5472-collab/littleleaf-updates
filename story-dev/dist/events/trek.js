@@ -10,7 +10,7 @@ window.LeafTrek=(()=>{
  const places=['L','R','E','W','C'];
  function register(key,i,script){
   const id=key+':'+i;
-  if(stories.has(id)||!words(key)||![2,3,5].includes(i)||!words(script?.title)||!words(script.npc)||
+  if(stories.has(id)||!words(key)||!(i===1?script?.trail:[2,3,5].includes(i))||!words(script?.title)||!words(script.npc)||
      !lines(script.intro)||!lines(script.legacy)||!Array.isArray(script.routes)||script.routes.length!==2||
      script.routes.some(b=>!lines(b.lead)||!lines(b.ending)||!Array.isArray(b.steps)||b.steps.length<3||
       b.steps.length>4||b.steps.some(s=>!places.includes(s.at)||!moves.includes(s.action)||!words(s.object)||
@@ -101,7 +101,7 @@ window.LeafTrek=(()=>{
   const raw=book.trek,mark=read(raw,script);
   // Read the immediately preceding witness once. Skipping a witness is
   // meaningful: the neutral opening must never invent a previous decision.
-  const previous=journal.witnesses?.['vow:'+key+':'+(stepId-1)]?.pick;
+  const previous=script.trail?Number(!!window.LeafFirstTrails?.signal(key,book)):journal.witnesses?.['vow:'+key+':'+(stepId-1)]?.pick;
   const pick=mark?mark.pick:previous===0||previous===1?previous:null;
   const branch=script.routes[pick??0],steps=route(map,pick);
   if(!steps)return; // If an old terrain pack lacks a ladder, use the usual hand-in.
@@ -130,7 +130,14 @@ window.LeafTrek=(()=>{
  function write(c,mark){
   if(!valid(c))return;
   c.book.trek=mark;
-  trace=null;save();hud();
+  let saved=false;
+  try{saved=save()===true}catch{}
+  if(!saved){
+   if(c.raw===undefined)delete c.book.trek;else c.book.trek=c.raw;
+   msg('진행을 저장하지 못했어요. 같은 위치에서 다시 시도하세요.');
+   return;
+  }
+  trace=null;hud();
   return current();
  }
 
@@ -208,7 +215,8 @@ window.LeafTrek=(()=>{
  }
  async function begin(c,credit,lead){
   let mode;
-  const result=await StoryEvents.play([dialogue(c,c.script.intro),
+  const intro=c.script.trail?c.script.intro.concat(c.branch.arrival):c.script.intro;
+  const result=await StoryEvents.play([dialogue(c,intro),
    choose(c,'여기서 어떻게 할까?',['직접 둘러보기','간단히 보기'],v=>{mode=v})]);
   if(!valid(c))return;
   if(result==='skip'){credit(result);return}
