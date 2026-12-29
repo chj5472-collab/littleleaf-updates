@@ -257,3 +257,84 @@ test('장비를 벗은 마법사·궁수도 같은 발판에서 맨손 공격 �
   assert.equal(f.field().action,'strike');await act(e,false,true);
  }
 });
+
+// Real maps and traversal, with a small stand-in for the base game's combat
+// function. The browser smoke test exercises the real hotkeys and MP debit.
+function trails(job){
+ const c=world(job);
+ traversal.runInContext(c);c.terrain=vm.runInContext('TerrainTraversal',c);
+ logic.runInContext(c);load('first-trails').runInContext(c);load('trek-art').runInContext(c);
+ const skill={mage:'magicBolt',archer:'twinShot',fighter:'fistChain'}[job];
+ c.JOBS[job].skills=[skill];c.JOB_SKILLS={[skill]:{type:'active',name:skill}};
+ c.jobCooldowns={};c.castJobSkill=id=>{
+  if(c.block)return false;
+  c.action={kind:id};
+  if(!c.free)c.p.mp--;
+  return true;
+ };
+ load('practice').runInContext(c);
+ return {job,c,skill,keys:c.LeafJobChapters.paths[job],fresh:clone(c.p)};
+}
+const trailRoom=(env,key)=>env.c.MAPS.find(m=>m?.journey?.key===key&&m.journey.i===1);
+function enterTrail(env,key){
+ const m=trailRoom(env,key),e=setup(env,m,null),{c,book}=e;
+ const id=env.skill;
+ c.p.jobSkills={[id]:1};c.p.mp=300;
+ book().count=1;
+ c.mobs.push({x:c.p.x+76,y:c.GROUND,source:key,road:true,roadSlot:0,roadMap:m.storyId,alive:true});
+ return e;
+}
+for(const job of jobs){
+ const env=trails(job);
+ for(const key of env.keys)for(const skill of [false,true]){
+  test(key+' · 첫 사냥터 '+(skill?'기술':'기본')+' 경로의 네 동작과 재접속, 보고',async()=>{
+   const e=enterTrail(env,key),{r,c,m,book,q,log,talk,spoken,reload}=e;
+   assert(!r.field());assert(log().description.includes('액티브'));
+   if(skill){
+    assert(c.castJobSkill(env.skill));c.action=null;
+    assert.equal(book().trailSkill,env.skill);assert(log().description.includes(env.skill));
+   }
+   c.mobs.length=0;book().count=q.total;reload();
+   const f=r.field();
+   assert(f,key);assert.equal(f.pick,Number(skill));assert(c.LeafRoads.dialogueFace(f.npc),f.npc);
+   assert.equal(log().title,f.title);
+   const route=r.route(m,f.pick);assert.equal(route.length,4);assert(route.some(a=>a.climb));
+   for(const [i,a] of route.entries()){
+    if(i)assert.notEqual(a.at,route[i-1].at);
+    const icon=c.LeafTrekArt.code(key,a.object);
+    assert(Number.isInteger(icon)&&icon>=0&&icon<700&&icon%100<16,a.object);
+    if(a.climb)climbTo(c,m,a);
+   }
+   reload();await talk();assert.equal(r.field().phase,'action');
+   for(let j=0;j<4;j++){await act(e,j===1);reload();assert.equal(r.field().step,j+1)}
+   assert.equal(r.field().phase,'finish');
+   await talk();reload();
+   assert(!r.field());assert.equal(book().step,2);
+   const receipt=Math.round(c.xpToNextLevel(q.level)*.2);
+   assert.equal(c.xp,receipt);
+   const note=c.p.story.journal.firstTrails[key];
+   assert.equal(note.pick,Number(skill));assert.equal(note.direct,true);
+   assert.equal(note.skill,skill?env.skill:undefined);
+   assert(log().description.includes(c.LeafFirstTrails.recall(key)));
+   assert.equal(spoken.filter(v=>v===q.line).length,1);
+   c.p.x=m.width/2;await talk();assert.equal(book().step,3);assert.equal(c.xp,receipt*2);
+  });
+ }
+ test(job+' · skipped encounter, cooldown, empty field, stale slot and failed save',async()=>{
+  const key=env.keys[0],id=env.skill;
+  const {c,r,book,q,mode,talk}=enterTrail(env,key);
+  c.block=true;assert.equal(c.castJobSkill(id),false);c.block=false;
+  c.free=true;assert(c.castJobSkill(id));c.free=false;
+  c.jobCooldowns[id]=1;c.castJobSkill(id);c.jobCooldowns[id]=0;
+  const active=c.LeafFirstTrails.start(id);assert(active);
+  c.activeCharacterSlot=2;c.LeafFirstTrails.found(active);c.activeCharacterSlot=0;
+  const save=c.save;c.save=()=>false;c.castJobSkill(id);c.save=save;
+  c.mobs.length=0;c.castJobSkill(id);
+  assert(!book().trailSkill);
+  c.action=null;book().count=q.total;
+  c.save=()=>false;await talk();assert.equal(r.field().phase,'intro');assert(!book().trek);
+  c.save=save;mode.skip=true;await talk();
+  assert.equal(book().step,2);assert.equal(c.xp,Math.round(c.xpToNextLevel(q.level)*.2));
+  assert(!c.p.story.journal.firstTrails?.[key]);
+ });
+}

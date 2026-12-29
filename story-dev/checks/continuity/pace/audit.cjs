@@ -18,6 +18,7 @@ const packs={dispatch:{},hearth:{},reunion:{},trek:{}};
 const registry={LeafDispatch:{register:(key,o)=>packs.dispatch[key]=o},LeafHearth:{register:(key,o)=>packs.hearth[key]=o},
  LeafReunion:{register:(key,o)=>packs.reunion[key]=o},LeafTrek:{register:(key,i,o)=>(packs.trek[key]??={})[i]=o}};
 const sandbox=registry;registry.window=registry;for(const tag of ['dispatch','hearth','trek'])for(const job of jobs.slice(1))vm.runInNewContext(ev(tag+'-'+job),sandbox);
+vm.runInNewContext(ev('first-trails'),sandbox);
 for(const tag of ['voices-near','voices-far','witnesses','last-leaf','passage-story'])vm.runInNewContext(ev(tag),sandbox);
 const {LeafWitnesses,LastLeaf,LeafPassageStory}=registry;
 // Warrior harvest ledger only. Reuse data, award calculations and fieldXP from the installed story code.
@@ -148,15 +149,17 @@ function atJob(job,keys){
    data.steps+=sum(d.fields.map(f=>f.scene.goals.length));data.choices++;
    data.interaction+=6*1.5; // field objects, offer, report
    data.moving+=2*(1830-1070)/walk;
-   continue;
+  }else{
+   const h=packs.hearth[key];speech([...h.intro,...h.ending]);
+   speech([h.scene.title,h.ask,h.accept,'주민에게 맡기고 길을 나선다'],1);
+   data.steps+=h.scene.goals.length;data.choices++;
   }
-  const h=packs.hearth[key];speech([...h.intro,...h.ending]);
-  speech([h.scene.title,h.ask,h.accept,'주민에게 맡기고 길을 나선다'],1);
-  data.steps+=h.scene.goals.length;data.choices++;
   for(const [i,s] of Object.entries(packs.trek[key])){
    ctx.LeafTrek.register(key,+i,s);
    const map=ctx.MAPS.find(m=>m?.journey?.key===key&&m.journey.i===+i);
-   const branch=s.routes[0],steps=ctx.LeafTrek.route(map,0);
+   const pick=s.trail&&process.env.FIRST_ROUTE==='skill'?1:0;
+   const branch=s.routes[pick],steps=ctx.LeafTrek.route(map,pick);
+   if(s.trail)speech([registry.LeafFirstTrails.clue(key),branch.arrival,branch.recall]);
    speech([...s.intro,...branch.lead,...steps.flatMap(o=>o.lines),...branch.ending]);
    speech([s.title,'여기서 어떻게 할까?','직접 둘러보기','간단히 보기'],1);
    data.choices++;
