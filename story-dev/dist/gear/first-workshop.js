@@ -123,19 +123,31 @@ window.LeafFirstWorkshop=(()=>{
   }
   let supplies=!services,buyback=false;
   const back=button('재구매',()=>{buyback=!buyback;draw()});
-  const tab=button('보급품',()=>{supplies=!supplies;draw()});
+  const tab=button('보급품',()=>{supplies=!supplies;detail.scrollTop=0;draw()});
   function supplyList(message){
    const a=window.LeafConsumables,s=a.snapshot(),items=a.catalog();
    if(s.shop!=='road')return close();
-   list.append(el('strong','','여행 보급품'),el('p','','구매할 수량을 선택하세요.'),el('p','lfw-result',message));
+   list.append(el('strong','','여행 보급품'),el('p','','물약과 주문서 수량을 고르세요.'),el('p','lfw-result',message));
+   list.scrollTop=0;
+   list.append(el('p','lfw-tip','인벤토리 소비 탭에서 물약을 퀵슬롯으로 끌어 등록하세요.'));
+   if(MAPS[p.map]?.storyId==='ashgate'&&p.level>=20&&window.LeafMaterials&&window.LeafLife?.recipes){
+    const heal=window.LeafLife.recipes(p,2).find(r=>r.kind==='hp_potion');
+    const herb=heal&&window.LeafMaterials.get(heal.cost[0][0]);
+    if(herb)list.append(el('p','lfw-tip','사냥터에서 '+herb.name+'를 모아 도감의 제작 탭을 열어 보세요. '+
+     herb.name+' '+heal.cost[0][1]+'개로 '+heal.name+' '+heal.amount+'개를 만들 수 있어요.'));
+   }
+   const rate=1+(api.stat?.(p,'healing')||0)/100;
    for(const id of s.stock){
     const it=items[id],line=el('div','lfw-line');
+    const effect=it.town?'가까운 마을로 귀환':[it.hp&&'HP +'+Math.round(it.hp*rate),it.mp&&'MP +'+Math.round(it.mp*rate)].filter(Boolean).join(' · ');
     const product=el('strong','lfw-product');
     product.append(window.LeafSupplyUI.icon(it),window.LeafMarket.itemName(it.name),
      el('b','',it.buy+' 코인'),el('small','',s.counts[id]+'개 보유'));
+    product.append(el('span','lfw-effect',effect));
     line.append(product);
     for(const n of [1,5])line.append(button(n+'개 · '+it.buy*n+' 코인',()=>{
      const total=it.buy*n,balance=p.coins;
+     list.scrollTop=0;
      list.replaceChildren(el('strong','',it.name+' '+n+'개'),el('p','',total+' 코인에 구매할까요?'),
       el('p','lfw-result','구매 후 '+(balance-total)+' 코인'),
       button('취소',()=>draw()),button('구매 확정',()=>{
@@ -211,7 +223,7 @@ window.LeafFirstWorkshop=(()=>{
    multi.disabled=!!pending||supplies||buyback;multi.textContent=bulk?'개별 관리':'일괄 분해';
    tab.disabled=!!pending||bulk||buyback;tab.textContent=supplies?'장비 관리':'보급품';
    wallet.textContent=p.coins+' 코인'+(services?' · 강화석 '+(p.gear.forgeShards??0)+'개':'');
-   const owned=api.rows(p),offset=list.scrollTop;
+   const owned=api.rows(p),offset=list.scrollTop,supplyOffset=detail.scrollTop;
    const rows=window.LeafBag?.workshopOrder?.(p,activeCharacterSlot,owned)??owned;
    if(!rows.includes(selected))selected=rows[0];
    list.replaceChildren();detail.replaceChildren();
@@ -219,7 +231,7 @@ window.LeafFirstWorkshop=(()=>{
     detail.textContent='분해한 장비는 재구매할 수 없어요.';
     return window.LeafBuyback.draw(list,()=>buyback&&v.current(),draw,message);
    }
-   if(supplies)return supplyList(message);
+   if(supplies){supplyList(message);detail.scrollTop=supplyOffset;return}
    if(bulk)return bulkPanel(rows,offset);
    if(!pending){
     const sale=window.LeafBag?.sellButton?.({player:p,slot:activeCharacterSlot,shop:'workshop',host:v.counter,

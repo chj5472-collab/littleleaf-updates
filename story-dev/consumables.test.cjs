@@ -75,6 +75,7 @@ function keyboardGame(){
  const events=[],c={p:{directKeys:true,skills:{},bindingVersion:4},jobControls:[],action:null,SKILLS:{},Story:{},started:true,
   save(){},clearHeldInputs(){},activeCharacterSlot:0,dispatchEvent:e=>events.push(e),CustomEvent:class{constructor(type,{detail}){Object.assign(this,{type,detail})}}};
  c.window=c;
+ vm.runInNewContext(read("dist/events/consumables.js"),c);
  vm.runInNewContext(
   part('const FIXED_BINDINGS=','const quickDefaults=')+src.match(/const quickDefaults=.*;/)[0]+
   part('const DEFAULT_BINDINGS=','const needsRock=')+src.match(/const validKey=.*;/)[0]+
@@ -315,4 +316,60 @@ test('Boriyeoul gift survives reload, Rosie sells refills, named scroll returns 
  c.p=JSON.parse(c.saved);c.loadMap(1);assert.equal(a.previewReturn(id,0).map,5);
  assert(a.use(id,0).ok);assert.equal(c.p.map,5);assert.equal(a.snapshot().counts[id],1);
  c.loadMap(1);c.now+=10000;assert(a.use(id,0).ok);assert.equal(a.snapshot().counts[id],0);
+});
+
+test('slot zero keeps potion and legacy scroll bindings through the boot save before inventory loads',()=>{
+ const {c}=keyboardGame();c.restore();
+ assert.equal(c.get().potion,'Digit1');
+ assert.equal(c.get().supply_mp_potion,null);
+ assert.equal(c.LeafConsumables.controlKey('return_windhaven'),'supply_return_windvale');
+ for(const [action,code] of [['supply_mp_potion','Digit5'],['supply_return_windvale','Digit6'],['potion','Digit4']]){
+  assert.ok(c.placeOnKeyboard(action,code));
+ }
+ for(let i=0;i<2;i++){
+  c.p.bindings=JSON.parse(JSON.stringify(c.get()));c.restore();
+  assert.equal(c.controlOnKey('Digit5'),'supply_mp_potion');
+  assert.equal(c.controlOnKey('Digit6'),'supply_return_windvale');
+  assert.equal(c.controlOnKey('Digit4'),'potion');
+  assert.equal(c.controlOnKey('Digit1'),null);
+ }
+ assert.ok(c.clearKeyboardKey('Digit5'));c.p.bindings={...c.get()};c.restore();
+ assert.equal(c.get().supply_mp_potion,null);
+});
+function floatingSupply(){
+ const {c}=keyboardGame(),handlers={},counts={mp_potion:4};
+ c.restore();
+ const el=()=>({style:{},children:[],dataset:{},classList:{contains:()=>false},setAttribute(k,v){this[k]=v},
+  append(...nodes){this.children.push(...nodes)},closest(){return this},querySelector:()=>({}),remove(){}});
+ const grid={isConnected:true},list=el(),cell=el();
+ const target=Object.assign(el(),{dataset:{code:'Digit5'}});
+ const event=type=>({type,target,dataTransfer:{setData(){}},preventDefault(){},stopImmediatePropagation(){}});
+ Object.assign(c,{started:false,inventoryTab:'소비',quickButtons:[target],controlArt(){},keyName:x=>x,hud(){},
+  document:{createElement:el},ACTION_NAMES:{},setInterval(){},queueMicrotask(){},
+  $:()=>({addEventListener(type,handle){handlers[type]=handle}}),LeafWindows:{has:id=>id==='inventory',refresh(){c.refreshes++}},
+  refreshes:0,LeafConsumables:{...c.LeafConsumables,snapshot:()=>({slot:0,counts})}});
+ c.p.story={};
+ vm.runInNewContext("menuOpen='inventory';"+read('dist/gear/supplies.js'),c);
+ c.LeafSupplyUI.renderBag({grid,list,record:{player:c.p,slot:0},add:()=>cell,hide(){}});
+ cell.ondragstart(event('dragstart'));vm.runInNewContext('menuOpen=null',c);
+ return {c,counts,grid,cell,target,list,over(){const e=event('dragover');handlers.dragover(e);return e.dataTransfer.dropEffect},
+  drop(){handlers.drop(event('drop'))}};
+}
+test('a floating inventory can release menu focus while dragging to the HUD',()=>{
+ const f=floatingSupply();assert.equal(f.over(),'move');f.drop();
+ assert.equal(f.c.controlOnKey('Digit5'),'supply_mp_potion');assert.equal(f.c.refreshes,1);
+ f.drop();assert.equal(f.c.refreshes,1);
+ f.cell.oncontextmenu({preventDefault(){}});
+ const key=f.list.children[0].children[1];assert.equal(key['aria-pressed'],'true');key.onclick();
+ assert.equal(f.c.controlOnKey('Digit5'),null);
+});
+test('aborted and stale supply drags never overwrite another slot or skill',()=>{
+ for(const invalidate of [
+  f=>f.cell.ondragend(),f=>f.grid.isConnected=false,f=>f.c.LeafWindows.has=()=>false,
+  f=>f.c.activeCharacterSlot++,f=>f.c.p={...f.c.p},f=>f.c.inventoryTab='장비',
+  f=>f.counts.mp_potion=0,f=>f.target.classList.contains=()=>true,f=>f.c.placeOnKeyboard('potion','Digit5')
+ ]){
+  const f=floatingSupply();invalidate(f);const before=f.c.controlOnKey('Digit5');f.drop();
+  assert.equal(f.c.controlOnKey('Digit5'),before);assert.equal(f.c.refreshes,0);
+ }
 });

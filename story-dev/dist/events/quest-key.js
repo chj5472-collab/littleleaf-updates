@@ -65,11 +65,13 @@
   if(menuOpen==='settings')choices(board);
   if(menuOpen==='skills'&&['rock','punch'].includes(selectedQuickSkill)){
    const hint=board.querySelector('.keyboard-hint');
-   if(hint)hint.textContent=ACTION_NAMES[selectedQuickSkill]+' · 퀵슬롯에 쓸 빈 키를 누르세요.';
+   let free=false;
    for(const b of board.querySelectorAll('.key-cap')){
-    if(!controlOnKey(b.dataset.code)&&quickButtons.some(tile=>tile.dataset.code===b.dataset.code))
-     b.classList.add('ll-free-key');
+    if(!b.disabled&&!controlOnKey(b.dataset.code)&&quickButtons.some(tile=>tile.dataset.code===b.dataset.code)){
+     b.classList.add('ll-free-key');free=true;
+    }
    }
+   if(hint)hint.textContent=ACTION_NAMES[selectedQuickSkill]+(free?' · 초록색 빈 키를 누르거나 클릭하세요.':' · 화면에서 배치할 키를 선택하세요.');
   }
   return result;
  };

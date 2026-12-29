@@ -226,6 +226,10 @@ test('17 opening stages on expanded maps use playable portals, supported targets
   if(!s.match())travel(s.ids[q.place],['heal','farewell','gate'].includes(q.id));
   assert.equal(p.map,s.ids[q.place]);assert.equal(p.story.status,'ready');
   if(q.id==='rage')s.autoRage();else interact();
+  if(q.id==='meal'){
+   assert.equal(p.story.status,'active');assert(!p.story.history.meal);reload();
+   travel(s.ids.farm);assert.equal(p.map,s.ids.farm);interact();assert(p.story.history.meal);continue;
+  }
   if(q.total){
    assert.equal(p.story.status,'active',q.id);reload();
    if(q.id==='farm')s.practice('farm');

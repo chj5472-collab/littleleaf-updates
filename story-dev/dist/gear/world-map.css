@@ -275,3 +275,9 @@
   left:50%;right:auto;top:calc(100% + 4px);transform:translateX(-50%);font-size:clamp(8px,1.5vw,10px)
  }
 }
+
+/* Cross-region destinations open another chart, including on narrow screens. */
+#leaf-atlas footer small.la-exits{display:flex;gap:5px;overflow-x:auto;min-width:0;padding:3px}
+#leaf-atlas footer .la-exits button{flex:none;padding:3px 8px;background:#fff1c9;color:#402c12;font-weight:800}
+#leaf-atlas footer:has(.la-exits)>.la-home,#leaf-atlas footer:has(.la-exits)>.la-back{flex:none}
+@media(max-width:735px){#leaf-atlas footer:has(.la-exits)>span{display:none}}

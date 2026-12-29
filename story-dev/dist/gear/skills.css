@@ -188,16 +188,17 @@
 }
 .leaf-tutorial-hand svg{position:absolute;filter:drop-shadow(0 2px 2px #2710048c);animation:rg-point 1.25s ease-in-out infinite}
 .leaf-tutorial-hand svg.rg-up{rotate:180deg;transform-origin:16px 24px}
-.leaf-tutorial-hand[data-step=drag] :is(svg,span){animation:rg-place 2.1s ease-in-out infinite}
 @keyframes rg-point{50%{transform:translateY(6px)}}
-@keyframes rg-place{50%{translate:0 var(--dy)}}
+/* The keyboard already has a live instruction line above its keys. */
+#rock-guide[data-step=key] span{display:none}
+#game #bindingRows .ll-free-key.rg-point{outline-color:#2b9d50!important}
 #game .rg-point{
  outline:3px solid #ffca38!important;outline-offset:2px;box-shadow:0 0 0 6px #724214,0 0 18px 6px #ffd45b99!important
 }
 #game #skillsPanel.rg-learn #adventurerPane:has(#card-rock[data-chosen=true]) .ls-learn:enabled{
  outline:2px solid #f4b735;outline-offset:2px
 }
-@media(prefers-reduced-motion:reduce){.leaf-tutorial-hand svg,.leaf-tutorial-hand[data-step=drag] :is(svg,span){animation:none}}
+@media(prefers-reduced-motion:reduce){.leaf-tutorial-hand svg{animation:none}}
 
 #pickup-guide:not([hidden]){inset:auto;width:0;height:0;z-index:900}
 #pickup-guide svg{left:-16px;top:-54px}

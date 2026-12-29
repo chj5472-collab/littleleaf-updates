@@ -57,7 +57,7 @@ const Story=(()=>{
  ['crystal','별빛 수정숲',2,1950],['cave','암흑잎의 봉인전',2,1650]];
  const stages=[
  ['dream','home',1,'이상한 꿈','엘리나','많이 뒤척이던데, 무서운 꿈을 꿨니? 아침은 먹고 가렴.'],
- ['meal','village',1,'아주머니의 심부름','엘리나','베론 아저씨께 도시락을 전해 주겠니?'],
+ ['meal','village',1,'아주머니의 심부름','엘리나','베론 아저씨께 도시락을 전해 주겠니?','도시락',1],
  ['farm','farm',1,'농장 일손 돕기','베론','도시락 고맙구나. 저쪽 밭에서 당근 다섯 뿌리만 뽑아 주렴.','당근',5],
  ['grass','farm',1,'말썽꾸러기 풀방울','베론','풀방울이 당근을 노리는구나. 다섯 마리만 쫓아 주렴.','처치',5],
  ['fruit','hill',1,'높은 곳의 열매','루미','저 위에 빨간 열매 보이지? 하나만 따 줘.','열매',1],
@@ -87,7 +87,11 @@ const Story=(()=>{
  const locations=()=>MAPS[p.map].storyId;
  const chapter=()=>window.LeafChapter?.on();
  const travel=()=>window.LeafChapter?.travel?.()&&!!MAPS[p.map]?.fieldLinks?.length;
- const match=()=>here()&&(chapter()?LeafChapter.destination()===p.map:current()?.place===locations());
+ // The quest keeps its issuer and stage identity. Only travel, the field
+ // actor and the delivery conversation switch to the recipient on acceptance.
+ const delivering=()=>get()?.id==='meal'&&get().status==='active';
+ const questPlace=()=>delivering()?'farm':current()?.place;
+ const match=()=>here()&&(chapter()?LeafChapter.destination()===p.map:questPlace()===locations());
  // Access is independent of encounter level. Keep low-level F8 visits loadable.
  const encounters={
   grass:{hp:28,touch:3},stone:{hp:26,touch:4},
@@ -294,7 +298,7 @@ const Story=(()=>{
   if(a.returnToTown&&ids.windhaven!=null)return ids.windhaven;
   if(a.status==='done')return window.LeafRoads?.resumeTown?.()??JOB_GATE;
   if(q.id==='dream'&&['wake','walk'].includes(a.prologue))return ids[ElinaYard.id];
-  return ids[q.place];
+  return ids[questPlace()];
  }
  function trip(){
   const a=get();
@@ -323,7 +327,7 @@ const Story=(()=>{
   return links;
  }
  function localGuide(){
-  const edges=localPortals(),goal=current()?.place;
+  const edges=localPortals(),goal=questPlace();
   if(get()?.huntTrip)return edges.find(e=>e.codex);
   if(!edges.length||!goal||match())return;
   return edges.find(e=>e.to===goal)||edges.find(e=>e.to==='village'&&sunleafLinks.village.some(v=>v.to===goal));
@@ -596,7 +600,7 @@ const Story=(()=>{
    const total=xpToNextLevel(2),legacy=get()?.history?.fruit?.xp===Math.floor(total/2);
    return {xp:legacy?Math.ceil(total/2):total,coins:10,item:null};
   }
-  const group=stages.filter(t=>t.lv===q.lv&&t.id!=='fruit'),i=group.indexOf(q);
+  const group=stages.filter(t=>t.lv===q.lv&&t.id!=='fruit'),i=group.findIndex(t=>t.id===q.id);
   const portion=n=>Math.floor(xpToNextLevel(q.lv)*n/group.length);
   return {xp:q.id==='gate'?0:portion(i+1)-portion(i),coins:5*q.lv,
    item:q.id==='knife'?'story.knife':null}
@@ -703,7 +707,7 @@ const Story=(()=>{
   if(forestEnd())return null;
   if(chapter())return null;
   let a=get(),q=current();
-  if(!match()||a.status!=='active'||a.count>=q.total||q.id==='veronTrade'||q.id==='miaMana'||lesson()||['처치','돌','물약','레벨'].includes(q.goal))return null;
+  if(!match()||a.status!=='active'||a.count>=q.total||q.id==='meal'||q.id==='veronTrade'||q.id==='miaMana'||lesson()||['처치','돌','물약','레벨'].includes(q.goal))return null;
   if(q.id==='flower')return flowerPath[closestBloom(a)]?.slice()??null;
   return q.goal==='열매'?[758,457]:[690+a.count*90,GROUND]
  }
@@ -854,6 +858,7 @@ const Story=(()=>{
  }
  function scatter(m,loot){
   if(!loot)return;
+  const firstDrop=pickups.length;
   const add=(type,value,offset,tile)=>{
    const x=m.x,y=m.base??m.y??GROUND;
    const bossOwner=m.finaleBoss&&(type==='gear'||type==='coin')?p:null;
@@ -893,6 +898,26 @@ const Story=(()=>{
   if(loot.extra){
    prepareDropArt();
    add('gear',loot.extra,loot.item?(loot.coins?84:42):0,window.LeafEquipment.allIds.indexOf(loot.extra.itemId));
+  }
+  // Move the whole group inland at either edge. Clamping each icon
+  // independently piles the coin, quest item and equipment on one pixel.
+  if(firstDrop===pickups.length||m.base==null||m.base===GROUND)return;
+  const map=MAPS[p.map];
+  if(!map?.finale&&!map?.journey?.hunt&&!map?.harvest)return;
+  const home=m.home??m.x;
+  const ledge=map.platforms.find(b=>b.y===m.base&&b.x<=home&&home<=b.x+b.w);
+  if(!ledge)return;
+  const leftEdge=ledge.x+18-m.x,rightEdge=ledge.x+ledge.w-18-m.x;
+  let lo=Infinity,hi=-Infinity;
+  for(let i=firstDrop;i<pickups.length;i++){
+   lo=Math.min(lo,pickups[i].offset);hi=Math.max(hi,pickups[i].offset);
+  }
+  if(lo>=leftEdge&&hi<=rightEdge)return;
+  const width=Math.min(hi-lo,rightEdge-leftEdge);
+  const start=Math.max(leftEdge,Math.min(lo,rightEdge-width));
+  for(let i=firstDrop;i<pickups.length;i++){
+   const d=pickups[i];
+   d.offset=start+(hi===lo?0:(d.offset-lo)*width/(hi-lo));
   }
  }
  const nearDrop=(d,floor=d.oy)=>Math.abs(p.x-d.x)<=112+(window.LeafFirstJob?.stat(p,"radius")||0)&&Math.abs(p.y-floor)<=58;
@@ -1263,8 +1288,9 @@ const Story=(()=>{
   const a=get(),q=current();
   if(!match()||a.status==='done')return;
   const hero=p,slot=activeCharacterSlot;
-  const mode=replay?'replay':a.status==='training'?'guide':a.status==='ready'?'offer':a.count>=q.total?'report':'guide';
-  const card=q.id==='stone'&&mode==='offer'?{...q,onDemonstration(){
+  const handoff=delivering()&&!replay;
+  const mode=replay?'replay':a.status==='training'?'guide':a.status==='ready'?'offer':handoff||a.count>=q.total?'report':'guide';
+  const card=handoff?{...q,npc:'베론'}:q.id==='stone'&&mode==='offer'?{...q,onDemonstration(){
    if(p===hero&&activeCharacterSlot===slot&&get()===a)robinLesson();
   }}:q;
   StoryDialogue.open(card,mode,()=>{
@@ -1274,7 +1300,10 @@ const Story=(()=>{
     accept(true);
     if(a.status!=='active')return;
     if(q.total===0)complete();
-   }else if(mode==='report')complete();
+   }else if(mode==='report'){
+    if(handoff)a.count=q.total;
+    complete();
+   }
    if(p.story?.raidEnd)StoryRaid.tick();
    if(p.story?.actorCue)StoryActors.tick();
   },mode==='guide'?npcHelp(q,a):instruction())
@@ -1311,6 +1340,7 @@ const Story=(()=>{
    if(links.length&&links.length!==2)return dest+' 포탈에서 '+control('dropThrough');
    return dest+' · '+(MAPS[p.map]?.interior?'오른쪽 문':portalX()<WORLD/2?'왼쪽 포탈':'오른쪽 포탈')+'에서 '+control('dropThrough');
   }
+  if(delivering())return objective(q)+' · '+control('talk');
   if(q.id==='rage'&&(a.status==='ready'||a.count>=q.total))return '';
   if(a.status==='training')return trainingHint();
   const step=lesson();if(step)return control(step[0])+' · '+step[1];
@@ -1399,7 +1429,7 @@ const Story=(()=>{
   const a=get(),q=current();
   if(!q||q.npc==='모험가')return null;
   if(a.status==='ready')return 'offer';
-  if(a.status==='active')return a.count>=q.total?'report':'active';
+  if(a.status==='active')return delivering()||a.count>=q.total?'report':'active';
   return null;
  }
  // Build the outlined glyphs once. Their position follows the nameplate, not the player.
@@ -1573,13 +1603,13 @@ const Story=(()=>{
     text(ctx,soloLabel()+' · '+(keyName(bindings.talk)||'대화'),x,base-133,16,'#ffecaa')
    }
   }else if(marker()!=null){
-   let q=current(),x=marker();
-   StoryActors.sprite(q.npc,x,p.x<x?-1:1);
+   const npc=delivering()?'베론':current().npc,x=marker();
+   StoryActors.sprite(npc,x,p.x<x?-1:1);
    const view=StoryCamera.left();
    if(x>=view&&x<=view+W&&!StoryDialogue.active()&&!StoryEvents.active()){
    ctx.save();
    ctx.translate(0,fire?55:-Math.round(122*((interior?.actorScale??1)-1)));
-   const label=q.npc+(q.npc==='던컨'&&shop?.target==='duncan'?' · 장비 상점':'');
+   const label=npc+(npc==='던컨'&&shop?.target==='duncan'?' · 장비 상점':'');
    const width=Math.max(36,16+label.length*16);
    if(place==='cave')npcLabel={left:x-width/2,right:x+width/2,top:GROUND-158,bottom:GROUND-134};
    npcName(ctx,label,Math.min(view+W-width/2,Math.max(view+width/2,x)),GROUND-146,undefined,npcQuestState(x));ctx.restore()}

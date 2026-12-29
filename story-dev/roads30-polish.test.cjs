@@ -5,7 +5,7 @@ const source=fs.readFileSync(__dirname+'/dist/maps/roads30.js','utf8');
 const instrumented=source.replace('return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,','return Object.freeze({roles,roleOf,fieldStats,respawnDelay,rememberRespawn,respawnLeft,prepareCast,advanceCast,drawCast,detail,behavior,palette,resumeTown,');
 function setup(){
  const MAPS=[{width:1980,platforms:[],journey:{key:'stonewind',style:0,part:0,i:6}}],p={map:0,x:990,y:574};
- const c={MAPS,p,GROUND:574,W:1280,cam:0,immune:0,Story:{paused:false},menuOpen:null};
+ const c={MAPS,p,Image:class{naturalWidth=1536;naturalHeight=1024},GROUND:574,W:1280,cam:0,immune:0,Story:{paused:false},menuOpen:null};
  c.window=c;vm.createContext(c);vm.runInContext(instrumented,c);
  return {c,f:c.LeafRoads,map:MAPS[0],p};
 }

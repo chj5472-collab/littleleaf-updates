@@ -2191,11 +2191,25 @@ test('travel supplies show each icon, name and unit price and retain their 1/5 p
   assert(product.children[0].matches('.lsu-icon'));
   assert.equal(product.querySelector('.lm-name-text').textContent,item.name);
   assert.equal(product.children[2].textContent,item.buy+' 코인');
+  const effect=product.querySelector('.lfw-effect').textContent;
+  if(item.town)assert.match(effect,/가까운 마을로 귀환/);
+  if(item.hp)assert(effect.includes('HP +'+item.hp));
+  if(item.mp)assert(effect.includes('MP +'+item.mp));
   assert.equal(row.querySelectorAll('button').length,2);
  }
  const balance=c.p.coins;
  rows[0].querySelectorAll('button')[1].onclick();click(shop,'구매 확정');
  assert.equal(c.p.coins,balance-5*c.LeafConsumables.catalog()[ids[0]].buy);
+ assert.equal(shop.querySelectorAll('.lfw-tip').length,1);
+ // Insufficient coins must still leave the real local recipe visible.
+ run(gear('materials'));run(read('dist/events/life.js'));
+ c.MAPS[0].storyId='ashgate';c.p.level=22;c.p.coins=40;
+ click(shop,'장비 관리');click(shop,'보급품');
+ const mixed=shop.querySelectorAll('.lfw-line')[ids.indexOf('mixed_potion')];
+ mixed.querySelectorAll('button')[1].onclick();click(shop,'구매 확정');
+ assert.equal(c.p.coins,0);
+ assert(shop.querySelectorAll('.lfw-tip').some(t=>/달잎 약초 1개로 체력 물약 3개/.test(t.textContent)));
+ for(const line of shop.querySelectorAll('.lfw-line'))assert(line.querySelectorAll('button').every(b=>b.disabled));
 });
 test('Mia hand follows shop purchase, inventory, and mana potion use',()=>{
  const {c,run,dialog,click}=setup(true);

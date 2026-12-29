@@ -198,7 +198,7 @@ for(const job of ['warrior','mage','archer','fighter']){
    assert.equal(f.home(),hub);assert.equal(a.snapshot().shop,'road');
    assert.ok(a.buy('hp_potion',5,0).ok);assert.ok(a.buy('return_nearest',1,0).ok);assert.equal(p.coins,40);
    assert.ok(!a.buy('return_windhaven',1,0).ok);
-   p.x=530;assert.ok(!a.buy('hp_potion',1,0).ok);
+   p.x=town.spring.x;assert(p.x-330>=340);assert.ok(!a.buy('hp_potion',1,0).ok);
    assert.ok(b.interact());c.loadMap(boss);
    assert.ok(!a.use('return_nearest',0).ok);assert.equal(a.snapshot().counts.return_nearest,1);
    c.loadMap(field);assert.equal(a.previewReturn('return_nearest',0).map,hub);
@@ -206,7 +206,7 @@ for(const job of ['warrior','mage','archer','fighter']){
    assert.equal(p.map,hub);assert.equal(p.x,town.spring.x);
    assert.equal(a.snapshot().counts.return_nearest,0);
    c.loadMap(boss);p.hp=1;p.mp=0;assert.ok(b.revive());
-   assert.deepEqual([p.map,p.x,p.hp,p.mp],[hub,530,500,200]);
+   assert.deepEqual([p.map,p.x,p.hp,p.mp],[hub,town.spring.x,500,200]);
    assert.equal(JSON.stringify(p.story[key]),before);assert.equal(JSON.stringify(p.gear),gear);
    p.story.consumables.until.scroll=0;
   }

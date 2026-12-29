@@ -218,7 +218,7 @@ async function start(){
    if(s.x>1250){await down('KeyZ');try{await walk(1630);await wait(340);await walk(540)}finally{await up('KeyZ')};return}
   }
   if(s.target?.[1]===574)return say(s.target[0]);
-  if(s.marker!=null&&(s.status!=='active'||s.hint?.includes('보고')||s.id==='ash'))return say(s.marker);
+  if(s.marker!=null&&(s.status!=='active'||s.hint?.includes('보고')||s.id==='ash'||s.id==='meal'))return say(s.marker);
   if(s.portal>0&&s.marker==null)return go(s.portal);
   await stop()
  }

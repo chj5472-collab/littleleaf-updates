@@ -19,7 +19,16 @@
 .lsu-row button{padding:5px 8px;white-space:nowrap}
 .lsu-sum,.lsu-result{color:#e9d6a1;font-size:13px}
 .lsu-result{grid-column:1/-1;min-height:18px}
-.lsu-keys{display:flex;gap:4px;flex-wrap:wrap;width:100%;max-height:40%;overflow:auto;flex:none;margin-top:6px}
+.ll-list .lsu-keys:not([hidden]){
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:4px;
+ width:100%;max-height:54%;overflow:auto;flex:none;margin-top:6px;padding:2px;box-sizing:border-box;
+}
+.ll-list .lsu-keys button.ll-button{
+ min-width:0;min-height:30px;padding:3px 2px;font-size:12px;line-height:1.25;white-space:nowrap;
+}
+.ll-list .lsu-keys button.ll-button[aria-pressed=true]{
+ color:#fff5cd;background:#174b35;box-shadow:inset 0 0 0 2px #e7bf62;
+}
 .lsu-timer{position:absolute;top:2px;right:3px;color:#fff5c7;font-size:11px;text-shadow:0 1px 2px #000}
 .lsu-badge{position:absolute;inset:0;pointer-events:none}
 .lsu-badge .lsu-icon{width:100%;height:100%;object-fit:contain}

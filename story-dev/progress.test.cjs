@@ -31,6 +31,12 @@ test('17 opening quests with reloads, one reward per quest, no replay or forced 
  c.gainXP=n=>{c.xp+=n;c.p.xp+=n;if(c.p.xp>=50*c.p.level)c.p.xp-=50*c.p.level++};
  for(const q of s.stages){
   assert.equal(s.current().id,q.id);c.loadMap(s.ids[q.place]);s.accept(true);c.reload();
+  if(q.id==='meal'){
+   assert.equal(s.destination(),s.ids.farm);assert.equal(c.p.coins,coins);
+   c.StoryDialogue={active:()=>false,open(card,mode,finish){assert.equal(card.npc,'베론');assert.equal(mode,'report');finish()}};
+   c.loadMap(s.exit());c.p.x=s.marker();s.talk();c.reload();
+   coins+=5;assert.equal(c.p.coins,coins);assert.equal(c.p.story.history.meal.xp,13);continue;
+  }
   if(q.id==='farm')s.practice('farm');
   if(q.id==='stone'){assert.equal(s.lesson()[0],'skills');c.p.skills.rock=1}
   for(let i=0;i<q.total;i++){
@@ -73,7 +79,7 @@ test('17 opening quests with reloads, one reward per quest, no replay or forced 
 function tutorial(c){
  const make=()=>({style:{top:''},setAttribute(){},children:[{},{},{},{}]});
  const guide=make();
- Object.assign(c,{Story:c.s,StoryPrologue:c.pro,window:{},document:{createElement:()=>make(),body:{append(el){if(el.id==='leaf-guide')guide.panel=el}}},
+ Object.assign(c,{Story:c.s,StoryPrologue:c.pro,window:{LeafEquipment:c.LeafEquipment},document:{createElement:()=>make(),body:{append(el){if(el.id==='leaf-guide')guide.panel=el}}},
   bindings:{talk:'Space',dropThrough:'Down',basic:'X',rock:'Z'},controlOnKey:k=>Object.keys(c.bindings).find(id=>c.bindings[id]===k),
   W:1280,fieldArtScale:{player:.85},time:0,ctx:new Proxy({translate:(x,y)=>{if(x)guide.anchor=[x,y]},rotate:r=>{guide.angle=r}},{get:(o,k)=>o[k]??(()=>{})})});
  c.guide=guide;
@@ -81,7 +87,11 @@ function tutorial(c){
  return ()=>{t.frame();return guide.panel.hidden?null:guide.panel.children.slice(1,3).map(x=>x.textContent)};
 }
 test('guide distinguishes a house door from the F8 return point',()=>{
- const c=game(),frame=tutorial(c);c.s.jump('dream',true);c.p.story.prologue='walk';c.p.x=456;assert.equal(frame()[1],'방향키로 움직이세요.');c.p.x=1756;
+ const c=game(),frame=tutorial(c);let now=1000;c.Date={now:()=>now};
+ c.s.jump('dream',true);c.p.story.prologue='walk';c.p.x=456;assert.equal(frame()[1],'방향키로 움직이세요.');
+ now+=5000;assert.equal(frame(),null);c.p.x=1756;
+ assert.deepEqual(frame(),['Down','엘리나의 집 입장']);
+ now+=8000;
  assert.deepEqual(frame(),['Down','엘리나의 집 입장']);
  c.p.x-=140;assert.deepEqual(frame(),['→','엘리나의 집 입구로 이동']);
  c.loadMap(c.s.ids.home);c.p.x=c.s.marker();assert.deepEqual(frame(),['Space','엘리나와 대화']);

@@ -74,6 +74,72 @@ window.LeafFinale=(()=>{
  const record=(s,c)=>s.books[c]??={step:0,first:0,last:0,clues:[],boss:0};
  const dest=(c,s)=>s.step===5||s.step===6?0:s.step;
  let pending=null,hover=0;
+ // Three low investigation sites, a sheltered grove entrance, a long
+ // fighting lane and an upper crossing. All rises fit an ordinary jump.
+ // Coordinates are percentages between the two clear portal landings.
+ const ridges=[
+  [[0,26],[36,64],[73,100],[33,90],[18,56]],
+  [[0,32],[40,58],[67,100],[45,99],[26,72]],
+  [[0,24],[31,69],[78,100],[38,88],[12,50]],
+  [[0,30],[39,72],[81,100],[44,97],[20,61]],
+  [[0,21],[30,56],[64,100],[27,81],[8,45]],
+  [[0,29],[37,62],[70,100],[40,96],[19,80]],
+  [[0,25],[32,53],[62,100],[28,78],[14,61]],
+  [[0,33],[42,70],[77,100],[41,87],[24,55]],
+  [[0,27],[35,68],[76,100],[49,99],[15,68]]
+ ];
+ // Keep the old population, including the original number of elite rolls.
+ const populations=[16,18,11,21,14,18,12,19];
+ function ridge(m){
+  const {chapter:c,stage}=m.finale,seed=c*3+stage-1,mirror=seed>=9;
+  const [left,center,right,long,top]=ridges[seed%9],rise=111+seed%5;
+  const point=n=>390+Math.round((m.width-780)*n/100);
+  function shelf([a,b],level){
+   const x=point(mirror?100-b:a);
+   return {x,y:GROUND-level*rise,w:point(mirror?100-a:b)-x};
+  }
+  const low=[left,center,right].map(pair=>shelf(pair,1)).sort((a,b)=>a.x-b.x);
+  const perch=shelf([left[0]+2,left[1]-2],2),span=shelf(long,2),peak=shelf(top,3);
+  m.platforms.push(...low,perch,span,peak);
+  const climbs=[];
+  function climb(type,b,base,x){
+   climbs.push({id:m.storyId+'-'+type+'-'+climbs.length,type,x,top:b.y,bottom:base});
+  }
+  // Stop on the outside shelves, clear of both the investigation and
+  // the grove portal. The third climb is between the two highest decks.
+  climb('ladder',low[0],GROUND,low[0].x+90);
+  climb('rope',low[2],GROUND,low[2].x+low[2].w-90);
+  const start=Math.max(span.x,peak.x),end=Math.min(span.x+span.w,peak.x+peak.w);
+  climb(seed%2?'ladder':'rope',peak,span.y,Math.round(start+(end-start)*.29));
+  m.traversal={climbs,movers:[]};
+  const count=m.platforms.map(b=>b===span?3:1);
+  for(let n=8;n<populations[c+stage-1];n++){
+   let next=-1,score=0;
+   m.platforms.forEach((b,i)=>{
+    const room=b.w/(count[i]+1);
+    if(count[i]<5&&room>score){next=i;score=room}
+   });
+   count[next]++;
+  }
+  const slots=[],groundCount=Math.ceil((m.width-870)/225);
+  for(let i=0;i<groundCount;i++){
+   let x=560+Math.round((m.width-1120)*i/(groundCount-1));
+   const clue=stage===2&&pos.find(q=>Math.abs(q-x)<76);
+   if(clue)x=clue+(x<clue?-76:76);
+   slots.push([x,GROUND]);
+  }
+  m.platforms.forEach((b,i)=>{
+   for(let k=0;k<count[i];k++){
+    let x=b.x+Math.round((k+.5)*b.w/count[i]);
+    const mid=Math.round(b.x+b.w/2);
+    if((b===perch||stage===2&&low.includes(b))&&Math.abs(x-mid)<90)x=mid+90;
+    const exit=climbs.find(a=>(b.y===a.top||b.y===a.bottom)&&Math.abs(x-a.x)<75);
+    if(exit)x=exit.x+(exit.x<b.x+b.w/2?75:-75);
+    slots.push([x,b.y]);
+   }
+  });
+  m.finale.slots=slots;
+ }
  function install(maps,ids){
   if(ids[id(0,0)]!=null)return;
   for(const r of rows)for(let stage=0;stage<5;stage++){
@@ -86,15 +152,9 @@ window.LeafFinale=(()=>{
    }
    const width=stage===0?2220:stage===4?1710:3200+((c+stage)%3)*260;
    const platforms=[];
-   if(stage&&stage<4)for(let k=0;k<4;k++){
-    const lane=(width-740)/4;
-    const x=375+Math.round(k*lane)+(k%2?35:-10),w=Math.min(Math.floor(lane-65),[330,570,300,500,635,410,380][(k*2+c+stage)%7]);
-    platforms.push({x,y:GROUND-89-((c+k*3+stage)%4)*9,w});
-    if((k+c+stage)%3!==0)platforms.push({x:x+42,y:platforms.at(-1).y-104,w:w-68});
-    if(k===1&&(stage+c)%2===0)platforms.push({x:x+80,y:GROUND-295,w:Math.round(lane*1.55)});
-   }
    const m={storyId:key,name:r.places[stage],mob:r.monsters[n],range:'Lv.'+min(c,stage),min:min(c,stage),width,platforms,
     music:stage===0?'rest'+c:stage===4&&c===5?'memory6':stage===4?'kingCourt':'memory'+c,finale:{chapter:c,stage,field,region:r.places[0]},skin:0,groundY:GROUND,npcs:[],localLinks:[]};
+   if(stage&&stage<4)ridge(m);
    if(!stage){
     m.npcs=[{x:400,y:GROUND,npcId:'otto',npcName:'원정 대장간'},{x:650,y:GROUND,npcId:r.speaker[0],npcName:r.speaker[1]},{x:850,y:GROUND,npcId:letters[c][0],npcName:letters[c][1]}];
     window.LeafExpeditionShop?.install(m);
@@ -107,23 +167,76 @@ window.LeafFinale=(()=>{
   }
   window.LeafGroves?.install(maps,ids,renderer);
  }
+ // Native source rows at the walking surface (floor, large ledge).
+ // The grass and stone silhouettes above the surface are decoration.
+ const surfaces={
+  trail:[36,47],moss:[36,56],ravine:[39,48],heart:[36,55],
+  alley:[10,10],canal:[10,10],plaza:[10,10],vault:[10,10],
+  bamboo:[36,18],court:[15,19],pass:[46,60],peak:[22,24],
+  yard:[38,15],armory:[10,16],gate:[19,18],citadel:[10,13]
+ };
+ function paintShelf(g,tile,b,foot){
+  const sw=tile.naturalWidth,sh=tile.naturalHeight;
+  if(!sw||!sh)return;
+  const width=Math.min(b.w,Math.floor(sw*Math.min(1,74/(sh-foot))));
+  const scale=width/sw,height=sh*scale,y=b.y-Math.round(foot*scale);
+  if(width===b.w){g.drawImage(tile,0,0,sw,sh,b.x,y,width,height);return}
+  // Keep both original ends. Reflect the interior in pairs before rejoining
+  // the right end, so even an odd final width ends at the same source seam.
+  const left=Math.floor(width*(.69+(b.x%7)*.015)),right=width-left;
+  function band(from,x,w,flip){
+   if(flip){g.save();g.translate(x+w,0);g.scale(-1,1)}
+   g.drawImage(tile,from/scale,0,w/scale,sh,flip?0:x,y,w,height);
+   if(flip)g.restore();
+  }
+  band(0,b.x,left);
+  let x=b.x+left,extra=b.w-width;
+  while(extra>=2){
+   const len=Math.min(Math.floor(width*(.35+(x%19)*.009)),Math.floor(extra/2));
+   band(left-len,x,len,true);band(left-len,x+len,len);
+   x+=len*2;extra-=len*2;
+  }
+  band(left-extra,x,right+extra);
+ }
+ function terrain(g,m,view,w){
+  const field=m.finale.field,[surface,foot]=surfaces[field.art];
+  const floor=trainingFieldImage(field,'floor');
+  if(floor?.naturalWidth){
+   const tile=floor.naturalWidth-16,y=GROUND-surface,h=floor.naturalHeight;
+   const shade=g.createLinearGradient(0,y+h-40,0,y+h);
+   shade.addColorStop(0,'#14172500');shade.addColorStop(1,'#141725');
+   g.fillStyle='#141725';g.fillRect(view,GROUND+16,w,H-GROUND);
+   for(let i=Math.floor(view/tile);i*tile<view+w;i++){
+    g.save();g.translate(i*tile+(i%2?tile:0),y);
+    if(i%2)g.scale(-1,1);
+    g.drawImage(floor,8,0,tile,h,0,0,tile,h);g.restore();
+   }
+   g.fillStyle=shade;g.fillRect(view,y+h-40,w,40);
+  }
+  if(!m.platforms.length)return;
+  const tileArt=trainingFieldImage(field,fieldLedgePart(field,500));
+  if(tileArt?.naturalWidth)for(const b of m.platforms)
+   if(b.x<view+w&&b.x+b.w>view)paintShelf(g,tileArt,b,foot);
+ }
  function renderer(m){
   const {field,stage,chapter:c}=m.finale;
   function images(){
    const parts=new Set(['floor']);
-   
-   for(const b of m.platforms)parts.add(fieldLedgePart(field,b.w));
+   if(m.platforms.length)parts.add(fieldLedgePart(field,500));
    return [artFor(c,stage===0?'town':stage===4?'sanctum':'horizon'),stage===4?artFor(c,'boss'):stage>=1&&stage<=3&&artFor(c*3+stage-1,'foe'),...Array.from(parts,k=>trainingFieldImage(field,k)),...m.npcs.map(n=>LeafGateCast.image(n.npcId)),...(!stage?[Windhaven.springImage()]:[])].filter(Boolean);
   }
   function draw(g,view,w,t){
    const bg=artFor(c,stage===0?'town':stage===4?'sanctum':'horizon');
    g.fillStyle='#172339';g.fillRect(0,0,w,H);
    if(bg?.naturalWidth){
-    const sw=Math.min(bg.naturalWidth,bg.naturalHeight*w/600),x=Math.max(0,Math.min(1,view/(m.width-w)))*(bg.naturalWidth-sw);
-    g.drawImage(bg,x,0,sw,bg.naturalHeight,0,0,w,stage===0?666:610);
+    const h=620,scale=Math.min(bg.naturalWidth/w,bg.naturalHeight/h,1.25);
+    const sw=w*scale,sh=h*scale;
+    const x=Math.round(Math.max(0,Math.min(1,view/Math.max(1,m.width-w)))*(bg.naturalWidth-sw));
+    const y=Math.round((bg.naturalHeight-sh)*(stage===0 ? .42 : .3));
+    g.drawImage(bg,x,y,sw,sh,0,0,w,h);
    }
    g.fillStyle=['#27678830','#45308a32','#ec933624','#6d211e3a','#13244262','#1a082c70'][c];g.fillRect(0,0,w,H);
-   g.save();g.translate(-view,0);drawFieldTerrain(field);g.restore();
+   const offset=Math.round(view);g.save();g.translate(-offset,0);terrain(g,m,offset,w);g.restore();
    g.fillStyle=['#c7ff9a','#a5f2ff','#fff2bd','#ffae69','#e0f4ff','#dfaeff'][c];
    for(let i=0;i<32;i++){
     const x=((i*157+t*(10+c*2)-view*.45)%w+w)%w,y=(i*49+Math.sin(t+i)*21)%560;
@@ -161,11 +274,13 @@ window.LeafFinale=(()=>{
   if(!s||!stage||map.finale.grove)return;
   const a=record(s,c);
   if(stage===4){
+   // Saves remember the arena, not the active fight. Show all three choices
+   // on reload, with the safe return point closest to the character.
+   if(s.ended&&a.boss&&p.x===220)p.x=760;
    if(a.step===4&&p.level>=min(c,4))mobs.push(monster(map,1120,GROUND,0,true));
    return;
   }
-  for(let x=530;x<map.width-340;x+=225)mobs.push(monster(map,x,GROUND,mobs.length));
-  for(const b of map.platforms)for(let i=0,n=b.w>460?3:b.w>310?2:1;i<n;i++)mobs.push(monster(map,b.x+b.w*(i+1)/(n+1),b.y,mobs.length));
+  for(const [x,y] of map.finale.slots)mobs.push(monster(map,x,y,mobs.length));
  }
  function returnGate(){
   if(p.map===home())return 850;
@@ -183,6 +298,8 @@ window.LeafFinale=(()=>{
   if(!now().finale)return rows[current().chapter].places[0];
   if(map===now())return;
   const f=now().finale,goal=map.finale;
+  if(f.stage===4&&!goal.stage&&f.chapter===goal.chapter&&current().books[f.chapter]?.boss&&!mobs.some(m=>m.alive))
+   return '중앙 금빛 표식 · 거점 귀환';
   if(!f.stage&&current().chapter>0&&goal.chapter===current().chapter&&f.chapter!==goal.chapter)return '기억의 길';
   const right=goal.chapter*5+goal.stage>f.chapter*5+f.stage;
   return MAPS[Story.ids[now().localLinks.find(e=>e.dir===(right?1:-1))?.to]]?.name;
@@ -391,14 +508,15 @@ window.LeafFinale=(()=>{
    }
    
    if(s.chapter>0)mark(1340,GROUND-78,'기억의 길 · '+rows[c===s.chapter?0:s.chapter].places[0]);
+   if(s.ended&&a?.step===6)mark(650,GROUND-195,'거점·심층 안내 · '+keyLabel('talk','SPACE'));
    if(s.ended&&c===5)mark(265,GROUND-75,'에필로그 다시 보기');
   }else if(stage===2){
    if(a?.seals&&!a.posted)sites(map).forEach(([x,y],i)=>{if(!a.seals.includes(i))mark(x,y-45,letters[c][3])});
    if(a?.step===2)pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,relics[c]+' 조사')});
   }else if(stage===4&&!mobs.some(m=>m.alive)){
-   mark(760,GROUND-92,a?.step>=5?'귀환 · '+r.places[0]:a?.step===4?min(c,4)+'레벨 필요':'앞선 의뢰를 마쳐 주세요');
-   if(a?.boss)mark(1010,GROUND-92,'수호자 재도전');
-   if(s.ended&&a?.boss)mark(1270,GROUND-92,'심층 도전'+(a.best?' · 최고 '+a.best.toFixed(1)+'초':' · 강화된 수호자'));
+   mark(760,GROUND-175,a?.step>=5?'귀환 · '+r.places[0]:a?.step===4?min(c,4)+'레벨 필요':'앞선 의뢰를 마쳐 주세요');
+   if(a?.boss)mark(1010,GROUND-175,'수호자 재도전');
+   if(s.ended&&a?.boss)mark(1270,GROUND-175,'심층 도전'+(a.best?' · 최고 '+a.best.toFixed(1)+'초':' · 강화된 수호자'));
   }
  }
  const dialogue=text=>({type:'dialogue',lines:lines(text)});
@@ -447,6 +565,78 @@ window.LeafFinale=(()=>{
   const reply={mage:'아르카나의 아이들이 아직 한 소절밖에 못 썼어요. 내일은 그다음을 같이 만들기로 했어요.',archer:'초소에 남은 사람들이 기다리고 있어요. 바람이 잠들면 같이 돌아가기로 했거든요.',fighter:'청운도에 배가 돌아올 때면 부두에서 이름을 불러 줘요. 저도 누군가를 그렇게 맞아 주고 싶어요.'};
   return text.replace(/그럼 수확제[^|]+/,reply[p.job]||'전 아직 돌아가서 만나야 할 사람들이 있어요.');
  }
+ // The noticeboard is a view of existing receipts. Neither a visit nor a
+ // shortcut creates another quest, credits a victory or starts a fight.
+ const keyLabel=(action,fallback)=>typeof keyName==='function'&&typeof bindings!=='undefined'?keyName(bindings[action])||fallback:fallback;
+ function revisit(c,boss){
+  const s=current(),target=idx(c,boss?4:0);
+  if(!started||!permitted()||!s?.ended||!Number.isInteger(c)||!rows[c]||s.books[c]?.step!==6||
+     (boss&&!s.books[c].boss)||now()?.finale?.stage!==0||!MAPS[target]||
+     window.leafLoading||Story.paused||menuOpen||p.hp<=0)return false;
+  if(target!==p.map)loadMap(target);
+  if(p.map!==target)return false;
+  Object.assign(p,{x:boss?1270:650,y:GROUND,vx:0,vy:0});
+  cam=cameraForPlayer();save();hud();
+  const town=rows[c].places[0]+(s.books[c].posted?' · 주민 의뢰 완료':' · 오른쪽의 '+letters[c][1]+'에게 가 보세요.');
+  msg(boss?'심층 도전 · '+keyLabel('talk','SPACE')+'로 시작  |  왼쪽 금빛 표식에서 거점 귀환':town);
+  return true;
+ }
+ function openRoutes(c){
+  const owner=p,slot=activeCharacterSlot,map=p.map,s=current();
+  if(!s?.ended||typeof document==='undefined'||document.querySelector('dialog:modal'))return;
+  const panel=document.createElement('dialog');
+  panel.id='leaf-expedition-routes';panel.setAttribute('aria-labelledby','expedition-routes-title');
+  const valid=()=>started&&owner===p&&slot===activeCharacterSlot&&p.map===map&&s===current()&&s.ended&&p.hp>0;
+  function close(){
+   if(!panel.open)return;
+   panel.close();panel.remove();
+   Story.paused=false;clearHeldInputs();$('world').focus({preventScroll:true});
+  }
+  function add(parent,type,text){
+   const node=document.createElement(type);node.textContent=text;parent.append(node);return node;
+  }
+  function button(parent,text,fn){
+   const b=add(parent,'button',text);b.type='button';
+   b.onclick=()=>{if(!panel.open)return;close();if(valid())fn()};
+   return b;
+  }
+  const top=add(panel,'header','');
+  add(top,'h2','기억의 길').id='expedition-routes-title';
+  button(top,'닫기',()=>{});
+  const count=key=>rows.filter((_,i)=>s.books[i]?.[key]).length;
+  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  심층 수호자 '+count('best')+'/6  ·  거점에서 안내인에게 말하면 다시 길을 고를 수 있어요.');
+  const list=add(panel,'section','');
+  for(const [i,r] of rows.entries()){
+   const a=s.books[i];if(a?.step!==6)continue;
+   const line=add(list,'div',''),text=add(line,'div','');
+   add(text,'strong',(i===c?'현재 · ':'')+r.places[0]);
+   const letter=a.posted?'의뢰 완료':a.seals?.length===3?'보고 가능':a.seals?'조사 '+a.seals.length+'/3':'새 의뢰';
+   add(text,'small',letters[i][1]+' · '+letter);
+   const enemy=add(line,'div','');
+   add(enemy,'strong',r.monsters[3].replace('기록관이안','기록관 이안'));
+   add(enemy,'small',a.best?'심층 최고 '+a.best.toFixed(1)+'초':'심층 기록 없음');
+   const town=button(line,'거점',()=>revisit(i,false));
+   town.disabled=i===c;town.setAttribute('aria-label',r.places[0]+' 거점 이동');
+   const boss=button(line,'심층 입구',()=>revisit(i,true));
+   boss.disabled=!a.boss;boss.setAttribute('aria-label',r.places[4]+' 심층 입구 이동');
+  }
+  add(panel,'p','심층 입구의 금빛 표식에서 '+keyLabel('talk','SPACE')+'로 도전하세요. 마지막 샘 왼쪽에서는 에필로그를 다시 볼 수 있어요.');
+  const foot=add(panel,'footer','');
+  const unclaimed=window.LeafAchievements?.read(p,slot)?.reduce((sum,row)=>sum+(row.earned&&!row.claimed?row.coins:0),0);
+  const medals=button(foot,'업적 · '+keyLabel('medals','퀘스트 → 업적')+(unclaimed?'  ('+unclaimed.toLocaleString('ko-KR')+'코인 수령 가능)':''),()=>window.LeafMedals?.toggle());
+  const codex=button(foot,'도감 보기 · '+keyLabel('codex','도감'),()=>window.LeafGearUI?.openBook());
+  panel.oncancel=e=>{e.preventDefault();close()};
+  panel.onkeydown=e=>{
+   e.stopPropagation();
+   if(e.repeat&&['Space','Enter'].includes(e.code))e.preventDefault();
+   if(e.code==='Escape'){e.preventDefault();close();return}
+   if(!e.isComposing&&!e.repeat){
+    const target=e.code===bindings.medals?medals:e.code===bindings.codex?codex:null;
+    if(target){e.preventDefault();target.click()}
+   }
+  };
+  document.body.append(panel);panel.showModal();clearHeldInputs();Story.paused=true;
+ }
  function talk(){
   if(!now().finale||!permitted()||!current()||Story.paused||window.leafLoading||menuOpen||pending)return false;
   if(window.LeafGroves?.talk())return true;
@@ -467,8 +657,9 @@ window.LeafFinale=(()=>{
     });return true;
    }
    if(near(265)&&s.ended&&c===5){void play(epilogue(),()=>{},true);return true}
-   if(!near(650))return false;
+   if(!near(650)&&!(s.ended&&a.step===6&&p.x>=520&&p.x<552&&Math.abs(p.y-GROUND)<20))return false;
    if(c>s.chapter){msg('먼저 '+rows[s.chapter].places[0]+'의 기록을 복원하세요.');return true}
+   if(s.ended&&a.step===6){openRoutes(c);return true}
    if(a.step===0){
     const intro=c===0?'나 '+origins[p.job]+'|':'';
     void play([dialogue(intro+r.begin+'|'+r.guide+' '+warnings[c]+'|나 알겠어요. 무리를 이끄는 녀석은 제가 맡을게요.')],()=>{a.patrols=true;next(s,c,a)});
@@ -480,7 +671,7 @@ window.LeafFinale=(()=>{
      a.step=6;p.coins+=600+c*200;
      if(final)s.ended=true;else record(s,++s.chapter);
      gainXP(reward(c));
-     msg(final?'엔딩 · 내일을 고르는 사람  |  모험을 계속할 수 있습니다.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
+     msg(final?'엔딩 · 내일을 고르는 사람  |  레온에게 다시 말을 걸면 거점과 심층 입구로 이동할 수 있어요.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
     },final);
    }else msg(a.step===6?'오늘의 이야기는 기록에 남았습니다.':stepHint(c,a));
    return true;

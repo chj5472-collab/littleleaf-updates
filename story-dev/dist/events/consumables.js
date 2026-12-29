@@ -16,6 +16,11 @@ window.LeafConsumables=(()=>{
  const catalog=Object.freeze(Object.fromEntries(rows.map(([id,name,buy,sell,hp,mp,town])=>
   [id,Object.freeze({id,name,buy,sell,hp,mp,town:town||null,group:town?'scroll':'potion',
    maxStack:town?99:999,cooldownMs:town?10000:0})])));
+ // Slot zero is restored and saved by the engine before the inventory UI loads.
+ // Reserve supply actions now, retaining the original mixed potion and scroll keys.
+ const controlKey=id=>id===mixed?'potion':'supply_'+(id==='return_windhaven'?'return_windvale':id);
+ const defaultBindings=Object.freeze(Object.fromEntries(Object.keys(catalog)
+  .filter(id=>id!==mixed).map(id=>[controlKey(id),null])));
  const valid=n=>Number.isSafeInteger(n)&&n>=0;
  const fail=(code,message)=>({ok:false,code,message});
  const trial=()=>typeof StoryTrial!=='undefined'&&StoryTrial.active();
@@ -269,6 +274,6 @@ window.LeafConsumables=(()=>{
   window.LeafLootFX?.drink?.();
   return done('');
  }
- return Object.freeze({catalog:()=>catalog,giveWindhavenScroll,snapshot,previewReturn,use,arrive,sellBasket,
+ return Object.freeze({catalog:()=>catalog,controlKey,defaultBindings,giveWindhavenScroll,snapshot,previewReturn,use,arrive,sellBasket,
   buy:(id,n,slot)=>trade(true,id,n,slot),sell:(id,n,slot)=>trade(false,id,n,slot)});
 })();

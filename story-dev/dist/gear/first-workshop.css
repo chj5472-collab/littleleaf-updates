@@ -52,3 +52,18 @@
 .leaf-display small{color:#b2dacf}
 .leaf-display button,.leaf-display select{font:inherit;padding:6px 12px;border:1px solid #81a598;background:#28534e;color:#fff3d3;border-radius:7px;cursor:pointer}
 .leaf-display input{accent-color:#86dc95;width:18px;height:18px}
+
+/* The travel counter offers six items. Keep the return scroll and recovery
+   amounts in view alongside the purchase buttons on a desktop. */
+.lfw .lfw-effect{grid-column:1/-1;text-align:left;font-size:13px;color:#b2efce}
+.lfw .lfw-tip{line-height:1.6;color:#c3dbde;word-break:keep-all;margin:15px 0}
+@media(min-width:820px){
+ .lfw[open]:has(.lfw-line){grid-template-columns:minmax(0,35fr) minmax(0,65fr)}
+ .lfw section:has(.lfw-line){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;padding:8px}
+ .lfw .lfw-line{margin:0;padding:7px;background:#182f36;border:1px solid #35515a;border-radius:7px;gap:5px;font-size:14px}
+ .lfw .lfw-product{gap:2px 5px}
+ .lfw .lfw-product .lm-name{grid-column:2/-1}
+ .lfw .lfw-product b{grid-column:3;grid-row:2;font-size:12px}
+ .lfw .lfw-product small{grid-column:2;grid-row:2}
+ .lfw .lfw-line button{font-size:13px;padding:6px 1px}
+}

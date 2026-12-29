@@ -434,10 +434,21 @@ window.LeafFieldOutfit=(()=>{
     const tilt=Math.atan2(sign*(r.cape[0]-r.hip[0]),r.hip[1]-r.cape[1]);
     // Keep the clasp fixed, swing the hem in phase with the stride.
     const swing=Math.sin(2*Math.PI*k/s.count);
+    // The trailing greatsword covers the default hem in a running stance.
+    // Lift the cloth behind the guard without rotating the weapon or its hand.
+    const lift=s.kit==='greatsword'&&(walk||jump)?.37:0;
     const drift=walk?.48+.085*swing:jump?.64+.12*swing:.31+.06*swing;
-    g.rotate(Math.max(-.53,Math.min(.42,drift-.60+tilt*.41)));
+    g.rotate(Math.max(-.53,Math.min(.42+lift,drift-.60+tilt*.41+lift)));
     tile(g,18+mantle,-R*.435,-R*.083,R*.51,R*.61);
-   }else stamp(cape,-R*.27,-R*.04,R*.39,R*.48);
+   }else{
+    // The road cloaks use a straight silhouette. Pivot at the clasp and
+    // let the hem trail the gait, then fall back against the body on landing.
+    if(cape.roadBasic&&(walk||jump)){
+     const phase=k/s.count;
+     g.rotate(walk?.28+.10*Math.sin(2*Math.PI*phase):.12+.40*Math.sin(Math.PI*phase));
+    }
+    stamp(cape,-R*.27,-R*.04,R*.39,R*.48);
+   }
    g.restore();
   }
   if(weapon?.starter&&r.gripZone){
@@ -554,9 +565,25 @@ window.LeafFieldOutfit=(()=>{
    pack?.controller.abort();
    const profile=parts[job],controller=new AbortController();
    const next=pack={key,controller};
-   next.ready=Promise.all([(profile.loadPack??profile.load)(sex,kit,controller.signal),
-    job==='warrior'?window.LeafFirstJob.basicIcons():null,window.LeafSharedArmor.ready,loadProfiles(),window.LeafFirstJob.starterReady?.(items),items.weapon?.roadBasic||items.weapon?.set==="lion"?window.LeafFirstJob.weaponIcons():null,
-    Object.values(items).some(it=>it.job&&!it.warriorBasic&&!it.kit)?window.LeafSharedArmor.prepare(job):null])
+   // The field draws the native sheet while the layers are being decoded. A
+   // transient failed image used to leave the same kit undressed until a swap.
+   // Retry only the failed source, once, while this outfit still owns the pack.
+   const recover=async request=>{
+    try{return await request()}
+    catch(error){
+     if(controller.signal.aborted||pack!==next)throw error;
+     if(window.setTimeout)await new Promise(resolve=>window.setTimeout(resolve,180));
+     if(controller.signal.aborted||pack!==next)throw error;
+     return request();
+    }
+   };
+   next.ready=Promise.all([
+    recover(()=>(profile.loadPack??profile.load)(sex,kit,controller.signal)),
+    job==='warrior'?recover(()=>window.LeafFirstJob.basicIcons()):null,
+    window.LeafSharedArmor.ready,recover(loadProfiles),
+    recover(()=>window.LeafFirstJob.starterReady?.(items)),
+    items.weapon?.roadBasic||items.weapon?.set==='lion'?recover(()=>window.LeafFirstJob.weaponIcons()):null,
+    Object.values(items).some(it=>it.job&&!it.warriorBasic&&!it.kit)?recover(()=>window.LeafSharedArmor.prepare(job)):null])
     .then(([index,atlas,,,art])=>{if(pack===next)Object.assign(next,{index,atlas,...art})})
     .catch(e=>{if(!controller.signal.aborted)console.warn('필드 장비 원본 로드 실패',key,e)});
   }

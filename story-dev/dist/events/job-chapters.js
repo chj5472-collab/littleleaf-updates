@@ -72,6 +72,92 @@ window.LeafJobChapters=(()=>{
   openhand:['손도장|갈라진 벽|출석부|깎인 북채|팽팽한 북가죽','출석부|빈 방석|등잔 밑 쪽지','손 모양은 다 다른데 손가락이 굽은 각도까지 똑같아.|벽을 두드렸다. 반대편에서 제각기 다른 박자로 대답이 온다.|지운 이름 옆에 매일 출석 표시가 남아 있다.|북채를 쥐니 손이 저절로 오므라든다. 내려놓자.|내 손을 펴면 소리가 조금씩 약해진다. 손바닥으로 울림을 막자.|아무도 구령을 외치지 않는다. 제자들이 하나둘 스스로 일어섰다.'],
   dawnwall:['바퀴 자국|붉은 봉인|초소 일지|긁힌 서명|찢긴 명령서','낡은 군번줄|녹슨 열쇠|교대 일지','짐을 가득 실었는데도 성 밖으로 나간 흔적이 없다. 성문 앞에서 돌렸어.|인장이 반으로 갈라졌다. 다른 절반은 명령을 받은 쪽에 있을 거야.|실종자 명단 뒤에 작은 글씨가 있다. 동문으로 아이부터.|서명 밑에 한 줄이 더 긁혀 있다. 책임은 내가 진다.|빗장을 건드린 흔적은 안쪽에 있다. 누군가 일부러 문을 열었구나.|문턱에 작은 칼자국이 남았다. 아이들 키를 재던 눈금이다. 브란 교관님께 여쭤보자.']
  };
+ // The person who sent us stays in town while we search. A visit during a
+ // chapter or after hand-in never replays its receipt or changes the tracker.
+ const replies={
+  stillwater:['동생분 이름을 제게도 알려 주세요. 종이가 젖어도 둘이 기억할 수 있게요.',
+   '다행이다…. 저도 아까 제 이름을 놓칠 뻔했거든요. 이 활자, 별활자 마을에 가져가 볼게요.',
+   '밤새 명부를 말렸는데, 해가 뜨자마자 잉크가 또 번졌어요. 등불을 켜면 잠깐 멎더군요.',
+   '동생이 자꾸 제 이름을 불러요. 이제 그만 불러도 된다고 해야 하는데, 그냥 듣고 싶어서요.'],
+  wordfall:['봉투는 제가 가져갈게요. 혹시 어머니가 부르시던 어릴 적 별명이 있나요? 그 말부터 찾아볼게요.',
+   '나림 씨, 편지를 다시 읽어 보세요. 이번엔 어머니가 아는 목소리일 거예요.',
+   '숨어 있는 글자를 찾을 땐 종이를 뒤집어 보세요. 잉크보다 눌린 자국이 오래가요.',
+   '답장이 왔어요. 다섯 장이나! 끝에 한 줄씩 꼭 밥 먹었냐고 물으셨어요.'],
+  unbound:['우리 집에도 매일 첫 장만 읽던 책이 있었어요. 그다음은 아주머니가 늘 새로 지어 주셨거든요.',
+   '제 손에 남은 한 장은 가져갈게요. 샘에서 만나면 뒷이야기를 들려주고 싶어요.',
+   '어디서 뜯겼는지는 종이 가장자리를 보세요. 맞는 책에 대면 꼭 맞물려요.',
+   '첫 장을 돌려드렸더니 다들 끝장부터 펼쳐 보시더군요. 아직 빈칸이 많아요. 다행이죠.'],
+  vowelspring:['제 목소리로 말을 걸어와도요? …그럼 제가 먼저 물어볼래요. 그날 누가 손을 잡아 줬는지.',
+   '손을 잡아 준 분의 얼굴은 아직 흐릿해요. 그래도 제가 하려던 말은 생각났어요. 고맙다고요.',
+   '대답할 틈도 없이 다그치는 목소리는 그냥 흘려보내렴. 네가 숨을 고를 때까지 기다려 주는 소리를 들어.',
+   '여기 앉아 보렴. 오늘은 아무도 주문을 외우지 않는데도 샘이 노래를 하는구나.'],
+  pinewatch:['세 번 우는 소리, 저도 들었어요. 정찰병이 여기에 있다면 숲에선 누가 답을 기다리는 거죠?',
+   '두 번 울고 조용해졌어요. 다쳤다는 정찰병한테도 전해 주세요. 무사히 들었다고요.',
+   '저 녀석 눈 좀 봐. 잠들었다가도 새가 울면 벌떡 일어나. 어지간히 마음이 쓰이나 봐.',
+   '오늘은 두 번 울더라. 잠꾸러기 녀석, 그제야 이불을 머리끝까지 덮고 자던걸.'],
+  reedveil:['이 작은 고리에 바늘을요? …제가 잡고 있을게요. 천천히 빼 주세요.',
+   '염전까지 따라갈게요. 저 녀석, 제가 한 걸음 늦으면 꼭 돌아봐 주더라고요.',
+   '다친 새를 만나면 활부터 내려놔 주세요. 나무 휘는 소리만 들어도 날개를 웅크리거든요.',
+   '빈 새장이 제일 좋아요. 저 문을 다 열어 두는 날이 올 줄 몰랐거든요.'],
+  saltflight:['길을 사면 다음 배가 어디서 떠나는지도 알겠네요. 명단을 찾아올게요. 그동안 출항을 늦춰 주세요.',
+   '서린 씨라면 배가 몇 척 필요한지 알았겠네요. 그걸 왜 돈을 주고 샀는지 직접 들어 볼게요.',
+   '장부에 소금이 묻었으면 털지 마. 어느 물길을 다녀왔는지 알아볼 수 있어.',
+   '오늘 경매는 취소야. 빈 장부를 비싸게 사겠다는 사람이 없더라고.'],
+  nightpine:['그래서 군화 자국을 거꾸로…. 제가 어디서 활을 쏘면 아이들이 탄 배가 안 보일까요?',
+   '저도 기억할 거예요. 마지막 배에서 아이 하나가 손을 흔들어 줬거든요.',
+   '갯길에서 작은 신발을 주우면 잘 두고 와 줘. 애 엄마가 돌아가는 길에 찾겠다고 했어.',
+   '건너편에서 신호가 왔어. 두 번. 너희 초소에서 쓰는 거라지?'],
+  emberstep:['제 손목을 잡아 보세요. 맥이 뛰는 대로 천천히 세 주세요. 전 저 소리가 어디서 오는지 찾아볼게요.',
+   '한 번 더 숨 쉬는 걸 보고 가도 될까요? …됐다. 이제 도장으로 갈게요.',
+   '물을 부어 불을 껐는데도 가마가 자꾸 울려요. 땅 밑이 더 뜨거워요.',
+   '아이가 자기 손으로 빚은 그릇이에요. 삐뚤빼뚤하죠? 어찌나 신나게 자랑을 하는지 몰라요.'],
+  tidebreak:['가마에 있던 아이도 그 박자에 숨을 멈췄어요. 손이 나가기 직전, 무슨 소리를 들으셨나요?',
+   '그 한 박자 덕에 저도 피했어요. 투기장에 가면 북을 치는 사람의 손부터 볼게요.',
+   '파도 소리만 들리면 발을 떼. 두 번째 소리까지 기다리면 늦어.',
+   '아침에 제자하고 겨뤘다. 한 대도 못 맞혔지. 그 녀석이 어찌나 좋아하던지.'],
+  cinderpit:['관중이 다 떠났는데도요? 누가 아직 저 안에서 박수를 치고 있는 건지 알아볼게요.',
+   '깨어나면 딸이 기다린다고 전해 주세요. 이번에는 제가 북소리를 멈출게요.',
+   '강철은 시합 전에 꼭 안주머니를 두드려요. 그 버릇은 아직 그대로예요.',
+   '어제는 코 고는 소리 때문에 의무실 사람들이 다 깼어요. 아무도 깨우자는 말을 안 하더군요.'],
+  openhand:['저도 무서워서 주먹을 꽉 쥐고 살았어요. 사범님이 잃은 제자 얘기를 좀 더 듣고 싶어요.',
+   '아직 손바닥에 자국이 남았어요. 이제 이걸 볼 때마다 한 번씩 손을 펴 볼게요.',
+   '혼자 늦어도 괜찮다. 네가 잠깐 멈춰야 뒤에서 오는 발소리가 들릴 때도 있어.',
+   '오늘 수련은 술래잡기다. 웃지 마라. 제각각 달리는 아이들을 따라가기가 얼마나 힘든데.'],
+  dawnwall:['아르덴은 마지막까지 그 자리를 지켰습니다. 그날 누가 무슨 명령을 내렸는지, 제가 읽어 보겠습니다.',
+   '문턱에 아이들 키를 잰 자국이 있었습니다. …교관님 키도 거기 있었군요.',
+   '명령서를 찾거든 뒷면도 보게. 종이가 귀해서 대답도 그 위에 적곤 했거든.',
+   '내 키는 아래에서 세 번째 눈금이야. 그날 앞에 서 있던 두 녀석하고는 아직도 가끔 만나네.']
+ };
+ const leads={
+  stillwater:'등불 나루로 가 주세요. 어젯밤 거기서 동생과 함께 불을 띄웠거든요.',
+  wordfall:'어머니는 절 사과라고 불러요. 편지마다 사과를 그려 주시거든요. 그림자 과수원에 그 그림이 떨어져 있었대요.',
+  unbound:'낙장 골목에서 누군가 그 뒷이야기를 읽고 있을지도 몰라요. 바람을 따라가 보세요.',
+  vowelspring:'잘 생각했어. 들숨 정원에서 천천히 숨을 들이쉬렴. 목소리가 하나씩 들릴 테니.',
+  pinewatch:'솔이슬 오솔길에서 나팔 소리가 났어. 가시덤불에 깃줄이 엉키지 않게 조심해.',
+  reedveil:'됐어요. 어머, 이 바늘에 버들잎이…. 버들 물길에서 고리를 채우나 봐요.',
+  saltflight:'난 부두로 갈게. 넌 거울 소금밭을 살펴봐. 소금 위에 상인들이 지나간 자국이 남았을 거야.',
+  nightpine:'달 없는 갯길부터 살펴 줘. 아이들 발자국이 끊기는 곳이 네가 설 자리야.',
+  emberstep:'하나, 둘…. 붉은 흙길에서 발밑이 울린 날부터 이랬어요. 조심하세요.',
+  tidebreak:'돌 구르는 소리. 갯돌 훈련장에서 매일 들었던 소리야. 그런데 파도가 두 번이나 쳤어.',
+  cinderpit:'대기 통로로 들어가세요. 밖에선 안 들리는데, 안에선 벽까지 떨리거든요.',
+  openhand:'진흙 둑에 아이들이 장난삼아 손도장을 남겼지. 태산 사범은 매일 그 자리를 쓸고 계신다.',
+  dawnwall:'묻힌 수레길부터 찾아보게. 전령이 마지막으로 목격된 곳이야.'
+ };
+ const firstWords={
+  mage:'제 이름은 제가 기억할게요. 다른 분들 이름을 되찾는 법도 가르쳐 주세요.',
+  archer:'네. 세 번 울면 듣고 있는 사람이 있다는 걸 알려 줄게요. 어떻게 답하면 되죠?',
+  fighter:'네. 지금은 손을 펴는 게 제일 어렵네요. 그것부터 다시 배울게요.'
+ };
+ const vows={
+  warrior:['자네가 그날 성문의 빗장을 잡고 있었다면, 누구의 명령을 기다렸겠나?',
+   '먼저 문을 열겠습니다. 제 이름은 명령서 뒷면에 적어 두고요.'],
+  mage:['처음 만났을 때 네 이름이 사라지고 있었지. 지금 저 물에 뭐라고 쓰여 있니?',
+   '제 이름이요. 그 옆에 빈자리가 있어요. 이제 제가 쓸 수 있겠네요.'],
+  archer:['오늘은 숲이 조용하네. 그날 세 번 울던 신호, 지금이라면 어떻게 답하겠니?',
+   '두 번요. 다들 무사히 건넜다고. 그리고 또 세 번 울리면 제가 갈게요.'],
+  fighter:['어디, 손 한번 보여 다오. 처음 왔을 때는 손톱이 살을 파고들 정도였지.',
+   '이젠 넘어지는 사람을 보면 손부터 나갑니다. 잡아 주려고요.']
+ };
  const all=new Map();
  const journal=()=>p.story?.journal;
  const job=()=>p.job||journal()?.windhaven?.arrivedJob;
@@ -142,8 +228,10 @@ window.LeafJobChapters=(()=>{
  const ready=q=>q.kind==='talk'||tally(active().key)>=q.total;
  function describe(q,done){
   const key=mapKey(q),id=Story.ids[q.map],count=done?q.total:tally(key),leveling=q.promotion&&p.level<30;
+  const report=q.kind==='talk'&&!q.promotion&&q.id.endsWith(':12');
+  const canFinish=!leveling&&(q.kind!=='talk'&&ready(q)||report);
   return {id:q.id,type:'main',title:q.title,level:q.level,npc:all.get(key)?.plan().people[q.who||q.target]||teachers[job()],map:id,
-   region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':!leveling&&ready(q)?'ready':'active',
+   region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':canFinish?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
  }
@@ -228,8 +316,9 @@ window.LeafJobChapters=(()=>{
   }
   const visited=fields.filter(id=>samples.has(id)),clue=plan.rows.find(q=>q.kind==='inspect'&&q.total===3);
   const missed=fields.find(id=>id!==clue.map&&!samples.has(id));
+  const unrecorded=fields.find(id=>MAPS[Story.ids[id]]?.journey?.hunt?.slots.some(slot=>!kills(slot.monsterId)));
   const targets=[
-   ['야생동물 관찰','서로 다른 일반 몬스터 4종 처치',Math.min(4,species),4,fields[0]],
+   ['야생동물 관찰','서로 다른 일반 몬스터 4종 처치',Math.min(4,species),4,unrecorded||fields[0]],
    ['약초와 광맥','서로 다른 사냥터 두 곳에서 채집',Math.min(2,visited.length),2,missed],
    ['종이 위의 흔적',plan.places[clue.map]+'의 푸른 탁본 조사',Number(!!s?.copy),1,clue.map],
    ['돌아오는 길',plan.enemies[enemies.at(-1)]+' 처치 기록',Number(kills(enemies.at(-1))>0),1,plan.rows.at(-2).map]
@@ -248,8 +337,8 @@ window.LeafJobChapters=(()=>{
   if(!j||!eligible(j.key))return;
   if(!j.i){
    const rows=survey(j.key);
-   if(rows.every(q=>q.claimed))return;
-   return {x:archiveX,name:archivist,rows,key:j.key,mark:rows.some(q=>q.status==='ready')?'report':'sideOffer'};
+   const available=rows.some(q=>q.status==='available');
+   return {x:archiveX,name:archivist,rows,key:j.key,mark:rows.some(q=>q.status==='ready')?'report':available?'sideOffer':null};
   }
   const s=journal().surveys?.[j.key];
   if(j.story&&s&&!s.copy)return {x:310,name:'푸른 탁본',key:j.key,mark:'sideOffer'};
@@ -261,7 +350,7 @@ window.LeafJobChapters=(()=>{
    journal().surveys[key].copy=true;save();hud();msg('탁본을 떠 두었습니다. '+archivist+'에게 보고하세요.');return true;
   }
   const ready=rows.filter(q=>q.status==='ready'),first=rows[0].status==='available';
-  if(!first&&!ready.length){msg(rows.find(q=>!q.claimed).description);return true}
+  if(!first&&!ready.length){msg(rows.find(q=>!q.claimed)?.description||'이곳의 지도는 완성됐어요. 다음 길에서도 만나요!');return true}
   const town=all.get(key).plan().places[key];
   void play(first?[[archivist,town+'를 지나는 사람들에게 나눠 줄 지도를 만들고 있어요. 사냥터 두 곳에서 채집하고, 네 종류의 몬스터를 살펴봐 주세요.'],
    [archivist,'길 위의 푸른 탁본과 가장 깊은 곳에 사는 녀석의 기록도 필요해요. 하나씩 가져오셔도 돼요.']]:
@@ -302,7 +391,15 @@ window.LeafJobChapters=(()=>{
   const hero=p,slot=activeCharacterSlot,room=p.map,story=p.story;
   playing=true;
   try{
-   const result=await StoryEvents.play([{type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker,roadSpeaker:speaker!=='모험가'}))}]);
+   const speaker=lines[0][0],steps=[];
+   const x=speaker==='모험가'?null:landing()?350:map()?.journey?.i===0?(speaker===archivist?archiveX:map().width/2):null;
+   if(x!=null&&p.y===GROUND&&near(x)){
+    const side=p.x<x?-1:1,distance=94-Math.abs(p.x-x);
+    if(distance>2)steps.push({type:'walk',x:x+94*side,ms:Math.max(90,Math.round(distance*1000/260))});
+    steps.push({type:'face',dir:-side});
+   }
+   steps.push({type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker,roadSpeaker:speaker!=='모험가'}))});
+   const result=await StoryEvents.play(steps);
    if((result==='complete'||result==='skip')&&started&&slot===activeCharacterSlot&&p===hero&&p.map===room&&p.story===story&&p.hp>0)finish();
   }finally{playing=false}
  }
@@ -311,7 +408,7 @@ window.LeafJobChapters=(()=>{
   if(training()||archiveTalk())return true;
   if(!landing()||!near(350))return false;
   const id=job(),teacher=teachers[id],lines=oaths[id];
-  void play([[teacher,lines[0]],['모험가',lines[1]],[teacher,lines[2]],['모험가','네. 저도 제가 지킬 수 있는 것부터 지켜 보겠습니다.','serious']],()=>{
+  void play([[teacher,lines[0]],['모험가',lines[1]],[teacher,lines[2]],['모험가',firstWords[id],'serious']],()=>{
    if(!landing()||id!==job())return;
    setFirstJob(id);p.equipment.weapon=({mage:'staff',archer:'shortbow',fighter:'handWrap'})[id];
    p.hp=maxHP();p.mp=maxMP();prepareChangedPlayerArt();advancementStarted=performance.now();
@@ -323,12 +420,13 @@ window.LeafJobChapters=(()=>{
   if(!q||!at(q.map)||playing||!ready(q)||q.kind==='talk'&&!near(map().width/2))return false;
   if(q.promotion){
    if(!promotionReady()){msg(q.label);return true}
-   void play([[teachers[job()],'네가 걸어온 길이 다음 걸음을 정하는 건 아니다. 앞으로 누구를 지키고 싶은지 생각해 보아라.'],
-    ['모험가','어느 길을 고르든, 함께 돌아갈 사람들을 잊지 않겠습니다.','serious']],()=>{if(promotionReady())openMenu('secondJob')});
+   const [question,answer]=vows[job()];
+   void play([[teachers[job()],question],['모험가',answer,'serious']],()=>{if(promotionReady())openMenu('secondJob')});
    return true;
   }
   const plan=api.plan(),next=plan.rows[serial(api.key)+1],name=plan.people[q.target];
-  const lines=q.kind==='talk'?[[name,q.line],['모험가',next?plan.places[next.map]+'부터 살펴보겠습니다.':'고맙습니다. 그 이야기를 꼭 전할게요.']]:[['모험가',q.line,'serious']];
+  const lines=q.kind==='talk'?[[name,q.line],['모험가',replies[api.key][next?0:1]]]:[['모험가',q.line,'serious']];
+  if(q.kind==='talk'&&next)lines.push([name,leads[api.key]]);
   void play(lines,()=>{
    if(api.current()?.id!==q.id)return;
    const book=journal().pilgrimage??={};
@@ -338,6 +436,19 @@ window.LeafJobChapters=(()=>{
   });
   return true;
  }
- return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,conclude,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
+ function resident(){
+  const j=map()?.journey,key=j?.key;
+  if(j?.i!==0||!replies[key]||!eligible(key)||!serial(key))return;
+  const q=active()?.current();
+  if(q?.map===key&&q.kind==='talk'||window.LeafFinale?.replayHere?.())return;
+  return {name:tales[key][1],line:replies[key][all.get(key).completed()?3:2]};
+ }
+ function visit(){
+  const npc=resident();
+  if(!npc||playing||!near(map().width/2))return false;
+  void play([[npc.name,npc.line]],()=>{});
+  return true;
+ }
+ return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,resident,visit,conclude,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
   seen:key=>data()?.[key]?.seen||[]});
 })();

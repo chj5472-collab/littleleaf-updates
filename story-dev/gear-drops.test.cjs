@@ -252,6 +252,23 @@ test('first-job equipment fans out beside the coin on a raised platform',()=>{
  assert(centers.every((v,i)=>Math.abs(v-x)<=112&&(!i||v-centers[i-1]>=40)));
 });
 
+test('cliff-edge coins and gear land on the correct shelf after recoil without stacking',()=>{
+ for(const kind of [{journey:{hunt:{}}},{finale:{stage:2}}])for(const side of [-1,1]){
+  const {s,c,coins}=field();s.jump('grass');s.accept();
+  const b={x:510,y:344,w:348},centers=[];
+  Object.assign(c.MAPS[c.p.map],kind,{platforms:[{x:85,y:b.y,w:360},b]});
+  c.LeafFirstJob={get:id=>({id}),plan:()=>({rank:2}),stat:()=>0,draw:(_g,_i,left)=>centers.push(left+21)};
+  const x=side===1?b.x+b.w-12:b.x+12;
+  s.scatter({x,home:b.x+b.w/2,base:b.y},{coins:5,first:[1,2,3,4].map(n=>({itemId:'gear'+n}))});
+  c.p.x=x;c.p.y=574;s.pickup();s.collectField(.8);s.drawField();
+  assert.equal(c.p.coins,0);assert.equal(centers.length,4);
+  centers.push(coins[0][0]);centers.sort((a,b)=>a-b);
+  assert(centers.every((v,i)=>v>=b.x+18&&v<=b.x+b.w-18&&(!i||v-centers[i-1]>=40)));
+  c.p.x=coins[0][0];c.p.y=b.y;s.pickup();s.collectField(.8);
+  assert.equal(c.p.coins,5);
+ }
+});
+
 const lootScript=path.join(process.env.LEAF_TEST_DIST||path.join(__dirname,'../overlay/dist'),'loot.js');
 test('training loot animates without input, and only requested arrivals enter the original ledger',
  {skip:!fs.existsSync(lootScript)},()=>{

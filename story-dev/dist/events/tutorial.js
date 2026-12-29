@@ -86,7 +86,7 @@ const StoryTutorial=(()=>{
   const q=window.LeafChapter?.on()?LeafChapter.current():Story.current();
   const kind=q?.objectives?.find(o=>o.count<o.total)?.kind||q?.goal;
   const phase=q?.status|| (p.story.status==='ready'?'offer':p.story.count>=q?.total?'report':'active');
-  const key=portal?'portal':id==='pickup'||id==='potion'?id:
+  const key=id==='move'?'move':portal?'portal':id==='pickup'||id==='potion'?id:
    ['left','right','talk','jump','dropThrough'].includes(id)?phase+'-'+(kind||'talk'):id;
   const now=Date.now();
   if(cardOwner===p&&cardKind===key)return now<deadline;
@@ -105,6 +105,8 @@ const StoryTutorial=(()=>{
   }
   const harvest=window.LeafHarvest?.guidance?.();
   if(harvest)return harvest.length?harvest:undefined;
+  const road=window.LeafRoads?.guidance?.();
+  if(road)return road.length?road:undefined;
   const q=Story.current(),a=p.story;
   if(window.LeafChapter?.on()&&LeafChapter.number()===24)return LeafChapter.guide();
   if(!q||!Story.here())return;
@@ -129,11 +131,12 @@ const StoryTutorial=(()=>{
   const step=Story.lesson?.();
   if(step)return [...step,null,null];
   const progress=a.count+' / '+q.total;
-  if(a.status!=='training'&&(a.status==='ready'||a.count>=q.total)){
+  const delivery=q.id==='meal'&&a.status==='active';
+  if(a.status!=='training'&&(delivery||a.status==='ready'||a.count>=q.total)){
    if(p.y<GROUND-20)return ['dropThrough',q.id==='flower'&&a.status==='active'?'1층 냇가로 내려가기':'아래로 내려가기',p.x,GROUND-35];
    const near=Math.abs(p.x-marker)<=134;
    const who=q.npc,particle=(who.charCodeAt(who.length-1)-0xac00)%28?'과':'와';
-   const label=Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':who+'에게 보고');
+   const label=delivery?Story.objective(q):Story.soloLabel()||(a.status==='ready'?who+particle+' 대화':who+'에게 보고');
    return [near?'talk':marker>p.x?'right':'left',label,near?null:marker,GROUND-230]
   }
   if(a.status==='training'||q.goal==='레벨'||q.goal==='돌'||q.goal==='처치')return;
@@ -215,6 +218,7 @@ const StoryTutorial=(()=>{
   ctx.restore();
  }
  function frame(){
+  if(started)window.LeafRoads?.gatherHint?.();
   const item=enabled&&started&&!menuOpen&&!Story.paused&&!window.leafLoading&&(Story.here()||window.LeafChapter?.on()&&LeafChapter.number()===24)&&guide();
   if(item?.[6]==='hand'){
    panel.hidden=true;
@@ -225,7 +229,11 @@ const StoryTutorial=(()=>{
   if(!item){cardKind=null;if(!panel.hidden)panel.hidden=true;return}
   const [id,text,x,y,n='',portal=false]=item;
   if(x!=null&&Number.isFinite(x))arrow(x,y,portal);
-  if(!text||!firstHint(id,portal)){panel.hidden=true;return}
+  // The first door teaches the bound interaction key. Walking toward it
+  // must never consume this instruction, even if the player stops to look.
+  const atDoor=id==='dropThrough'&&portal&&p.story?.prologue==='walk'&&StoryPrologue.outside()&&
+   Math.abs(p.x-StoryPrologue.doorX())<140&&Math.abs(p.y-GROUND)<=20;
+  if(!text||(!atDoor&&!firstHint(id,portal))){panel.hidden=true;return}
   const binding=id==='move'?'':Story.control(id);
   const signature=[id,text,n,binding].join('|');
   if(signature!==last){

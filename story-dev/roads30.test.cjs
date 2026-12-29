@@ -12,7 +12,7 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
  const captions=[];
  const bar=new Proxy({fillText(label){captions.push(label)},fillRect(...args){assert(args.every(Number.isFinite))}},
   {get:(target,key)=>target[key]??(()=>{})});
- const ui={},ctx=new Proxy({measureText:()=>({width:50}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
+ const ui={},ctx=new Proxy({measureText:()=>({width:50}),createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
  let bosses=0,loot=0;
  const c={started:true,activeCharacterSlot:1,GROUND:574,ROUTES:{[job]:0},ROUTE_FIELDS:{[job]:[2]},performance,ctx,W:1280,cam:0,immune:0,
   xpToNextLevel:lv=>xp[lv-10],MAPS:[{room:true,job},{leonX:350},{goal:5,reward:370}],mobs:[],menuOpen:null,Story:{paused:false,ids:{ridge:1},control:id=>id,scatter(){loot++}},
@@ -44,7 +44,9 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
  const areas=c.MAPS.slice(3),hunts=areas.filter(m=>m.journey.hunt);
  assert.equal(hunts.length,64);
  assert.equal(areas.filter(m=>m.journey.story).length,16);
- assert.equal(new Set(hunts.map(m=>m.journey.hunt.profile)).size,16);
+ assert.equal(new Set(hunts.filter(m=>m.journey.key!=='ashgate').map(m=>m.journey.hunt.profile)).size,16);
+ assert.deepEqual(hunts.filter(m=>m.journey.key==='ashgate').map(m=>m.journey.hunt.profile),
+  ['11222211','12100121','00121100','00000000']);
  for(let offset=0;offset<112;offset+=7){
   const part=areas.slice(offset,offset+7),base=10+5*part[0].journey.part;
   const fields=part.filter(m=>m.journey.hunt);
@@ -121,12 +123,14 @@ for(const job of ['warrior','mage','archer','fighter'])for(const branch of [0,1]
   assert(map().spring);const locations=Object.keys(c['Leaf'+key[0].toUpperCase()+key.slice(1)].plan().places).slice(2);
   for(const to of locations){
    walk(to);if(!map().journey.hunt)continue;
-   for(let i=0;i<9;i++)f.tick(.2);
-   assert.equal(c.mobs.length,8);
+   const capacity=map().journey.hunt.slots.length;
+   assert(capacity>=16&&capacity<=25,to);
+   for(let i=0;i<=capacity;i++)f.tick(.2);
+   assert.equal(c.mobs.length,capacity,to);
    const m=c.mobs[0];m.alive=false;m.death=0;const old=loot;f.killed(m);f.killed(m);
    assert.equal(loot,old+1);
    for(let i=0;i<24;i++)f.tick(.25);
-   assert.equal(c.mobs.length,8);
+   assert.equal(c.mobs.length,capacity,to);
   }
   walk(key);
  }

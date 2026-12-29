@@ -29,6 +29,47 @@ test('legacy history, no mutation on read, active, ready, complete and new main'
  c.p.story.count=5;assert.equal(c.row('farm').status,'ready');s.complete();c.reload();
  assert.equal(c.row('farm').status,'completed');assert.equal(log.snapshot().tracked[0],'grass');
 });
+test('Elina gives the lunch, Veron receives it on the farm, and only his finished dialogue pays',()=>{
+ const c=setup('meal'),{s}=c,paid=[],calls=[];
+ c.xpToNextLevel=()=>50;
+ c.StoryRewards.show=(q,r)=>paid.push([q.id,r.xp,r.coins]);
+ c.StoryEvents=c.StoryTrial={active:()=>false};
+ c.StoryDialogue={active:()=>false,open(q,mode,finish){calls.push({q,mode,finish})}};
+ const gate=to=>{
+  const portal=s.localPortals().find(g=>g.to===to);
+  c.p.x=portal.x;c.p.y=574;assert(s.useLocalPortal());assert.equal(c.p.map,s.ids[to]);
+ };
+ const talk=(name,kind)=>{
+  c.p.x=s.marker();s.talk();
+  const call=calls.pop();assert.equal(call.q.npc,name);assert.equal(call.mode,kind);return call.finish;
+ };
+ talk('엘리나','offer'); // declined
+ assert.equal(c.row('meal').status,'available');
+ talk('엘리나','offer')();
+ s.complete();c.reload();
+ const q=c.row('meal');
+ assert.equal(q.status,'active');assert.equal(q.npcId,'elina');assert.equal(q.targetNpcId,'veron');
+ assert.equal(q.requestRegionId,'village');assert.equal(q.targetRegionId,'farm');
+ assert.equal(q.objectives[0].count,0);assert.equal(q.objectives[0].total,1);
+ assert.equal(s.marker(),null);assert.equal(s.exit(),s.ids.farm);assert.equal(s.portalX(),2925);
+ gate('hill');assert.equal(s.exit(),s.ids.farm);assert.equal(s.portalX(),150);
+ gate('farm');c.reload();
+ assert.equal(s.marker(),480);assert.equal(s.target(),null);assert.match(s.instruction(),/베론에게 도시락 전하기/);
+ assert.equal(s.npcQuestState(480),'report');
+ c.p.x=690;s.talk();s.complete();assert(!calls.length);assert.equal(c.row('meal').status,'active');
+ const stale=talk('베론','report');c.reload();stale();
+ s.replay();calls.pop().finish();assert.equal(c.row('meal').status,'active');
+ assert.equal(c.xp,0);assert.equal(c.p.coins,0);assert.equal(paid.length,0);
+ const deliver=talk('베론','report');
+ assert(!c.p.story.history.meal);deliver();deliver();c.reload();
+ assert.equal(c.row('meal').status,'completed');assert.equal(c.row('meal').targetRegionId,'farm');
+ assert.equal(c.row('farm').status,'available');assert.equal(s.npcQuestState(480),'offer');
+ assert.equal(c.xp,13);assert.equal(c.p.coins,5);assert.deepEqual(paid,[['meal',13,5]]);
+ talk('베론','offer')();assert(c.p.story.hoeIssued);c.p.story.count=2;c.reload();
+ assert.equal(c.p.story.id,'farm');assert.equal(c.p.story.count,2);
+ s.jump('meal');talk('엘리나','offer')();gate('farm');talk('베론','report')();
+ assert.equal(c.p.story.id,'farm');assert.equal(c.p.coins,5);assert.equal(c.xp,13);assert.equal(paid.length,1);
+});
 test('parallel objectives, saving, prerequisites and one payout',()=>{
  const c=setup(),{s,log}=c;
  assert(c.add('side:a'));assert(c.add('job:b',{job:'mage'}));assert(c.add('side:c',{requires:['side:a']}));
@@ -265,4 +306,23 @@ test('Mia mana purchase persists and only the lesson permits drinking at full MP
  assert.equal(a.use('small_mp_potion',0).code,'full');
  assert(a.use('mp_potion',0).ok);c.reload();assert.deepEqual(counts(),[1,1]);
  assert.equal(a.snapshot().counts.mp_potion,0);assert.equal(c.p.mp,100);
+});
+test('first forest exit shows a destination until the spring route opens without re-awarding the hunt',()=>{
+ const id='windhaven:03',c=chapterLog(id,[30]);
+ delete c.p.story.journal.windhaven.route;
+ assert(c.LeafWindhaven.report(0,id,'leon'));
+ const paid=c.xp,before=JSON.stringify(c.p.story),js=fs.readFileSync(__dirname+'/dist/gear/journal.js','utf8');
+ const direction=vm.runInContext('('+js.slice(js.indexOf(' function windDirection('),js.indexOf(' function showDetail('))+')',c);
+ assert.equal(direction(),'오른쪽 포탈로 바람결 마을 이동 · ↓');
+ assert.equal(JSON.stringify(c.p.story),before);
+ assert.equal(c.log.snapshot().tracked.length,0);
+ assert.equal(c.row(id).status,'completed');
+ c.p.map=c.s.ids.windhaven;
+ c.LeafChapter.arrive();
+ assert.equal(direction(),'');
+ assert.equal(c.log.snapshot().tracked[0],'windhaven:training-04');
+ assert.equal(c.xp,paid);
+ c.p.map=c.s.ids.wind;c.LeafChapter.arrive();
+ assert.equal(direction(),'');
+ assert(!c.LeafWindhaven.report(0,id,'leon'));assert.equal(c.xp,paid);
 });

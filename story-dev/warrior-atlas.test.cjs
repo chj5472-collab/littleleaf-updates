@@ -84,3 +84,34 @@ test('보리여울 실제 맵 순서, 미방문 미리보기, 토끼 레벨 및 
  assert.ok(atlas.locate(ids.eastCaravan));assert.equal(pins()[1]['aria-pressed'],'true');
  atlas.toggle();
 });
+
+test('보리여울 경계 지도 버튼은 양방향으로 실제 방문한 지점을 선택하며 캐릭터를 이동시키지 않는다',()=>{
+ const {c,atlas,pins,find,data}=boot();
+ c.Story.ids={boriyeoul:9,barleyWaves:10};
+ c.MAPS.push({storyId:'boriyeoul',name:'보리여울 마을',harvest:{links:[{to:'barleyWaves'}]}},
+  {storyId:'barleyWaves',name:'황금물결 보리밭',harvest:{links:[{to:'boriyeoul'}]},journey:{i:1}});
+ c.LeafRoads={info:()=>({monster:'보리쥐',level:15,npcs:[]})};
+ c.LeafHarvestMaps={route:['barleyFields','boriyeoul','barleyWaves']};
+ c.p.map=10;data.visit();c.p.map=9;atlas.toggle();
+ find('.la-home').onclick();
+ const link=()=>find('footer small').children[0];
+ assert.match(link().textContent,/황금물결 보리밭/);link().onclick();
+ assert.equal(find('h3').textContent,'황금물결 보리밭');assert.equal(pins().length,1);
+ assert.match(link().textContent,/보리여울 마을/);link().onclick();
+ assert.equal(find('h3').textContent,'보리여울 마을');assert.equal(pins().at(-1)['aria-current'],'location');
+ assert.equal(c.p.map,9);assert.equal(data.visit().maps.size,2);
+});
+
+test('전사 동문 아랫마을 연결은 기사단 훈련소에만 보인다',()=>{
+ const {c,data}=boot();
+ c.p.job='warrior';
+ c.Story.ids={landing_warrior:0,caldeonAcademy:4,dawnwall:9};
+ c.window.LeafJobChapters={paths:{warrior:['dawnwall']}};
+ c.LeafRoads={info:()=>({monster:'',npcs:[]})};
+ c.MAPS.push({storyId:'dawnwall',name:'동문 아랫마을',journey:{job:'warrior',key:'dawnwall',i:0}});
+ for(const id of [0,4,9]){c.p.map=id;data.visit()}
+ const nodes=data.pages().flatMap(page=>page.nodes);
+ assert(!nodes.find(n=>n.id==='landing_warrior').exitIds);
+ assert.deepEqual(Array.from(nodes.find(n=>n.id==='caldeonAcademy').exitIds),['dawnwall']);
+ assert.deepEqual(Array.from(nodes.find(n=>n.id==='dawnwall').exitIds),['caldeonAcademy']);
+});

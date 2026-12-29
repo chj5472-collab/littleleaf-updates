@@ -70,7 +70,10 @@ test('Veron stays on the farm through the grass report, then returns to the vill
  const listed=id=>atlas.pages().flatMap(page=>page.nodes).find(node=>node.id===id)?.npcs.includes('베론');
  p.story={id:'meal',status:'ready',count:0,history:{},items:[]};
  assert.equal(village().length,0);assert.equal(listed('village'),false);
- s.converse();assert.equal(p.story.id,'farm');
+ s.converse();assert.equal(p.story.id,'meal');assert.equal(s.destination(),s.ids.farm);
+ assert.equal(village().length,0);assert.equal(s.marker(),null);
+ c.loadMap(s.ids.farm);p.x=s.marker();p.y=574;assert.equal(listed('farm'),true);
+ s.talk();assert.equal(p.story.id,'farm');
  for(const id of ['farm','grass']){
   assert.equal(village().length,0);
   p.map=s.ids.farm;p.story.place='farm';
@@ -113,6 +116,10 @@ test('quest badges follow the current NPC and switch from carrots to the next of
   for(const n of s.villageResidents())if(n.npcName!==q.npc)assert.equal(s.npcQuestState(n.x),null,n.npcName);
   if(q.total){
    p.story.status='active';
+   if(q.id==='meal'){
+    assert.equal(s.npcQuestState(s.marker()),null);
+    p.map=s.ids.farm;assert.equal(s.npcQuestState(s.marker()),'report');continue;
+   }
    assert.equal(s.npcQuestState(s.marker()),q.id==='flower'?null:'active',q.id);
    p.story.count=q.total;
    assert.equal(s.npcQuestState(s.marker()),q.id==='flower'?null:'report',q.id);
@@ -143,6 +150,10 @@ function playOpening(s,c){
   clock+=10000;assert.equal(s.current().id,q.id);
   if(p.map!==s.ids[q.place])c.loadMap(s.ids[q.place]);
   s.accept(true);
+  if(q.id==='meal'){
+   assert.equal(s.exit(),s.ids.farm);c.loadMap(s.exit());p.x=s.marker();p.y=574;s.talk();
+   assert.equal(p.story.id,'farm');assert(p.story.history.meal);continue;
+  }
   if(q.id==='farm')s.practice('farm');
   if(q.id==='stone'){assert.equal(s.lesson()[0],'skills');p.skills.rock=1}
   for(let i=0;i<q.total;i++){
@@ -943,7 +954,9 @@ test('Robin demonstrates the throw at Lv.2, reserving the first SP even across c
  Object.assign(p,{level:1,xp:0,skills:{rock:0,punch:0,highJump:0},story:{id:'dream',history:{},items:[]}});
  for(const [id,xp] of [['dream',12],['meal',25],['farm',37],['grass',42],['fruit',47]]){
   assert.equal(s.current().id,id);p.map=s.ids[s.current().place];p.story.place=s.current().place;
-  p.story.status='active';p.story.count=s.current().total;s.complete();
+  p.story.status='active';p.story.count=s.current().total;
+  if(id==='meal'){p.map=s.destination();p.story.place='farm';p.x=s.marker();p.y=574;s.talk()}
+  else s.complete();
   assert.equal(p.level,1);assert.equal(p.xp,xp);assert(!c.learnSkill('punch'));
  }
  const {key,box}=dialogue(c);
@@ -2710,8 +2723,8 @@ test('이별과 폐허에서 양쪽 주인공의 표정은 대사와 감정 순�
   c.custom.gender=gender;c.StoryRaid={line(){}};
   for(const [id,npc,mode,expected] of [
    ['farewell','엘리나','offer',['worried','awkward','sad','holding-back-tears','startled','holding-back-tears']],
-   ['ash','모험가','offer',['startled','serious','worried','determined']],
-   ['ash','모험가','report',['serious','sad','determined']],
+   ['ash','모험가','offer',['startled','serious','worried','serious']],
+   ['ash','모험가','report',['serious','serious','sad','determined']],
    ['rage','모험가','offer',['angry','sad','determined']]
   ]){
    const actual=[];box.open({id,npc},mode,()=>{});
@@ -3456,13 +3469,14 @@ test('job instructors and the archivist use the correct portrait cell and restor
  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/roads30.js','utf8'),c);
  const face=node('.ld-portrait');
  for(const speaker of ['세라','브란','리안','단','기록관 마렌','제본사 루']){
-  const crop=c.LeafRoads.dialogueFace(speaker);assert(crop);
+  const crop=c.LeafRoads.dialogueBust(speaker);assert(crop);
   box.open({id:'job-test',fieldLines:[{speaker,roadSpeaker:true,line:'이 길을 기억하자.'},
    {speaker:'모험가',npcId:'player',line:'네.'}]},'field',()=>{});
   assert(face.style.backgroundImage.includes(crop.url));
-  assert.equal(face.style.backgroundSize,crop.page?'500% 700%':'500% 600%');
-  assert.equal(face.style.aspectRatio,'136 / 160');
-  assert.equal(face.dataset.face,'road-'+crop.page+'-'+(crop.x/136+5*crop.y/160));
+  assert.equal(face.style.backgroundSize,'200% 200%');
+  assert.equal(face.style.aspectRatio,'');
+  assert.equal(face.dataset.face,crop.url+'-'+crop.cell);
+  assert.equal(face.style.backgroundPosition,(crop.cell%2*100)+'% '+Math.floor(crop.cell/2)*100+'%');
   key();key();assert.equal(face.style.aspectRatio,'');assert.equal(face.style.backgroundSize,'400% 300%');
   key('Backspace');assert(face.style.backgroundImage.includes(crop.url));
   key('Escape');

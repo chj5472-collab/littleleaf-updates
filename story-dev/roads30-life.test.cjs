@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const html=require('./rules.json').find(r=>r[2].includes('events/job-chapters.js'))[2];
 const files=Array.from(html.slice(html.indexOf('events/job-chapters.js')).matchAll(/events\/[\w-]+\.js/g),m=>m[0]);
 function fixture(){
- const c={started:true,characterCreated:true,activeCharacterSlot:0,secondJobTestVisit:false,StoryTrial:{active:()=>false},
+ const c={GROUND:574,started:true,characterCreated:true,activeCharacterSlot:0,secondJobTestVisit:false,StoryTrial:{active:()=>false},
   Story:{ids:{},stages:[],current(){}},MAPS:[],p:{map:0},Windhaven:{data:{springs:{}}},cam:0,W:1280,
   document:{createElement:()=>({style:{}})},Image:class{naturalWidth=864}};
  c.window=c;vm.createContext(c);

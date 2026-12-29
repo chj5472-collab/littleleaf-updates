@@ -45,9 +45,9 @@ window.LeafRoads=(()=>{
   return pair[kind];
  }
  function images(j){
-  const list=[sheet(j,'vista')];
+  const list=scenery(j).images.slice();
   if(j.hunt||j.i===6)list.push(sheet(j,'cast'));
-  if(!j.i)list.push(Windhaven.springImage(),smithImage());
+  if(!j.i)list.push(Windhaven.springImage(),rangeArt[j.key]?residentImage():smithImage());
   return list;
  }
  // First column is the original scene kept for narrative actions. Each group
@@ -70,13 +70,71 @@ window.LeafRoads=(()=>{
   cinderpit:[2,'01300103 22222222 04405511 33332222'],
   openhand:[3,'10010010 33223233 55445544 00231231']
  };
- // Heights are measured in single-jump steps. Zero leaves an open stretch.
- const paths=[
-  '00000000','01100110','01211210','01233210',
-  '11001100','01210121','12321011','11222211',
-  '01010101','01222100','12100121','01232101',
-  '11111111','00121100','12211221','12333210'
+ // Ashgate is installed separately by the harvest chapter. Keep its initial
+ // lanes unchanged until that pack replaces its terrain and traversal.
+ const gateProfiles=['11222211','12100121','00121100','00000000'];
+ // [rise in normal jumps, start %, end %, population]. Measurements exclude
+ // both portal aprons. Overlaps are deliberate take-off and landing zones.
+ // Each plan leaves two of the original eight spawn slots at street level.
+ const terraces=[
+  [[1,0,18,1],[2,12,60,4],[3,54,76,1],[2,70,90,0],[1,84,100,0]],
+  [[1,0,15,0],[2,9,28,1],[3,22,81,5],[2,75,94,0],[1,89,100,0]],
+  [[1,0,23,1],[2,17,36,1],[3,30,52,0],[2,46,84,3],[1,78,100,1]],
+  [[1,0,13,0],[2,7,49,3],[3,43,65,1],[2,59,75,1],[1,69,92,1],[2,87,100,0]],
+  [[1,0,41,3],[2,35,56,1],[3,50,68,0],[2,62,93,2],[1,87,100,0]],
+  [[2,0,19,1],[1,13,31,0],[2,25,80,5],[1,74,100,0],[3,51,68,0]],
+  [[1,0,17,0],[2,11,32,1],[3,26,68,3],[2,62,79,1],[1,73,90,1],[2,84,100,0]],
+  [[1,0,24,1],[2,18,41,1],[1,35,88,4],[2,82,100,0],[3,12,27,0]]
  ];
+ function layeredHunt(id,min,width,seed,pattern,foes){
+  const variant=(seed*5+Math.floor(seed/4)*2)%16,mirror=variant>=8;
+  const inset=448+seed%5*8,span=width-2*inset;
+  const point=n=>inset+Math.round(span*n/100);
+  const platforms=[],slots=[{x:point(12),y:574},{x:point(88),y:574}];
+  for(const [rise,from,to,population] of terraces[variant%8]){
+   const x=point(mirror?100-to:from),right=point(mirror?100-from:to);
+   const y=574-rise*(114+seed%5),w=right-x;
+   platforms.push({x,y,w});
+   for(let k=0;k<population;k++)slots.push({x:x+Math.round((k+.5)*w/population),y});
+  }
+  platforms.sort((a,b)=>a.x-b.x);
+  slots.sort((a,b)=>a.x-b.x).forEach((s,i)=>s.monsterId=foes[Number(pattern[i])]);
+  return {id,min,max:min+2,width,platforms,slots,profile:'terrace-'+variant};
+ }
+ // Preserve the original eight lanes and the local species mix. Fill the
+ // largest empty stretches *after* picking the two safe climbing lines.
+ function populate(map){
+  const {slots}=map.journey.hunt,anchor=slots.slice(),climbs=map.traversal.climbs;
+  const lanes=[{x:450,y:574,w:map.width-900},...map.platforms];
+  const materials=gatherNodes(map);
+  const target=18+Math.round((map.width-3920)/210)+map.journey.i%3;
+  const groundLimit=8+Math.floor((map.width-3920)/440);
+  const cells=[];
+  for(const {x,y,w} of lanes){
+   const pad=y===574?80:96;
+   for(let at=x+pad;at<=x+w-pad;at+=21){
+    if(climbs.some(c=>y>=c.top&&Math.abs(c.x-at)<125))continue;
+    if(y===574&&(Math.abs(at-map.width/2)<136||materials.some(c=>Math.abs(at-c.x)<116)))continue;
+    const edge=2*Math.min(at-x,x+w-at);
+    cells.push({x:at,y,gap:Math.min(edge,...anchor.filter(s=>s.y===y).map(s=>Math.abs(at-s.x)))});
+   }
+  }
+  let street=anchor.filter(s=>s.y===574).length;
+  while(slots.length<target){
+   let best=null,score=0;
+   for(const c of cells){
+    if(c.y===574&&street>=groundLimit||c.gap<214)continue;
+    const value=c.gap*(c.y===574&&street<8?2:1);
+    if(value>score){score=value;best=c}
+   }
+   if(!best)break;
+   const {x,y}=best;
+   if(y===574)street++;
+   const nearest=anchor.reduce((a,b)=>Math.abs(a.x-x)<=Math.abs(b.x-x)?a:b);
+   slots.push({x,y,monsterId:nearest.monsterId});
+   for(const c of cells)if(c.y===y)c.gap=Math.min(c.gap,Math.abs(c.x-x));
+  }
+ }
  // The six letters in each row follow the chapter's enemy order.
  // D rush, J leap, R ranged, H hunt, F flee, G guard. Lowercase waits for damage.
  const behavior={
@@ -88,6 +146,27 @@ window.LeafRoads=(()=>{
  function ladders(map){
   const ledges=map.platforms;
   if(!ledges.length)return;
+  if(map.journey.key!=='ashgate'){
+   // Pick a clear vertical line on each side. Keep both feet away from
+   // spawns, the central seal and the ledge ends, even on mirrored maps.
+   const climbs=[];
+   for(const side of [-1,1]){
+    let best=null;
+    for(const b of ledges)for(let x=b.x+82;x<=b.x+b.w-82;x+=24){
+     if((x-map.width/2)*side<145)continue;
+     if(ledges.some(other=>other.y>b.y&&x>=other.x-42&&x<=other.x+other.w+42))continue;
+     const clearance=Math.min(...map.journey.hunt.slots.filter(s=>s.y>=b.y).map(s=>Math.abs(x-s.x)));
+     if(clearance<125)continue;
+     const score=574-b.y+Math.min(clearance,240)*.6-Math.abs(x-map.width*(side<0?.25:.75))*.09;
+     if(!best||best.score<score)best={score,x,y:b.y};
+    }
+    if(!best)throw Error('Unreachable climb: '+map.storyId);
+    const type=(side<0)===(map.journey.style%2===0)?'ladder':'rope';
+    climbs.push({id:map.storyId+'-'+type,type,x:best.x,top:best.y,bottom:574});
+   }
+   map.traversal={climbs,movers:[]};
+   return;
+  }
   // Reach local high points from the ground, one ladder per continuous summit.
   const climbs=[];
   for(let k=0;k<ledges.length;k++){
@@ -276,8 +355,9 @@ window.LeafRoads=(()=>{
   const fields=book.areas.slice(1,6).filter(id=>id!==book.areas[scene]);
   const hunts=patterns.split(' ').map((pattern,n)=>{
    const min=book.level+n,seed=book.style*16+book.part*4+n;
-   const profile=paths[(book.style*5+book.part*7+n*3)%paths.length];
    const gap=400+((seed*13)%17)*10,width=1120+7*gap,platforms=[];
+   if(book.key!=='ashgate')return layeredHunt(fields[n],min,width,seed,pattern,foes);
+   const profile=gateProfiles[n];
    const slots=[...pattern].map((digit,k)=>{
     const tier=Number(profile[k]),x=560+k*gap,y=574-tier*(88+seed%5*4);
     if(tier){
@@ -340,11 +420,12 @@ window.LeafRoads=(()=>{
      music:'road_'+key+'_'+i,
      leafField:{draw,slime,images:()=>images(journey),enter(){},burst(){}}};
     if(!i){
-     const spring=map.spring={id:'spring_'+key,regionId:id,x:530,y:574,rangeX:100,rangeY:20,baseY:552,art:'roots',soundRangeX:740};
+     const spring=map.spring={id:'spring_'+key,regionId:id,x:690,y:574,rangeX:100,rangeY:20,baseY:552,art:'roots',soundRangeX:740};
      Windhaven.data.springs[spring.id]=spring;
     }
     if(hunt){
      ladders(map);
+     if(rangeArt[key])populate(map);
      if(platforms.length)map.leafField.jumpRoom=230;
     }
     ids.set(id,MAPS.push(map)-1);
@@ -595,6 +676,44 @@ window.LeafRoads=(()=>{
   }
   return out;
  }
+ function routeGate(goal){
+  const map=current(),j=map?.journey;
+  if(!goal?.journey||goal===map||p.secondJob||goal.journey.job!==p.job)return;
+  if(!j)return approach();
+  if(!LeafJobChapters.eligible?.(j.key))return;
+  const doors=roadGates(j,{map:goal.storyId});
+  return doors.find(d=>MAPS[d.to]===goal)||doors.at(-1);
+ }
+ function gateEnemies(dest){
+  const names=books.get(dest.journey.key).plan.enemies;
+  return [...new Set(dest.journey.hunt.slots.map(s=>s.name||names[s.monsterId]))];
+ }
+ function guidance(){
+  const m=current();
+  if((!m?.journey&&!m?.landingJob&&!m?.caldeon)||p.secondJob||m.harvest||p.hp<=0)return;
+  if(LeafJobChapters.landing?.())return ['talk','교관에게 말 걸기',350,GROUND-212];
+  const q=objective();
+  if(!q||!q.id.startsWith('vow:'))return;
+  if(q.map!==m.storyId){
+   const d=routeGate(MAPS[index(q.map)]);
+   if(!d)return;
+   const near=close(d.x,103);
+   const dest=MAPS[d.to],hunt=dest.journey?.hunt;
+   const rows=hunt?1+(near?Math.ceil(gateEnemies(dest).length/2):0):0;
+   const top=GROUND-(typeof SproutPortal==='undefined'?168:SproutPortal.height)-28-34*rows;
+   return [near?'dropThrough':d.x<p.x?'left':'right',dest.name+' 이동',d.x,top-52,'',true];
+  }
+  if(q.kind==='talk')return q.promotion&&p.level<30?[]:['talk',q.label,actorX(),GROUND-212];
+  if(count()>=q.total)return [];
+  if(q.kind==='inspect'){
+   const seen=LeafJobChapters.seen(m.journey.key);
+   for(let n=1;n<=q.total;n++)if(!seen.includes(q.target+'_'+n)){
+    const x=siteX(n,q.total);
+    return [close(x,96)?'talk':x<p.x?'left':'right',q.sites[n-1]+' 조사',x,GROUND-230];
+   }
+  }
+  return [];
+ }
  function gates(){
   const edge=approach();if(edge)return [edge];
   if(current().journey&&LeafJobChapters.eligible?.(current().journey.key))return roadGates(current().journey,objective());
@@ -771,6 +890,17 @@ window.LeafRoads=(()=>{
   save();hud();msg(item.name+' × 1 획득');
   if(typeof leafSound!=='undefined')leafSound.play('portal');
  }
+ let pendingGatherTag;
+ // Draw the interaction above nearby enemies, including those on the ledge
+ // immediately above the player. Never reuse a previous map's camera.
+ function gatherHint(){
+  const label=pendingGatherTag;
+  pendingGatherTag=null;
+  if(!label||label.map!==current()||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
+  const left=Story.camera?.left?.()??Math.floor(cam/2)*2;
+  const lift=Story.camera?.lift?.()??0;
+  tag(ctx,Math.max(136,Math.min(W-136,label.x-left)),label.y+lift,label.text,label.color);
+ }
  function drawGather(g,map,t){
   if(!fieldEligible(map))return;
   const nearby=nearestNode(map),near=nearby&&!questPriority(map.journey?objective():null,map)?nearby:null,now=Date.now(),a=gathering;
@@ -790,7 +920,9 @@ window.LeafRoads=(()=>{
     g.globalAlpha=.45;g.fillRect(14,-39+glow,3,3);g.globalAlpha=1;
    }
    g.restore();
-   if(node===near&&!active)tag(g,node.x,node.y-70,left>0?item.name+' · '+Math.ceil(left)+'초':item.name+' · '+Story.control('talk')+' 채집',left>0?'#a8b6b4':'#d0f7a5');
+   if(node===near&&!active)pendingGatherTag={map,x:node.x,y:node.y-186,
+    text:left>0?item.name+' · '+Math.ceil(left)+'초':item.name+' · '+Story.control('talk')+' 채집',
+    color:left>0?'#a8b6b4':'#d0f7a5'};
    if(active){
     const f=Math.min(1,a.elapsed/node.seconds),dir=p.x<node.x?1:-1;
     g.save();g.translate(p.x+dir*25,p.y-43);g.scale(dir,1);
@@ -1003,6 +1135,7 @@ window.LeafRoads=(()=>{
   const q=objective();
   if(beginGather(q))return true;
   if((q?.id==='main:leaf-veins'||!q&&window.LeafFinale?.replayHere?.())&&current().journey.i===0&&close(actorX(),150)&&window.LeafFinale?.open?.())return true;
+  if(LeafJobChapters.visit?.())return true;
   if(!q||q.map!==current().storyId)return msg('빛나는 길표지를 따라 이동하세요.');
   if(!ground())return msg('바닥에 내려와 대화하세요.');
   if(!ready()&&q.kind==='inspect'){
@@ -1112,7 +1245,7 @@ window.LeafRoads=(()=>{
   if(LeafJobChapters.landing?.())add(350,'questNpc','#ffcd59',GROUND,LeafJobChapters.teachers[current().landingJob]);
   if(!current().journey)return markers;
   const archive=LeafJobChapters.archive?.();
-  if(archive)add(archive.x,archive.rows?'questNpc':'quest','#6fcaff',GROUND,archive.name);
+  if(archive)add(archive.x,archive.rows?(archive.mark?'questNpc':'npc'):'quest',archive.mark?'#6fcaff':'#ffe7bf',GROUND,archive.name);
   if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
   for(const n of current().harvest?.people||[])add(n.x,'npc','#ffe7bf',n.y,n.npcName);
   for(const obj of current().harvest?.objects||[])add(obj.x,'quest','#ffcf86',obj.y,obj.label);
@@ -1120,6 +1253,8 @@ window.LeafRoads=(()=>{
   if(fieldEligible(current()))for(const node of gatherNodes(current()))if(!remaining(node))add(node.x,'gather',['#8fe19d','#c4d2df','#acb7ff','#e7ac6e'][node.kind],node.y,window.LeafMaterials?.get(node.itemId)?.name);
   const q=objective();
   if(!q&&window.LeafFinale?.replayHere?.())add(actorX(),'npc','#abbcec',GROUND,'레온');
+  const resident=LeafJobChapters.resident?.();
+  if(resident)add(actorX(),'npc','#ffe7bf',GROUND,resident.name);
   if(q?.map!==current().storyId)return markers;
   if(q.kind==='talk'){const book=books.get(current().journey.key);add(actorX(),'questNpc','#ffcd59',GROUND,book?.plan.people[q.target]||book?.plan.people[q.who]||q.target)}
   if(q.kind==='inspect')for(let n=1;n<=q.total;n++){
@@ -1190,6 +1325,11 @@ window.LeafRoads=(()=>{
   return out;
  }
  const castNames=["리아|경비대장 하겐|의무관 노라|기관사 오토|광부 핀|기록관 마렌|토마스|성문대장 에다|마부 렌|종이장이 피오|신호수 린|퇴역병 가람|수리공 몰|서기 이든|신병 로하|기록사 이나|등지기 솔|종지기 도란|유리공 윤|오리|뱃사공 매화|우편배달부 노엘|조판사 나림|과수지기 다래|조율사 소이|인쇄공 모건|천문학자 예울|낭독가 이음|제본사 루|식자공 잉","초소장 자작|수습 정찰병 보미|약초꾼 단비|나루지기 마로|다리목수 길|봉화지기 연|전령 해솔|뱃사공 누리|새잡이 온|수의사 나리|정찰병 유라|염부 소금이|검은 망토 서린|피난민 이솔|도공 봄이|아루|가마지기 목진|약손 개울|수문지기 산들|종장이 달솔|파발꾼 한빛|권사 무간|수련생 솔|주물공 유담|북잡이 범|의무관 연두|심판 하루|권사 강철|견습생 묵|정원사 여울|인형사 토리|브란|세라|리안|단"].map(row=>row.split('|')),portraits=[];
+ const speakers=["기록사 이나","조판사 나림","제본사 루","세라","초소장 자작","수의사 나리","정찰병 유라","검은 망토 서린","도공 봄이","권사 무간","의무관 연두","단","브란","기록관 마렌","리안","대장장이"];
+ function dialogueBust(name){
+  const n=speakers.indexOf(name.replace(/^(교관|사범) /,''));
+  return n<0?null:{url:'assets/story/ranges/speakers'+(n>>2)+'.webp',cell:n%4};
+ }
  function face(name){
   const alias={'수습생 오리':'오리','수련생 아루':'아루','칼데온의 오토':'기관사 오토','무간':'권사 무간','해솔':'전령 해솔','핀':'광부 핀','에다와 교대조':'성문대장 에다'};
   const key=name.replace(/^(교관|사범) |의 (기억|목소리|쪽지)$/g,'');
@@ -1228,13 +1368,29 @@ window.LeafRoads=(()=>{
   return img;
  }
  const instructors=Object.freeze({warrior:'브란',mage:'세라',archer:'리안',fighter:'단'});
+ let citizens;
+ function residentImage(){
+  if(!citizens){citizens=new Image();citizens.src='assets/story/ranges/residents.webp'}
+  return citizens;
+ }
  function mentorImage(id){
-  if(Object.hasOwn(instructors,id))return fieldPage(1);
+  if(Object.hasOwn(instructors,id))return residentImage();
  }
  function drawMentor(g,id,x,t){
   return Object.hasOwn(instructors,id)&&actor(g,instructors[id],x,t);
  }
  function actor(g,name,x,t){
+  const n=speakers.indexOf(name.replace(/^(교관|사범) /,''));
+  if(n!==-1){
+   const page=residentImage();
+   if(!page.naturalWidth)return false;
+   const cycle=(t+n*1.39)%(4.9+(n%4)*.36),pose=cycle<.22?1:0;
+   const flip=p.x<x;
+   if(flip){g.save();g.translate(x,0);g.scale(-1,1)}
+   g.drawImage(page,(n%4)*128,((n>>2)*2+pose)*128,128,128,(flip?0:x)-64,446,128,128);
+   if(flip)g.restore();
+   return true;
+  }
   const cast=window.LeafGateCast,id=cast?.byName(name);
   if(id&&cast.draw(g,id,x,574,t,p.x<x?-1:1))return true;
   const f=face(name);
@@ -1260,7 +1416,10 @@ window.LeafRoads=(()=>{
   const row=catalog().find(v=>v.mapId===map.storyId),book=books.get(map.journey.key);
   const npcs=book.plan.rows.filter(q=>q.kind==='talk'&&q.map===map.storyId)
    .map(q=>book.plan.people[q.target]||book.plan.people[q.who]).filter(Boolean);
-  if(map.journey.i===0)npcs.push('대장장이 · 보급품');
+  if(map.journey.i===0){
+   if(rangeArt[map.journey.key])npcs.push('기록관 마렌');
+   npcs.push('대장장이 · 보급품');
+  }
   return {monster:row?.monsters.map(v=>v.name).join(' · ')||'',level:row?row.min+'~'+row.max:null,npcs:[...new Set(npcs)]};
  }
  // Per-channel debounce keeps simultaneous area damage from stacking audio peaks.
@@ -1443,7 +1602,8 @@ window.LeafRoads=(()=>{
   // More than 32 positions cannot be tracked in a JS bit mask.
   occupied.fill(0);
   for(const m of mobs)if(m.road)occupied[m.lane]=1;
-  const free=i=>cooldown[i]<=1e-7&&!occupied[i];
+  const free=i=>cooldown[i]<=1e-7&&!occupied[i]&&
+   (boss||!rangeArt[j.key]||Math.abs(slots[i].x-p.x)>=116||Math.abs(slots[i].y-p.y)>=88);
   if(map.harvest&&!boss){
    for(let lane=0;lane<slots.length;lane++)if(free(lane)){
     const site=slots[lane];
@@ -1806,94 +1966,182 @@ window.LeafRoads=(()=>{
   cue(m,5);m.last=m.zones;m.zones=null;
   m.duel=prepareCast(m,current().journey);return hit;
  }
- // Each sheet is a pair of panoramas. The camera pans inside one panel, without tiling its landmarks.
+ // Accent colors for the boss warnings, quest markers and bestiary.
  const palette=[
   ['#332234','#784544','#c97647','#ffca74','#ffe9af'],['#131930','#21466d','#358eae','#6be5ea','#ddfcff'],
   ['#182938','#22514c','#59824a','#c6dc62','#fff4b9'],['#351b31','#792f40','#bd4838','#ff8c50','#ffdf8b']
  ];
- function detail(g,map,view,w,t){
-  const j=map.journey;if(!j.hunt)return;
-  const a=palette[j.style],seed=j.style*89+j.part*41+j.i*17;
-  g.save();g.globalAlpha=.32;
-  const start=Math.floor((view-60)/156),last=Math.ceil((view+w+60)/156);
-  for(let k=Math.max(0,start);k<=last;k++){
-   const h=((k*73+seed*53)%127+127)%127,x=k*156+24+h%66;
-   if(x<310||x>map.width-290)continue;
-   const y=574;
-   g.fillStyle=a[1];g.fillRect(x-10,y-6,29,6);
-   g.fillStyle=a[2];
-   if(j.style===0){g.fillRect(x,y-11-h%8,8,11+h%8);g.fillRect(x+9,y-6,11,6);g.fillStyle=a[3];g.fillRect(x+2,y-11-h%8,4,3)}
-   else if(j.style===1){g.fillRect(x,y-15,5,15);g.fillRect(x+5,y-9,5,9);g.fillStyle=a[3];g.fillRect(x-2,y-19,9,5);g.fillRect(x+6,y-12,4,4)}
-   else if(j.style===2){const sway=Math.round(Math.sin(t*.8+k)*2);g.fillRect(x,y-13,3,13);g.fillRect(x+3+sway,y-17,8,4);g.fillRect(x-5,y-9,6,4);g.fillStyle=a[3];g.fillRect(x+5+sway,y-17,3,3)}
-   else {g.fillRect(x,y-10,12,10);g.fillRect(x+3,y-15,6,5);g.fillStyle=a[3];g.fillRect(x+4,y-9,4,5)}
+ // Location order is fixed by the dialogue plan, not by the artwork. Each
+ // digit selects a half-sheet. Every active destination has its own vista.
+ // Last two columns are the seven footway materials and near scenery layers.
+ const rangeArt={
+  pinewatch:   ['012435','tmtrhmg','1001100'],
+  reedveil:    ['012435','vmbvtrk','2026125'],
+  saltflight:  ['012345','cpckvpa','6663637'],
+  nightpine:   ['012345','vpkcgkv','6778066'],
+  stillwater:  ['021345','pcctppa','3733553'],
+  wordfall:    ['012435','atrcppp','4034353'],
+  unbound:     ['024315','aahavca','3484444'],
+  vowelspring: ['021435','fyspfcp','5055355'],
+  emberstep:   ['023145','qhqrbpg','8080088'],
+  tidebreak:   ['012435','qkvbvgk','8760687'],
+  cinderpit:   ['024135','jjqjajk','8888838'],
+  openhand:    ['024315','qhsqrbk','8278888'],
+  dawnwall:    ['021435','gygbjgg','3001383']
+ };
+ const districtsInAtlas=Object.keys(rangeArt);
+ // Five individual finds followed by a cluster of three per chapter.
+ const cluesByChapter=['stillwater','wordfall','unbound','vowelspring','pinewatch','reedveil','saltflight','nightpine','emberstep','tidebreak','cinderpit','openhand','dawnwall'];
+ function clue(g,j,x,t,n,total,done,copy=false){
+  const art=scenery(j),atlas=copy?art.copy:art.clues;
+  if(!atlas?.naturalWidth)return;
+  const c=copy?8:art.first+(total===3?4+n:j.i-1);
+  const h=copy?71:total===3?78:66;
+  g.save();g.translate(x,566);
+  g.fillStyle='#11121c77';g.beginPath();g.ellipse(0,6,27,5,0,0,Math.PI*2);g.fill();
+  if(done)g.globalAlpha=.4;
+  else{
+   const shine=g.createRadialGradient(0,-22,0,0,-22,50);
+   shine.addColorStop(0,copy?'#8adfffbc':'#ffed9cb5');shine.addColorStop(1,'#ffda7e00');
+   g.fillStyle=shine;g.fillRect(-50,-72,100,100);
+   for(let i=0;i<3;i++){
+    const s=(t*.43+i/3)%1,y=-Math.round(72*s),xx=Math.round(28*Math.sin(n+i*2.2+2*s));
+    g.fillStyle=copy?'#bcf9ff':'#fff7bf';g.globalAlpha=Math.sin(s*Math.PI);
+    g.fillRect(xx-3,y,8,2);g.fillRect(xx,y-3,2,8);
+   }
+   g.globalAlpha=1;
   }
+  g.drawImage(atlas,c%4*104,Math.floor(c/4)*104,104,104,-Math.floor(h/2),10-h,h,h);
   g.restore();
  }
- // One transparent ground strip for the active palette/width; no animation or collision cached.
- let groundStrip;
- function paintGround(rect,from,to,a){
-  for(let y=574;y<720;y+=32){
-   for(let x=Math.floor(from/90)*90-(y%64?45:0);x<to;x+=90){
-    rect(x,y,88,30,a[1]);rect(x,y,88,4,a[2]);rect(x+4,y+6,66,3,a[2]+'88');
-    rect(x+((x+90)*y%43),y+20,19,4,a[0]+'66');
-    const chip=8+Math.abs((x*7+y*13)%41);
-    rect(x+1,y+4,1,24,a[3]+'66');rect(x+2,y+28,85,2,a[0]+'88');
-    rect(x+chip,y+4,24,1,a[4]+'88');rect(x+chip+7,y+18,14,1,a[2]);
-    rect(x+chip+21,y+17,4,1,a[2]);rect(x+chip+19,y+24,9,1,a[0]+'66');
-   }
+ // The retired chapter ids can still be referenced by old save previews.
+ // Their live replacement maps use the Harvest and Caldeon renderers.
+ const archives={
+  stonewind:['boriyeoul','goatRidge','ag_road','ag_under','ag_lock','ag_span','ag_keep'],
+  ashgate:['ashgate','ag_road','ag_wall','ag_lock','ag_under','ag_span','ag_keep'],
+  frostkeep:['ag_wall','ag_road','ag_span','ag_under','ashgate','ag_lock','ag_keep']
+ };
+ // Material: job, sheet, floor contact, ledge contact, horizontal insets.
+ // Only source pixels are used. The decorative tufts sit above the contact.
+ const footways={
+  h:['archer','heart',38,53,6,7],m:['archer','moss',37,56,5,11],
+  r:['archer','ravine',40,47,6,6],t:['archer','trail',38,46,5,7],
+  a:['mage','alley',7,9,4,7],c:['mage','canal',7,10,5,7],
+  p:['mage','plaza',8,10,4,6],s:['mage','vault',8,10,5,6],
+  j:['warrior','citadel',10,11,8,25],g:['warrior','gate',21,20,6,22],
+  y:['warrior','yard',43,10,6,10],b:['fighter','bamboo',39,12,14,12],
+  q:['fighter','court',22,12,14,28],k:['fighter','peak',25,23,15,20],
+  f:['water','courtyard',16,13,8,10],v:['water','village',7,14,7,9]
+ };
+ const bankBounds=[[12,280],[350,618],[694,968],[2,298],[412,616],[687,954],[139,328],[376,610],[655,927]];
+ const scenes=new Map();
+ function scenery(j){
+  const uid=j.key+'-'+j.i;
+  if(scenes.has(uid)){
+   const art=scenes.get(uid);
+   if(art!==lastScene){scenes.delete(uid);scenes.set(uid,art);lastScene=art}
+   return art;
   }
+  const page=rangeArt[j.key],i=j.i,n=districtsInAtlas.indexOf(j.key);
+  const index=i===6?n:+page?.[0][i],bank=+(page||rangeArt.dawnwall)[2][i];
+  const root='assets/story/ranges/',name=i===6?'boss'+(n>>1):j.key+['','-story','-wild'][index>>1];
+  const texture=path=>{
+   const src=path+'.webp';
+   for(const other of scenes.values())for(const img of other.images)if(img.srcKey===src)return img;
+   const img=new Image();img.decoding='async';img.srcKey=src;img.src=src;return img;
+  };
+  const mat=footways[(page||rangeArt.dawnwall)[1][i]],dir='assets/'+mat[0]+'-fields/'+mat[1]+'/';
+  const vista=texture(page?root+name:'assets/story/harvest/'+archives[j.key][i]);
+  const near=texture(root+'banks'+Math.floor(bank/3)),floor=texture(dir+'floor');
+  const ledge=j.hunt?texture(dir+(mat[0]==='mage'?'ledge1':mat[0]==='water'?'ledge':'ledge2')):null;
+  const clueRow=cluesByChapter.indexOf(j.key);
+  const clues=clueRow>=0&&i>0&&i<6?texture(root+'clues'+(clueRow>>1)):null;
+  const copy=j.story&&clues?(clueRow===12?clues:texture(root+'clues6')):null;
+  const images=[...new Set([vista,near,floor,ledge,clues,copy].filter(Boolean))];
+  const art={images,vista,near,bank,mat,floor,ledge,clues,copy,first:(clueRow&1)*8,
+   top:page?(index%2?521:7):120,offset:47*i+179*(n+1)};
+  if(scenes.size>=3)scenes.delete(scenes.keys().next().value);
+  scenes.set(uid,art);return lastScene=art;
  }
- function groundImage(map,style,a){
-  const width=Math.ceil(map.width)+90;
-  if(groundStrip?.width===width&&groundStrip.style===style)return groundStrip.canvas;
-  groundStrip={width,style,canvas:null};
-  // Keep the allocation bounded on small devices, or use the original renderer.
-  if(width>8192||width<=0)return null;
-  try{
-   const c=typeof OffscreenCanvas==='function'?new OffscreenCanvas(width,158):
-    typeof document!=='undefined'&&document.createElement?document.createElement('canvas'):null;
-   if(!c)return null;
-   c.width=width;c.height=158;
-   const ctx=c.getContext('2d');if(!ctx)return null;
-   paintGround((x,y,b,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),y-574,b,h)},0,width,a);
-   groundStrip.canvas=c;return c;
-  }catch{return null}
+ let lastScene;
+ // Mirroring the *interior* at a tile boundary makes adjacent pixels
+ // coincide. The two distinct ends of a platform are each drawn once.
+ function band(g,img,sx,sy,sw,sh,x,y,w,h,flip){
+  if(flip){
+   g.save();g.translate(x+w,y);g.scale(-1,1);
+   g.drawImage(img,sx,sy,sw,sh,0,0,w,h);g.restore();
+  }else g.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+ }
+ function panorama(g,map,art,view,w,lift){
+  const {vista,top}=art;
+  if(!(vista.naturalWidth>=w&&vista.naturalHeight>=top+497))return;
+  const sx=Math.round(Math.min(1,Math.max(0,view/Math.max(1,map.width-w)))*(vista.naturalWidth-w));
+  const sy=top+Math.max(0,6-Math.round(lift*.06)),h=491;
+  g.drawImage(vista,sx,sy,w,h,0,0,w,h);
+  // A dim reflection below the distant horizon is visible through pier rails.
+  g.save();g.translate(0,720);g.scale(1,-1);
+  g.drawImage(vista,sx,sy+h-229,w,229,0,0,w,229);g.restore();
+  const mist=g.createLinearGradient(0,0,0,640);
+  mist.addColorStop(0,'#121a3112');mist.addColorStop(.57,'#11182b0a');
+  mist.addColorStop(.76,'#13203350');mist.addColorStop(.86,'#11172fc2');mist.addColorStop(1,'#101625');
+  g.fillStyle=mist;g.fillRect(0,0,w,720);
+ }
+ function detail(g,map,view,w,lift){
+  const {near,bank,offset}=scenery(map.journey);
+  if(!(near.naturalWidth>64&&near.naturalHeight>=928))return;
+  const [top,base]=bankBounds[bank],sh=base-top,sw=near.naturalWidth-24;
+  const scale=[.63,.62,.67,.59,.59,.65,.76,.68,.68][bank];
+  const width=Math.round(sw*scale),height=Math.round(sh*scale);
+  const x=Math.floor(view*.55)+offset,bottom=585+Math.round(lift*.21);
+  for(let k=Math.floor(x/width);k*width<x+w;k++)
+   band(g,near,12,top,sw,sh,k*width-x,bottom-height,width,height,k%2);
+  const shade=g.createLinearGradient(0,bottom-height,0,bottom);
+  shade.addColorStop(0,'#080d2000');shade.addColorStop(1,map.journey.i===6?'#0c092775':'#0a153947');
+  g.fillStyle=shade;g.fillRect(0,bottom-height,w,height);
+ }
+ function pavement(g,art,view,w,lift){
+  const {floor:img,mat}=art;
+  if(!(img.naturalWidth>mat[4]*2&&img.naturalHeight>=mat[2]+20)||lift>=146+mat[2])return;
+  const inset=mat[4],width=img.naturalWidth-2*inset,h=img.naturalHeight,top=574-mat[2];
+  g.fillStyle='#0f1422';g.fillRect(view,574,w,146);
+  for(let k=Math.floor(view/width);k*width<view+w;k++)
+   band(g,img,inset,0,width,h,k*width,top,width,h,k%2);
+  const shade=g.createLinearGradient(0,587,0,Math.min(725,top+h-4));
+  shade.addColorStop(0,'#10132400');shade.addColorStop(.36,'#11162a20');shade.addColorStop(1,'#0f1422');
+  g.fillStyle=shade;g.fillRect(view,587,w,133);
+ }
+ function bridge(g,art,b,view,w){
+  const {ledge:img,mat}=art;
+  if(!(img?.naturalWidth>2*mat[5]+40&&img.naturalHeight>mat[3]&&b.w>20)||b.x>=view+w||b.x+b.w<=view)return;
+  const inset=mat[5],sw=img.naturalWidth-2*inset,sh=img.naturalHeight;
+  const x=Math.round(b.x),width=Math.round(b.w),scale=Math.min(1,width/sw,79/sh);
+  const height=Math.round(sh*scale),top=b.y-Math.round(mat[3]*scale);
+  const cap=Math.round(sw*.18),edge=Math.round(cap*scale),body=sw-2*cap;
+  const middle=width-2*edge,step=Math.max(1,Math.round(body*scale));
+  band(g,img,inset,0,cap,sh,x,top,edge,height,false);
+  // Odd number of center runs leaves the last cut facing the right cap.
+  // Shorten the first and last return together at their shared mirror plane.
+  let remaining=middle,px=x+edge;
+  while(remaining>step+1){
+   const span=Math.min(step,Math.floor((remaining-step+1)/2));
+   const source=Math.min(body,Math.max(span,Math.round(span/scale)));
+   for(const reverse of [false,true]){
+    if(px<view+w&&px+span>view)band(g,img,inset+cap,0,source,sh,px,top,span,height,reverse);
+    px+=span;
+   }
+   remaining-=span*2;
+  }
+  band(g,img,inset+cap,0,body,sh,px,top,remaining,height,false);
+  band(g,img,inset+sw-cap,0,cap,sh,x+width-edge,top,edge,height,false);
  }
  function draw(g,view,w,t,state,lift=0){
-  const map=current(),{style,i,part}=map.journey,a=palette[style],img=sheet(map.journey,'vista');
+  const map=current(),j=map.journey,art=scenery(j);
   g.save();g.imageSmoothingEnabled=false;
-  g.fillStyle=a[0];g.fillRect(0,0,w,720);
-  // Seven independently packed panoramas. Clip inside the row to prevent sampling neighbours.
-  const progress=Math.min(1,Math.max(0,view/Math.max(1,map.width-w)));
-  const span=Math.min(342,Math.round(w*146/574));
-  if(img.naturalWidth)g.drawImage(img,1+Math.round((342-span)*progress),148*i+1,span,146,0,0,w,574);
-  const fog=g.createLinearGradient(0,0,0,574);
-  fog.addColorStop(0,'#13142b15');fog.addColorStop(.45,'#13142b03');
-  fog.addColorStop(1,i===6?'#210e3180':'#1017315e');
-  g.fillStyle=fog;g.fillRect(0,0,w,574);
-  if(lift>0){g.fillStyle=a[0];g.fillRect(0,574,w,lift)}
-  air(g,map.journey,w,view,t);
-  g.translate(-view,lift);
-  const rect=(x,y,b,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),b,h)};
-  const strip=groundImage(map,style,a),left=Math.floor(view),right=Math.ceil(view+w);
-  if(strip&&left>=0&&right<=strip.width&&right>left)
-   g.drawImage(strip,left,0,right-left,158,left,574,right-left,158);
-  else paintGround(rect,view,view+w,a);
-  const shade=g.createLinearGradient(0,574,0,720);shade.addColorStop(0,'#13102400');shade.addColorStop(1,'#0a0f22ea');
-  rect(view,574,w,146,shade);rect(view,574,w,5,a[4]);
-  for(const b of map.platforms){
-   if(b.x>view+w||b.x+b.w<view)continue;
-   rect(b.x,b.y,b.w,18,a[0]);rect(b.x,b.y,b.w,4,a[4]);rect(b.x+5,b.y+4,b.w-10,8,a[2]);
-   for(let dx=6;dx<b.w-10;dx+=36){
-    rect(b.x+dx,b.y+4,1,9,a[0]);rect(b.x+dx+1,b.y+5,1,6,a[3]);
-    rect(b.x+dx+2,b.y+13,Math.min(30,b.w-dx-4),1,a[2]);
-   }
-   for(const x of [b.x+15,b.x+b.w-35]){
-    rect(x,b.y-3,20,27,a[1]);rect(x+4,b.y,12,18,a[3]);rect(x+7,b.y+4,6,6,a[0]);
-    rect(x+8,b.y+5,3,2,a[4]);rect(x+5,b.y+16,10,1,a[0]);
-   }
-  }
-  detail(g,map,view,w,t);
+  g.fillStyle=palette[j.style][0];g.fillRect(0,0,w,720);
+  panorama(g,map,art,view,w,lift);
+  air(g,j,w,view,t);detail(g,map,view,w,lift);
+  g.translate(-view,lift);pavement(g,art,view,w,lift);
+  for(const b of map.platforms)bridge(g,art,b,view,w);
   g.restore();return true;
  }
  function pixels(g,rows,x,y,u,colors){
@@ -1906,13 +2154,36 @@ window.LeafRoads=(()=>{
    }
   });
  }
- const tagWidths=new WeakMap();
+ const tagWidths=new WeakMap(),labelRects=[];
  function tag(g,x,y,label,color='#fff3bd'){
   g.save();g.textAlign='center';g.font='bold 16px system-ui';
   let widths=tagWidths.get(g);if(!widths){widths=new Map();tagWidths.set(g,widths)}
   let w=widths.get(label);if(w===undefined){if(widths.size>=256)widths.clear();w=g.measureText(label).width+26;widths.set(label,w)}
   g.fillStyle='#111728dc';g.beginPath();g.roundRect(x-w/2,y-20,w,30,9);g.fill();
   g.fillStyle=color;g.fillText(label,x,y);g.restore();
+  return w;
+ }
+ // Keep the player name readable while passing through another actor.
+ function mobLabel(g,m,lift,label,color){
+  // The standalone monster-book preview also draws actors without sign().
+  if(labelRects.length>=32)labelRects.length=0;
+  const y=m.y-lift;
+  const overlap=Math.abs(p.x-m.x)<124&&Math.abs(p.y-124-y)<48;
+  const top=overlap?Math.min(y,p.y-166):y;
+  const hint=pendingGatherTag,half=(tagWidths.get(g)?.get(label)??(16*label.length+26))/2;
+  let row=top;
+  // Only compare visible labels from this draw. Do not feed screen offsets
+  // back into the enemy's position or into the next frame.
+  for(let i=0;i<labelRects.length+3;i++){
+   let next=row;
+   if(hint&&Math.abs(hint.x-m.x)<208&&Math.abs(row-hint.y)<36)next=Math.min(next,hint.y-38);
+   if(Math.abs(p.x-m.x)<124&&Math.abs(row-p.y+124)<40)next=Math.min(next,p.y-166);
+   for(const r of labelRects)if(Math.abs(r.x-m.x)<half+r.half+4&&Math.abs(r.y-row)<34)next=Math.min(next,r.y-36);
+   if(next===row)break;
+   row=next;
+  }
+  const width=tag(g,m.x,row,label,color);
+  labelRects.push({x:m.x,y:row,half:width/2});
  }
  function slime(g,m,t){
   if(m.harvest){
@@ -1922,7 +2193,7 @@ window.LeafRoads=(()=>{
    }
    LeafHarvestCombat.draw(g,m,t);
    impact(g,m);
-   if(m.alive&&!m.roadBoss)tag(g,m.x,m.y-m.harvest.def.height-43,'Lv.'+m.level+' '+m.name,'#fff7da');
+   if(m.alive&&!m.roadBoss)mobLabel(g,m,m.harvest.def.height+43,'Lv.'+m.level+' '+m.name,'#fff7da');
    return true;
   }
   if(!m.road)return false;
@@ -1978,7 +2249,7 @@ window.LeafRoads=(()=>{
    const q=objective(),target=q?.map===map.storyId&&q.kind==='kill'&&(q.target==='*'||q.target===m.monsterId);
    const marked=m.cardStacks||m.darkMarks;
    const lift=boss?(marked?192:182):marked?130:m.hp<m.maxHP?112:99;
-   tag(g,m.x,m.y-lift,(target?'◆ ':'')+'Lv.'+m.level+' '+m.name,target?'#ffe270':'#e6eff5');
+   mobLabel(g,m,lift,(target?'◆ ':'')+'Lv.'+m.level+' '+m.name,target?'#ffe270':'#e6eff5');
   }
   g.restore();return true;
  }
@@ -2038,6 +2309,8 @@ window.LeafRoads=(()=>{
   g.restore();
  }
  function sign(){
+  pendingGatherTag=null;
+  labelRects.length=0;
   if(!started||!p)return;
   syncFieldBook();
   if(gathering&&!gatheringValid(gathering))cancelGather();
@@ -2064,14 +2337,12 @@ window.LeafRoads=(()=>{
    const titleY=GROUND-SproutPortal.height-28;
    const dest=MAPS[to],h=dest.journey?.hunt;
    const target=objective()?.map;
-   const goal=!!target&&(target===dest.storyId||dest.journey?.i===0&&
-    (!j||j.key!==LeafJobChapters.active()?.key)&&to===doors.at(-1)?.to);
+   const goal=!!target&&(target===dest.storyId||routeGate(MAPS[index(target)])?.to===to);
    tag(g,x,x===rematchX?320:titleY,(x===rematchX?'재도전 · ':'')+(goal?'◆ ':'')+dest.name+'  '+Story.control('dropThrough'),goal?'#ffda64':c);
    if(h){
     tag(g,x,titleY-34,dest.range,'#ffefb6');
     if(lit){
-     const names=books.get(dest.journey.key).plan.enemies;
-     const list=[...new Set(h.slots.map(s=>s.name||names[s.monsterId]))];
+     const list=gateEnemies(dest);
      for(let n=0;n<list.length;n+=2)tag(g,x,titleY-68-n*17,list.slice(n,n+2).join(' · '),'#bcf7df');
     }
    }
@@ -2082,19 +2353,21 @@ window.LeafRoads=(()=>{
    if(archive){
     if(archive.rows){
      actor(g,archive.name,archive.x,t);
-     Story.npcName?.(g,archive.name,archive.x,428,undefined,archive.mark);
+     Story.npcName?.(g,archive.name,archive.x,412,undefined,archive.mark);
     }else{
-     g.save();g.fillStyle='#59bfff';g.fillRect(archive.x-12,527,24,32);g.fillStyle='#fff7d8';
-     for(let y=534;y<=550;y+=6)g.fillRect(archive.x-7,y,14,2);g.restore();
-     tag(g,archive.x,470,archive.name+' · '+Story.control('talk'),'#87d5ff');
+     clue(g,j,archive.x,t,1,1,false,true);
+     tag(g,archive.x,close(archive.x,126)?390:460,archive.name+' · '+Story.control('talk'),'#87d5ff');
     }
    }
    if(j.i===0){
     if(Math.abs(smithX-cam-W/2)<W/2+80){
-     const sheet=smithImage(),h=144+Math.round(Math.sin(t*2));
-     if(sheet.naturalWidth)g.drawImage(sheet,384,144,96,144,smithX-48,574-h,96,h);
+     if(rangeArt[j.key])actor(g,'대장장이',smithX,t);
+     else{
+      const sheet=smithImage(),h=144+Math.round(Math.sin(t*2));
+      if(sheet.naturalWidth)g.drawImage(sheet,384,144,96,144,smithX-48,574-h,96,h);
+     }
     }
-    Story.npcName?.(g,'대장장이 · 보급품',smithX,438);
+    Story.npcName?.(g,'대장장이 · 보급품',smithX,412);
    }
    if(map.spring){
     Windhaven.foreground(g,map.storyId,cam,W,t);
@@ -2107,20 +2380,24 @@ window.LeafRoads=(()=>{
     StoryActors.sprite('레온',actorX(),p.x<actorX()?-1:1);
     Story.npcName?.(g,'레온',actorX(),438);
    }
+   const resident=LeafJobChapters.resident?.();
+   if(resident&&Math.abs(actorX()-cam-W/2)<=W/2+150){
+    actor(g,resident.name,actorX(),t);
+    Story.npcName?.(g,resident.name,actorX(),412);
+   }
    if(q?.map===map.storyId){
     if(q.kind==='talk'){
      const name=book.plan.people[q.target]||book.plan.people[q.who]||q.target;
      if(Math.abs(actorX()-cam-W/2)<=W/2+150){
      if(q.target==='leon'&&typeof StoryActors!=='undefined'&&StoryActors.sprite)StoryActors.sprite('레온',actorX(),p.x<actorX()?-1:1);
      else actor(g,face(name)?name:'기록관 마렌',actorX(),t);
-     Story.npcName?.(g,name,actorX(),438,undefined,'offer');
+     Story.npcName?.(g,name,actorX(),412,undefined,q.id?.endsWith(':12')?'report':'offer');
      }
     }else if(q.kind==='inspect'){
      for(let n=1;n<=q.total;n++){
       const x=siteX(n,q.total),key=q.target+'_'+n,done=(LeafJobChapters.eligible?.(current().journey?.key)?LeafJobChapters.seen(current().journey.key):status()?.seen)?.includes(key),next=!done&&(!q.order||q.order[count()]===key);
-      g.save();g.translate(x,514+Math.sin(t*2+n)*6);g.rotate(Math.PI/4);
-      g.fillStyle=done?'#4c6973':next?a[4]:a[2];g.fillRect(-19,-19,38,38);g.strokeStyle=a[3];g.lineWidth=3;g.strokeRect(-25,-25,50,50);g.restore();
-      tag(g,x,440,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
+      clue(g,j,x,t,n,q.total,done);
+      tag(g,x,close(x,130)?395:456,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
      }
     }
     if(q.kind!=='talk'&&count()===q.total)tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');
@@ -2169,7 +2446,7 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
- return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign});
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,guidance,gatherHint});
 })();
 
 

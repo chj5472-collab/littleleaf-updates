@@ -68,7 +68,7 @@ function setup(){
  for(const id of ['rock','skill','highJump'])add(id).append(new N('img'));
  const p={level:2,skills:{punch:0,rock:0,highJump:0},job:null,jobSkills:{},equipment:{},story:{},directKeys:true,hp:100,mp:50};
  const c=vm.createContext({$,p,document:{createElement:t=>new N(t),createTextNode:text=>{const n=new N('#');n.textContent=text;return n}},
-  started:true,menuOpen:null,activeCharacterSlot:0,matchMedia:()=>({matches:c.small}),power:20,
+  started:true,menuOpen:null,activeCharacterSlot:0,addEventListener:(k,fn)=>body.addEventListener(k,fn),matchMedia:()=>({matches:c.small}),power:20,
   openMenu(type){c.menuOpen=type;c.refreshMenus()},save(){c.writes++},writes:0,learnedQuickSkill:id=>c.learned=id,
   hud(){},clearHeldInputs(){},quickButtons:[],quickConfig:{slots:[]},renderExtraSlots(){},updateExtraSlots(){},bindings:{rock:'KeyR'},DEFAULT_BINDINGS:{rock:'KeyR',punch:null},validKey:()=>true,
   ACTION_NAMES:{rock:'돌 던지기'},SLOT_IDS:{rock:'rock',punch:'skill',highJump:'highJump'}});
@@ -317,12 +317,16 @@ test('stone guide follows the training button, resumes on reopen and ends after 
  assert(button.classList.contains('rg-point'));assert(!nav.classList.contains('rg-point'));
  button.click();guide.tick();
  assert.equal(p.skills.rock,1);assert.equal(c.bindings.rock,null);
- assert.equal(overlay.firstChild.textContent,'퀵슬롯 배치 → 빈 키를 선택하세요');
- assert(icon.classList.contains('rg-point'));assert(!panel.classList.contains('rg-drag'));assert(overlay.lastChild.classList.contains('rg-up'));
+ assert.equal(overlay.firstChild.textContent,'퀵슬롯 배치를 눌러 주세요');
+ const bind=panel.querySelector('.ls-bind');
+ bind.getBoundingClientRect=()=>({left:910,width:180,height:40,top:622,bottom:662});
+ guide.tick();
+ assert.equal(overlay.lastChild.style.left,'984px');assert.equal(overlay.lastChild.style.top,'575px');
+ assert(bind.classList.contains('rg-point'));assert(!panel.classList.contains('rg-drag'));assert(overlay.lastChild.classList.contains('rg-up'));
  opened=false;c.menuOpen=null;guide.tick();assert.equal(overlay.dataset.step,'open');
  opened=true;c.openMenu('skills');guide.tick();
  const goal=$('bindingRows').find(n=>n.dataset.code==='Digit3');
- assert.equal(goal.dataset.code,'Digit3');assert.equal(overlay.lastChild.style['--dy'],'164px');
+ assert.equal(goal.dataset.code,'Digit3');assert.equal(overlay.dataset.step,'bind');assert(panel.querySelector('.ls-bind').classList.contains('rg-point'));
  icon.closest=()=>panel;goal.closest=()=>goal;c.document.elementFromPoint=()=>goal;
  const pointer={isPrimary:true,button:0,pointerId:1,clientX:320,clientY:172};
  icon.onpointerdown({...pointer});c.menuOpen=null;
@@ -332,6 +336,33 @@ test('stone guide follows the training button, resumes on reopen and ends after 
  assert.equal(c.bindings.rock,'Digit3');assert.equal(c.bindings.basic,'KeyX');
  assert.equal(c.bindings.potion,'Digit1');assert.equal(c.writes,2);
  guide.tick();assert(overlay.hidden);
+});
+
+test('rock placement points at a free key, accepts physical A once and ignores occupied keys and other windows',()=>{
+ const {c,p,$,run,body,get}=setup();
+ $('skillsPanel').getBoundingClientRect=()=>({top:60,bottom:680});
+ Object.assign(c,{Story:{paused:false},capturing:null,innerHeight:720,innerWidth:1280,
+  LeafWindows:{has:id=>id==='skills'},quickButtons:['KeyA','KeyX'].map(code=>({dataset:{code}}))});
+ Object.assign(c.document,{body,querySelector:()=>null});
+ c.bindings.rock=null;c.bindings.basic='KeyX';p.story={id:'stone',status:'active'};
+ run(read('dist/events/quest-key.js'));
+ c.openMenu('skills');$('card-rock').querySelector('button').click();get('bind').click();
+ const goal=$('bindingRows').find(n=>n.dataset.code==='KeyA');
+ goal.getBoundingClientRect=()=>({left:500,width:44,height:44,top:330,bottom:374});
+ c.menuOpen=null;c.LeafRockGuide.tick();
+ assert(goal.classList.contains('ll-free-key'));assert(goal.classList.contains('rg-point'));
+ assert.equal($('rock-guide').lastChild.style.left,'506px');
+ const key=(code,extra={})=>{
+  let prevented=false,stopped=false;
+  for(const fn of body.events.keydown)fn({code,...extra,preventDefault(){prevented=true},stopImmediatePropagation(){stopped=true}});
+  assert.equal(prevented,stopped);return prevented;
+ };
+ assert(!key('KeyX'));assert(!key('KeyA',{repeat:true}));assert(!key('KeyA',{isComposing:true}));
+ assert(!key('KeyA',{ctrlKey:true}));assert(!key('KeyA',{target:{closest:()=>true}}));
+ c.menuOpen='settings';assert(!key('KeyA'));c.menuOpen=null;
+ assert.equal(c.writes,1);assert.equal(c.bindings.rock,null);
+ assert(key('KeyA'));assert(!key('KeyA'));assert.equal(c.bindings.rock,'KeyA');
+ assert.equal(c.bindings.basic,'KeyX');assert.equal(c.writes,2);assert(c.LeafRockGuide.tick());assert($('rock-guide').hidden);
 });
 
 test('Veron pickup uses the shared hand over the first drop until a manual pickup succeeds',()=>{

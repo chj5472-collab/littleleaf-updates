@@ -31,8 +31,8 @@ test('town NPC and merchant names do not change when approached; portal tags rem
  f.merchantTag(ctx,n,0,1280);assert.equal(calls.at(-1)[1],'베론 · 농장 상점');
 });
 test('legacy NPCs, mentors, job-town NPCs and Leon use the common name renderer',()=>{
- assert(roads.includes("Story.npcName?.(g,name,actorX(),438,undefined,'offer')"));
- assert(roads.includes("Story.npcName?.(g,'대장장이 · 보급품',smithX,438)"));
+ assert(roads.includes("Story.npcName?.(g,name,actorX(),412,undefined,q.id?.endsWith(':12')?'report':'offer')"));
+ assert(roads.includes("Story.npcName?.(g,'대장장이 · 보급품',smithX,412)"));
  assert(roads.includes("Story.npcName?.(g,'레온',actorX(),438)"));
  assert(!story.includes("const action=ready?'대화':report?'보고':'도움말'"));
  let code=fs.readFileSync(__dirname+'/../overlay/dist/game.js','utf8');

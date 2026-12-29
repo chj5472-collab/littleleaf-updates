@@ -206,6 +206,9 @@ for(const job of ['mage','archer','fighter','warrior'])test(job+' atlas follows 
  const progress=c.p.story.journal.pilgrimage={};
  const atlas=vm.runInContext(read('dist/gear/world-data.js')+';LeafAtlasData',c);
  const enter=m=>{c.p.map=c.MAPS.indexOf(m);atlas.visit()};
+ const start=c.MAPS[c.p.map];
+ start.name=job==='warrior'?'기사단 훈련소':'선착장';
+ enter(start);
  for(const key of c.LeafJobChapters.paths[job]){
   const api=c.LeafJobChapters.active(),rows=api.plan().rows;
   assert.equal(api.key,key);
@@ -215,7 +218,10 @@ for(const job of ['mage','archer','fighter','warrior'])test(job+' atlas follows 
   function compare(both){
    const chart=page(),connections=[],live=[];
    for(const [from,to] of chart.road)connections.push(from+'>'+to,to+'>'+from);
-   const ret=chart.shortcut;
+   for(const [from,to] of chart.road){
+    assert(chart.nodes.find(n=>n.id===from).x>chart.nodes.find(n=>n.id===to).x,key+' follows left-facing gates');
+   }
+   const ret=chart.shortcut;assert.equal(ret.arc,true);
    assert.equal(ret.from,boss.storyId);assert.equal(ret.to,key);assert.equal(ret.both,both);
    connections.push(ret.from+'>'+ret.to);
    if(ret.both)connections.push(ret.to+'>'+ret.from);
@@ -228,7 +234,13 @@ for(const job of ['mage','archer','fighter','warrior'])test(job+' atlas follows 
    }
    assert.deepEqual(connections.sort(),live.sort(),key);
   }
-  enter(town);enter(group[2]);
+  enter(town);
+  if(key===c.LeafJobChapters.paths[job][0]){
+   const origin=atlas.pages().flatMap(p=>p.nodes).find(n=>n.id===start.storyId);
+   assert(origin.exitIds.includes(town.storyId));
+   assert(page().nodes.find(n=>n.id===town.storyId).exitIds.includes(start.storyId));
+  }
+  enter(group[2]);
   assert.equal(page().road.length,0,'Never bridge an undiscovered stop');
   assert(!page().shortcut);
   for(const m of group)enter(m);
@@ -238,4 +250,22 @@ for(const job of ['mage','archer','fighter','warrior'])test(job+' atlas follows 
   c.p.level--;compare(false);
   c.p.level++;compare(true);
  }
+});
+
+test('harvest boundary links use real visits and connect the two separate atlas pages',()=>{
+ const c=require('./harvest-maps.test.cjs').setup();
+ const visit=id=>{c.go(id);c.atlas.visit()};
+ const entry=id=>c.atlas.pages().flatMap(page=>page.nodes).find(n=>n.id===id);
+ visit('boriyeoul');visit('sparrowField');
+ assert(!entry('boriyeoul').exitIds);assert(!entry('sparrowField').exitIds);
+ assert(!entry('barleyWaves'));
+ visit('barleyWaves');
+ const town=entry('boriyeoul'),field=entry('barleyWaves');
+ assert.deepEqual(Array.from(town.exitIds),['barleyWaves']);
+ assert.deepEqual(Array.from(field.exitIds),['boriyeoul']);
+ assert.equal(field.exits[0],town.name);assert.equal(town.exits[0],field.name);
+ assert(field.x>entry('sparrowField').x);
+ const district=c.atlas.warriorView(c.atlas.pages().find(page=>page.warrior),'barley');
+ assert.equal(district.nodes.find(n=>n.id==='boriyeoul').exitIds[0],'barleyWaves');
+ assert.equal(c.atlas.visit().maps.size,3);
 });

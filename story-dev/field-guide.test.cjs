@@ -140,17 +140,17 @@ test('boss generation respects job, training and minimum level even with kill ob
  p.level=boss.min;p.rewards[0]=false;step(90);assert.equal(c.mobs.length,0);
  p.rewards[0]=true;step(90);assert.equal(c.mobs.filter(m=>m.roadBoss).length,1);
 });
-test('cached ground reduces repeated paint calls and is bounded to one active strip',()=>{
- const {c,f,p,map,pick}=fixture();
- const mock=()=>{const calls={fillRect:0,drawImage:0};const g=new Proxy({createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:50})},{get:(o,k)=>o[k]??(()=>{if(k in calls)calls[k]++})});return {g,calls}};
- const plain=mock();map.leafField.draw(plain.g,0,1280,1,{},0);
- let strips=0,paint=0;
- c.OffscreenCanvas=class{constructor(w,h){this.width=w;this.height=h;strips++}getContext(){return {fillRect(){paint++}}}};
- // Changing to a different terrain width/style invalidates the remembered unsupported strip.
+test('native terrain handles missing or undersized sources without an allocation or runaway loop',()=>{
+ const {c,map,pick}=fixture();
+ let allocated=0;
+ c.OffscreenCanvas=class{constructor(){allocated++}};
+ const mock=()=>{const calls={fillRect:0,drawImage:0};const g=new Proxy({createLinearGradient:()=>({addColorStop(){}}),measureText:()=>({width:50})},{get:(o,k)=>o[k]??(()=>{if(k in calls){calls[k]++;assert(calls[k]<150)}})});return {g,calls}};
+ const blank=mock();map.leafField.draw(blank.g,0,1280,1,{},0);assert.equal(blank.calls.drawImage,0);
+ const files=map.leafField.images().filter(Boolean);
+ for(const img of files)Object.assign(img,{naturalWidth:1536,naturalHeight:1024});
+ const ready=mock();map.leafField.draw(ready.g,0,1280,1,{},0);assert(ready.calls.drawImage>=5);
  const other=c.MAPS.find(v=>v.journey.hunt&&v.width!==map.width);pick(other);
  other.leafField.draw(mock().g,0,1280,1,{},0);pick(map);
- const cached=mock();map.leafField.draw(cached.g,0,1280,1,{},0);
- assert(cached.calls.fillRect<plain.calls.fillRect-200);assert.equal(strips,2);
- const before=paint;map.leafField.draw(mock().g,900,1280,2,{},0);assert.equal(paint,before);assert.equal(strips,2);
- console.log('terrain fillRect calls per frame:',plain.calls.fillRect,'→',cached.calls.fillRect);
+ const cached=mock();map.leafField.draw(cached.g,900,1280,2,{},0);
+ assert.equal(map.leafField.images()[0],files[0]);assert.equal(allocated,0);assert(cached.calls.fillRect<90);
 });

@@ -34,22 +34,25 @@ test('전신 시트와 원본 대화창은 서로 다른 칸을 사용한다',()
  }
 });
 test('네 교관은 장면에서 같은 전신을 사용하고 발은 보행선에 고정된다',()=>{
- const w={window:{},Image:class{naturalWidth=600}};
+ const w={window:{},p:{x:1000},Image:class{naturalWidth=512}};
  vm.runInNewContext(script('roads30'),w);
  const r=w.window.LeafRoads;
  for(const [i,job] of ['warrior','mage','archer','fighter'].entries()){
   const img=r.mentorImage(job);
-  assert.equal(img.src,'assets/story/roads30/field-1.webp');
-  for(const t of [0,.33,2,8]){
+  assert.equal(img.src,'assets/story/ranges/residents.webp');
+  const n=[12,3,14,11][i],poses=new Set();
+  for(let t=0;t<7;t+=.1){
    const trace=[];
    assert(r.drawMentor({drawImage:(...a)=>trace.push(a)},job,900,t));
    assert.equal(trace.length,1);
    const [im,sx,sy,sw,sh,x,y,width,height]=trace[0];
    assert.equal(im,img);
-   assert.deepEqual([sx,sy,sw,sh],[(i+1)*120,864,120,144]);
+   assert.deepEqual([sx,sw,sh],[(n%4)*128,128,128]);
+   poses.add(sy-(n>>2)*256);
    assert.equal(x+width/2,900);assert.equal(y+height,574);
-   assert(Math.abs(height-144)<=1);
+   assert.equal(height,128);
   }
+  assert.deepEqual(poses,new Set([0,128]));
  }
  assert.equal(r.mentorImage('other'),undefined);
 });

@@ -71,7 +71,7 @@ async function journey(c,branch=0,ops={}){
    if(q.kind==='kill'){
     assert(!r.ready());assert(!j.conclude());
     for(let n=0;n<q.total;n++){
-     if(!n)for(let tick=0;tick<24;tick++)r.tick(.2);else r.tick(4);
+     if(!n)for(let tick=0;tick<(room().journey.hunt?.slots.length||1)+1;tick++)r.tick(.2);else r.tick(4);
      const candidates=c.mobs.filter(m=>m.alive);
      const fresh=ops.survey&&candidates.find(m=>!c.p.story.monsterBook?.entries?.[key+'/'+m.monsterId]?.kills);
      const m=fresh||(branch&1?candidates.at(-1):candidates[0]);
@@ -105,7 +105,8 @@ async function journey(c,branch=0,ops={}){
   assert(api.completed());
   if(ops.survey){
    const a=j.archive();assert.equal(a.rows.filter(v=>v.status==='ready').length,4);
-   c.p.x=a.x;assert(j.speak());await flush();assert(!j.archive());assert(!j.speak());
+   c.p.x=a.x;assert(j.speak());await flush();assert.equal(j.archive().mark,null);
+   const afterPaid=JSON.stringify(c.p);assert(j.speak());await flush();assert.equal(JSON.stringify(c.p),afterPaid);
   }
   beforeTraining.push([hero().level,hero().xp]);
   const goal=plan.rows[0].level+5;

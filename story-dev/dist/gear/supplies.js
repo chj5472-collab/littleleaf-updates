@@ -4,7 +4,7 @@ window.LeafSupplyUI=(()=>{
  const api=window.LeafConsumables,cat=api.catalog(),items=Object.values(cat);
  // The icon filename and saved binding are stable even after the town ID migration.
  const legacyKey=id=>id==='return_windhaven'?'return_windvale':id;
- const mixed='mixed_potion',control=id=>id===mixed?'potion':'supply_'+legacyKey(id);
+ const mixed='mixed_potion',control=api.controlKey||(id=>id===mixed?'potion':'supply_'+legacyKey(id));
  const byControl=new Map(items.map(i=>[control(i.id),i]));
  function node(tag,cls,text){
   const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n;
@@ -49,7 +49,11 @@ window.LeafSupplyUI=(()=>{
   const id=control(item.id),other=controlOnKey(code);
   if(other&&other!==id)return;
   if(other===id&&!remove)return;
-  if(other===id?clearKeyboardKey(code):placeOnKeyboard(id,code)){refreshInventory();hud();tick()}
+  if(other===id?clearKeyboardKey(code):placeOnKeyboard(id,code)){
+   if(menuOpen==='inventory')refreshInventory();
+   else window.LeafWindows?.refresh();
+   hud();tick();
+  }
  }
  function dropSupply(e){
   if(!dragging)return;
@@ -68,7 +72,10 @@ window.LeafSupplyUI=(()=>{
  function renderBag({add,grid,list,record,hide}){
   const v=api.snapshot();
   if(v.slot===null||v.slot!==record.slot)return;
-  const current=()=>menuOpen==='inventory'&&inventoryTab==='소비'&&grid.isConnected&&record.player===p&&record.slot===activeCharacterSlot;
+  // The floating panel releases the modal menu lock when the pointer crosses
+  // onto the HUD. The source grid and character must still own the drag.
+  const current=()=>(menuOpen==='inventory'||!menuOpen&&window.LeafWindows?.has('inventory'))&&
+   inventoryTab==='소비'&&grid.isConnected&&record.player===p&&record.slot===activeCharacterSlot;
   dragging=null;
   const available=items.filter(i=>v.counts[i.id]>0);
   if(!available.length){list.append(node('div','lsu-empty','보유한 소비 아이템이 없어요.'));return}

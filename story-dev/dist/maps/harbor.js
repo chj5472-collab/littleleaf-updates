@@ -5,10 +5,15 @@ const LeafHarbor=(()=>{
  const officer={npcId:'miraHarbor',npcName:'미라',role:'출항 준비',x:445,y:574};
  let art,progress=0;
  const quiet=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const dockArt=new Map();
+ function harborAsset(key){
+  if(!dockArt.has(key)){
+   const i=new Image();i.decoding='async';i.src='assets/story/harbor/'+key+'.webp';dockArt.set(key,i);
+  }
+  return dockArt.get(key);
+ }
  function images(){
-  return art??=['sea','ship','pier','mira'].map(key=>{
-   const i=new Image();i.decoding='async';i.src='assets/story/harbor/'+key+'.webp';return i;
-  });
+  return art??=['sea','ship','pier','mira'].map(harborAsset);
  }
  // The cutscene owns time. Zero restores the moored vessel, one clears the entire map.
  function setDeparture(fraction=0){progress=Number.isFinite(fraction)?Math.max(0,Math.min(1,fraction)):0}
@@ -300,9 +305,10 @@ const LeafHarbor=(()=>{
    embark();
   },again?'다시 출항하기':'승선권 건네고 출항');
  }
- function waterfront(g,view,span,t,b,sea,ship,pier){
+ function waterfront(g,view,span,t,b,sea,ship,pier,nativeSea=false){
   g.save();g.imageSmoothingEnabled=false;
-  g.drawImage(sea,-Math.round(view*.47),-90,1780,890);
+  if(nativeSea)g.drawImage(sea,-Math.round(view*.47),-90);
+  else g.drawImage(sea,-Math.round(view*.47),-90,1780,890);
   g.translate(-view,0);
   for(let i=0;i<85;i++){
    const x=(i*367)%width,y=470+(i*37)%247;
@@ -343,12 +349,13 @@ const LeafHarbor=(()=>{
  }
  function installDock(maps,ids,job){
   const [name,color]=docks[job],storyId='landing_'+job;
-  const npcs=residents.filter(n=>n.map===storyId);
+  const npcs=residents.filter(n=>n.map===storyId),native=job!=='warrior';
   let art;
   function assets(){
    if(!art){
-    const [,ship,pier]=images();
-    const local=suffix=>{const i=new Image();i.src='assets/story/landings/'+job+suffix+'.webp';return i};
+    // A save loaded directly at a landing has no need for the departure sky or Mira.
+    const ship=harborAsset('ship'),pier=harborAsset('pier');
+    const local=suffix=>{const i=new Image();i.decoding='async';i.src='assets/story/landings/'+job+suffix+'.webp';return i};
     art=[local(''),ship,pier,local('-shore')];
     if(npcs.length)art.push(actors());
    }
@@ -369,11 +376,33 @@ const LeafHarbor=(()=>{
    const t=quiet?0:time,b={...pose(t),x:8};
    // Only the arrival scenery faces left. Keep actors and labels in world space.
    g.save();g.translate(span,0);g.scale(-1,1);
-   waterfront(g,width-span-view,span,t,b,sea,ship,null);
+   waterfront(g,width-span-view,span,t,b,sea,ship,null,native);
    g.restore();g.restore();
    g.save();g.translate(-view,0);g.imageSmoothingEnabled=false;
-   g.drawImage(shore,-280,job==='archer'?509:504,782,233);
-   g.drawImage(pier,390,574,641,150);
+   if(native){
+    // Match both painted walking strips to the 574px floor. Extend the bank below
+    // the tide line with its rock face, leaving the ramp and deck in world space.
+    const top=job==='archer'?515:510;
+    // End the timber at a plank seam, past the second piling. Let the shore
+    // overlap the inland end instead of cutting a vertical face through the path.
+    g.save();g.beginPath();g.moveTo(380,554);g.lineTo(771,554);
+    g.lineTo(776,599);g.lineTo(776,720);g.lineTo(380,720);g.closePath();g.clip();
+    g.drawImage(pier,171,0,396,166,380,554,396,166);g.restore();
+    // Stop short of the foam on the lower crop, tucking the loose stones under the first post.
+    g.save();g.beginPath();g.moveTo(0,660);g.lineTo(399,660);g.lineTo(391,679);
+    g.lineTo(407,694);g.lineTo(414,720);g.lineTo(0,720);g.closePath();g.clip();
+    g.drawImage(shore,345,100,414,60,0,660,414,60);g.restore();
+    // Irregular join follows the stones; the lower shelf continues past the HUD.
+    g.save();g.beginPath();g.moveTo(0,top);g.lineTo(544,top);g.lineTo(544,699);
+    g.lineTo(407,699);g.lineTo(372,top+150);g.lineTo(325,top+153);
+    g.lineTo(280,top+149);g.lineTo(241,top+156);g.lineTo(202,top+149);
+    g.lineTo(151,top+154);g.lineTo(116,top+150);g.lineTo(68,top+156);
+    g.lineTo(31,top+150);g.lineTo(0,top+154);g.closePath();g.clip();
+    g.drawImage(shore,480,0,544,171,0,top,544,171);g.restore();
+   }else{
+    g.drawImage(shore,-280,504,782,233);
+    g.drawImage(pier,390,574,641,150);
+   }
    g.save();g.translate(width-680-hinge,0);gangway(g,b);g.restore();
    g.fillStyle=color;
    for(let i=0;i<35;i++){

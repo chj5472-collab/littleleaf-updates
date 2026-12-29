@@ -10,7 +10,15 @@ for(const job of routeJobs)for(let branch=0;branch<8;branch++){
   const c=world(job),p=c.p,j=c.LeafJobChapters;
   nativeXP(c);let scenes=0;
   c.StoryEvents.play=async steps=>{
-   for(const step of steps)for(const line of step.lines){
+   assert.equal(steps.at(-1).type,'dialogue');
+   for(const step of steps.slice(0,-1)){
+    if(step.type==='walk'){
+     assert(step.ms>0&&step.x>0&&step.x<c.MAPS[p.map].width);p.x=step.x;
+    }else{
+     assert.equal(step.type,'face');assert.equal(Math.abs(step.dir),1);p.dir=step.dir;
+    }
+   }
+   for(const line of steps.at(-1).lines){
     assert(line.speaker&&line.line);assert(!/undefined|null/.test(line.line));
    }
    scenes++;return branch&4?'skip':'complete';

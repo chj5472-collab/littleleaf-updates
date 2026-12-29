@@ -19,7 +19,7 @@ test('quest XP reaches each milestone and receipts survive a save round trip',()
  let coins=p.coins;
  for(const q of s.stages){
   if(q.id==='stone')assert.equal(p.level,1);else assert.ok(p.level>=q.lv,q.id);assert.equal(p.story.id,q.id);
-  p.map=s.ids[q.place];p.story.status='active';p.story.count=q.total;
+  p.map=s.ids[q.id==='meal'?'farm':q.place];p.story.status='active';p.story.count=q.total;
   if(q.id==='patrol')world.gainXP(2*q.total);
   s.complete();coins+=5*(['fruit','stone'].includes(q.id)?2:q.lv);
   if(q.id==='patrol'){

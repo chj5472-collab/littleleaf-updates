@@ -82,7 +82,7 @@ window.LeafAtlas=(()=>{
    return 'M'+a.x+' '+a.y+' Q'+((a.x+b.x)/2+(b.y-a.y)*.16)+' '+((a.y+b.y)/2-(b.x-a.x)*.16)+' '+b.x+' '+b.y;
   }).join(' ');
   // One-way exits are different from traversable field roads. Draw the
-  // expedition return below the stage row, away from the grove markers.
+  // return beneath the hunting fields, away from the grove markers.
   let shortcut='',trail='';
   if(page.shortcut){
    const {from,to,both,arc}=page.shortcut,a=byKey.get(from),b=byKey.get(to);
@@ -131,7 +131,23 @@ window.LeafAtlas=(()=>{
   put(find('.la-meta small'),(node.current?'현재 위치'+(node.caption?' · '+node.caption:''):node.zoom?'클릭하여 확대':node.preview?'위치 안내':'방문한 지역')+
    (node.place==='village'&&node.id!=='village'?' · 햇살잎 마을':''));
   put(find('h3'),node.name);
-  put(find('footer small'),node.exits?.length?'다른 지역으로 · '+node.exits.join(' / '):legend);
+  const links=find('footer small');
+  links.replaceChildren();
+  links.classList.toggle('la-exits',!!node.exitIds?.length);
+  if(!node.exitIds?.length)put(links,legend);
+  else for(const [i,id] of node.exitIds.entries()){
+   const dest=document.createElement('button');
+   dest.type='button';dest.textContent=node.exits[i]+' 지도 ›';
+   dest.title='연결된 지역 지도 보기 · '+node.exits[i];
+   dest.setAttribute('aria-label',dest.title);
+   dest.onclick=()=>{
+    const next=pages.findIndex(page=>page.nodes.some(n=>n.id===id));
+    if(next<0)return;
+    if(pages[next].warrior)focusWarrior(next,id);
+    else paint(next,'',id);
+   };
+   links.append(dest);
+  }
   const empty=node.preview||node.zoom?'—':'없음';
   put(enemy,node.zoom?empty:node.monster?node.monster+' (Lv.'+node.level+')':node.landscapePosition?'없음':empty);
   put(people,node.zoom?empty:node.npcs.join(' · ')||empty);
@@ -157,7 +173,7 @@ window.LeafAtlas=(()=>{
   chart.classList.toggle('la-barley',detail==='barley');
   legend=root.warrior?(detail?'지점을 선택하면 정보를 볼 수 있어요':'보리여울이나 칼데온을 눌러 확대하세요'):
    page.shortcut?(page.shortcut.both?'청록색 양방향 길 · 보스 재도전과 마을 귀환':'청록색 화살표 · 보스 구역에서 마을로 귀환'):'마우스를 올리거나 지점을 선택하세요';
-  put(find('footer small'),legend);
+
   put(find('.la-title'),page.title);
   put(find('footer span'),detail?page.title:'탐험한 지역 '+root.nodes.length+'곳');
   chart.innerHTML=terrain(page);
@@ -184,7 +200,10 @@ window.LeafAtlas=(()=>{
    b.querySelector('span').textContent=n.place==='village'?'햇살잎 마을':n.name;
    b.setAttribute('aria-label',n.name+(n.current?' · 현재 위치':'')+(n.zoom?' · 확대':'')+(n.exits?.length?' · 연결 지역 '+n.exits.join(', '):''));
    b.setAttribute('aria-pressed','false');
-   b.onmouseenter=b.onfocus=b.onclick=()=>show(n,b);
+   b.onfocus=b.onclick=()=>show(n,b);
+   // Keep a selected exit usable while the pointer travels past other pins.
+   b.onmouseenter=()=>{if(!selected?.matches?.(':focus[data-exit]'))show(n,b)};
+   if(n.exitIds?.length)b.setAttribute('data-exit','');
    if(n.zoom){
     b.classList.add('la-zoom');
     b.onclick=()=>paint(index,n.zoom,n.zoom==='castle'?'caldeonCity':n.currentId||'caldeonEastGate');

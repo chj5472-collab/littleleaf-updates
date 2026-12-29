@@ -41,10 +41,7 @@ const StoryDialogue=(()=>{
     "어이쿠, 얼른 심부름을 보내야겠구나.\n베론 아저씨한테 이 도시락 좀 전해 주겠니?"
   ],
   farm:[
-    {line:"@아저씨, 옐레나 아주머니표 도시락 가져왔어요!",expression:'happy'},
-    "어휴, 뚜껑이 안 닫힐 만큼 담았네.\n아직도 내가 밭 세 개를 가는 줄 아나 봐.",
-    {line:"@반은 아저씨 드시고 반은 저 주셔도 돼요.",expression:'happy'},
-    "좋지. 네 몫은 네가 캐는 거다!\n가방에 호미 한 자루 넣어 뒀어.",
+    "자, 네 몫은 네가 캐는 거다!\n가방에 호미 한 자루 넣어 뒀어.",
     "저기 잎이 삐죽 나온 데 보이지? 줄기 옆 흙부터 살살 파 봐.\n당근 다섯 뿌리면 우리 둘이 먹고도 남겠다."
   ],
   veronTrade:[
@@ -138,7 +135,7 @@ const StoryDialogue=(()=>{
     {line:"…재가 아니야. 잎사귀야.",expression:'startled'},
     {line:"불탄 집 문턱마다 한 장씩 있어.\n주변은 다 타 버렸는데 이것만 멀쩡해.",expression:'serious'},
     {line:"끝이 둘로 갈라진 모양까지… 꿈에서 본 그 잎이야.\n그땐 이렇게 검지 않았는데.",expression:'worried'},
-    {line:"…옷깃에 꽂아 두자. 이걸 알아보는 사람이 있을 거야.",expression:'determined'}
+    {line:"…잎맥 사이에 뭔가 있어. 가까이서 보자.",expression:'serious'}
   ],
   rage:[
     {line:"…또 한 마리.",expression:'angry'},
@@ -158,6 +155,12 @@ const StoryDialogue=(()=>{
   ],
  };
  const reports={
+  meal:[
+    {line:"@아저씨, 엘리나 아주머니표 도시락 가져왔어요!",expression:'happy'},
+    "어휴, 뚜껑이 안 닫힐 만큼 담았네.\n아직도 내가 밭 세 개를 가는 줄 아나 봐.",
+    {line:"@반은 아저씨 드시고 반은 저 주셔도 돼요.",expression:'happy'},
+    "좋지. 같이 먹자꾸나. 따뜻할 때 가져다줘서 고맙다."
+  ],
   farm:[
     "뿌리가 하나도 안 끊겼네. 자, 약속한 네 몫이다.",
     {line:"@…당근으로 주시는 거예요?",expression:'startled'},
@@ -209,7 +212,8 @@ const StoryDialogue=(()=>{
     {line:"@풀 냄새가 좋다… 조금만 누웠다 가야지.",expression:'relieved'}
   ],
   ash:[
-    {line:"잎을 꽂아 둔 자들이 서로 알아보려던 표식일까?",expression:'serious'},
+    {line:"잎맥이 이어진 곳마다 같은 자국이 나 있어. 표식일까?",expression:'serious'},
+    {line:"…옷깃에 꽂아 두자. 이걸 알아보는 사람이 있을 거야.",expression:'serious'},
     {line:"아주머니가 키워 주신 집도, 우리 마을도…\n하룻밤 사이에 다 빼앗겼어.",expression:'sad'},
     {line:"반드시 찾아낼 거야.\n우리 마을을 불태우고 아주머니를 죽인 자들을.",expression:'determined'}
   ],
@@ -413,8 +417,14 @@ const StoryDialogue=(()=>{
   const guide=hero&&job.mode==='guide'?({ash:'serious',rage:'angry',flower:'neutral'})[job.q.id]:null;
   const face=entry.caldeonFace??job.q.caldeonFace,capital=Number.isInteger(face)&&face>=0&&face<15;
   const road=entry.roadSpeaker&&window.LeafRoads?.dialogueFace?.(speaker);
-  portrait.style.aspectRatio=road?'136 / 160':'';
-  if(road){
+  const bust=entry.roadSpeaker&&window.LeafRoads?.dialogueBust?.(speaker);
+  portrait.style.aspectRatio=road&&!bust?'136 / 160':'';
+  if(bust){
+   setPortrait(bust.url,2,2,bust.cell);
+   portrait.style.transform='none';
+   portrait.dataset.face=bust.url+'-'+bust.cell;
+   portrait.dataset.expression='neutral';
+  }else if(road){
    const cell=road.y/160*5+road.x/136;
    setPortrait(road.url,5,road.page===0?6:7,cell);
    portrait.style.transform='none';

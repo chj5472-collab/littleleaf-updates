@@ -57,6 +57,7 @@ const LeafAtlasData=(()=>{
   maps.add(code(p.map));
   const quest=Story.current();
   if(quest&&quest.place===MAPS[p.map].storyId)events.add(quest.id);
+  if(quest?.id==='meal'&&a.status==='active'&&MAPS[p.map].storyId==='farm')events.add('farm');
   Object.assign(book,{owner:p,map:p.map,event:a?.id,history:a?.history});
   if(prior!==maps.size+events.size){
    try{window.localStorage.setItem(key(slot),JSON.stringify({maps:[...maps],events:[...events]}))}catch{}
@@ -185,15 +186,18 @@ const LeafAtlasData=(()=>{
  // Gates between regions cannot be drawn across separate atlas pages.
  // Show their destinations on the selected pin only after both ends were visited.
  function exits(node,ids,maps){
-  const names=ids.filter(id=>maps.has(id)).map(id=>MAPS[Story.ids[id]]?.name).filter(Boolean);
-  if(names.length)node.exits=[...new Set(names)];
+  const known=[...new Set([...(node.exitIds||[]),...ids])].filter(id=>id&&id!==node.id&&maps.has(id)&&MAPS[Story.ids?.[id]]?.name);
+  if(known.length){
+   node.exitIds=known;
+   node.exits=known.map(id=>MAPS[Story.ids[id]].name);
+  }
  }
  function districtPage(title,nodes,maps){
   const road=[],byStop=new Map(nodes.map(n=>[n.journey.i,n]));
   const town=byStop.get(0),boss=byStop.get(6);
-  const coords=[[117,202],[247,85],[454,85],[660,154],[648,315],[437,344],[218,324]];
+  // The next field is always the left gate. The arena returns below this row.
   for(const [i,node] of byStop){
-   const [x,y]=coords[i];
+   const x=712-104*i,y=i%2?122:234;
    Object.assign(node,{x,y,kind:i===0?'house':node.monster?'peak':'tree'});
    const prev=byStop.get(i-1);
    if(prev)road.push([prev.place,node.place]);
@@ -210,7 +214,7 @@ const LeafAtlasData=(()=>{
    exits(town,destinations,maps);
    // A first visit allows leaving the arena only. The reverse portal needs
    // the town report and the boss level, exactly as for roadGates/rematch.
-   if(boss)page.shortcut={from:boss.place,to:town.place,both:finished&&p.level>=14+part*5};
+   if(boss)page.shortcut={from:boss.place,to:town.place,both:finished&&p.level>=14+part*5,arc:true};
   }
   return page;
  }
@@ -227,7 +231,20 @@ const LeafAtlasData=(()=>{
    const place=town[id]?'village':id;
    const region=area(m,i);
    if(!groups.has(region))groups.set(region,[]);
-   groups.get(region).push({id,place,journey:m.journey,name:m.name,current:p.map===i,...inhabitants(i,events)});
+   const node={id,place,journey:m.journey,name:m.name,current:p.map===i,...inhabitants(i,events)};
+   // These links cross atlas pages. Keep the real outgoing direction and
+   // require the same visit record as ordinary pins (never a preview).
+   const outside=(m.harvest?.links||m.localLinks||[]).map(link=>link.to).filter(to=>{
+    const index=Story.ids?.[to],other=MAPS[index];
+    return other&&area(other,index)!==region;
+   });
+   const origin=id==='caldeonAcademy'?'warrior':m.landingJob==='warrior'?null:m.landingJob;
+   if(origin&&p.job===origin)outside.push(window.LeafJobChapters?.paths?.[origin]?.[0]);
+   const chapter=p.story?.journal?.finale?.chapter;
+   if(node.current&&!m.finale&&p.secondJob&&Number.isInteger(chapter)&&window.LeafFinale?.returnGate?.()!=null)
+    outside.push('finale_'+chapter+'_0');
+   exits(node,outside,maps);
+   groups.get(region).push(node);
   });
   const result=[];
   for(const [title,list] of groups){
@@ -266,10 +283,10 @@ const LeafAtlasData=(()=>{
    if(title==='보리여울 너머'){
     const route=LeafHarvestMaps.route.slice(2),keys=new Set(list.map(n=>n.id)),road=[];
     for(const node of list){
-     const i=route.indexOf(node.id),row=Math.floor(i/5),col=row%2?4-i%5:i%5;
+     const i=route.indexOf(node.id),row=Math.floor(i/5),col=row%2?i%5:4-i%5;
      if(keys.has(route[i-1]))road.push([route[i-1],node.id]);
      delete node.journey;
-     Object.assign(node,{x:88+156*col,y:78+129*row,kind:node.monster?'peak':'house',
+     Object.assign(node,{x:88+156*col,y:116+112*row,kind:node.monster?'peak':'house',
       art:'harvest/'+node.id,landscapePosition:'50%'});
     }
     result.push({title,nodes:list,road});continue;

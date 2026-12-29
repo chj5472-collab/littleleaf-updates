@@ -30,7 +30,7 @@ window.LeafQuestLog=(()=>{
   const a=p.story,receipt=a.history?.[q.id],done=!replay&&(!!receipt||current&&a.status==='done');
   const accepted=done||a.status==='active',total=q.total||1;
   const count=done?total:!accepted?0:q.id==='test'?Number(p.level>=10):q.total?a.count:1;
-  const map=current&&!done?Story.destination():Story.ids[q.place];
+  const map=current&&!done?Story.destination():Story.ids[q.id==='meal'?'farm':q.place];
   const reward=receipt||Story.reward(q),items=[];
   if(q.id==='knife')items.push('iron_dagger');
   if(q.id==='gear')items.push('iron_dagger','steel_hunting_knife');

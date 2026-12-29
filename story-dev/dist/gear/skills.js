@@ -265,6 +265,20 @@
   if(state.only&&!state.rows.some(r=>r.id===state.selected&&!reason(r)))state.only=false;
   display(state);
  }
+ // Route an empty physical slot through its existing click handler. Floating
+ // windows temporarily release menuOpen, so verify the keyboard's owner too.
+ window.addEventListener?.('keydown',e=>{
+  if((selectedQuickSkill!=='rock'&&selectedQuickSkill!=='punch')||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||
+     !started||window.leafLoading||Story.paused||p.hp<=0||capturing||menuOpen&&menuOpen!=='skills'||
+     !(window.LeafWindows?.has('skills')??(menuOpen==='skills'))||document.querySelector('dialog:modal')||
+     e.target?.closest?.('input,select,textarea,[contenteditable="true"]'))return;
+  const board=$('bindingRows');
+  if(!panel.contains(board)||controlOnKey(e.code)||!canEquipQuick(selectedQuickSkill))return;
+  const key=Array.from(board.querySelectorAll('.key-cap')).find(k=>k.dataset.code===e.code&&!k.disabled);
+  if(!key)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  key.click();
+ },true);
  const refresh=refreshMenus;
  refreshMenus=function(...args){
   const result=refresh.apply(this,args);
@@ -307,16 +321,20 @@ window.LeafRockGuide=(()=>{
   }
   const open=window.LeafWindows?.has('skills')??(menuOpen==='skills'),learn=!p.skills.rock;
   if(!learn&&!LeafHotbar.needsSlot('rock')){
-   const placed=stage==='drag'&&owner===p&&slot===activeCharacterSlot;
+   const placed=(stage==='bind'||stage==='key')&&owner===p&&slot===activeCharacterSlot;
    if(stage)reset();
    return placed;
   }
   if(menuOpen&&menuOpen!=='skills'||document.querySelector('dialog:modal')){
    if(stage)reset();return;
   }
-  const next=!open?'open':skillTab!=='adventurer'?'tab':learn?'learn':'drag';
+  const card=$('card-rock'),board=$('bindingRows');
+  const placing=selectedQuickSkill==='rock'&&panel.contains(board);
+  const next=!open?'open':skillTab!=='adventurer'?'tab':learn?'learn':placing?'key':
+   card?.dataset.chosen==='true'?'bind':'select';
   const target=next==='open'?$('openSkills'):next==='tab'?$('tabAdventurer'):
-   $('card-rock')?.querySelector(learn?'.invest-button':'img');
+   next==='learn'?card?.querySelector('.invest-button'):next==='bind'?panel.querySelector('.ls-bind'):
+   next==='select'?card?.querySelector('h3'):board.querySelector('.ll-free-key')||board.querySelector('.keyboard-hint');
   if(!target||target.disabled){if(stage)reset();return}
   if(next!==stage||owner!==p||slot!==activeCharacterSlot||target!==source){
    const entering=next!==stage||owner!==p||slot!==activeCharacterSlot;
@@ -325,24 +343,22 @@ window.LeafRockGuide=(()=>{
    source.classList.add('rg-point');
    overlay.dataset.step=stage;
    caption.textContent=stage==='open'?'스킬창을 열어 주세요':stage==='tab'?'모험가 탭을 열어 주세요':
-    stage==='learn'?'1 SP로 돌 던지기를 배워 보세요':'퀵슬롯 배치 → 빈 키를 선택하세요';
+    stage==='learn'?'1 SP로 돌 던지기를 배워 보세요':stage==='select'?'돌 던지기를 선택하세요':
+    stage==='bind'?'퀵슬롯 배치를 눌러 주세요':source.dataset.code?'초록색 빈 키를 누르거나 클릭하세요':'화면에서 배치할 키를 선택하세요';
    if(stage==='learn')panel.classList.add('rg-learn');
-
-   if(open&&entering&&stage!=='drag'){panel.scrollTop=0;source.scrollIntoView({block:'nearest',inline:'nearest'})}
+   if(open&&entering){
+    if(stage==='learn'||stage==='tab')panel.scrollTop=0;
+    source.scrollIntoView({block:'nearest',inline:'nearest'});
+   }
   }
-  const drag=stage==='drag',anchor=drag?$('card-rock').querySelector('.invest-button'):source;
-  const a=anchor.getBoundingClientRect(),clip=open?panel.getBoundingClientRect():{top:0,bottom:innerHeight};
+  const a=source.getBoundingClientRect(),clip=open?panel.getBoundingClientRect():{top:0,bottom:innerHeight};
   const x=a.left+a.width/2,y=a.top+a.height/2;
   overlay.hidden=!a.width||y<clip.top||y>clip.bottom||x<0||x>innerWidth;
   if(overlay.hidden)return;
-  const flip=!drag&&a.bottom+90>Math.min(innerHeight,clip.bottom+30);
+  const flip=stage==='key'&&a.top>95||a.bottom+90>Math.min(innerHeight,clip.bottom+30);
   const tip=flip?a.top-1:a.bottom+1;
   hand.style.left=(x-16)+'px';hand.style.top=(tip-(flip?46:3))+'px';
-  hand.classList.toggle('rg-up',flip||drag);
-  if(drag){
-   const travel=Math.min(170,Math.max(0,Math.min(clip.bottom,innerHeight)-tip-91))+'px';
-   hand.style.setProperty('--dy',travel);caption.style.setProperty('--dy',travel);
-  }
+  hand.classList.toggle('rg-up',flip);
   caption.style.left=Math.max(8,Math.min(innerWidth-caption.offsetWidth-8,x-caption.offsetWidth/2))+'px';
   caption.style.top=Math.max(4,Math.min(innerHeight-caption.offsetHeight-5,
    flip?tip-47-caption.offsetHeight:tip+46))+'px';

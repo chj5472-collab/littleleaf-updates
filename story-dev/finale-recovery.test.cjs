@@ -146,3 +146,76 @@ test('the first save of a third clue or paid report already points to the next o
  assert.equal(report.story.journal.finale.books[5].step,0);
  assert.equal(report.coins,coins+1400);
 });
+
+// Use the same click handlers as the guide's noticeboard without simulating
+// the canvas. The ledger, spring, field and achievement code stay live.
+function noticeboard(g){
+ const {p,c}=g,arc=p.story.journal.finale;
+ for(const a of arc.books)Object.assign(a,{boss:1,step:6});
+ arc.ended=true;p.x=545;
+ let panel;
+ const element=type=>({type,children:[],attrs:{},setAttribute(k,v){this.attrs[k]=v},
+  append(child){this.children.push(child)},showModal(){panel=this;this.open=true},
+  close(){this.open=false},remove(){},focus(){}});
+ c.document={body:element('body'),createElement:element,querySelector:()=>panel?.open?panel:null};
+ c.clearHeldInputs=()=>{};c.$=()=>element('canvas');
+ return ()=>{
+  assert(c.LeafFinale.talk());assert(panel.open);
+  const lines=panel.children.find(e=>e.type==='section').children;
+  const footer=panel.children.find(e=>e.type==='footer').children;
+  return {panel,lines,footer,town:i=>lines[i].children[2],boss:i=>lines[i].children[3]};
+ };
+}
+test('ended routes let the hero reach each deep challenge, return and revisit without free clears',()=>{
+ const g=game(),{p,c,s}=g,open=noticeboard(g),arc=p.story.journal.finale,coins=p.coins;
+ for(let i=0;i<6;i++){
+  const view=open();
+  assert.equal(view.lines.length,6);
+  view.boss(i).onclick();
+  assert.equal(s.paused,false);
+  assert.equal(p.map,s.ids['finale_'+i+'_4']);assert.equal(p.x,1270);
+  assert.equal(c.mobs.length,0);assert.equal(arc.books[i].best,undefined);
+  if(i===0){
+   p.x=220;c.LeafFinale.restore();c.LeafFinale.enter();assert.equal(p.x,760);
+   assert.equal(c.mobs.length,0);assert.equal(arc.books[i].best,undefined);p.x=1270;
+  }
+  assert(c.LeafFinale.talk());assert(c.mobs[0].deep);
+  c.LeafFinale.tick(11+i);g.kill();assert.equal(arc.books[i].best,11+i);
+  p.x=760;assert(c.LeafFinale.talk());assert.equal(p.map,s.ids['finale_'+i+'_0']);
+  p.x=650;const next=open();assert(next.town(i).disabled);assert.match(next.lines[i].children[1].children[1].textContent,/심층 최고/);
+  next.town((i+1)%6).onclick();assert.equal(p.map,s.ids['finale_'+((i+1)%6)+'_0']);
+ }
+ assert.equal(p.coins,coins);assert.equal(arc.chapter,5);assert(arc.ended);
+ c.p=g.saves().at(-1);c.p.map=-1;c.LeafFinale.restore();assert.equal(c.p.map,s.ids.finale_0_0);
+ assert.deepEqual(c.p.story.journal.finale.books.map(a=>a.best),[11,12,13,14,15,16]);
+});
+test('noticeboard shortcuts respect slot identity, cancel, victory receipts and real book entry points',()=>{
+ const g=game(),{c,p,s}=g,open=noticeboard(g),arc=p.story.journal.finale;
+ const coins=p.coins;let medals=0,codex=0;c.LeafMedals={toggle(){medals++}};c.LeafGearUI={openBook(){codex++}};
+ open().footer[0].onclick();open().footer[1].onclick();assert.equal(medals,1);assert.equal(codex,1);
+ const first=open();first.panel.oncancel({preventDefault(){}});first.boss(3).onclick();assert(!s.paused);
+ arc.books[2].boss=0;const second=open();assert(second.boss(2).disabled);second.boss(2).onclick();
+ const third=open();c.activeCharacterSlot=1;third.town(4).onclick();
+ assert.equal(p.map,s.ids.finale_5_0);assert.equal(p.coins,coins);
+ c.activeCharacterSlot=0;arc.ended=false;
+ assert.equal(c.LeafFinale.talk(),false);assert(!s.paused);
+});
+
+test('ending and six-region achievements pay through the existing receipt ledger only once across reload',()=>{
+ const g=game(),{c,p}=g,open=noticeboard(g),arc=p.story.journal.finale,coins=p.coins;
+ c.characterCreated=true;c.secondJobTestVisit=false;
+ c.LeafAtlasData={visit:()=>null};c.LeafQuestLog={snapshot:()=>({slot:0,quests:[]})};
+ c.LeafMedals={owns:(hero,slot)=>hero===c.p&&slot===c.activeCharacterSlot};
+ c.leafSound={play(){}};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/achievements.js','utf8'),c);
+ const claim=id=>c.LeafAchievements.claim(c.p,0,id),ids=['story-main:leaf-veins','first-dawn','all-letters','deep-watch'];
+ for(const book of arc.books.slice(0,-1)){book.posted=true;book.best=34}
+ assert.equal(claim('deep-watch'),false);assert.equal(claim('all-letters'),false);
+ assert.equal(claim('story-main:leaf-veins'),15);assert.equal(claim('first-dawn'),1000);
+ arc.books[5].posted=true;arc.books[5].best=23;
+ const panel=open();assert.match(panel.footer[0].textContent,/수령 가능/);panel.panel.oncancel({preventDefault(){}});
+ assert.equal(p.coins,coins+1015);assert.equal(claim('all-letters'),1500);assert.equal(claim('deep-watch'),3000);
+ c.p=g.saves().at(-1);c.LeafFinale.restore();
+ for(const id of ids)assert.equal(claim(id),false);
+ assert.equal(c.p.coins,coins+5515);
+});
