@@ -53,19 +53,80 @@
 @media(prefers-reduced-motion:reduce){#medals-toast:not([hidden]){animation:none}}
 #perfect-status:not([hidden]){position:fixed;top:20vh;left:50%;transform:translateX(-50%);z-index:36;pointer-events:none;border:1px solid #ebc872;border-radius:6px;padding:4px 12px;background:#112c29ed;color:#ffe7a7;box-shadow:0 2px 6px #0006;font:700 clamp(12px,1.9vh,16px)/1.4 "Malgun Gothic",sans-serif;text-shadow:none;white-space:nowrap}
 #perfect-status[data-failed=true]{background:#331d25e8;color:#ffb9ae;border-color:#ac6858}
+/* Returned keepsakes live in the achievement book. The list underneath
+   retains its category, claimed status and scroll position. */
+#leaf-medals .lm-bar .lpg-enter{background:#245645;color:#fff0bf;border-color:#946128;padding:4px 12px;box-shadow:inset 0 1px #508764}
+#leaf-medals[open].lpg-active{grid-template-rows:auto minmax(0,1fr)}
+#leaf-medals.lpg-active>:is(nav,.lm-bar,section,footer){display:none}
+#leaf-medals .lpg-pages{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:linear-gradient(#f9edc9,#eed5a4);border-radius:0 0 8px 8px}
+#leaf-medals :is(.lpg-tools,.lpg-turn){display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;color:#70502e;font-size:.94em}
+#leaf-medals .lpg-tools{border-bottom:1px solid #c9a364;background:#ffedbc}
+#leaf-medals .lpg-tools h3{color:#23513b;text-align:center;word-break:keep-all}
+#leaf-medals .lpg-tools button{padding:5px 12px}
+#leaf-medals .lpg-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(158px,1fr);padding:14px;gap:12px;overflow:auto;overscroll-behavior:contain}
+#leaf-medals .lpg-shelf>:is(button,div){position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 6px;border-radius:9px;text-align:center}
+#leaf-medals .lpg-shelf button{color:#fff4c5;background:radial-gradient(ellipse at 50% 35%,#486655 0,#204f42 55%,#183832);box-shadow:inset 0 0 0 3px #dcb475,inset 0 0 0 5px #143830,0 2px 3px #6b432a40}
+#leaf-medals .lpg-shelf button:is(:hover,:focus-visible){box-shadow:inset 0 0 0 3px #fff19e,inset 0 0 0 5px #286755,0 2px 5px #7d4d29aa}
+#leaf-medals .lpg-picture{display:block;image-rendering:pixelated}
+#leaf-medals .lpg-pick canvas{max-width:82%;height:clamp(80px,18vh,140px);object-fit:contain;filter:drop-shadow(0 3px 2px #102c28a8);min-height:0}
+#leaf-medals .lpg-shelf small{position:absolute;left:12px;top:8px;color:inherit;font:700 1em Georgia,serif;opacity:.83}
+#leaf-medals .lpg-shelf span{font-size:.87em}
+#leaf-medals .lpg-pick span{color:#cee4c9}
+#leaf-medals .lpg-pick b{font-size:1.15em}
+#leaf-medals .lpg-locked{background:#9b74461a;box-shadow:inset 0 0 0 3px #fbebc581;color:#735334;border:1px solid #bd9961}
+#leaf-medals .lpg-locked b{font:700 2.4em Georgia,serif;opacity:.65}
+#leaf-medals .lpg-reader{display:grid;grid-template-columns:40% minmax(0,1fr);min-height:0;gap:12px;padding:14px}
+#leaf-medals .lpg-art{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;gap:12px;background:#12332c;border:3px double #b48c4e;border-radius:9px;padding:9px}
+#leaf-medals .lpg-art canvas{width:100%;object-fit:contain;min-height:0}
+#leaf-medals .lpg-art h3{color:#ffebb5;letter-spacing:.06em}
+#leaf-medals .lpg-paper{display:grid;min-height:0;grid-template-rows:minmax(0,1fr) auto;border:1px solid #c4a06a;border-radius:8px;background:#fff9e9}
+#leaf-medals .lpg-lines{overflow:auto;overscroll-behavior:contain;padding:6px 16px;scrollbar-color:#ad8254 #f4e4c5}
+#leaf-medals .lpg-lines>div{padding:12px 0;word-break:keep-all;overflow-wrap:anywhere}
+#leaf-medals .lpg-lines>div+div{border-top:1px solid #e3cfa9}
+#leaf-medals .lpg-lines b{font-size:.92em;color:#215941}
+#leaf-medals .lpg-lines .lpg-hero b{color:#924419}
+#leaf-medals .lpg-lines p{margin-top:3px;line-height:1.6}
+#leaf-medals .lpg-turn{padding:8px 12px;border-top:1px solid #d4b886;font-variant-numeric:tabular-nums}
+#leaf-medals .lpg-turn button{min-width:5.5em;padding:5px 9px}
+@media(max-width:650px){
+ #leaf-medals .lpg-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px}
+ #leaf-medals .lpg-tools{padding:6px 8px;gap:6px}
+ #leaf-medals .lpg-tools h3{display:none}
+ #leaf-medals .lpg-select{max-width:62%}
+ #leaf-medals .lpg-reader{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,2fr);gap:6px;padding:7px}
+ #leaf-medals .lpg-art{flex-direction:row;gap:5px;padding:4px}
+ #leaf-medals .lpg-art canvas{height:100%;width:57%}
+ #leaf-medals .lpg-art h3{font-size:1em;letter-spacing:0}
+ #leaf-medals .lpg-lines>div{padding:7px 0}
+ #leaf-medals .lpg-turn{padding:5px 7px}
+}
+@media(max-width:480px){
+ #leaf-medals .lm-bar:has(.lpg-enter)>span{display:none}
+ #leaf-medals .lm-bar .lpg-enter{padding:4px 7px}
+ #leaf-medals .lpg-tools span{font-size:.9em;word-break:keep-all}
+ #leaf-medals .lpg-pick b{font-size:1em}
+ #leaf-medals .lpg-shelf small{left:8px;top:6px}
+}
+@media(max-height:440px){
+ #leaf-medals .lpg-tools,#leaf-medals .lpg-turn{padding:4px 7px}
+ #leaf-medals .lpg-reader{padding:5px;gap:5px;grid-template-columns:34% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #leaf-medals .lpg-art{flex-direction:column;gap:4px;padding:4px}
+ #leaf-medals .lpg-art canvas{width:100%;height:auto}
+}
 /* Endgame destination board, opened by the six outpost guides. */
-#leaf-expedition-routes{position:fixed;inset:0;margin:auto;padding:16px 20px;box-sizing:border-box;width:min(740px,96vw);max-width:none;max-height:94dvh;overflow:auto;background:linear-gradient(#fff5d8,#f6e0ac);color:#472c18;border:3px solid #8d5827;box-shadow:inset 0 0 0 2px #e3b469,0 16px 48px #0006;border-radius:12px;font:600 15px/1.45 'Malgun Gothic',sans-serif;text-shadow:none;text-align:left}
+#leaf-expedition-routes{position:fixed;inset:0;margin:auto;padding:16px 20px;box-sizing:border-box;width:min(844px,96vw);max-width:none;max-height:94dvh;overflow:auto;background:linear-gradient(#fff5d8,#f6e0ac);color:#472c18;border:3px solid #8d5827;box-shadow:inset 0 0 0 2px #e3b469,0 16px 48px #0006;border-radius:12px;font:600 15px/1.45 'Malgun Gothic',sans-serif;text-shadow:none;text-align:left}
 #leaf-expedition-routes::backdrop{background:#061a19a8}
 #leaf-expedition-routes :is(header,footer){display:flex;align-items:center;gap:8px;justify-content:space-between}
 #leaf-expedition-routes h2{margin:0;color:#154537;font-size:22px}
 #leaf-expedition-routes p{margin:10px 0;font-size:14px}
-#leaf-expedition-routes section>div{display:grid;grid-template-columns:1.3fr 1fr auto auto;gap:8px;align-items:center;padding:6px 3px;border-top:1px solid #be995d}
+#leaf-expedition-routes section>div{display:grid;grid-template-columns:1.3fr 1fr auto auto auto;gap:8px;align-items:center;padding:6px 3px;border-top:1px solid #be995d}
 #leaf-expedition-routes small{display:block;font-size:13px;color:#6a4a23}
 #leaf-expedition-routes button{min-height:34px;padding:6px 12px;font:inherit;white-space:nowrap;border-radius:6px;border:1px solid #b48c4e;color:#fff5d2;background:#185242}
 #leaf-expedition-routes button:disabled{background:#685944;color:#f9ead0}
 #leaf-expedition-routes button:is(:hover,:focus-visible):enabled{background:#28745b;outline:2px solid #bf8032}
 #leaf-expedition-routes footer{flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:600px){
+@media(max-width:748px){
+ #leaf-expedition-routes section>div>button:last-child:nth-child(5){grid-column:1/-1}
  #leaf-expedition-routes{padding:12px;font-size:13px}
  #leaf-expedition-routes section>div{grid-template-columns:1fr 1fr}
  #leaf-expedition-routes footer button{flex:1}

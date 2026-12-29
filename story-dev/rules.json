@@ -778,5 +778,8 @@
   ["game.js","if(action.kind==='arrowRain')updateRainReleases(action,previousElapsed);","if(action.kind==='lightningChain'||action.kind==='fanShot')window.LeafVolley?.step(action);\n if(action.kind==='arrowRain')updateRainReleases(action,previousElapsed);"],
   ["game.js","window.LeafCrescent?.draw(ctx);","window.LeafCrescent?.draw(ctx);window.LeafVolley?.draw(ctx);"],
   ["game.js","window.LeafCrescent?.reset();","window.LeafCrescent?.reset();window.LeafVolley?.reset();"],
-  ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){\n if(!npc&&(pose?.kind==='lightningChain'||pose?.kind==='fanShot'))pose=window.LeafVolley.pose(pose);"]
+  ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){\n if(!npc&&(pose?.kind==='lightningChain'||pose?.kind==='fanShot'))pose=window.LeafVolley.pose(pose);"],
+  ["index.html","<script src=\"events/finale.js\"></script>","<script src=\"events/passage-props.js\"></script><script src=\"events/passage-story.js\"></script><script src=\"events/passage.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["index.html","<script src=\"events/passage.js\"></script>","<script src=\"events/passage.js\"></script><script src=\"events/gallery.js\"></script>"],
+  ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","if(typeof drawPierceCharge==='function'&&window.LeafVolley?.bowCharge)drawPierceCharge=window.LeafVolley.bowCharge(drawPierceCharge);\nfunction hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){"]
 ]

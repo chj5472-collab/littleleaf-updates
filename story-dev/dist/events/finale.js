@@ -166,6 +166,7 @@ window.LeafFinale=(()=>{
    m.leafField=renderer(m);ids[key]=maps.push(m)-1;
   }
   window.LeafGroves?.install(maps,ids,renderer);
+  window.LeafPassage?.install(maps,ids,renderer,artFor);
  }
  // Native source rows at the walking surface (floor, large ledge).
  // The grass and stone silhouettes above the surface are decoration.
@@ -274,6 +275,7 @@ window.LeafFinale=(()=>{
   // Spawn between the forge and the guide, outside both interaction zones.
   // Local links still set their explicit arrival coordinates after enter().
   if(stage===0&&p.x===220)p.x=520;
+  if(window.LeafPassage?.enter(map))return;
   if(!s||!stage||map.finale.grove)return;
   const a=record(s,c);
   if(stage===4){
@@ -298,6 +300,7 @@ window.LeafFinale=(()=>{
  }
  function nextStop(map){
   if(!map?.finale||!current())return;
+  const through=window.LeafPassage?.nextStop(map);if(through)return through;
   if(now().finale?.grove)return MAPS[Story.ids[now().finale.host]].name;
   if(!now().finale)return rows[current().chapter].places[0];
   if(map===now())return;
@@ -315,6 +318,7 @@ window.LeafFinale=(()=>{
    loadMap(idx(current().chapter,0));return true;
   }
   if(window.LeafGroves?.portal())return true;
+  if(window.LeafPassage?.portal())return true;
   const {chapter:c,stage}=now().finale;
   if(!c&&!stage&&near(150)){
    const back=home();if(back>=0){loadMap(back);p.x=850;cam=cameraForPlayer();save()}else msg('귀환 지점을 찾을 수 없어요.');return true;
@@ -328,7 +332,7 @@ window.LeafFinale=(()=>{
   const r=rows[c],s=a.step;
   if(s===0)return r.speaker[1]+' 만나기';
   if(s===1||s===3)return r.monsters[s-1]+' 토벌';
-  if(s===2)return window.LeafEpisodes?.title(c,a)||relics[c]+' 조사';
+  if(s===2)return window.LeafPassage?.hint(c)||window.LeafEpisodes?.title(c,a)||relics[c]+' 조사';
   if(s===4)return p.level<min(c,4)?min(c,4)+'레벨 달성':r.monsters[3]+' 저지';
   return r.speaker[1]+'에게 보고';
  }
@@ -375,7 +379,7 @@ window.LeafFinale=(()=>{
    return {practice,id:'lastleaf:'+c,type:'main',title:r.title,level:r.level,map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:errand||(rescue?.active?rescue.short:survey||rescue?.short||''),objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
-    reward:{xp:reward(c),coins:600+200*c,items:[]}};
+    reward:{xp:reward(c),coins:600+200*c,items:[]},...window.LeafPassage?.log(c)};
   });
  }
  function extras(){
@@ -404,7 +408,7 @@ window.LeafFinale=(()=>{
  function next(s,c,a,xp=0){
   if(a.step>=6)return;
   a.step++;if(xp)gainXP(xp);save();hud();
-  if(a.step<6)msg(rows[c].places[dest(c,a)]+' · '+stepHint(c,a));
+  if(a.step<6)msg((window.LeafPassage?.log(c)?.region||rows[c].places[dest(c,a)])+' · '+stepHint(c,a));
  }
  // Only actual kills can trigger the ecology bonus, captain, or loot.
  // Both kinds of patrol credit use the same cap and end-of-patrol bonus.
@@ -423,6 +427,7 @@ window.LeafFinale=(()=>{
   if(p.level>=60)save();else gainXP(xp);
  }
  function killed(m){
+  if(m.passage)return window.LeafPassage?.killed(m);
   if(!m.finale||m.alive||m.paid||!mobs.includes(m)||!now().finale)return;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c);
   m.paid=true;m.death=.9;window.LeafLife?.recordKill?.(m);window.LeafJobChapters?.masteryKill?.(m);m.t=8;m.warn=null;p.kills=(p.kills||0)+1;
@@ -468,6 +473,7 @@ window.LeafFinale=(()=>{
  }
  function tick(dt){
   if(!now().finale||!current())return;
+  if(now().finale.passage)return window.LeafPassage?.tick(dt,play);
   const {stage,chapter:c}=now().finale;
   if(stage&&stage<4)for(let i=0;i<mobs.length;i++){
    const m=mobs[i];if(!m.alive&&m.t<=0)mobs[i]=monster(now(),m.home,m.base,i);
@@ -477,6 +483,7 @@ window.LeafFinale=(()=>{
   if(stage===4&&!mobs.length&&current().books[c]?.step===4&&p.level>=min(c,4))enter();
  }
  function absorb(m,amount){
+  if(m.passage)return window.LeafPassage?.absorb(m,amount)??amount;
   if(!m.finaleBoss)return m.ward>time?amount*.6:amount;
   const cap=m.maxHP*.1,tank=Math.min(cap,(m.budget??cap)+Math.max(0,time-(m.lastDamageTime??time))*m.maxHP*(m.deep ? .04 : .013));
   const full=Math.min(tank,amount);m.lastDamageTime=time;m.budget=tank-full;
@@ -484,6 +491,7 @@ window.LeafFinale=(()=>{
   return full+(m.deep ? .2 : m.brokenUntil>time ? .42 : .075)*(amount-full);
  }
  function strike(m,dt){
+  if(m.passage)return window.LeafPassage?.strike(m,dt)||false;
   if(!m.alive||m.stun>0&&!m.boss)return false;
   if(!m.finaleBoss&&(p.x<365||p.x>WORLD-365)){m.warn=null;return false}
   const boss=m.finaleBoss,phase=m.hp>m.maxHP*.66?0:m.hp>m.maxHP*.33?1:2;
@@ -531,7 +539,7 @@ window.LeafFinale=(()=>{
  function drawEnemy(m){
   const left=StoryCamera.left();if(!m.warn&&!m.boss&&(m.x<left-180||m.x>left+W+180))return;
   const f=now().finale;
-  if(m.warn){
+  if(m.warn&&!m.passage){
    ctx.save();const w=m.warn;
    for(const [x,r] of w.zones){
     ctx.fillStyle='#a9202044';ctx.fillRect(x-r,w.y-(w.k===2?28:74),r*2,w.k===2?28:74);
@@ -539,7 +547,7 @@ window.LeafFinale=(()=>{
    }
    ctx.restore();
   }
-  drawKeeper(m,f.chapter);drawFireballBurn(m);drawMobHealth(m,m.boss?192:98);
+  drawKeeper(m,f.chapter);drawFireballBurn(m);drawMobHealth(m,m.boss?192:m.passage&&m.elite?138:98);
   if(!m.boss||!m.alive)return;
   if(m.finaleBoss)window.LeafKeepers?.paint(ctx,m,artFor);
   ctx.save();ctx.translate(StoryCamera.left(),46);
@@ -559,9 +567,10 @@ window.LeafFinale=(()=>{
   const map=now(),f=map.finale,s=current();
   if(!f){const x=returnGate();if(x!=null)drawTravelPortal(x,rows[s.chapter].places[0]);return}
   if(window.LeafGroves?.draw(ctx,time))return;
+  if(f.passage)return window.LeafPassage?.draw(ctx,time);
   window.LeafFieldRescue?.draw(ctx,time);
   const {chapter:c,stage}=f,r=rows[c],a=s.books[c];
-  for(const e of map.localLinks)drawTravelPortal(e.x,MAPS[Story.ids[e.to]].name,'이동',140,stage===3&&e.dir===1);
+  for(const e of map.localLinks)drawTravelPortal(e.x,window.LeafPassage?.gateName(e)||MAPS[Story.ids[e.to]].name,'이동',140,stage===3&&e.dir===1);
   if(c===0&&!stage&&home()>=0)drawTravelPortal(150,MAPS[home()].name,'귀환');
   if(stage===4&&c===5)drawTravelPortal(map.width-150,r.places[0],'귀환');
   if(!stage){
@@ -718,7 +727,7 @@ window.LeafFinale=(()=>{
   add(top,'h2','기억의 길').id='expedition-routes-title';
   button(top,'닫기',()=>{});
   const count=key=>rows.filter((_,i)=>s.books[i]?.[key]).length;
-  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  심층 수호자 '+count('best')+'/6  ·  거점에서 안내인에게 말하면 다시 길을 고를 수 있어요.');
+  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  심층 수호자 '+count('best')+'/6  ·  놓친 기억을 선택하면 지나친 협력 던전으로 갈 수 있어요.');
   const list=add(panel,'section','');
   for(const [i,r] of rows.entries()){
    const a=s.books[i];if(a?.step!==6)continue;
@@ -731,6 +740,13 @@ window.LeafFinale=(()=>{
    add(enemy,'small',a.best?'심층 최고 '+a.best.toFixed(1)+'초':'심층 기록 없음');
    const town=button(line,'거점',()=>revisit(i,false));
    town.disabled=i===c;town.setAttribute('aria-label',r.places[0]+' 거점 이동');
+   if(window.LeafPassage?.recover){
+    const seen=a.passage?.status==='done',name=seen?'기억 복원':a.passage?.status==='open'?'이어서 탐험':'놓친 기억';
+    const again=button(line,name,()=>window.LeafPassage.recover(i));
+    again.disabled=seen;
+    again.setAttribute('aria-label',r.places[0]+' '+name);
+    again.title=seen?'모험 업적에서 다시 읽을 수 있어요.':'이 지역의 협력 던전으로 이동합니다.';
+   }
    const boss=button(line,'심층 입구',()=>revisit(i,true));
    boss.disabled=!a.boss;boss.setAttribute('aria-label',r.places[4]+' 심층 입구 이동');
   }
@@ -756,6 +772,7 @@ window.LeafFinale=(()=>{
  function talk(){
   if(!now().finale||!permitted()||!current()||Story.paused||window.leafLoading||menuOpen||pending)return false;
   if(window.LeafGroves?.talk())return true;
+  if(window.LeafPassage?.talk(play))return true;
   if(window.LeafFieldRescue?.talk(play,patrolCredit))return true;
   const {chapter:c,stage}=now().finale,s=current(),a=record(s,c),r=rows[c];
   if(stage===4&&window.LeafReturnRoad?.use(mobs[0])){
@@ -787,22 +804,25 @@ window.LeafFinale=(()=>{
    if(a.step===0){
     const prior=c?LastLeaf.news[c-1][s.books[c-1]?.response]:'나 '+origins[p.job];
     const briefing=[prior,r.begin,c<5?r.clue:null,r.guide+' '+warnings[c]].filter(Boolean);
-    void play([dialogue(briefing.join('|'))],()=>{
+    const passage=window.LeafPassage?.scene(c,'brief');
+    void play([dialogue(briefing.join('|')),...(passage?.steps||[])],()=>{
      const episode=window.LeafEpisodes?.begin(c);
      if(episode)a.episode=episode;
+     if(passage)a.passage=window.LeafPassage.fresh();
      a.patrols=true;next(s,c,a);
-    });
+    }).finally(()=>passage?.leave());
    }else if(a.step===5){
     const final=c===5;
     const reply=LastLeaf.choices[c].replies[a.response];
     const memoryOfHome=LastLeaf.homecoming[p.job]?.[c];
-    void play([dialogue(r.report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
+    const passage=window.LeafPassage?.scene(c,'report');
+    void play([...(passage?.steps||[]),dialogue(r.report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
      a.step=6;p.coins+=600+c*200;
      if(final)s.ended=true;else record(s,++s.chapter);
      gainXP(reward(c));
      msg(final?'엔딩 · 내일을 고르는 사람  |  레온에게 다시 말을 걸면 거점과 심층 입구로 이동할 수 있어요.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
-    },final);
+    },final).finally(()=>passage?.leave());
    }else msg(a.step===6?'오늘의 이야기는 기록에 남았습니다.':stepHint(c,a));
    return true;
   }

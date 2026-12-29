@@ -255,6 +255,13 @@ const LeafAtlasData=(()=>{
     const road=[],keys=new Set(list.map(n=>n.id));
     for(const node of list){
      const f=MAPS[Story.ids[node.id]].finale;
+     if(f.passage){
+      const next='finale_'+f.chapter+'_2',prev='finale_'+f.chapter+'_1';
+      if(keys.has(prev))road.push([prev,node.id]);
+      if(keys.has(next))road.push([node.id,next]);
+      Object.assign(node,{x:330,y:367,kind:'peak'});
+      continue;
+     }
      if(f.grove){
       // The secret waypoint has one trail to its actual host, even on a partially visited page.
       const parent=MAPS[Story.ids[f.host]].finale;

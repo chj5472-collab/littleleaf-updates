@@ -66,3 +66,16 @@ test('a living boss cannot take five overlapping arrows or self-chain',()=>{
   c.damageMob=m=>m.hits.push(1);run(30);assert.equal(boss.hits.length,1);
  }
 });
+
+test('Fan Shot uses one charge on the hand anchor, preserving the normal piercing glow',()=>{
+ const {c,fx}=boot('archer',1,'crossbow');
+ const points=[],green=[],g={};
+ c.LeafVolleyArt={charge(...args){green.push(args)}};
+ const wrapped=fx.bowCharge((...args)=>points.push(args));
+ const pose={kind:'fanShot',elapsed:.1,impactAt:.2};
+ wrapped(g,fx.pose(pose),.5,'blue',46,-120);
+ assert.deepEqual(green,[[g,23,-60,.5,false,3]]);assert.equal(points.length,0);
+ const normal={kind:'piercingShot'};
+ wrapped(g,normal,.5,'blue',18,-80);
+ assert.deepEqual(points,[[g,normal,.5,'blue',18,-80]]);assert.equal(green.length,1);
+});

@@ -15,7 +15,7 @@ window.LeafVolley=(()=>{
   if(a.kind===chain)return {...a,kind:'magicBolt'};
   if(a.kind!==fan)return a;
   const weapon=p.equipment?.weapon;
-  return {...a,kind:'piercingShot',shortbow:weapon==='shortbow',longbow:weapon==='longbow',crossbow:weapon==='crossbow'};
+  return {...a,kind:'piercingShot',fanCharge:true,shortbow:weapon==='shortbow',longbow:weapon==='longbow',crossbow:weapon==='crossbow'};
  }
  function origin(a,casting=false){
   const w=p.equipment?.weapon;
@@ -113,7 +113,7 @@ window.LeafVolley=(()=>{
   g.save();
   try{
    g.imageSmoothingEnabled=false;
-   if(charging){
+   if(charging&&(action.kind===chain||p.secondJob==='heavyArcher')){
     const q=origin(action,true);
     art.charge(g,q.x,q.y,action.elapsed/action.impactAt,action.kind===chain,3);
    }
@@ -131,5 +131,14 @@ window.LeafVolley=(()=>{
    }
   }finally{g.restore()}
  }
- return Object.freeze({pose,step,tick,draw,reset(){live=null}});
+ // Reuse each bow frame's actual hand anchor. Ordinary Piercing Shot
+ // continues to draw its native charge on every class.
+ function bowCharge(original){
+  return function(g,a,unit,color,x,y){
+   if(!a?.fanCharge)return original.apply(this,arguments);
+   const art=window.LeafVolleyArt;
+   if(art&&a.impactAt>0)art.charge(g,x*unit,y*unit,a.elapsed/a.impactAt,false,3);
+  };
+ }
+ return Object.freeze({pose,step,tick,draw,bowCharge,reset(){live=null}});
 })();

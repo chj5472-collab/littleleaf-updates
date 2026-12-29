@@ -133,6 +133,7 @@ window.LeafMedals=(()=>{
   all.onclick=()=>collect(hero,index,'all');
   waiting=[];toast.hidden=true;category='전체';status.selectedIndex=0;
   render(rows);
+  window.LeafPassageGallery?.mount(book,hero,index,owns);
   if(window.LeafWindows)window.LeafWindows.show(book,()=>close(false));
   else{book.showModal();Story.paused=true;clearHeldInputs()}
   list.scrollTop=0;
@@ -141,6 +142,7 @@ window.LeafMedals=(()=>{
  function close(back=true){
   if(!book.open)return;
   const restore=back&&fromJournal&&owns(owner,slot);
+  window.LeafPassageGallery?.detach(book);
   book.close();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
   owner=slot=null;list.replaceChildren();all.onclick=null;
   if(restore&&!window.LeafWindows)LeafQuestUI.open();else if(started)$('world').focus({preventScroll:true});
