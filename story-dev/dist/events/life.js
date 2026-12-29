@@ -378,11 +378,11 @@ window.LeafLife=(()=>{
     return b;
    });
    title.textContent=scene.name;controls.replaceChildren(...links,back);
-   notice.textContent=m.finale.region+' · '+m.name+' · 복원한 장면 '+chapters.length+'/3';
+   notice.textContent=scene.mail?m.name+' · 주민 의뢰를 마치고 받은 편지':m.finale.region+' · '+m.name+' · 복원한 장면 '+chapters.length+'/3';
    list.replaceChildren();list.classList.add('life-memories');
    scene.lines.forEach((group,i)=>{
     const box=el('article','life-memory');
-    box.append(el('h4','',i?'두 발자국이 이어진 뒤':'발자국을 남기기 전'));
+    box.append(el('h4','',scene.mail?'모험가에게':i?'두 발자국이 이어진 뒤':'발자국을 남기기 전'));
     for(const line of group){
      const row=el('p',line.npcId==='player'?'answer':'');
      row.append(el('strong','',line.npcId==='player'&&typeof custom!=='undefined'&&custom.name||line.speaker),el('span','',line.line));
@@ -533,10 +533,11 @@ window.LeafLife=(()=>{
       if(opening)summary.push(opening.speaker+' · '+opening.line);
      }
     }
-    const memories=m.finale?.twins&&window.LeafTwins?.memories?.(hero,m.finale.chapter);
+    const letter=m.finale?.stage===0&&window.LeafFieldLetters?.read(hero,m.finale.chapter);
+    const memories=letter||m.finale?.twins&&window.LeafTwins?.memories?.(hero,m.finale.chapter);
     let badge=m===MAPS[hero.map]?'현재 위치':'방문 완료';
     if(memories?.length){
-     const group=el('div','life-actions'),read=button('대화 읽기',()=>recall(m,memories,{top:list.scrollTop}));
+     const group=el('div','life-actions'),read=button(letter?'편지 읽기':'대화 읽기',()=>recall(m,memories,{top:list.scrollTop}));
      read.dataset.read=m.storyId;
      group.append(el('span','life-value',badge),read);badge=group;
     }
