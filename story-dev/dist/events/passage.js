@@ -56,6 +56,7 @@ window.LeafPassage=(()=>{
   if(!row(c)||!byId(key(c))||name==='report'&&(!good(page)||page.status!=='done'))return;
   const owner=p,group=source();
   const steps=group.steps?.(c,name,owner)||[];
+  if(name==='finish'&&page?.teamwork===7)steps.push({type:'dialogue',lines:LastLeaf.lines(notes[c])});
   return {steps,leave:()=>group.leave?.(c,name,owner)};
  }
  // Left, right and upper shelves share actual terrain textures. Every low
@@ -117,10 +118,12 @@ window.LeafPassage=(()=>{
   const {a,c}=r;
   r.n=a.room;r.left=(a.room-1)*span;
   r.phase=a.status==='done'?'done':!a.seen?'intro':a.wave===3?a.room===3?'finish':'clear':'next';
+  if(restoring(r))r.phase='guide';
+  r.air=false;r.echo=null;r.flight=null;r.targetX=r.left+1860;
   r.elapsed=0;r.chief=null;r.locked=false;r.last=null;r.message='';r.partner=r.left+432;
   r.pad=null;r.hold=0;r.surge=0;r.grace=0;r.shots=[];r.history=[];
   mobs.length=0;
-  Object.assign(p,{x:r.left+285,y:GROUND,vx:0,vy:0,dir:1});
+  Object.assign(p,{x:r.left+310,y:GROUND,vx:0,vy:0,dir:1});
   if(typeof cam!=='undefined')cam=cameraForPlayer();
   if(typeof immune==='number')immune=Math.max(immune,1.2);
  }
@@ -179,12 +182,106 @@ window.LeafPassage=(()=>{
   const town=field===byId(road(c,0))&&a.status==='open',who=b.speaker[1];
   const what=town?who+'에게 이어가기 요청':!inRoom?m.name+' 진입':room.phase==='clear'?'오른쪽 다음 방으로':
    room.phase==='finish'?'지상으로 내려오기':row(c).rooms[n-1];
-  const txt=inRoom?'금빛 표식의 적을 저지하세요. 빛나는 발판은 동료의 도움을 받을 수 있는 곳이에요.':
+  const txt=inRoom&&room.phase==='guide'?trails[c]+' · '+guideHint(room,guideSpot(room)):
+   inRoom&&fork(room)?'금빛 표식의 적을 쓰러뜨리거나 동료의 제안 앞에서 '+ctrl()+' 키를 누르세요.':
+   inRoom?'금빛 표식의 적을 저지하세요. 빛나는 발판은 동료의 도움을 받을 수 있는 곳이에요.':
    town?who+'에게 말하면 전투를 이어갈 수 있어요.':b.places[1]+' 오른쪽 포탈에서 '+who+' 만나기.';
   return {map:town?p.map:index(key(c)),region:town?field.name:m.name,survey:'',surveyTip:undefined,
    description:txt+'\n'+(inRoom?'지상에서 '+ctrl()+' · 거점 귀환 / 건너뛰기':'마지막으로 통과한 곳까지 기록돼요.'),
    objectives:[{kind:'inspect',label:what,count:(n-1)*3+a.wave,total:9}]};
  }
+ // Optional field route past the second formation. A save contains the
+ // last completed landmark only. Space, jump and facing use normal bindings.
+ const trails=['물꼬 돌리기','장부 복원','바퀴 고정','교대 훈련','온상 열기','검흔 지우기'];
+ const notes=[
+  '린 저기 보이세요? 물이 빠지니까 징검돌마다 발자국이 두 개씩 있어요.|나 돌아올 때도 그 돌로 건너자고요.',
+  '피 잉크 말리는 동안 장부를 좀 훑어봤어. 우리 둘 다 외상이 꽤 많던데?|나 그 쪽은 한 번 더 덮어 주시면 안 될까요?',
+  '렌 마지막 돌은 저도 못 봤어요. 바퀴 밑에 쏙 들어가더라고요.|나 렌 씨가 바람 막아 준 그 순간을 기다렸거든요.',
+  '에 아까 내가 구령을 한 번 빼먹었다. 알고 있었니?|나 네. 옆에서 발소리가 멎는 게 들렸어요.',
+  '가 유리에 자네 손바닥만큼 성에가 남아 있더군.|나 거긴 가람 씨 손자국이에요. 전 반대편을 잡았어요.',
+  '레 발소리가 하나로 돌아왔구나.|나 아뇨. 아직 둘이에요. 이번엔 선생님이 옆에 계시잖아요.'
+ ];
+ const fork=r=>r.phase==='battle'&&r.a.wave===1&&r.chief?.alive;
+ const marker=r=>r.left+1060;
+ const restoring=r=>{
+  const u=r.a.guiding;
+  return r.a.status==='open'&&r.a.wave===1&&u?.v===1&&u.c===r.c&&u.n===r.n&&
+   Number.isInteger(u.i)&&u.i>=0&&u.i<r.n+1;
+ };
+ function guideSpot(r){
+  const {n,c,left}=r,i=r.a.guiding.i,shelves=r.map.platforms,offset=(n-1)*4;
+  // Index by progress, not x, so the third room can turn back once.
+  const routes=[[[0,1],[0,1,2],[0,1,3,2]],[[1,0],[1,0,3],[1,0,2,3]]];
+  const pos=routes[c===0?0:(c+n)%2][n-1][i];
+  const upper=pos%2===0;
+  const ledge=shelves[offset+(pos===0?1:2)];
+  const x=upper?Math.round(ledge.x+ledge.w*.5):left+(pos===1?1136:1680);
+  const dir=(n+i+(c===3?1:0))%2?1:-1;
+  return {x,y:upper?ledge.y:GROUND,dir,i,total:n+1};
+ }
+ function guideHint(r,q){
+  const arrow=r.c===5&&r.echo?'':Math.abs(p.x-q.x)>73?p.x<q.x?'→ ':'← ':'';
+  const height=q.y===GROUND?'지상':'발판',face=q.dir===1?'오른쪽':'왼쪽';
+  const task=[
+   '물결을 넘어 '+height+'에 착지',
+   ['남빛','자주','금빛','초록'][q.i]+' 인장 찍기 · '+ctrl(),
+   face+'을 보고 돌 던지기 · '+ctrl(),
+   face+'을 보고 잠깐 멈추기',
+   '햇살 속에서 걸쇠를 꾹 밟기',
+   r.echo?'빛나는 발자국에서 멀어지기':'검흔을 밟고 옆으로 빠지기'
+  ][r.c];
+  return (r.echo?'':arrow+(r.c===0?'':height+' · '))+task;
+ }
+ function escort(r){
+  for(const m of mobs){
+   m.alive=false;m.paid=true;m.warn=null;
+   if(typeof invalidateDruidLinkMonster==='function')invalidateDruidLinkMonster(m);
+  }
+  mobs.length=0;r.phase='guide';r.chief=null;r.pad=null;r.hold=0;r.surge=0;r.shots=[];
+  r.air=false;r.echo=null;r.flight=null;r.history=[];r.targetX=r.left+1860;
+  r.a.guiding={v:1,c:r.c,n:r.n,i:0};noise('skill');checkpoint();
+ }
+ function returnToFight(r){
+  delete r.a.guiding;r.phase='next';r.grace=.45;r.hold=0;r.echo=null;r.flight=null;
+  checkpoint();
+ }
+ function marked(r){
+  const u=r.a.guiding;
+  r.echo=null;r.hold=0;r.flight=null;noise(sounds[r.c]);
+  if(++u.i===r.n+1){
+   r.a.teamwork=(r.a.teamwork&7)|(1<<(r.n-1));r.a.wave=2;
+   returnToFight(r);
+  }else checkpoint();
+ }
+ const planted=q=>Math.abs(p.x-q.x)<=73&&Math.abs(p.y-q.y)<3&&Math.abs(p.vy||0)<1;
+ function guideInput(r){
+  const q=guideSpot(r);
+  if(r.flight)return true;
+  if(!planted(q))return false;
+  if(r.c===1)marked(r);
+  else if(r.c===2){
+   if(p.dir!==q.dir)msg(guideHint(r,q));
+   else{r.flight={...q,t:0};noise('skill')}
+  }else msg(guideHint(r,q));
+  return true;
+ }
+ function guidance(r,dt){
+  const q=guideSpot(r),near=planted(q);
+  if(r.flight){if((r.flight.t+=dt)>=.42)marked(r);return}
+  if(r.c===0){
+   if(p.y<q.y-9&&Math.abs(p.x-q.x)<168)r.air=true;
+   if(near&&r.air){r.air=false;marked(r)}
+   else if(!near&&Math.abs(p.vy||0)<1&&p.y>=q.y-1)r.air=false;
+  }else if(r.c===3||r.c===4){
+   const hold=near&&(r.c===4||p.dir===q.dir&&Math.abs(p.vx||0)<1);
+   r.hold=hold?Math.min(1,r.hold+dt/(r.c===3?.36:.74)):0;
+   if(r.hold>=1)marked(r);
+  }else if(r.c===5){
+   if(!r.echo&&near){r.echo={x:p.x,y:p.y};noise('skill')}
+   if(r.echo&&Math.abs(p.x-r.echo.x)>=104)marked(r);
+  }
+ }
+ const finishing=a=>a?.status==='open'&&a.room===3&&a.wave===3;
  function talk(play){
   const f=current()?.finale,c=f?.chapter;
   if(!f||!ready())return false;
@@ -192,8 +289,33 @@ window.LeafPassage=(()=>{
   if(!inRoom&&!(f.stage===0&&at(650,98)&&a?.status==='open'))return false;
   if(inRoom&&!active(room)){jump(road(clamp(arc()?.chapter||0,0,5),0),520);return true}
   if(inRoom&&room.locked)return true;
+  // A confirmed final takedown is irrevocable, including the interval
+  // between the last hit and the player coming to rest for the closing scene.
+  if(finishing(inRoom?room.a:a)){
+   if(!inRoom)jump(key(c));
+   else if(!still())msg('지상에 내려오면 이야기가 이어져요.');
+   return true;
+  }
+  if(inRoom&&room.phase==='guide'&&guideInput(room))return true;
+  if(inRoom&&fork(room)&&at(marker(room),82)){
+   if(still())escort(room);else msg('두 발을 땅에 디디고 다시 시도하세요.');
+   return true;
+  }
   if(!still()){msg('바닥에 서서 동작이 끝나면 다시 말을 걸어 주세요.');return true}
-  if(inRoom&&room.back){jump(road(c,0),520);return true}
+  if(inRoom&&room.back){
+   if(room.phase!=='guide'){jump(road(c,0),520);return true}
+   const r=room;
+   let choice;
+   void play([{type:'choice',title:row(c).title,image:'assets/story/finale/horizon-'+c+'.webp',
+    prompt:'마친 곳까지 저장했어요. 계속하려면 창을 닫으세요.',
+    options:['거점에서 정비하기','전투로 돌아가기'],select:i=>{choice=i}}],()=>{
+    if(active(r)&&r.phase==='guide'){
+     if(choice===0)jump(road(c,0),520);
+     else if(choice===1)returnToFight(r);
+    }
+   });
+   return true;
+  }
   if(inRoom&&room.phase==='done'){jump(road(c,2),310);return true}
   if(!a)return false;
   let decision;
@@ -201,10 +323,16 @@ window.LeafPassage=(()=>{
   const step={type:'choice',title:row(c).title,image:'assets/story/finale/horizon-'+c+'.webp',
    prompt:inRoom?'건너뛴 던전은 엔딩 후 다시 열려요. 계속 싸우려면 창을 닫으세요.':'멈춰 둔 곳부터 이어 갈까요? 건너뛰면 엔딩 후에 다시 열려요.',
    options:[inRoom?'거점에서 정비하기':a.room+'번째 방으로 돌아가기','협력 던전 건너뛰기'],select:i=>{decision=i}};
+  if(inRoom&&before.phase==='guide'){
+   step.prompt='마친 곳까지 저장했어요. 동료와 계속하려면 창을 닫으세요.';
+   step.options.push('전투로 돌아가기');
+  }
   void play([step],()=>{
-   if(a!==receipt(c)||inRoom&&!active(before)||p.hp<=0)return;
+   if(a!==receipt(c)||finishing(a)||inRoom&&!active(before)||p.hp<=0)return;
    if(decision===0){
     if(inRoom)jump(road(c,0),520);else jump(key(c));
+   }else if(decision===2&&inRoom&&before.phase==='guide'){
+    returnToFight(before);
    }else if(decision===1){
     a.status='skip';
     if(!jump(road(c,2),310))a.status='open';
@@ -237,7 +365,7 @@ window.LeafPassage=(()=>{
  function beginFight(r){
   const {a,c,n}=r,i=a.wave,x=r.left+grounds[i],shelf=r.map.platforms[(n-1)*4+i];
   r.tip=skillTip();r.index=(n-1)*3+i;r.phase='battle';r.shots=[];r.history=[];r.pad=null;
-  r.last=null;r.stamp=0;r.surge=0;r.hold=0;r.exposed=false;
+  r.last=null;r.stamp=0;r.surge=0;r.guardFacing=0;r.hold=0;r.exposed=false;
   const elevated=(r.index+c)%4===1&&r.index!==8;
   const form=formation[c][r.index],main=enemy(r,form,x,elevated?shelf.y:GROUND,true,0);
   r.chief=main;r.anchor=x;r.grace=0;
@@ -263,7 +391,8 @@ window.LeafPassage=(()=>{
   // The player can earn the opening by taking high ground or by using
   // a suitable angle of attack. Distance builds, summons and melee all work.
   const bonus=r.surge>0?1.42:1;
-  if(m.chief&&r.c===3&&m.warn&&Math.sign(p.x-m.x)!==m.facing)return amount*1.35*bonus;
+  const face=m.warn?.dir||(r.surge>0&&r.guardFacing);
+  if(m.chief&&r.c===3&&face&&Math.sign(p.x-m.x)===-face)return amount*1.35*bonus;
   return amount*bonus;
  }
  function killed(m){
@@ -376,6 +505,7 @@ window.LeafPassage=(()=>{
   r.hold=found?r.hold+dt:0;
   if(r.hold<.14)return;
   r.exposed=true;r.surge=8;
+  if(r.c===3)r.guardFacing=r.chief.warn?.dir||Math.sign(p.x-r.chief.x)||r.chief.facing;
   // Different partners open different windows, but none deals damage,
   // decides who to attack, replaces a skill, or changes a player's keys.
   for(const f of mobs){
@@ -387,7 +517,7 @@ window.LeafPassage=(()=>{
   if(r.c===0)m.cd+=1.2;
   if(r.c===1)r.shots=[];
   if(r.c===2)m.home=clamp(m.x,r.anchor-165,r.anchor+165);
-  if(r.c===3)m.facing=p.x>m.x?-1:1;
+  if(r.c===3)m.facing=r.guardFacing;
   if(r.c===4)m.mend=0;
   if(r.c===5)r.history=[];
   signal(r,cues[r.c],2.45);noise('skill');
@@ -438,15 +568,20 @@ window.LeafPassage=(()=>{
    if(r.grace<=0)beginFight(r);
    return;
   }
+  if(r.phase==='guide'){
+   follow(r,dt);guidance(r,dt);return;
+  }
   if(r.phase!=='battle')return;
   r.history.push({x:p.x,y:p.y,at:r.elapsed});
   while(r.history.length>2&&r.history[1].at<r.elapsed-1.85)r.history.shift();
+  follow(r,dt);ally(r,dt);
+ }
+ function follow(r,dt){
   // Walk behind, never join combat or block navigation. Animation uses
   // cumulative distance, including pauses between encounters.
   const to=Math.min(r.targetX,Math.max(r.left+432,p.x-178));
   const dx=clamp(to-r.partner,-dt*199,dt*199);
   r.partner+=dx;r.stride=(r.stride||0)+Math.abs(dx);r.walk=dx;
-  ally(r,dt);
  }
  // One suggestion for the player's *actual* loadout. The encounter does not
  // grant a missing skill, assign a key or require the suggested technique.
@@ -492,6 +627,59 @@ window.LeafPassage=(()=>{
    if(n>1)block(g,x-d*(n-2),y+d*i,d*(2*n-3),d,i<0?shade:'#814e46');
   }
  }
+ function trailArt(g,r,t){
+  const active=r.phase==='guide',q=active?guideSpot(r):{x:marker(r),y:GROUND};
+  const {x,y}=q,c=r.c,s=colors[c],h=Math.round(Math.sin(4*t)*3);
+  if(!active){
+   // Keep the prompt at eye level outside the enemy health bars.
+   const near=at(x,82),w=near?194:102;
+   block(g,x-48,y-5,96,5,dark);block(g,x-45,y-4,90,3,s);
+   window.LeafPassageProps?.draw(g,c,x,y-38+h,62,t);
+   jewel(g,x,y-85+h,2,s);
+   block(g,x-w/2,y-131,w,25,dark);
+   label(g,near?ctrl()+' · '+trails[c]:'동료의 제안',x,y-118,14,near?white:s,w-9);
+   return;
+  }
+  const color=c===1?['#82caff','#ff99f2','#ffdf80','#92ffc6'][q.i]:s;
+  const filled=planted(q),dx=q.dir;
+  for(const side of [-1,1]){
+   block(g,x+side*71-5,y-9,10,10,dark);block(g,x+side*71-3,y-7,6,6,white);
+   jewel(g,x+side*70,y-24+h,2,color);
+  }
+  block(g,x-67,y-5,134,6,dark);block(g,x-66,y-4,132,3,color);
+  if(c===0){
+   for(let k=-60;k<60;k+=5){
+    const wave=Math.round(Math.cos(k/12+t*5)*4);
+    block(g,x+k,y-15+wave,5,8,'#3681a6');block(g,x+k,y-16+wave,5,3,s);
+   }
+  }else if(c===1){
+   for(let j=0;j<q.i+1;j++)jewel(g,x-10*q.i+j*20,y-25+h,2,color);
+  }else if(c===2||c===3){
+   for(let k=-4;k<=4;k++){
+    const d=dx*(12-3*Math.abs(k));
+    block(g,x+dx*102+d,y-46+k*3,6,3,color);
+   }
+   if(c===2){
+    const a=r.flight?r.flight.t/.42:0;
+    jewel(g,x+dx*(40+122*a),y-39-Math.round(60*Math.sin(a*Math.PI)),2,white);
+    block(g,x+dx*162-16,y-22,32,14,dark);block(g,x+dx*162-12,y-21,24,5,s);
+   }
+  }else if(c===4){
+   for(let j=0;j<7;j++){
+    const top=(t*65+j*29)%124;
+    block(g,x-51+j*17,y-135+top,3,9,white);
+   }
+  }else if(r.echo){
+   for(const k of [-1,1]){
+    block(g,r.echo.x+8*k-5,y-23+5*k,10,11,s);
+    block(g,r.echo.x+8*k-4,y-10+5*k,8,5,white);
+   }
+  }
+  if(!filled&&!r.echo)window.LeafPassageProps?.draw(g,c,x,y-62+h,58,t);
+  if(r.hold>0){
+   block(g,x-44,y-128,88,9,dark);block(g,x-42,y-126,Math.floor(84*r.hold),5,color);
+  }
+ }
  function heading(g,r){
   const c=r.c,m=r.chief,warn=m?.warn,dir=m&&Math.abs(m.x-p.x)>169?(m.x>p.x?'→ ':'← '):'';
   let a=row(c).rooms[r.n-1],b=ctrl()+' · 거점 귀환 또는 건너뛰기',hue=colors[c];
@@ -501,10 +689,16 @@ window.LeafPassage=(()=>{
    a=dir+(m.base<p.y-65?'↑ ':m.base>p.y+65?'↓ ':'')+m.name+'  '+Math.max(1,Math.ceil(100*m.hp/m.maxHP))+'%';
    if(warn){
     b=m.chief&&c===3&&warn.step%2?'창이 뻗는 쪽을 피하세요':actions[c];hue='#ffad86';
-   }else if(r.until>r.elapsed)b=r.message;
+   }else if(fork(r)&&(at(marker(r),82)||!r.exposed&&r.elapsed%9<5))
+    b=(p.x<marker(r)-82?'→ ':p.x>marker(r)+82?'← ':'')+'지상 · '+ctrl()+'로 '+trails[c]+' 선택 가능';
+   else if(r.until>r.elapsed)b=r.message;
    else if(r.surge>0)b='동료와 협력 · 피해 +42%  '+Math.ceil(r.surge)+'초';
    else if(!r.exposed&&r.elapsed%12<5)b='빛나는 발판에서 동료의 도움 받기';
    else if(r.tip&&r.elapsed%12<9)b=r.tip;
+  }else if(r.phase==='guide'){
+   const q=guideSpot(r);
+   a=trails[c]+'  '+(q.i+1)+' / '+q.total;
+   b=r.flight?'바퀴 밑으로 돌을 굴려요':guideHint(r,q);
   }else if(r.phase==='clear')b=goGround;
   else if(r.phase==='finish'||r.phase==='intro')b=still()?'잠시 후 이야기가 이어져요':goGround;
   else if(r.phase==='done')b=ctrl()+(r.back?' · 거점 귀환  |  업적에서 다시 보기':' · '+datum(c).places[2]+'으로 이동');
@@ -514,7 +708,7 @@ window.LeafPassage=(()=>{
   block(g,x+2,y+5,w-4,48,'#182535');block(g,x+5,y+3,w-10,52,'#182535');
   label(g,r.n+'실 · '+a,W/2,y+17,16,gold,w-22);
   label(g,b,W/2,y+39,15,hue,w-24);
-  const ratio=warn?1-warn.t/warn.delay:m?.alive?m.hp/m.maxHP:1;
+  const ratio=r.phase==='guide'?r.a.guiding.i/(r.n+1):warn?1-warn.t/warn.delay:m?.alive?m.hp/m.maxHP:1;
   block(g,x+6,y+54,(w-12)*clamp(ratio,0,1),3,hue);
  }
  function danger(g,v,t,wind,facing,after,small){
@@ -593,9 +787,10 @@ window.LeafPassage=(()=>{
   if(r.partner>StoryCamera.left()-160&&r.partner<StoryCamera.left()+W+160){
    const dir=p.x<r.partner?-1:1;
    if(id==='leon'){if(typeof StoryActors!=='undefined')StoryActors.sprite('레온',r.partner,dir)}
-   else window.LeafGateCast?.draw(g,id,r.partner,GROUND,t,dir,Math.abs(r.walk)>.01&&r.phase==='battle'?'walk':'idle',r.stride);
+   else window.LeafGateCast?.draw(g,id,r.partner,GROUND,t,dir,Math.abs(r.walk)>.01&&['battle','guide'].includes(r.phase)?'walk':'idle',r.stride);
    if(typeof Story.npcName==='function')Story.npcName(g,who,r.partner,GROUND-148);
   }
+  if(fork(r)||r.phase==='guide')trailArt(g,r,t);
   if(r.phase==='battle'&&r.chief?.alive){
    warning(g,r);footing(g,r,t);
    jewel(g,r.chief.x,r.chief.y-191+Math.round(Math.sin(t*4)*3),2,gold);
@@ -610,6 +805,7 @@ window.LeafPassage=(()=>{
   const m=r.chief;
   return {chapter:r.c,room:r.n,wave:r.a.wave,phase:r.phase,partner:r.partner,anchor:r.anchor,
    target:m?.alive?{name:m.name,x:m.x,y:m.y,hp:m.hp,maxHP:m.maxHP}:null,pad:r.pad&&!r.exposed?{...r.pad}:null,
+   guide:r.phase==='guide'?{...guideSpot(r),echo:!!r.echo}:null,
    surge:r.surge,locked:r.locked};
  }
  return Object.freeze({recover,install,enter,portal,gateName,talk,scene,fresh,nextStop,canResume,hint,log,tick,killed,absorb,strike,draw,state});

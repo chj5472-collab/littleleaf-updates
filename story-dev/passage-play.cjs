@@ -6,6 +6,7 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const url=require('node:url').pathToFileURL(path.resolve(process.env.GAME||'shortqa/game','index.html')).href;
 const opts=process.argv.slice(2),[from=0,to=6]=opts.filter(a=>!a.startsWith('--')).map(Number);
+const team=opts.includes('--team');
 const skipOnly=opts.includes('--skip-only'),clearOnly=opts.includes('--clear-only'),read=opts.includes('--read'),lean=opts.includes('--lean');
 assert(Number.isInteger(from)&&Number.isInteger(to)&&0<=from&&from<to&&to<=6&&!(skipOnly&&clearOnly));
 const D=path.resolve(__dirname,'proof'),run=from+'-'+to+'-'+(skipOnly?'skip':clearOnly?'clear':'both');
@@ -193,6 +194,51 @@ function place(point){
   finally{await t.keyboard.up('ArrowRight')}
   await cinema('room'+(n+1));
  }
+ // Use actual jump, movement, and interaction keys. Only stage the
+ // horizontal approach on the floor, never the target shelf or a result.
+ async function trail(c,n,baseline){
+  await locate((n-1)*2400+1060);
+  await press('Space');
+  await t.waitForFunction(()=>LeafPassage.state()?.phase==='guide');
+  const start=await observe('guide-'+n);assert.equal(start.enemy.length,0);
+  for(let i=0;i<=n;i++){
+   if(n===2&&i===1){
+    const current=await observe('partial');
+    await rejoin();const saved=await observe('resume-partial');
+    assert.deepEqual(saved.a,current.a);assert.equal(saved.r.guide.i,i);
+   }
+   const q=await t.evaluate(()=>LeafPassage.state()?.guide);
+   assert.equal(q.i,i);
+   const below=await t.evaluate(()=>GROUND);
+   const needJump=c===0||q.y!==below;
+   await locate(q.x);
+   if(needJump){
+    const jump=await t.evaluate(()=>Object.values(bindings).find(key=>key&&controlOnKey(key)==='jump')||bindings.jump||'AltLeft');
+    console.log('jump',c,n,i,jump,q.x,q.y);
+    await press(jump,78);
+    await t.waitForFunction(()=>p.vy!==0||p.y<GROUND);
+   }
+   if(c!==0){
+    await idle();
+    if(c===2||c===3)await press(q.dir===1?'ArrowRight':'ArrowLeft',66);
+    if(c===1||c===2)await press('Space');
+    if(c===5){
+     await t.waitForFunction(()=>LeafPassage.state()?.guide?.echo);
+     await t.keyboard.down('ArrowRight');
+    }
+   }
+   try{
+    await t.waitForFunction(i=>{const r=LeafPassage.state();return r?.wave===2||r?.guide?.i===i+1},i,{timeout:3600});
+   }finally{if(c===5)await t.keyboard.up('ArrowRight')}
+   if(process.env.TEAM_SNAP&&n===2&&i===0){
+    const pic=await t.screenshot({type:'jpeg',quality:74}),s=pic.toString('base64');
+    for(let j=0;j<s.length;j+=3400)console.log('TEAMDRAW'+c+' '+j+' '+s.slice(j,j+3400));
+   }
+  }
+  const last=await observe('cooperated-'+n);
+  assert.equal(last.a.teamwork,(1<<n)-1);assert.equal(last.a.wave,2);
+  assert.equal(last.a.guiding,undefined);assert.deepEqual(last.progress,baseline);
+ }
  async function complete(c,baseline){
   const home='finale_'+c+'_0',next='finale_'+c+'_2';
   for(let n=1;n<=3;n++){
@@ -215,7 +261,8 @@ function place(point){
      assert.equal(loaded.map,before.map);assert.deepEqual(loaded.a,before.a);assert.deepEqual(loaded.progress,baseline);
      await battle(n,k);
     }
-    await defeat(n,k,baseline);
+    if(team&&k===1)await trail(c,n,baseline);
+    else await defeat(n,k,baseline);
    }
    if(n!==3)await advance(n);
   }
@@ -254,7 +301,7 @@ function place(point){
    }
   }
   const count=name=>events.filter(e=>e.name.startsWith(name)).length;
-  assert.equal(count('kill-'),skipOnly?0:9*(to-from));
+  assert.equal(count('kill-'),skipOnly?0:(team?6:9)*(to-from));
   assert.equal(count('clue'),(skipOnly||clearOnly?1:2)*(to-from));
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
   console.log('PASS',run,'hits',count('kill-'),'reloads',count('reload'),'clues',count('clue'));
