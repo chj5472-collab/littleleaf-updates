@@ -97,6 +97,32 @@ function stageField({job,id,maxRank}){
    const data=await t.evaluate(({id,donor})=>[p.jobSkills[id],p.jobSkills[donor],jobPoints(),JOB_SKILLS[id].min,JOB_SKILLS[id].max],{id:cfg.id,donor:profile.donor});
    assert.deepEqual(data,[1,profile.rank-1,0,22,5]);
    console.log('LEARN',cfg.job,profile.skill,data);
+   if(process.env.SKILL_VIEWPORTS==='1'){
+    for(const [width,height]of [[960,540],[1024,600],[1280,720],[1366,768],[1440,900]]){
+     await t.setViewportSize({width,height});
+     await t.evaluate(()=>{document.getElementById('skillsPanel').scrollTop=0});
+     await t.waitForTimeout(310);
+     const visual=await t.evaluate(()=>{
+      const pane=document.getElementById('skillsPanel'),sheet=pane.getBoundingClientRect();
+      const footer=Array.from(pane.querySelectorAll('.ls-footer')).find(v=>v.offsetWidth);
+      const controls=Array.from(footer.querySelectorAll('button')).filter(b=>b.offsetWidth);
+      const visible=controls.every(b=>{
+       const r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5);
+       return r.left>=sheet.left&&r.top>=sheet.top&&r.right<=sheet.right&&r.bottom<=sheet.bottom&&b.contains(hit);
+      });
+      return {width:innerWidth,height:innerHeight,visible,n:controls.length,
+       scroll:pane.scrollTop,panel:Math.round(sheet.bottom),actions:Math.round(footer.getBoundingClientRect().bottom),
+       clips:pane.scrollWidth>pane.clientWidth+2};
+     });
+     console.log('SKILLVIEW',cfg.job,JSON.stringify(visual));
+     if(process.env.PANEL_PICTURES==='1'&&[960,1280].includes(width)){
+      const bytes=(await t.screenshot({type:'jpeg',quality:84})).toString('base64');
+      for(let i=0;i<bytes.length;i+=3400)console.log('PANELSHOT'+cfg.job+width+' '+i+' '+bytes.slice(i,i+3400));
+     }
+     assert(visual.visible&&visual.n===2&&!visual.clips&&visual.scroll===0);
+    }
+    await t.setViewportSize({width:1280,height:720});
+   }
    await t.keyboard.press('Escape');await ready();
   }
   const field=await t.evaluate(stageField,cfg);await ready();
