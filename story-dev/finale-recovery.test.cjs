@@ -223,3 +223,30 @@ test('ending and six-region achievements pay through the existing receipt ledger
  for(const id of ids)assert.equal(claim(id),false);
  assert.equal(c.p.coins,coins+5515);
 });
+
+test('reunion from each hub reads the original choice and completed errand without another reward',async()=>{
+ const g=game(),{p,c,s}=g,open=noticeboard(g),arc=p.story.journal.finale;
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/afterword.js','utf8'),c);
+ let lines;
+ c.StoryEvents={play:async steps=>{lines=steps.at(-1).lines;return 'complete'}};
+ for(let i=0;i<6;i++){
+  c.loadMap(s.ids['finale_'+i+'_0']);p.x=650;
+  const distinct=new Set();
+  for(const choice of [undefined,0,1]){
+   const b=arc.books[i];b.response=choice;
+   const next=arc.books[i+1];if(next)delete next.afterword;
+   for(const returned of next&&choice!=null?[false,true]:[false]){
+    if(returned)next.afterword={choice,step:3};
+    const view=open(),before=JSON.stringify(p),btn=view.footer[2];
+    assert.equal(+btn.attrs['data-reunion'],i);
+    lines=null;btn.onclick();await new Promise(resolve=>setImmediate(resolve));
+    assert(lines?.length);assert.equal(lines[0].npcId,c.LastLeaf.rows[i].speaker[0]);
+    assert(!distinct.has(lines[0].line));distinct.add(lines[0].line);
+    assert.equal(JSON.stringify(p),before);assert(!view.panel.open);
+   }
+  }
+  assert.equal(distinct.size,i===5?3:5);
+ }
+ const old=open();c.activeCharacterSlot=1;lines=null;
+ old.footer[2].onclick();await new Promise(resolve=>setImmediate(resolve));assert.equal(lines,null);
+});

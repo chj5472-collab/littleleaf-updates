@@ -131,3 +131,14 @@
  #leaf-expedition-routes section>div{grid-template-columns:1fr 1fr}
  #leaf-expedition-routes footer button{flex:1}
 }
+
+/* Keep actions in reach when the six hubs have several unfinished errands. */
+#leaf-expedition-routes[open]{display:flex;flex-direction:column}
+#leaf-expedition-routes>section{min-height:92px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#9a6731 #e6c991;scrollbar-width:thin}
+#leaf-expedition-routes>:is(header,p,footer){flex-shrink:0}
+#leaf-expedition-routes [data-reunion]{margin-right:auto;order:-1;background:#7c401d}
+@media(max-height:640px){
+ #leaf-expedition-routes{padding:10px 14px}
+ #leaf-expedition-routes p{margin:5px 0;font-size:13px}
+ #leaf-expedition-routes section>div{padding:4px 3px}
+}

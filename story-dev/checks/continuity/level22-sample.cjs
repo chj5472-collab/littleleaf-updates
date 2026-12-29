@@ -52,6 +52,10 @@ function stageField({job,id,maxRank}){
  const b=await chromium.launch({executablePath:chrome,args,headless:true});
  try{
   const cfg=cfgs.find(x=>x.job===names[0]),t=await b.newPage({viewport:{width:1280,height:720}}),errors=[];
+  const snap=async id=>{
+   const b=(await t.screenshot({type:'jpeg',quality:84})).toString('base64');
+   for(let i=0;i<b.length;i+=3400)console.log('SKILLSHOT'+cfg.job+id+' '+i+' '+b.slice(i,i+3400));
+  };
   t.on('pageerror',e=>errors.push(e.message));t.setDefaultTimeout(10000);
   await t.goto(url,{waitUntil:'domcontentloaded'});await t.waitForTimeout(350);
   cfg.maxRank=process.env.MAX_RANK==='1';
@@ -96,7 +100,7 @@ function stageField({job,id,maxRank}){
    await learn.click();await t.waitForTimeout(300);
    const data=await t.evaluate(({id,donor})=>[p.jobSkills[id],p.jobSkills[donor],jobPoints(),JOB_SKILLS[id].min,JOB_SKILLS[id].max],{id:cfg.id,donor:profile.donor});
    assert.deepEqual(data,[1,profile.rank-1,0,22,5]);
-   console.log('LEARN',cfg.job,profile.skill,data);
+   console.log('LEARN',cfg.job,profile.skill,data);await snap('K');
    await t.keyboard.press('Escape');await ready();
   }
   const field=await t.evaluate(stageField,cfg);await ready();
@@ -163,7 +167,7 @@ function stageField({job,id,maxRank}){
     if(face&&!v.act&&(use||ahead)){
      await t.keyboard.press(use?start.code:start.basic,{delay:39});
      if(use&&!shot&&v.hits>0){
-      shot=true;await t.waitForTimeout(390);await t.screenshot({path:path.join(process.env.OUTPUT,cfg.job+'-field.jpg'),quality:85});
+      shot=true;await t.waitForTimeout(cfg.job==='mage'?300:246);await snap('combat');
      }
     }
     await t.waitForTimeout(90);
