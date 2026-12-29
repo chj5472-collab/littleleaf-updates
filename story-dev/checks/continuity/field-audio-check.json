@@ -1,0 +1,654 @@
+{
+  "build": "e68deef0",
+  "commit": "5396c10523f6c186f009e9348908ee6bcf0ad857",
+  "run": 52578982555,
+  "skills": {
+    "mage": {
+      "last": {
+        "wall": 24.07,
+        "elapsed": 24.08,
+        "x": 2277,
+        "d": 1,
+        "ready": false,
+        "mp": 389.66700000000003,
+        "hp": 123,
+        "potions": 65,
+        "kills": 9,
+        "hits": 17,
+        "casts": 5,
+        "basic": 27,
+        "xp": 61,
+        "level": 22,
+        "menu": null,
+        "stop": false
+      },
+      "perMinute": 152.06,
+      "totals": {
+        "bursts": [
+          1,
+          6,
+          4,
+          5,
+          1
+        ],
+        "charges": [
+          [
+            0.416,
+            18
+          ],
+          [
+            6.432,
+            18
+          ],
+          [
+            11.698,
+            18
+          ],
+          [
+            16.798,
+            18
+          ],
+          [
+            22.547,
+            18
+          ]
+        ]
+      },
+      "errors": []
+    },
+    "archer": {
+      "last": {
+        "wall": 24,
+        "elapsed": 24.03,
+        "x": 2045,
+        "d": 1,
+        "ready": false,
+        "mp": 252.74950000000072,
+        "hp": 154,
+        "potions": 65,
+        "kills": 6,
+        "hits": 6,
+        "casts": 5,
+        "basic": 48,
+        "xp": 41,
+        "level": 22,
+        "menu": null,
+        "stop": false
+      },
+      "perMinute": 102.5,
+      "totals": {
+        "bursts": [
+          1,
+          3,
+          1,
+          1
+        ],
+        "charges": [
+          [
+            0.299,
+            18
+          ],
+          [
+            6.146,
+            18
+          ],
+          [
+            11.512,
+            18
+          ],
+          [
+            16.628,
+            18
+          ],
+          [
+            21.878,
+            18
+          ]
+        ]
+      },
+      "errors": []
+    }
+  },
+  "themes": [
+    {
+      "chapter": 0,
+      "field": 0,
+      "place": "물안개 종나루",
+      "theme": "rest0",
+      "context": [
+        "running"
+      ],
+      "peak": 0.11703,
+      "channels": 1,
+      "count": 3,
+      "active": [
+        52.8
+      ],
+      "id": 218,
+      "current": "rest0",
+      "file": "rest-0.ogg"
+    },
+    {
+      "chapter": 0,
+      "field": 1,
+      "place": "물잠긴 이정표",
+      "theme": "memory0",
+      "context": [
+        "running"
+      ],
+      "peak": 0.12079,
+      "channels": 1,
+      "count": 4,
+      "active": [
+        62
+      ],
+      "id": 219,
+      "current": "memory0",
+      "file": "memory-0.ogg"
+    },
+    {
+      "chapter": 0,
+      "field": 2,
+      "place": "세 갈래 둑",
+      "theme": "memory0",
+      "context": [
+        "running"
+      ],
+      "peak": 0.08711,
+      "channels": 1,
+      "count": 4,
+      "active": [
+        62
+      ],
+      "id": 220,
+      "current": "memory0",
+      "file": ""
+    },
+    {
+      "chapter": 0,
+      "field": 3,
+      "place": "마른 수문",
+      "theme": "memory0",
+      "context": [
+        "running"
+      ],
+      "peak": 0.17302,
+      "channels": 1,
+      "count": 4,
+      "active": [
+        62
+      ],
+      "id": 221,
+      "current": "memory0",
+      "file": ""
+    },
+    {
+      "chapter": 0,
+      "field": 4,
+      "place": "강바닥 종루",
+      "theme": "kingCourt",
+      "context": [
+        "running"
+      ],
+      "peak": 0.25115,
+      "channels": 1,
+      "count": 5,
+      "active": [
+        38.92
+      ],
+      "id": 222,
+      "current": "kingCourt",
+      "file": "crown-in-motion.mp3"
+    },
+    {
+      "chapter": 1,
+      "field": 0,
+      "place": "유리등 거리",
+      "theme": "rest1",
+      "context": [
+        "running"
+      ],
+      "peak": 0.11446,
+      "channels": 1,
+      "count": 6,
+      "active": [
+        52.8
+      ],
+      "id": 223,
+      "current": "rest1",
+      "file": "rest-1.ogg"
+    },
+    {
+      "chapter": 1,
+      "field": 1,
+      "place": "넘치는 잉크 골목",
+      "theme": "memory1",
+      "context": [
+        "running"
+      ],
+      "peak": 0.09713,
+      "channels": 1,
+      "count": 7,
+      "active": [
+        62
+      ],
+      "id": 224,
+      "current": "memory1",
+      "file": "memory-1.ogg"
+    },
+    {
+      "chapter": 1,
+      "field": 2,
+      "place": "수정 배수로",
+      "theme": "memory1",
+      "context": [
+        "running"
+      ],
+      "peak": 0.09637,
+      "channels": 1,
+      "count": 7,
+      "active": [
+        62
+      ],
+      "id": 225,
+      "current": "memory1",
+      "file": ""
+    },
+    {
+      "chapter": 1,
+      "field": 3,
+      "place": "기록의 서고",
+      "theme": "memory1",
+      "context": [
+        "running"
+      ],
+      "peak": 0.1093,
+      "channels": 1,
+      "count": 7,
+      "active": [
+        62
+      ],
+      "id": 226,
+      "current": "memory1",
+      "file": ""
+    },
+    {
+      "chapter": 1,
+      "field": 4,
+      "place": "봉인 인쇄소",
+      "theme": "kingCourt",
+      "context": [
+        "running"
+      ],
+      "peak": 0.24417,
+      "channels": 1,
+      "count": 8,
+      "active": [
+        38.92
+      ],
+      "id": 227,
+      "current": "kingCourt",
+      "file": "crown-in-motion.mp3"
+    },
+    {
+      "chapter": 2,
+      "field": 0,
+      "place": "바람잠 고개",
+      "theme": "rest2",
+      "context": [
+        "running"
+      ],
+      "peak": 0.08171,
+      "channels": 1,
+      "count": 9,
+      "active": [
+        52.8
+      ],
+      "id": 228,
+      "current": "rest2",
+      "file": "rest-2.ogg"
+    },
+    {
+      "chapter": 2,
+      "field": 1,
+      "place": "낡은 초소",
+      "theme": "memory2",
+      "context": [
+        "running"
+      ],
+      "peak": 0.12195,
+      "channels": 1,
+      "count": 10,
+      "active": [
+        62
+      ],
+      "id": 229,
+      "current": "memory2",
+      "file": "memory-2.ogg"
+    },
+    {
+      "chapter": 2,
+      "field": 2,
+      "place": "구름 계단",
+      "theme": "memory2",
+      "context": [
+        "running"
+      ],
+      "peak": 0.11716,
+      "channels": 1,
+      "count": 10,
+      "active": [
+        62
+      ],
+      "id": 230,
+      "current": "memory2",
+      "file": ""
+    },
+    {
+      "chapter": 2,
+      "field": 3,
+      "place": "되도는 산길",
+      "theme": "memory2",
+      "context": [
+        "running"
+      ],
+      "peak": 0.05949,
+      "channels": 1,
+      "count": 10,
+      "active": [
+        62
+      ],
+      "id": 231,
+      "current": "memory2",
+      "file": ""
+    },
+    {
+      "chapter": 2,
+      "field": 4,
+      "place": "무명의 봉우리",
+      "theme": "kingCourt",
+      "context": [
+        "running"
+      ],
+      "peak": 0.26325,
+      "channels": 1,
+      "count": 11,
+      "active": [
+        38.92
+      ],
+      "id": 232,
+      "current": "kingCourt",
+      "file": "crown-in-motion.mp3"
+    },
+    {
+      "chapter": 3,
+      "field": 0,
+      "place": "옛 성벽 대피소",
+      "theme": "rest3",
+      "context": [
+        "running"
+      ],
+      "peak": 0.1596,
+      "channels": 1,
+      "count": 12,
+      "active": [
+        52.8
+      ],
+      "id": 233,
+      "current": "rest3",
+      "file": "rest-3.ogg"
+    },
+    {
+      "chapter": 3,
+      "field": 1,
+      "place": "불탄 연무장",
+      "theme": "memory3",
+      "context": [
+        "running"
+      ],
+      "peak": 0.11578,
+      "channels": 1,
+      "count": 13,
+      "active": [
+        62
+      ],
+      "id": 234,
+      "current": "memory3",
+      "file": "memory-3.ogg"
+    },
+    {
+      "chapter": 3,
+      "field": 2,
+      "place": "무구의 강",
+      "theme": "memory3",
+      "context": [
+        "running"
+      ],
+      "peak": 0.1182,
+      "channels": 1,
+      "count": 13,
+      "active": [
+        62
+      ],
+      "id": 235,
+      "current": "memory3",
+      "file": ""
+    },
+    {
+      "chapter": 3,
+      "field": 3,
+      "place": "왕의 빈 방",
+      "theme": "memory3",
+      "context": [
+        "running"
+      ],
+      "peak": 0.12272,
+      "channels": 1,
+      "count": 13,
+      "active": [
+        62
+      ],
+      "id": 236,
+      "current": "memory3",
+      "file": ""
+    },
+    {
+      "chapter": 3,
+      "field": 4,
+      "place": "마지막 당직실",
+      "theme": "kingCourt",
+      "context": [
+        "running"
+      ],
+      "peak": 0.24417,
+      "channels": 1,
+      "count": 14,
+      "active": [
+        38.92
+      ],
+      "id": 237,
+      "current": "kingCourt",
+      "file": "crown-in-motion.mp3"
+    },
+    {
+      "chapter": 4,
+      "field": 0,
+      "place": "새벽지기 야영지",
+      "theme": "rest4",
+      "context": [
+        "running"
+      ],
+      "peak": 0.08996,
+      "channels": 1,
+      "count": 15,
+      "active": [
+        52.8
+      ],
+      "id": 238,
+      "current": "rest4",
+      "file": "rest-4.ogg"
+    },
+    {
+      "chapter": 4,
+      "field": 1,
+      "place": "기울어진 과수원",
+      "theme": "memory4",
+      "context": [
+        "running"
+      ],
+      "peak": 0.20851,
+      "channels": 1,
+      "count": 16,
+      "active": [
+        62
+      ],
+      "id": 239,
+      "current": "memory4",
+      "file": "memory-4.ogg"
+    },
+    {
+      "chapter": 4,
+      "field": 2,
+      "place": "마른 별 우물",
+      "theme": "memory4",
+      "context": [
+        "running"
+      ],
+      "peak": 0.1472,
+      "channels": 1,
+      "count": 16,
+      "active": [
+        62
+      ],
+      "id": 240,
+      "current": "memory4",
+      "file": ""
+    },
+    {
+      "chapter": 4,
+      "field": 3,
+      "place": "불 꺼진 회랑",
+      "theme": "memory4",
+      "context": [
+        "running"
+      ],
+      "peak": 0.09446,
+      "channels": 1,
+      "count": 16,
+      "active": [
+        62
+      ],
+      "id": 241,
+      "current": "memory4",
+      "file": ""
+    },
+    {
+      "chapter": 4,
+      "field": 4,
+      "place": "기억의 온실",
+      "theme": "kingCourt",
+      "context": [
+        "running"
+      ],
+      "peak": 0.26325,
+      "channels": 1,
+      "count": 17,
+      "active": [
+        38.92
+      ],
+      "id": 242,
+      "current": "kingCourt",
+      "file": "crown-in-motion.mp3"
+    },
+    {
+      "chapter": 5,
+      "field": 0,
+      "place": "마지막 샘",
+      "theme": "rest5",
+      "context": [
+        "running"
+      ],
+      "peak": 0.06392,
+      "channels": 1,
+      "count": 18,
+      "active": [
+        52.8
+      ],
+      "id": 243,
+      "current": "rest5",
+      "file": "rest-5.ogg"
+    },
+    {
+      "chapter": 5,
+      "field": 1,
+      "place": "이름 없는 정원",
+      "theme": "memory5",
+      "context": [
+        "running"
+      ],
+      "peak": 0.14254,
+      "channels": 1,
+      "count": 19,
+      "active": [
+        62
+      ],
+      "id": 244,
+      "current": "memory5",
+      "file": "memory-5.ogg"
+    },
+    {
+      "chapter": 5,
+      "field": 2,
+      "place": "거꾸로 흐르는 밤",
+      "theme": "memory5",
+      "context": [
+        "running"
+      ],
+      "peak": 0.08108,
+      "channels": 1,
+      "count": 19,
+      "active": [
+        62
+      ],
+      "id": 245,
+      "current": "memory5",
+      "file": ""
+    },
+    {
+      "chapter": 5,
+      "field": 3,
+      "place": "첫 잎의 다리",
+      "theme": "memory5",
+      "context": [
+        "running"
+      ],
+      "peak": 0.07338,
+      "channels": 1,
+      "count": 19,
+      "active": [
+        62
+      ],
+      "id": 246,
+      "current": "memory5",
+      "file": ""
+    },
+    {
+      "chapter": 5,
+      "field": 4,
+      "place": "세계수의 심장",
+      "theme": "memory6",
+      "context": [
+        "running"
+      ],
+      "peak": 0.08664,
+      "channels": 1,
+      "count": 20,
+      "active": [
+        62
+      ],
+      "id": 247,
+      "current": "memory6",
+      "file": "memory-6.ogg"
+    }
+  ]
+}
