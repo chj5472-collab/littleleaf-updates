@@ -9,6 +9,38 @@ window.LeafGroves=(()=>{
   ['서리꽃 온실',1,'겨울눈 한 쌍','열매 꽃 새싹','새싹이 자라 꽃을 피우고 작은 열매를 맺었다.','210','얼어붙은 가지를 부러뜨리지 말 것. 겹겹이 싸인 눈 속에 내년 봄이 있다.','#bfefff'],
   ['내일의 나무 그늘',3,'접어 둔 첫잎','어제 오늘 내일','어제가 오늘이 되고, 오늘은 내일을 기다린다.','012','종이 한쪽에 글씨가 비어 있다. 언젠가 네가 돌아와 직접 써 줄 자리다.','#ffd0ff']
  ].map(([name,stage,token,words,hint,order,note,color])=>({name,stage,token,words:words.split(' '),hint,order,note,color}));
+ // Preserve the three flower indices from every existing notebook. Each
+ // drawing starts with its flower shelves, followed by unmarked footholds.
+ // Coords: left edge, rise above the native floor, walking width.
+ const walks=[
+  // Low riverbanks on both sides of a wide raised crossing.
+  [2180,[[330,90,271],[670,190,615],[1355,93,275]]],
+  // Across the awnings, back over the print shop, then down to the mailbox.
+  [2510,[[608,198,388],[638,310,670],[1430,104,331],[295,98,254],[1056,200,335],[1820,91,162]]],
+  // Two peaks with a sheltered bench in between.
+  [2720,[[565,207,322],[950,100,620],[1628,203,327],[266,99,239],[2015,96,193]]],
+  // Collapsed battlement. The lower bridge runs below the watch platform.
+  [2450,[[322,104,453],[826,213,243],[1133,321,415],[850,100,856],[1610,211,306]]],
+  // A single conservatory roof above two terraces of frost.
+  [2640,[[395,92,475],[1262,305,366],[1795,112,319],[775,202,423],[1100,96,406],[1685,205,364]]],
+  // Descending roots lead back below the high canopy.
+  [2870,[[380,308,502],[983,205,545],[1896,94,445],[281,102,298],[443,205,485],[1088,98,662],[1593,203,281]]]
+ ];
+ // Keep the gathering spot clear of the walkers on the easternmost shelf.
+ const treeX=c=>walks[c][0]-270;
+ function guide(hero,m){
+  const f=m?.finale,c=f?.chapter,r=gardens[c];
+  if(!r||!book(hero)?.books?.[c]||f.passage||f.grove||f.twins)return '';
+  if(f.stage!==0&&f.stage!==r.stage)return '';
+  const target=typeof Story!=='undefined'?MAPS[Story.ids?.['finale_'+c+'_'+r.stage]]:undefined;
+  const high=target?.finale?.trail;
+  if(!high)return '';
+  const region=f.stage===0?target.name+' · ':'';
+  const where=high.x<target.width*.36?'왼쪽':high.x>target.width*.64?'오른쪽':'가운데';
+  const key=typeof Story.control==='function'?Story.control('dropThrough'):'↓';
+  const page=state(hero,c);
+  return region+where+' 위층 꽃에서 '+key+' · '+(page.claimed?r.name+' ✓':page.step?'쉼터 '+page.step+'/3':'숨은 쉼터');
+ }
  const textures=new Map(),key=c=>'memory_grove_'+c;
  function image(file){
   if(typeof Image==='undefined')return;
@@ -39,8 +71,8 @@ window.LeafGroves=(()=>{
    const high=host.platforms.filter(b=>b.y<GROUND-170&&host.platforms.some(l=>l.y>b.y&&l.y-b.y<=115&&l.y>GROUND-140&&l.x<=b.x&&l.x+l.w>=b.x+b.w));
    const perch=high[c%high.length]||host.platforms[0];
    host.finale.trail={x:Math.round(perch.x+perch.w/2),y:perch.y,to:key(c)};
-   const field={...host.finale.field},width=2150;
-   const platforms=[0,1,2].map(i=>({x:335+285*i,y:GROUND-104*(i+1),w:245}));
+   const field={...host.finale.field},[width,shape]=walks[c];
+   const platforms=shape.map(([x,h,w])=>({x,y:GROUND-h,w}));
    const m={storyId:key(c),name:r.name,range:'숨은 쉼터',min:host.min,width,platforms,npcs:[],skin:0,
     groundY:GROUND,music:host.music,localLinks:[{x:150,to:host.storyId,dir:-1,arrival:host.finale.trail.x}],finale:{chapter:c,field,stage:5,grove:true,host:host.storyId,region:host.finale.region}};
    const surface=renderer(m);
@@ -94,13 +126,13 @@ window.LeafGroves=(()=>{
  function talk(){
   const m=MAPS[p.map];if(!m?.finale?.grove||!input())return false;
   const c=m.finale.chapter,r=gardens[c],a=state(p,c);
-  if(near(1450,GROUND,119)){
+  if(near(treeX(c),GROUND,119)){
    if(a.claimed)msg(r.note);
    else if(a.step!==3)msg('꽃에 차례로 손을 대세요. '+r.hint);
    else if(write(c,{step:3,claimed:true},true))window.leafSound?.play('questDone');
    return true;
   }
-  const i=m.platforms.findIndex(b=>near(b.x+b.w/2,b.y,112));
+  const i=m.platforms.slice(0,3).findIndex(b=>near(b.x+b.w/2,b.y,112));
   if(i<0){msg(summary(p,m));return true}
   if(a.step===3){msg(summary(p,m));return true}
   const correct=Number(r.order[a.step])===i;
@@ -161,21 +193,33 @@ window.LeafGroves=(()=>{
   const img=image(tree(c));
   if(img?.naturalWidth){
    const h=[433,406,498,380,465,450][c],w=h*img.naturalWidth/img.naturalHeight;
-   g.save();g.translate(1470,GROUND+5);if(c===0||c===5)g.scale(-1,1);
+   g.save();g.translate(treeX(c)+20,GROUND+5);if(c===0||c===5)g.scale(-1,1);
    g.drawImage(img,-w/2,-h,w,h);g.restore();
   }
   SproutPortal.draw(g,150,GROUND,139);
   label(g,150,GROUND-169,Story.control('dropThrough')+' · '+MAPS[Story.ids[f.host]].name,'#fff0bf');
-  m.platforms.forEach((b,i)=>{
+  m.platforms.slice(0,3).forEach((b,i)=>{
    const x=b.x+b.w/2,on=r.order.slice(0,a.step).includes(String(i)),close=near(x,b.y,112);
    bloom(g,x,b.y,t,r.color,on,49);
    label(g,close?p.x+155:x,b.y-87,(close?Story.control('talk')+' · ':'')+r.words[i]+(on?' ✓':''),on?r.color:'#fff5d9');
   });
-  const pick=near(1450,GROUND,119);
-  bloom(g,1450,GROUND,t,r.color,a.step===3,84);
-  label(g,1450,GROUND-159,(pick?Story.control('talk')+' · ':'')+(a.claimed?'기억 읽기':a.step===3?r.token+' 채집':'잠든 꽃'),r.color);
-  if(a.step<3)label(g,Story.camera.left()+W/2,90,Story.control('talk')+' · '+r.hint+'  '+a.step+' / 3',r.color);
+  const pick=near(treeX(c),GROUND,119);
+  if(a.step===3&&!a.claimed&&!pick){
+   const left=Story.camera.left(),px=Math.max(left+174,Math.min(left+W-210,p.x));
+   label(g,px,100,(p.x>treeX(c)?'← ':'')+'큰 꽃 · 지상에서 '+Story.control('talk')+(p.x<treeX(c)?' →':''),r.color);
+  }
+  bloom(g,treeX(c),GROUND,t,r.color,a.step===3,84);
+  label(g,treeX(c),GROUND-159,(pick?Story.control('talk')+' · ':'')+(a.claimed?'기억 읽기':a.step===3?r.token+' 채집':'잠든 꽃'),r.color);
+  if(a.step<3){
+   label(g,Story.camera.left()+W/2,90,Story.control('talk')+' · '+r.hint+'  '+a.step+' / 3',r.color);
+   const list=m.platforms.slice(0,3),left=Story.camera.left();
+   const remaining=list.filter((b,i)=>!r.order.slice(0,a.step).includes(String(i)));
+   for(const d of [-1,1]){
+    const off=remaining.filter(b=>(b.x+b.w/2-left-W/2)*d>W/2-20);
+    if(off.length)label(g,left+W/2+d*(W/2-97),GROUND-58,d<0?'← 꽃 '+off.length:'꽃 '+off.length+' →',r.color);
+   }
+  }
   g.restore();return true;
  }
- return Object.freeze({install,portal,talk,draw,summary});
+ return Object.freeze({install,portal,talk,draw,summary,guide,treeX});
 })();
