@@ -1,0 +1,109 @@
+{
+  "build": "bb3aaecc",
+  "run": 52546357481,
+  "profiles": [
+    "mage",
+    "archer"
+  ],
+  "note": "Staged Lv.22 save and automated keys, 18s smoke test only. Refer to level22-sample.json for ten minutes of combat.",
+  "results": [
+    {
+      "last": {
+        "wall": 18.16,
+        "elapsed": 18.18,
+        "x": 1852,
+        "d": 1,
+        "act": "basic",
+        "ready": false,
+        "mp": 390.9994999999999,
+        "hp": 171,
+        "potions": 65,
+        "kills": 7,
+        "hits": 12,
+        "casts": 4,
+        "basic": 20,
+        "xp": 48,
+        "level": 22,
+        "menu": null,
+        "stop": false
+      },
+      "perMinute": 158.59,
+      "totals": {
+        "bursts": [
+          2,
+          6,
+          3,
+          1
+        ],
+        "charges": [
+          [
+            0.764,
+            18
+          ],
+          [
+            5.828,
+            18
+          ],
+          [
+            11.044,
+            18
+          ],
+          [
+            16.376,
+            18
+          ]
+        ]
+      },
+      "errors": []
+    },
+    {
+      "last": {
+        "wall": 18.06,
+        "elapsed": 18,
+        "x": 1553,
+        "d": 1,
+        "act": "basic",
+        "ready": false,
+        "mp": 251.75000000000048,
+        "hp": 203,
+        "potions": 65,
+        "kills": 6,
+        "hits": 9,
+        "casts": 4,
+        "basic": 33,
+        "xp": 41,
+        "level": 22,
+        "menu": null,
+        "stop": false
+      },
+      "perMinute": 136.21,
+      "totals": {
+        "bursts": [
+          1,
+          3,
+          3,
+          2
+        ],
+        "charges": [
+          [
+            0.199,
+            18
+          ],
+          [
+            5.223,
+            18
+          ],
+          [
+            10.287,
+            18
+          ],
+          [
+            16.053,
+            18
+          ]
+        ]
+      },
+      "errors": []
+    }
+  ]
+}

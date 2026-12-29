@@ -106,9 +106,9 @@
           "combinedSec": 170.1
         }
       ],
-      "before": 504.9,
+      "before": 517.3,
       "optional": 16.3,
-      "withTwins": 521.2
+      "withTwins": 533.6
     },
     "mage": {
       "byChapter": [
@@ -155,9 +155,9 @@
           "combinedSec": 169.7
         }
       ],
-      "before": 460.7,
+      "before": 473.1,
       "optional": 16.3,
-      "withTwins": 477
+      "withTwins": 489.4
     },
     "archer": {
       "byChapter": [
@@ -204,9 +204,9 @@
           "combinedSec": 169.5
         }
       ],
-      "before": 454.7,
+      "before": 467.1,
       "optional": 16.3,
-      "withTwins": 471
+      "withTwins": 483.4
     },
     "fighter": {
       "byChapter": [
@@ -253,9 +253,9 @@
           "combinedSec": 170.5
         }
       ],
-      "before": 419.7,
+      "before": 432.2,
       "optional": 16.3,
-      "withTwins": 436
+      "withTwins": 448.5
     }
   }
 }

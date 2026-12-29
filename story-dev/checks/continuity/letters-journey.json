@@ -1,0 +1,389 @@
+{
+  "build": "bb3aaecc",
+  "checked": "3a38a15d1878d1dde8fb1e18800114c4c869705f",
+  "verified": "d97a507b323dee503f84062c9c28aa89ef34334d",
+  "run": 52545189421,
+  "mode": "Isolated Chromium, separate staged Lv.30 profile per job, real keys, position, kills and XP assisted, optional passage skipped.",
+  "events": [
+    {
+      "at": 124,
+      "event": "start",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "mage",
+      "second": "druid",
+      "level": 30,
+      "area": "finale_0_0"
+    },
+    {
+      "at": 239,
+      "event": "start",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "archer",
+      "second": "shadowArcher",
+      "level": 30,
+      "area": "finale_0_0"
+    },
+    {
+      "at": 15453,
+      "event": "report",
+      "chapter": 1,
+      "job": "mage",
+      "level": 35,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 15632,
+      "event": "report",
+      "chapter": 1,
+      "job": "archer",
+      "level": 35,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 29717,
+      "event": "report",
+      "chapter": 2,
+      "job": "mage",
+      "level": 40,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 29763,
+      "event": "report",
+      "chapter": 2,
+      "job": "archer",
+      "level": 40,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 44758,
+      "event": "report",
+      "chapter": 3,
+      "job": "mage",
+      "level": 45,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 44724,
+      "event": "report",
+      "chapter": 3,
+      "job": "archer",
+      "level": 45,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 60364,
+      "event": "report",
+      "chapter": 4,
+      "job": "mage",
+      "level": 50,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 60543,
+      "event": "report",
+      "chapter": 4,
+      "job": "archer",
+      "level": 50,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 74652,
+      "event": "report",
+      "chapter": 5,
+      "job": "mage",
+      "level": 55,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 75025,
+      "event": "report",
+      "chapter": 5,
+      "job": "archer",
+      "level": 55,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 104040,
+      "event": "credits",
+      "job": "mage"
+    },
+    {
+      "at": 104707,
+      "event": "credits",
+      "job": "archer"
+    },
+    {
+      "at": 109146,
+      "event": "report",
+      "chapter": 6,
+      "job": "mage",
+      "level": 60,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 110242,
+      "event": "report",
+      "chapter": 6,
+      "job": "archer",
+      "level": 60,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "event": "complete",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "mage",
+      "level": 60,
+      "chapters": 6,
+      "creditsSeen": true,
+      "reloaded": true,
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "elapsedMs": 115083
+    },
+    {
+      "event": "complete",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "archer",
+      "level": 60,
+      "chapters": 6,
+      "creditsSeen": true,
+      "reloaded": true,
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "elapsedMs": 116053
+    },
+    {
+      "at": 94,
+      "event": "start",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "warrior",
+      "second": "darkKnight",
+      "level": 30,
+      "area": "finale_0_0"
+    },
+    {
+      "at": 92,
+      "event": "start",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "fighter",
+      "second": "qigong",
+      "level": 30,
+      "area": "finale_0_0"
+    },
+    {
+      "at": 14970,
+      "event": "report",
+      "chapter": 1,
+      "job": "warrior",
+      "level": 35,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 15020,
+      "event": "report",
+      "chapter": 1,
+      "job": "fighter",
+      "level": 35,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 28756,
+      "event": "report",
+      "chapter": 2,
+      "job": "warrior",
+      "level": 40,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 28945,
+      "event": "report",
+      "chapter": 2,
+      "job": "fighter",
+      "level": 40,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 43355,
+      "event": "report",
+      "chapter": 3,
+      "job": "warrior",
+      "level": 45,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 43513,
+      "event": "report",
+      "chapter": 3,
+      "job": "fighter",
+      "level": 45,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 59059,
+      "event": "report",
+      "chapter": 4,
+      "job": "warrior",
+      "level": 50,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 59268,
+      "event": "report",
+      "chapter": 4,
+      "job": "fighter",
+      "level": 50,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 73526,
+      "event": "report",
+      "chapter": 5,
+      "job": "warrior",
+      "level": 55,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 73779,
+      "event": "report",
+      "chapter": 5,
+      "job": "fighter",
+      "level": 55,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 103369,
+      "event": "credits",
+      "job": "warrior"
+    },
+    {
+      "at": 103545,
+      "event": "credits",
+      "job": "fighter"
+    },
+    {
+      "at": 108397,
+      "event": "report",
+      "chapter": 6,
+      "job": "warrior",
+      "level": 60,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "at": 108668,
+      "event": "report",
+      "chapter": 6,
+      "job": "fighter",
+      "level": 60,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+    },
+    {
+      "event": "complete",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "warrior",
+      "level": 60,
+      "chapters": 6,
+      "creditsSeen": true,
+      "reloaded": true,
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "elapsedMs": 113758
+    },
+    {
+      "event": "complete",
+      "mode": "accelerated",
+      "slot": 0,
+      "job": "fighter",
+      "level": 60,
+      "chapters": 6,
+      "creditsSeen": true,
+      "reloaded": true,
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "elapsedMs": 113826
+    }
+  ]
+}

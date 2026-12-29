@@ -1,5 +1,14 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-30 개발판 bb3aaecc
+
+[Windows 다운로드와 스킬·주민 의뢰 화면](checks/continuity/LETTERS.md) · [네 직업의 구간별 보고 기록](checks/continuity/letters-journey.json) · [새 시간 추정](checks/continuity/pace/README.md)
+
+- Windows에서 자동 검사 2,028건 통과, 실패와 생략 0건. 이전 개발판 9c5666ee에서 7개를 내려받아 갱신했고 재확인 시 다운로드는 0개였다.
+- 네 직업의 30레벨 테스트 저장에서 60레벨 엔딩과 재접속까지 확인했다. 포탈, 대화와 퍼즐에 키 입력을 사용했고, 같은 맵 이동·처치·경험치에 보조 기능을 썼다. 각 거점에서 주문한 18가지 작업, 주민 보고, 중단 저장과 도감 편지를 확인했다.
+- 22레벨 마법사·궁수로 각각 네 번 스킬을 시전해 MP 18 차감과 다중 타격을 확인했다. 격투가에게는 새 기술을 추가하지 않았다.
+- 선택 모험까지 포함한 추정은 약 7시간 29분~8시간 54분이다. 약 10시간의 자연스러운 첫 회차는 검증이 더 필요하다.
+
 ## 2026-12-29 개발판 9c5666ee
 
 [최신 Windows 다운로드, 현장 검사, 저장 유지와 남은 제한](checks/continuity/TRAILS.md) · [22레벨 사냥 기록](checks/continuity/level22-sample.json) · [구간별 추정](checks/continuity/pace/README.md)

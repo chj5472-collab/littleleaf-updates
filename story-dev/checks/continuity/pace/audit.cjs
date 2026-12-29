@@ -237,7 +237,7 @@ function model(job,e,l,extra,mode){
    earlyPuzzles:q*sum(midScript.map(t=>t.goals||0))+extra.steps*[15,30,60][trial],
    earlyPrep:(4*shops+2*train)*manage,
    lateFight,lateBosses,
-   lateText:sum(story.late.map(t=>read(t)+(t.cutSec||0)))+read(bookText),
+   lateText:sum(story.late.map(t=>read(t)+(t.cutSec||0)))+read(bookText)+read(story.lastMemory[job]),
    latePortal:(lateWalk+6*detour)*portalSeconds,
    // In addition to rescue posts the player must accept and hand in each
    // rescue, then request and deliver each villager errand. Only direct inputs.
