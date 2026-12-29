@@ -8,7 +8,7 @@ function world(chapter=0,stage=1,job='warrior',options={}){
  const book=()=>c.p.story.journal.finale.books[chapter],page=()=>book().rescue?.[stage];
  const c={started:true,characterCreated:true,activeCharacterSlot:0,secondJobTestVisit:false,menuOpen:null,mobs:[],
   W:5200,GROUND:574,MAPS:[],time:5,immune:0,StoryCamera:{left:()=>0},Windhaven:{data:{springs:{}}},
-  ctx:{save(){},restore(){},translate(){},scale(){},drawImage(im,x,y,w,h){api.frames.push([im.src,x,y,w,h])}},
+  ctx:{measureText:s=>({width:12*s.length}),fillText(){},fillRect(){},save(){},restore(){},translate(){},scale(){},drawImage(im,x,y,w,h){api.frames.push([im.src,x,y,w,h])}},
   Image:class{naturalWidth=896;complete=true},
   Story:{ids:{},control:()=> 'F',npcName:(g,label,x,y)=>api.labels.push({label,x,y}),
    scatter(){api.drops++},useLocalPortal(){return false}},
@@ -45,7 +45,7 @@ function world(chapter=0,stage=1,job='warrior',options={}){
  const go=(id=mapKey)=>c.loadMap(c.Story.ids[id]);
  go();const map=c.MAPS[c.p.map];
  const render=()=>{
-  api.props=[];api.labels=[];api.actors=[];rescue.draw(c.ctx,c.time);
+  api.props=[];api.labels=[];api.actors=[];rescue.draw(c.ctx,c.time);rescue.focus(c.ctx);
   return {post:api.props[0],mark:api.labels.find(l=>l.label==='★'),actor:api.actors[0],labels:api.labels};
  };
  const walk=(x,y=574)=>Object.assign(c.p,{x,y});

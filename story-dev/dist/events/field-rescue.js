@@ -87,8 +87,10 @@ window.LeafFieldRescue=(()=>{
  const finishing=(r,a)=>r.book.step>r.stage&&r.book.step<=6&&left(r)===0&&
   !!a&&!a.done;
  const talkAt=(x,y,span=85)=>Math.abs(p.x-x)<=span&&Math.abs(p.y-y)<=14;
- function valid(r){
-  if(!r||r!==room||!started||r.owner!==p||r.slot!==activeCharacterSlot||p.hp<=0||!p.secondJob||
+ // The title loads the map while the slot is being restored. Bind the
+ // encounter then, but keep input, hints and hits disabled until play begins.
+ function valid(r,entering=false){
+  if(!r||r!==room||!started&&!entering||r.owner!==p||r.slot!==activeCharacterSlot||p.hp<=0||!p.secondJob||
     !Number.isInteger(r.slot)||r.slot<0||p.level<30||
     r.map!==MAPS[p.map]||r.mobs!==mobs||r.arc!==p.story?.journal?.finale||r.arc.chapter<r.chapter||
     r.arc.books[r.chapter]!==r.book||r.book.patrols!==true||
@@ -135,7 +137,7 @@ window.LeafFieldRescue=(()=>{
   if(posts.some(v=>!v))return;
   const r=room={owner:p,slot:activeCharacterSlot,map,book,arc:p.story.journal.finale,mobs,
    stage,chapter,goal,id,name,title,request,plan,thanks,posts,walked:0,waiting:false};
-  if(!valid(r)){room=null;return}
+  if(!valid(r,true)){room=null;return}
   r.x=shelter(r,page(r)?.step||0);
  }
  function point(r){return r.posts[page(r)?.step]}
@@ -149,6 +151,7 @@ window.LeafFieldRescue=(()=>{
   if(a.ready)return b.name+' 정리';
   if(b.action===lift)return b.name+' 들기';
   if(b.action===place)return b.name+'에 놓기';
+  if(window.LeafRescueSkills?.hint(p))return b.action===guard?'★ 기술 명중 또는 처치':'★ 기술 명중 또는 공격 유도';
   if(b.action===guard)return '표시된 '+r.map.mob+' 저지';
   return '표식에 공격 유도 또는 적 저지';
  }
@@ -158,8 +161,10 @@ window.LeafFieldRescue=(()=>{
   if(!b&&left(r)===0)return '토벌 완료 · 오른쪽 출구에서 '+r.name+'에게 구조 소식을 전하세요.';
   if(!b)return '오른쪽 출구에서 '+r.name+'에게 말을 걸어 주세요. 남은 토벌 중 '+left(r)+'점이 인정돼요.';
   if(a.ready||![guard,breakSeal].includes(b.action))return b.name+' 앞에서 '+key()+' · '+task(r);
-  return b.action===guard?'푸른 별표가 붙은 적을 쓰러뜨린 뒤 '+b.name+' 앞에서 '+key():
+  const hint=window.LeafRescueSkills?.hint(p);
+  const normal=b.action===guard?'푸른 별표가 붙은 적을 쓰러뜨린 뒤 '+b.name+' 앞에서 '+key():
    '표식에 적의 공격이 닿도록 유인한 뒤 피하세요. 표시된 적을 직접 쓰러뜨려도 돼요.';
+  return hint?normal+'\n다른 방법 · '+hint+' 무리 대장을 맞혀도 돼요. 주변 적이 3초간 멈춰요.':normal;
  }
  function hint(map){
   const r=room;
@@ -179,6 +184,7 @@ window.LeafFieldRescue=(()=>{
  function tick(dt){
   const r=room;
   if(!usable(r)||!page(r)||!Number.isFinite(dt)||dt<=0)return;
+  if(r.gap&&(r.gap.left-=dt)<=0)r.gap=null;
   const goal=shelter(r,page(r).step);
   if(r.x>=goal)return;
   const step=Math.min(goal-r.x,Math.min(.1,dt)*270);
@@ -196,6 +202,29 @@ window.LeafFieldRescue=(()=>{
   if(old===undefined)delete r.book.rescue;else r.book.rescue=old;
   msg('피난길 기록을 저장하지 못했어요. 다시 시도해 주세요.');
   return false;
+ }
+ // A successful technique makes a gap for the evacuees. It never invents
+ // a kill or a drop. Mark the current post only, and let normal combat resolve.
+ function contact(m,kind,twin=false,summon=false){
+  const r=room;
+  if(!r||!page(r)||!usable(r)||r.waiting||!m?.alive||!m.finale||m.finaleBoss||m.boss||
+     m.passage||m.deep||m.paid||!r.mobs.includes(m))return;
+  const a=page(r),b=point(r);
+  if(!b||a.ready||(b.action!==guard&&b.action!==breakSeal))return;
+  if(!m.echo&&(m.base!==b.y||m.home!==b.home))return;
+  const skill=window.LeafRescueSkills?.match(p,kind,twin,summon);
+  if(!skill||!write(r,{...a,ready:true,breakthrough:true}))return;
+  // Keep the response on the same ledge. Lower floors must stay active.
+  const affected=[];
+  for(const f of r.mobs){
+   if(!f.alive||f.boss||f.finaleBoss||!f.finale||f.passage||f.deep||f.paid||
+      f.base!==m.base||Math.abs(f.x-m.x)>260||f.hp<=0)continue;
+   f.warn=null;f.stun=Math.max(3,f.stun||0);
+   affected.push(f);
+  }
+  r.gap={left:3,affected};
+  notice(skill+' · 길을 열었어요! '+b.name+' 앞에서 '+key());
+  hud();
  }
  // Only the authenticated combat callbacks can open a defended post. A
  // normal kill is still scored by the patrol, exactly once, as before.
@@ -264,7 +293,8 @@ window.LeafFieldRescue=(()=>{
    });
   }else if(!b){
    if(!talkAt(shelter(r,a.step),GROUND,92))return false;
-   speak(r,play,[r.thanks],()=>settle(r,credit));
+   const story=a.breakthrough&&window.LeafRescueVoices?.line(r.chapter,r.stage);
+   speak(r,play,story?[story,r.thanks]:[r.thanks],()=>settle(r,credit));
   }else{
    if(!talkAt(b.x,b.y,82))return false;
    if(!a.ready&&[guard,breakSeal].includes(b.action)){msg(detail(r));return true}
@@ -280,7 +310,6 @@ window.LeafFieldRescue=(()=>{
   const a=page(r),b=point(r),goal=shelter(r,a?.step||0),moving=r.x<goal;
   const left=StoryCamera.left(),right=left+W;
   const visible=x=>x>left-80&&x<right+80;
-  const name=(text,x,y,color='#ffe7a6')=>Story.npcName(g,text,Math.round(x),Math.round(y),color);
   const marker=(id,x,y)=>LeafHarvestProps.draw(g,id,Math.round(x),Math.round(y),t);
   if(visible(r.x)){
    LeafGateCast.draw(g,r.id,r.x,GROUND,t,moving||p.x>r.x?1:-1,moving?'walk':'idle',r.walked);
@@ -292,10 +321,6 @@ window.LeafFieldRescue=(()=>{
   if(!b)return;
   if(visible(b.x)){
    marker(a.ready&&b.prop==='chest'?'chestOpen':b.prop,b.x,b.y);
-   const foe=!a.ready&&[guard,breakSeal].includes(b.action)&&target(r,b);
-   if(foe)name('★',foe.x,foe.y-131,'#8be9ff');
-   const action=a.ready||![guard,breakSeal].includes(b.action)?key()+' · ':b.action===guard?'★ ':'유도 · ';
-   name(action+b.name,b.x,b.y-159,a.ready?'#b0ffb1':'#ffecab');
   }
   if(b.action===place){
    g.save();g.translate(Math.round(p.x),Math.round(p.y-121));g.scale(.56,.56);
@@ -304,5 +329,39 @@ window.LeafFieldRescue=(()=>{
    g.restore();
   }
  }
- return Object.freeze({enter,hit,talk,tick,hint,marker,draw});
+ // Foreground pass. On three-deck fields the old marker was drawn behind
+ // the next floor's monsters. Put the key on the same ledge as the object.
+ function focus(g){
+  const r=room;
+  if(!r||!page(r)||!usable(r)||r.waiting)return;
+  const left=StoryCamera.left(),right=left+W;
+  const a=page(r),b=point(r);
+  const label=(x,y,value,fg)=>{
+   g.save();g.font='bold 14px "Malgun Gothic", system-ui, sans-serif';
+   const half=Math.ceil(g.measureText(value).width/2)+8;
+   x=Math.round(Math.max(left+half+6,Math.min(right-half-6,x)));y=Math.round(y);
+   g.fillStyle='#102920ea';g.fillRect(x-half,y-12,half*2,24);
+   g.fillStyle=fg;g.fillRect(x-half+2,y-12,half*2-4,1);g.fillRect(x-half+2,y+11,half*2-4,1);
+   g.fillRect(x-half,y-10,1,20);g.fillRect(x+half-1,y-10,1,20);
+   g.textAlign='center';g.textBaseline='middle';g.fillText(value,x,y+1);g.restore();
+  };
+  if(r.gap)for(const m of r.gap.affected){
+   if(!m.alive||m.stun<=0||m.x<left||m.x>right)continue;
+   if(b&&a.ready&&Math.abs(m.x-b.x)<86&&m.base===b.y)continue;
+   label(m.x,m.y-71,'✦ '+Math.ceil(r.gap.left),'#95eccf');
+  }
+  if(!b||b.x<left||b.x>right)return;
+  const side=p.x<b.x?1:-1;
+  if(!a.ready&&(b.action===guard||b.action===breakSeal)){
+   const foe=target(r,b);
+   if(foe&&foe.x>=left&&foe.x<=right){
+    Story.npcName(g,'★',Math.round(foe.x),Math.round(foe.y-131),'#87eaff');
+   }
+   return;
+  }
+  const near=talkAt(b.x,b.y,82);
+  const remaining=r.gap&&a.ready&&r.gap.affected.some(m=>m.alive&&m.stun>0)?' · '+Math.ceil(r.gap.left)+'초':'';
+  label(b.x+side*(near?85:57),b.y-48,near?key()+remaining:side>0?'◀ '+b.name:b.name+' ▶',near?'#ffe599':'#b4ffdb');
+ }
+ return Object.freeze({enter,hit,contact,talk,tick,hint,marker,draw,focus});
 })();
