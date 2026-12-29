@@ -1,5 +1,13 @@
 # 리틀리프 스토리 개발판
 
+## 2026-12-30 개발판 f27f5e6a
+
+[Windows 실행 파일과 검증 결과](checks/continuity/COMPANIONS.md) · [전체 안내서](FINALE.md) · [직업과 스킬](CLASSES.md) · [지역별 안내](REGIONS.md)
+
+마법사 라이트닝 체인과 궁수 부채살 사격은 22레벨부터 5단계까지 배운다. 격투가의 추가 스킬은 보류했다. 30레벨 이후의 협력 던전 6곳에서는 첫 번째 표적을 쓰러뜨린 다음에 동료의 제안을 선택할 수 있다.
+
+이전 개발판은 종료 후 다시 실행하면 자동 업데이트를 확인한다. 설치된 게임이 없다면 전체 무설치판을 선택한다. 정식판은 v1.0.675를 유지한다. [현재 검증 기록](checks/continuity/passage/results.json)은 전투 준비와 퀘스트 검사를 구분한다.
+
 ## 2026-12-29 개발판 2c3ecb58
 
 [Windows 다운로드와 자동 업데이트](checks/continuity/README.md) · [직업별 저장과 전직 검사](checks/continuity/results.json) · [첫 회차 소요 시간 추정](checks/continuity/pace/README.md)

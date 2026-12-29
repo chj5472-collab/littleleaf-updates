@@ -2,6 +2,8 @@
 
 ## 2026-12-30 개발판 f27f5e6a · 동료의 제안과 마지막 아침
 
+[Windows 실행 파일과 검증 결과](checks/continuity/COMPANIONS.md) · [화면과 검사 기록](checks/continuity/passage/results.json)
+
 [동료와 함께 걷는 길](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52627339988) · [엔딩](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52627853330) · [전투와 우회](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52627982305)
 
 30~60레벨 원정의 협력 던전 6곳에서 방마다 두 번째 적을 어떻게 통과할지 고른다. 발판을 뛰어넘거나 동료와 길을 열면 그 방의 마지막 적이 나타난다. 도중에 전투로 돌아갈 수도 있다. [여섯 동료의 조작법과 저장](FINALE.md#돌아온-물건들--f27f5e6a)

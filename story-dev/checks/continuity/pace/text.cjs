@@ -112,4 +112,5 @@ story.warrior=[
  {id:'보리여울',...total([...order.slice(0,12).flatMap(i=>byId[i]),...(main?[]:[...requests('events/harvest-errands',2),...sayLines(albert,functionNode(albert,'speakAt').loc.start.line,functionNode(albert,'draw').loc.start.line),...rows(variable(albert,'clues'))])]),cutSec:feast.reduce((a,n)=>a+n[1],0)/1000+(main?0:filmSec),feastSec:feast.reduce((a,n)=>a+n[1],0)/1000,filmSec,feast:total(byId[10])},
  {id:'잿빛 관문',...total(order.slice(12).flatMap(i=>byId[i])),beacons:Object.keys(variable(h,'beacons')).length,beaconActions: Object.values(variable(h,'beacons')).reduce((s,x)=>s+x.actions.length,0),cutSec:0}
 ];
+story.board=variable(parse('events/wayboard'),'lessons');
 module.exports=story;

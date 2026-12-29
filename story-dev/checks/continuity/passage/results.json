@@ -1,0 +1,878 @@
+{
+  "build": "f27f5e6a",
+  "game": "88cd8ec1c431a688974f3ab4e6de722844f69e05",
+  "from": "f5c595890767930a0b3b9aaeb001cfdef8df11d2",
+  "files": [
+    {
+      "path": "story-dev/dist/events/finale.js",
+      "sha": "1445ad18671291db11978b211d26174146c115d9"
+    },
+    {
+      "path": "story-dev/dist/events/last-leaf.js",
+      "sha": "131ecc16ff310bc1dec98847e34f08b8ec9996a2"
+    },
+    {
+      "path": "story-dev/dist/events/passage.js",
+      "sha": "1806965e409978cd6457778780d6660beca72323"
+    },
+    {
+      "path": "story-dev/dist/events/sequence.js",
+      "sha": "b7f76e58f4a28d624b93b2793186dadb101fef5d"
+    },
+    {
+      "path": "story-dev/dist/gear/hud-overlap.js",
+      "sha": "95e6c5e0260e70487913438fe35a8c91f2c9d6a8"
+    }
+  ],
+  "notes": "A fresh Chrome profile for each check. Quest checkpoints, HP and approaches are staged, walking between guide markers is keyboard-driven. Combat and guide routes have separate receipts. The chapter 5 tea option was staged for the report. No time spent fetching artifacts is used in the estimates.",
+  "keyboard": {
+    "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52627339988",
+    "sha": "bf84fc792ab7629651c77d7ed87e62c1146d2d45",
+    "data": [
+      "0-clear kill-1-0 passage_0 1 1 open next 나룻돌",
+      "0-clear reopened passage_0 1 1 open guide 나룻돌",
+      "0-clear guide-1 passage_0 1 1 open guide 나룻돌",
+      "jump 0 1 0 ArrowUp 1445 467",
+      "0-clear cooperated-1 passage_0 1 2 open next 나룻돌",
+      "0-clear kill-1-2 passage_0 1 3 open clear 오른쪽 다음 방으로",
+      "0-clear kill-2-0 passage_0 2 1 open next 물비늘 여울",
+      "0-clear guide-2 passage_0 2 1 open guide 물비늘 여울",
+      "jump 0 2 0 ArrowUp 3858 464",
+      "TRAIL_NOTICE 0 {\"top\":243,\"bottom\":292,\"caption\":\"사용 가능한 스킬 포인트 9\"}",
+      "0-clear partial passage_0 2 1 open guide 물비늘 여울",
+      "0-clear resume-partial passage_0 2 1 open guide 물비늘 여울",
+      "jump 0 2 1 ArrowUp 3536 574",
+      "jump 0 2 2 ArrowUp 4356 461",
+      "0-clear cooperated-2 passage_0 2 2 open next 물비늘 여울",
+      "0-clear kill-2-2 passage_0 2 3 open clear 오른쪽 다음 방으로",
+      "0-clear kill-3-0 passage_0 3 1 open next 굽이진 둑 끝",
+      "0-clear guide-3 passage_0 3 1 open guide 굽이진 둑 끝",
+      "jump 0 3 0 ArrowUp 6217 461",
+      "jump 0 3 2 ArrowUp 6480 574",
+      "jump 0 3 3 ArrowUp 6762 470",
+      "0-clear cooperated-3 passage_0 3 2 open next 굽이진 둑 끝",
+      "0-clear kill-3-2 passage_0 3 3 open finish 지상으로 내려오기",
+      "0-clear finished passage_0 3 3 done done 명부 조각 조사",
+      "0-clear clue finale_0_2 3 3 done - 명부 조각 조사",
+      "PASS 0-clear",
+      "1-clear kill-1-0 passage_1 1 1 open next 뒤집힌 계산대",
+      "1-clear reopened passage_1 1 1 open guide 뒤집힌 계산대",
+      "1-clear guide-1 passage_1 1 1 open guide 뒤집힌 계산대",
+      "jump 1 1 0 ArrowUp 1421 464",
+      "1-clear cooperated-1 passage_1 1 2 open next 뒤집힌 계산대",
+      "1-clear kill-1-2 passage_1 1 3 open clear 오른쪽 다음 방으로",
+      "1-clear kill-2-0 passage_1 2 1 open next 두 겹의 골목",
+      "1-clear guide-2 passage_1 2 1 open guide 두 겹의 골목",
+      "TRAIL_NOTICE 1 {\"top\":374,\"bottom\":423,\"caption\":\"사용 가능한 스킬 포인트 9\"}",
+      "1-clear partial passage_1 2 1 open guide 두 겹의 골목",
+      "1-clear resume-partial passage_1 2 1 open guide 두 겹의 골목",
+      "jump 1 2 1 ArrowUp 3782 461",
+      "1-clear cooperated-2 passage_1 2 2 open next 두 겹의 골목",
+      "1-clear kill-2-2 passage_1 2 3 open clear 오른쪽 다음 방으로",
+      "1-clear kill-3-0 passage_1 3 1 open next 약속 장부",
+      "1-clear guide-3 passage_1 3 1 open guide 약속 장부",
+      "jump 1 3 0 ArrowUp 6216 470",
+      "jump 1 3 3 ArrowUp 6746 467",
+      "1-clear cooperated-3 passage_1 3 2 open next 약속 장부",
+      "1-clear kill-3-2 passage_1 3 3 open finish 지상으로 내려오기",
+      "1-clear finished passage_1 3 3 done done 봉인된 편지 조사",
+      "1-clear clue finale_1_2 3 3 done - 봉인된 편지 조사",
+      "PASS 1-clear",
+      "2-clear kill-1-0 passage_2 1 1 open next 왼발 바위",
+      "2-clear reopened passage_2 1 1 open guide 왼발 바위",
+      "2-clear guide-1 passage_2 1 1 open guide 왼발 바위",
+      "jump 2 1 1 ArrowUp 1458 461",
+      "2-clear cooperated-1 passage_2 1 2 open next 왼발 바위",
+      "2-clear kill-1-2 passage_2 1 3 open clear 오른쪽 다음 방으로",
+      "2-clear kill-2-0 passage_2 2 1 open next 휘파람길",
+      "2-clear guide-2 passage_2 2 1 open guide 휘파람길",
+      "jump 2 2 0 ArrowUp 3817 470",
+      "TRAIL_NOTICE 2 {\"top\":243,\"bottom\":292,\"caption\":\"사용 가능한 스킬 포인트 9\"}",
+      "2-clear partial passage_2 2 1 open guide 휘파람길",
+      "2-clear resume-partial passage_2 2 1 open guide 휘파람길",
+      "jump 2 2 2 ArrowUp 4362 467",
+      "2-clear cooperated-2 passage_2 2 2 open next 휘파람길",
+      "2-clear kill-2-2 passage_2 2 3 open clear 오른쪽 다음 방으로",
+      "2-clear kill-3-0 passage_2 3 1 open next 쪼개진 돌벽",
+      "2-clear guide-3 passage_2 3 1 open guide 쪼개진 돌벽",
+      "jump 2 3 1 ArrowUp 6245 467",
+      "jump 2 3 2 ArrowUp 6722 464",
+      "2-clear cooperated-3 passage_2 3 2 open next 쪼개진 돌벽",
+      "2-clear kill-3-2 passage_2 3 3 open finish 지상으로 내려오기",
+      "2-clear finished passage_2 3 3 done done 밤나무 바퀴살 조사",
+      "2-clear clue finale_2_2 3 3 done - 밤나무 바퀴살 조사",
+      "PASS 2-clear",
+      "PASS 0-3-clear hits 18 reloads 3 clues 3",
+      "3-clear kill-1-0 passage_3 1 1 open next 빈 투구의 줄",
+      "3-clear reopened passage_3 1 1 open guide 빈 투구의 줄",
+      "3-clear guide-1 passage_3 1 1 open guide 빈 투구의 줄",
+      "jump 3 1 0 ArrowUp 1382 470",
+      "3-clear cooperated-1 passage_3 1 2 open next 빈 투구의 줄",
+      "3-clear kill-1-2 passage_3 1 3 open clear 오른쪽 다음 방으로",
+      "3-clear kill-2-0 passage_3 2 1 open next 교대종 아래",
+      "3-clear guide-2 passage_3 2 1 open guide 교대종 아래",
+      "TRAIL_NOTICE 3 {\"top\":374,\"bottom\":423,\"caption\":\"사용 가능한 스킬 포인트 9\"}",
+      "3-clear partial passage_3 2 1 open guide 교대종 아래",
+      "3-clear resume-partial passage_3 2 1 open guide 교대종 아래",
+      "jump 3 2 1 ArrowUp 3816 467",
+      "3-clear cooperated-2 passage_3 2 2 open next 교대종 아래",
+      "3-clear kill-2-2 passage_3 2 3 open clear 오른쪽 다음 방으로",
+      "3-clear kill-3-0 passage_3 3 1 open next 손잡이의 홈",
+      "3-clear guide-3 passage_3 3 1 open guide 손잡이의 홈",
+      "jump 3 3 0 ArrowUp 6221 464",
+      "jump 3 3 3 ArrowUp 6776 461",
+      "3-clear cooperated-3 passage_3 3 2 open next 손잡이의 홈",
+      "3-clear kill-3-2 passage_3 3 3 open finish 지상으로 내려오기",
+      "3-clear finished passage_3 3 3 done done 신호화로 조사",
+      "3-clear clue finale_3_2 3 3 done - 신호화로 조사",
+      "PASS 3-clear",
+      "4-clear kill-1-0 passage_4 1 1 open next 유리 지붕",
+      "4-clear reopened passage_4 1 1 open guide 유리 지붕",
+      "4-clear guide-1 passage_4 1 1 open guide 유리 지붕",
+      "jump 4 1 1 ArrowUp 1417 467",
+      "4-clear cooperated-1 passage_4 1 2 open next 유리 지붕",
+      "4-clear kill-1-2 passage_4 1 3 open clear 오른쪽 다음 방으로",
+      "4-clear kill-2-0 passage_4 2 1 open next 서리 맺힌 모종밭",
+      "4-clear guide-2 passage_4 2 1 open guide 서리 맺힌 모종밭",
+      "jump 4 2 0 ArrowUp 3845 464",
+      "TRAIL_NOTICE 4 {\"top\":243,\"bottom\":292,\"caption\":\"사용 가능한 스킬 포인트 9\"}",
+      "4-clear partial passage_4 2 1 open guide 서리 맺힌 모종밭",
+      "4-clear resume-partial passage_4 2 1 open guide 서리 맺힌 모종밭",
+      "jump 4 2 2 ArrowUp 4322 461",
+      "4-clear cooperated-2 passage_4 2 2 open next 서리 맺힌 모종밭",
+      "4-clear kill-2-2 passage_4 2 3 open clear 오른쪽 다음 방으로",
+      "4-clear kill-3-0 passage_4 3 1 open next 다섯째 꽃대",
+      "4-clear guide-3 passage_4 3 1 open guide 다섯째 꽃대",
+      "jump 4 3 1 ArrowUp 6258 461",
+      "jump 4 3 2 ArrowUp 6756 470",
+      "4-clear cooperated-3 passage_4 3 2 open next 다섯째 꽃대",
+      "4-clear kill-3-2 passage_4 3 3 open finish 지상으로 내려오기",
+      "4-clear finished passage_4 3 3 done done 낡은 문고리 조사",
+      "4-clear clue finale_4_2 3 3 done - 낡은 문고리 조사",
+      "PASS 4-clear",
+      "5-clear kill-1-0 passage_5 1 1 open next 그날의 비탈",
+      "5-clear reopened passage_5 1 1 open guide 그날의 비탈",
+      "5-clear guide-1 passage_5 1 1 open guide 그날의 비탈",
+      "jump 5 1 0 ArrowUp 1416 464",
+      "5-clear cooperated-1 passage_5 1 2 open next 그날의 비탈",
+      "5-clear kill-1-2 passage_5 1 3 open clear 오른쪽 다음 방으로",
+      "5-clear kill-2-0 passage_5 2 1 open next 늦은 발소리",
+      "5-clear guide-2 passage_5 2 1 open guide 늦은 발소리",
+      "TRAIL_NOTICE 5 {\"top\":374,\"bottom\":423,\"caption\":\"사용 가능한 스킬 포인트 9\"}",
+      "5-clear partial passage_5 2 1 open guide 늦은 발소리",
+      "5-clear resume-partial passage_5 2 1 open guide 늦은 발소리",
+      "jump 5 2 1 ArrowUp 3821 461",
+      "5-clear cooperated-2 passage_5 2 2 open next 늦은 발소리",
+      "5-clear kill-2-2 passage_5 2 3 open clear 오른쪽 다음 방으로",
+      "5-clear kill-3-0 passage_5 3 1 open next 뒤돌아선 자리",
+      "5-clear guide-3 passage_5 3 1 open guide 뒤돌아선 자리",
+      "jump 5 3 0 ArrowUp 6182 470",
+      "jump 5 3 3 ArrowUp 6717 467",
+      "5-clear cooperated-3 passage_5 3 2 open next 뒤돌아선 자리",
+      "5-clear kill-3-2 passage_5 3 3 open finish 지상으로 내려오기",
+      "5-clear finished passage_5 3 3 done done 검은 잎맥 조사",
+      "5-clear clue finale_5_2 3 3 done - 검은 잎맥 조사",
+      "PASS 5-clear",
+      "PASS 3-6-clear hits 18 reloads 3 clues 3"
+    ]
+  },
+  "original": {
+    "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52627982305",
+    "sha": "af809f3fb95c37bad9a8f333f0ebc2e096a34b85",
+    "data": [
+      "ℹ pass 2107",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "ℹ pass 2107",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "0-skip skipped finale_0_2 1 0 skip - 명부 조각 조사",
+      "0-skip clue finale_0_2 1 0 skip - 명부 조각 조사",
+      "PASS 0-skip",
+      "0-clear reload passage_0 2 1 open battle 물비늘 여울",
+      "0-clear finished passage_0 3 3 done done 명부 조각 조사",
+      "0-clear clue finale_0_2 3 3 done - 명부 조각 조사",
+      "PASS 0-clear",
+      "1-skip skipped finale_1_2 1 0 skip - 봉인된 편지 조사",
+      "1-skip clue finale_1_2 1 0 skip - 봉인된 편지 조사",
+      "PASS 1-skip",
+      "1-clear reload passage_1 2 1 open battle 두 겹의 골목",
+      "1-clear finished passage_1 3 3 done done 봉인된 편지 조사",
+      "1-clear clue finale_1_2 3 3 done - 봉인된 편지 조사",
+      "PASS 1-clear",
+      "2-skip skipped finale_2_2 1 0 skip - 밤나무 바퀴살 조사",
+      "2-skip clue finale_2_2 1 0 skip - 밤나무 바퀴살 조사",
+      "PASS 2-skip",
+      "2-clear reload passage_2 2 1 open battle 휘파람길",
+      "2-clear finished passage_2 3 3 done done 밤나무 바퀴살 조사",
+      "2-clear clue finale_2_2 3 3 done - 밤나무 바퀴살 조사",
+      "PASS 2-clear",
+      "3-skip skipped finale_3_2 1 0 skip - 신호화로 조사",
+      "3-skip clue finale_3_2 1 0 skip - 신호화로 조사",
+      "PASS 3-skip",
+      "3-clear reload passage_3 2 1 open battle 교대종 아래",
+      "3-clear finished passage_3 3 3 done done 신호화로 조사",
+      "3-clear clue finale_3_2 3 3 done - 신호화로 조사",
+      "PASS 3-clear",
+      "4-skip skipped finale_4_2 1 0 skip - 낡은 문고리 조사",
+      "4-skip clue finale_4_2 1 0 skip - 낡은 문고리 조사",
+      "PASS 4-skip",
+      "4-clear reload passage_4 2 1 open battle 서리 맺힌 모종밭",
+      "4-clear finished passage_4 3 3 done done 낡은 문고리 조사",
+      "4-clear clue finale_4_2 3 3 done - 낡은 문고리 조사",
+      "PASS 4-clear",
+      "5-skip skipped finale_5_2 1 0 skip - 검은 잎맥 조사",
+      "5-skip clue finale_5_2 1 0 skip - 검은 잎맥 조사",
+      "PASS 5-skip",
+      "5-clear reload passage_5 2 1 open battle 늦은 발소리",
+      "5-clear finished passage_5 3 3 done done 검은 잎맥 조사",
+      "5-clear clue finale_5_2 3 3 done - 검은 잎맥 조사",
+      "PASS 5-clear",
+      "PASS 0-6-both hits 54 reloads 6 clues 12"
+    ]
+  },
+  "ending": {
+    "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52627853330",
+    "sha": "2da8e71f8fe174d21fdd0c1f16cd00c489b22394",
+    "data": [
+      "LISTEN mage 600 true true true true",
+      "LISTEN mage 265 true false true true",
+      "ENDING51 PASS mage true",
+      "LISTEN archer 600 true false false true",
+      "ENDING51 PASS archer false"
+    ]
+  },
+  "windows": {
+    "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52629279258",
+    "sha": "7d8824d7b0e35698879a56d91a51dadb483bc369",
+    "data": [
+      "Portable snapshot f27f5e6a 922",
+      "ℹ pass 2107",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "ℹ pass 2107",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "offline f27f5e6a",
+      "online f27f5e6a 922 downloads 0",
+      "Packaged 922 files f27f5e6a",
+      "UPGRADE d57fa773 to f27f5e6a downloads 5 bytes 162714 reopen 0",
+      "리틀리프 2.0 · 스토리 개발판",
+      "SKILLVIEW mage {\"width\":960,\"height\":540,\"visible\":true,\"n\":2,\"lastCard\":485,\"scroll\":0,\"panel\":503,\"actions\":395,\"clips\":false}",
+      "SKILLVIEW mage {\"width\":1024,\"height\":600,\"visible\":true,\"n\":2,\"lastCard\":485,\"scroll\":0,\"panel\":563,\"actions\":395,\"clips\":false}",
+      "SKILLVIEW mage {\"width\":1280,\"height\":720,\"visible\":true,\"n\":2,\"lastCard\":633,\"scroll\":0,\"panel\":683,\"actions\":624,\"clips\":false}",
+      "SKILLVIEW mage {\"width\":1366,\"height\":768,\"visible\":true,\"n\":2,\"lastCard\":633,\"scroll\":0,\"panel\":731,\"actions\":624,\"clips\":false}",
+      "SKILLVIEW mage {\"width\":1440,\"height\":900,\"visible\":true,\"n\":2,\"lastCard\":640,\"scroll\":0,\"panel\":863,\"actions\":713,\"clips\":false}",
+      "SKILLVIEW archer {\"width\":960,\"height\":540,\"visible\":true,\"n\":2,\"lastCard\":485,\"scroll\":0,\"panel\":503,\"actions\":395,\"clips\":false}",
+      "SKILLVIEW archer {\"width\":1024,\"height\":600,\"visible\":true,\"n\":2,\"lastCard\":485,\"scroll\":0,\"panel\":563,\"actions\":395,\"clips\":false}",
+      "SKILLVIEW archer {\"width\":1280,\"height\":720,\"visible\":true,\"n\":2,\"lastCard\":633,\"scroll\":0,\"panel\":683,\"actions\":624,\"clips\":false}",
+      "SKILLVIEW archer {\"width\":1366,\"height\":768,\"visible\":true,\"n\":2,\"lastCard\":633,\"scroll\":0,\"panel\":731,\"actions\":624,\"clips\":false}",
+      "SKILLVIEW archer {\"width\":1440,\"height\":900,\"visible\":true,\"n\":2,\"lastCard\":640,\"scroll\":0,\"panel\":863,\"actions\":713,\"clips\":false}",
+      "KEYSAVE mage 2 1 {\"key\":\"job1\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+      "KEYSAVE mage 2 2 {\"key\":\"job1\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+      "KEYPRESS mage Digit5 [ 'magicBolt' ]",
+      "KEYSAVE mage 3 1 {\"key\":\"job6\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+      "KEYSAVE mage 3 2 {\"key\":\"job6\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+      "KEYSAVE mage 4 1 {\"key\":\"job6\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+      "KEYSAVE mage 4 2 {\"key\":\"job6\",\"id\":\"broomFlight\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"magicBolt\",\"job6\"],[\"magicBolt\",\"job6\"]],\"level\":36,\"career\":\"scholar\"}",
+      "KEYSAVE archer 2 1 {\"key\":\"job1\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+      "KEYSAVE archer 2 2 {\"key\":\"job1\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+      "KEYPRESS archer Digit6 [ 'twinShot' ]",
+      "KEYSAVE archer 3 1 {\"key\":\"job7\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+      "KEYSAVE archer 3 2 {\"key\":\"job7\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+      "KEYSAVE archer 4 1 {\"key\":\"job7\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+      "KEYSAVE archer 4 2 {\"key\":\"job7\",\"id\":\"siegeMode\",\"expected\":\"job1\",\"first\":5,\"added\":0,\"layout\":[[\"twinShot\",\"job7\"],[\"twinShot\",\"job7\"]],\"level\":36,\"career\":\"heavyArcher\"}",
+      "ARENA saltflight_6 {\"name\":\"경매사 라크\",\"h\":128,\"w\":59,\"rank\":5,\"code\":\"KeyR\",\"up\":\"ArrowUp\",\"mp\":380}",
+      "ARENA unbound_6 {\"name\":\"천공사 모르\",\"h\":128,\"w\":59,\"rank\":5,\"code\":\"KeyG\",\"detonate\":\"KeyA\",\"up\":\"ArrowUp\",\"mp\":420}",
+      "VOLLEYBOSS archer saltflight_6 {\"volt\":0,\"events\":[{\"kind\":\"fanShot\",\"delta\":305.9279999999999,\"x\":186,\"height\":119,\"charged\":false},{\"kind\":\"bombArrow\",\"delta\":174.8159999999998,\"x\":186,\"height\":119,\"charged\":false}],\"mp\":368.466000000001,\"cd\":3.7067999999999914,\"ready\":false}",
+      "VOLLEYBOSS mage unbound_6 {\"volt\":2.9717000000000047,\"events\":[{\"kind\":\"lightningChain\",\"delta\":353.1779999999999,\"x\":201,\"height\":0,\"charged\":false}],\"mp\":408.3815000000006,\"cd\":3.723699999999994,\"ready\":false}",
+      "ARCRESULT {\"before\":{\"target\":1,\"skill\":1,\"power\":112.11999999999999,\"remaining\":2.9551000000000043},\"result\":{\"events\":[{\"kind\":\"lightningChain\",\"delta\":353.1779999999999,\"x\":201,\"height\":0,\"charged\":false},{\"kind\":\"elementBurst\",\"delta\":252.26999999999998,\"x\":212,\"height\":0,\"charged\":false}],\"mp\":390.9625000000011},\"expired\":0}",
+      "ARENA saltflight_6 {\"name\":\"경매사 라크\",\"h\":128,\"w\":59,\"rank\":5,\"code\":\"KeyR\",\"up\":\"ArrowUp\",\"mp\":380}",
+      "ARENA unbound_6 {\"name\":\"천공사 모르\",\"h\":128,\"w\":59,\"rank\":5,\"code\":\"KeyG\",\"up\":\"ArrowUp\",\"mp\":420}",
+      "VOLLEYBOSS archer saltflight_6 {\"volt\":0,\"events\":[{\"kind\":\"fanShot\",\"delta\":397.70640000000003,\"x\":211,\"height\":115,\"charged\":false},{\"kind\":\"bombArrow\",\"delta\":174.8159999999998,\"x\":211,\"height\":115,\"charged\":false}],\"mp\":368.292000000001,\"cd\":3.7415999999999885,\"ready\":false}",
+      "VOLLEYBOSS mage unbound_6 {\"volt\":2.9716000000000014,\"events\":[{\"kind\":\"lightningChain\",\"delta\":312.22800000000007,\"x\":160,\"height\":0,\"charged\":false}],\"mp\":408.38000000000073,\"cd\":3.723999999999988,\"ready\":false}",
+      "LISTEN mage 600 true true true true",
+      "LISTEN mage 265 true false true true",
+      "ENDING51 PASS mage true",
+      "LISTEN archer 600 true false false true",
+      "ENDING51 PASS archer false",
+      "verified tester f27f5e6a"
+    ]
+  },
+  "pace": {
+    "source": "2da8e71f8fe174d21fdd0c1f16cd00c489b22394",
+    "run": 52627853330,
+    "build": "f27f5e6a",
+    "results": [
+      {
+        "route": "main",
+        "job": "warrior",
+        "minutes": 539.66,
+        "fast": 396.92,
+        "slow": 797.55,
+        "zones": {
+          "dock": 71.48,
+          "early": 285.56,
+          "late": 179.32,
+          "dungeon": 3.31,
+          "retry": 0
+        },
+        "field30": 275,
+        "before30": {
+          "kills": 275,
+          "remaining": 2137.5
+        },
+        "beforeEachBoss": [
+          259,
+          220,
+          242,
+          259,
+          275,
+          288
+        ],
+        "sample": null
+      },
+      {
+        "route": "main",
+        "job": "mage",
+        "minutes": 515.58,
+        "fast": 394.64,
+        "slow": 732.54,
+        "zones": {
+          "dock": 71.48,
+          "early": 246.33,
+          "late": 194.47,
+          "dungeon": 3.31,
+          "retry": 0
+        },
+        "field30": 1075,
+        "before30": {
+          "kills": 411,
+          "remaining": 3193.5
+        },
+        "beforeEachBoss": [
+          259,
+          220,
+          242,
+          259,
+          275,
+          288
+        ],
+        "sample": {
+          "rate": 256.76,
+          "previous29": 22.95,
+          "field29": 12.44,
+          "revised": 505.07
+        }
+      },
+      {
+        "route": "main",
+        "job": "archer",
+        "minutes": 513.18,
+        "fast": 393.54,
+        "slow": 727.06,
+        "zones": {
+          "dock": 71.48,
+          "early": 259.11,
+          "late": 179.29,
+          "dungeon": 3.31,
+          "retry": 0
+        },
+        "field30": 1074,
+        "before30": {
+          "kills": 390,
+          "remaining": 3199.5
+        },
+        "beforeEachBoss": [
+          260,
+          219,
+          242,
+          259,
+          275,
+          288
+        ],
+        "sample": {
+          "rate": 200.77,
+          "previous29": 24.41,
+          "field29": 15.94,
+          "revised": 504.71
+        }
+      },
+      {
+        "route": "main",
+        "job": "fighter",
+        "minutes": 466.12,
+        "fast": 358.31,
+        "slow": 658.25,
+        "zones": {
+          "dock": 71.48,
+          "early": 244.67,
+          "late": 146.66,
+          "dungeon": 3.31,
+          "retry": 0
+        },
+        "field30": 1092,
+        "before30": {
+          "kills": 411,
+          "remaining": 3193.5
+        },
+        "beforeEachBoss": [
+          259,
+          220,
+          242,
+          259,
+          275,
+          288
+        ],
+        "sample": null
+      },
+      {
+        "route": "reports",
+        "job": "warrior",
+        "minutes": 516.9,
+        "fast": 372.56,
+        "slow": 768.29,
+        "zones": {
+          "dock": 71.48,
+          "early": 250.85,
+          "late": 167.02,
+          "dungeon": 27.56,
+          "retry": 0
+        },
+        "field30": 0,
+        "before30": {
+          "kills": 0,
+          "remaining": 0
+        },
+        "beforeEachBoss": [
+          109,
+          44,
+          49,
+          50,
+          53,
+          51
+        ],
+        "sample": null
+      },
+      {
+        "route": "reports",
+        "job": "mage",
+        "minutes": 478.74,
+        "fast": 356.24,
+        "slow": 689.9,
+        "zones": {
+          "dock": 71.48,
+          "early": 202.44,
+          "late": 175.89,
+          "dungeon": 28.92,
+          "retry": 0
+        },
+        "field30": 31,
+        "before30": {
+          "kills": 31,
+          "remaining": 240.5
+        },
+        "beforeEachBoss": [
+          114,
+          44,
+          49,
+          50,
+          52,
+          51
+        ],
+        "sample": {
+          "rate": 256.76,
+          "previous29": 1.73,
+          "field29": 0.94,
+          "revised": 477.95
+        }
+      },
+      {
+        "route": "reports",
+        "job": "archer",
+        "minutes": 474,
+        "fast": 353.1,
+        "slow": 681.97,
+        "zones": {
+          "dock": 71.48,
+          "early": 207.99,
+          "late": 166.99,
+          "dungeon": 27.55,
+          "retry": 0
+        },
+        "field30": 31,
+        "before30": {
+          "kills": 31,
+          "remaining": 252.5
+        },
+        "beforeEachBoss": [
+          114,
+          44,
+          49,
+          50,
+          52,
+          51
+        ],
+        "sample": {
+          "rate": 200.77,
+          "previous29": 1.94,
+          "field29": 1.26,
+          "revised": 473.32
+        }
+      },
+      {
+        "route": "reports",
+        "job": "fighter",
+        "minutes": 438.59,
+        "fast": 326.81,
+        "slow": 630.09,
+        "zones": {
+          "dock": 71.48,
+          "early": 194.4,
+          "late": 148.15,
+          "dungeon": 24.56,
+          "retry": 0
+        },
+        "field30": 29,
+        "before30": {
+          "kills": 29,
+          "remaining": 218.5
+        },
+        "beforeEachBoss": [
+          114,
+          44,
+          48,
+          51,
+          52,
+          51
+        ],
+        "sample": null
+      },
+      {
+        "route": "escorts",
+        "job": "warrior",
+        "minutes": 529.61,
+        "fast": 376.06,
+        "slow": 793.93,
+        "zones": {
+          "dock": 71.48,
+          "early": 250.85,
+          "late": 179.72,
+          "dungeon": 27.56,
+          "retry": 0
+        },
+        "field30": 0,
+        "before30": {
+          "kills": 0,
+          "remaining": 0
+        },
+        "beforeEachBoss": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample": null
+      },
+      {
+        "route": "escorts",
+        "job": "mage",
+        "minutes": 490.03,
+        "fast": 358.69,
+        "slow": 713.42,
+        "zones": {
+          "dock": 71.48,
+          "early": 202.44,
+          "late": 187.18,
+          "dungeon": 28.92,
+          "retry": 0
+        },
+        "field30": 31,
+        "before30": {
+          "kills": 31,
+          "remaining": 240.5
+        },
+        "beforeEachBoss": [
+          8,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample": {
+          "rate": 256.76,
+          "previous29": 1.73,
+          "field29": 0.94,
+          "revised": 489.24
+        }
+      },
+      {
+        "route": "escorts",
+        "job": "archer",
+        "minutes": 486.63,
+        "fast": 356.55,
+        "slow": 707.5,
+        "zones": {
+          "dock": 71.48,
+          "early": 207.99,
+          "late": 179.62,
+          "dungeon": 27.55,
+          "retry": 0
+        },
+        "field30": 31,
+        "before30": {
+          "kills": 31,
+          "remaining": 252.5
+        },
+        "beforeEachBoss": [
+          7,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample": {
+          "rate": 200.77,
+          "previous29": 1.94,
+          "field29": 1.26,
+          "revised": 485.95
+        }
+      },
+      {
+        "route": "escorts",
+        "job": "fighter",
+        "minutes": 454.4,
+        "fast": 332.65,
+        "slow": 660.39,
+        "zones": {
+          "dock": 71.48,
+          "early": 194.4,
+          "late": 163.96,
+          "dungeon": 24.56,
+          "retry": 0
+        },
+        "field30": 29,
+        "before30": {
+          "kills": 29,
+          "remaining": 218.5
+        },
+        "beforeEachBoss": [
+          7,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample": null
+      }
+    ]
+  },
+  "packages": [
+    {
+      "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52629279258/artifacts/18189713717",
+      "bytes": 1201362541,
+      "sha256": "1c403e4b14f38454075ea97bd8dbfa6c98c0f60344bef80515f0869994da8e36",
+      "expires": "2027-01-12T22:47:04Z"
+    },
+    {
+      "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52629279258/artifacts/18191415649",
+      "bytes": 354713280,
+      "sha256": "0eea4b7aacf1ca57bfab13104ffa408ec6a8b3edb3f8ed7346ec10a5f0cfbfc1",
+      "expires": "2027-01-12T22:46:53Z"
+    }
+  ],
+  "board": {
+    "implementation": "b292f80ebdd84cb34f26521f5e8fa87076ab0608",
+    "run": 52629693814,
+    "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52629693814",
+    "results": [
+      {
+        "route": "practice",
+        "job": "warrior",
+        "minutes": 529.61,
+        "fast": 376.06,
+        "slow": 793.93,
+        "zones": {
+          "dock": 71.48,
+          "early": 250.85,
+          "late": 179.72,
+          "dungeon": 27.56,
+          "retry": 0
+        },
+        "board": [],
+        "practiceTime": 0,
+        "carry": 128.5,
+        "field30": 0,
+        "before30": {
+          "kills": 0,
+          "remaining": 0
+        },
+        "beforeEachBoss": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample": null
+      },
+      {
+        "route": "practice",
+        "job": "mage",
+        "minutes": 486.54,
+        "fast": 356.1,
+        "slow": 708.28,
+        "zones": {
+          "dock": 71.48,
+          "early": 199.58,
+          "late": 186.56,
+          "dungeon": 28.92,
+          "retry": 0
+        },
+        "board": [
+          {
+            "title": "젖지 않는 이름",
+            "moves": 15,
+            "chars": 109,
+            "lines": 3,
+            "xp": 542,
+            "before": [
+              29,
+              2959.5
+            ],
+            "after": [
+              30,
+              301.5
+            ]
+          }
+        ],
+        "practiceTime": 1.2,
+        "carry": 301.5,
+        "field30": 0,
+        "before30": {
+          "kills": 0,
+          "remaining": 0
+        },
+        "beforeEachBoss": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample": {
+          "rate": 256.76,
+          "previous29": 0,
+          "field29": 0,
+          "revised": 486.54
+        }
+      },
+      {
+        "route": "practice",
+        "job": "archer",
+        "minutes": 482.86,
+        "fast": 353.8,
+        "slow": 701.89,
+        "zones": {
+          "dock": 71.48,
+          "early": 204.77,
+          "late": 179.07,
+          "dungeon": 27.55,
+          "retry": 0
+        },
+        "board": [
+          {
+            "title": "네 번째 새소리",
+            "moves": 11,
+            "chars": 116,
+            "lines": 3,
+            "xp": 542,
+            "before": [
+              29,
+              2947.5
+            ],
+            "after": [
+              30,
+              289.5
+            ]
+          }
+        ],
+        "practiceTime": 1.05,
+        "carry": 289.5,
+        "field30": 0,
+        "before30": {
+          "kills": 0,
+          "remaining": 0
+        },
+        "beforeEachBoss": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample": {
+          "rate": 200.77,
+          "previous29": 0,
+          "field29": 0,
+          "revised": 482.86
+        }
+      },
+      {
+        "route": "practice",
+        "job": "fighter",
+        "minutes": 451.06,
+        "fast": 330.16,
+        "slow": 655.49,
+        "zones": {
+          "dock": 71.48,
+          "early": 191.61,
+          "late": 163.42,
+          "dungeon": 24.56,
+          "retry": 0
+        },
+        "board": [
+          {
+            "title": "두 손의 온기",
+            "moves": 16,
+            "chars": 114,
+            "lines": 3,
+            "xp": 542,
+            "before": [
+              29,
+              2981.5
+            ],
+            "after": [
+              30,
+              323.5
+            ]
+          }
+        ],
+        "practiceTime": 1.26,
+        "carry": 323.5,
+        "field30": 0,
+        "before30": {
+          "kills": 0,
+          "remaining": 0
+        },
+        "beforeEachBoss": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sample": null
+      }
+    ]
+  }
+}
