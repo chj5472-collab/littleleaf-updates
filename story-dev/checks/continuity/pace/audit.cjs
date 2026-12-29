@@ -2,6 +2,9 @@
 // node --expose-internals story-dev/checks/continuity/pace/audit.cjs
 // Read-only ledger simulation and time model. No combat loop, browser, saves or network.
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict');
+// The story route accepts choices offered during a main report, but no
+// side-quest XP. Keep the optional co-op combat separate from that route.
+const main=process.env.MAIN_JOURNEY==='1';
 const base=path.resolve(__dirname,'../../..');
 assert(process.env.LEAF_TEST_DIST,'Set LEAF_TEST_DIST to the verified v1.0.675 resources/dist directory');
 const read=f=>fs.readFileSync(f,'utf8'), ev=f=>read(base+'/dist/events/'+f+'.js');
@@ -39,11 +42,12 @@ function caldeon(){
   counts.push([required,q.xp]);c.gainXP(q.xp);
   if(stage===2)train(13);
  }
- c.gainXP(70+100+65);train(15);
+ if(!main)c.gainXP(70+100+65);
+ train(15);
  assert.equal(p.level,15);
  return {promotion,counts,gates,kills:30+sum(counts.map(r=>r[0]))+sum(gates),left:p.xp};
 }
-const city=caldeon(),grain=harvest({side:true,spawnXP:city.left});
+const city=caldeon(),grain=harvest({side:!main,spawnXP:city.left});
 async function early(job){
  const c=world(job);nativeXP(c);c.p.xp=job==='warrior'?grain.xp:launchXP;
  const keys=c.LeafJobChapters.paths[job],last=keys.at(-1),totals=keys.map(()=>0);
@@ -51,7 +55,7 @@ async function early(job){
  c.gainXP=x=>{
   gain(x);
   const s=c.p.story.journal.surveys?.[last];
-  if(job!=='warrior'&&!dispatch&&s&&Object.keys(s.paid).length===4){
+  if(!main&&job!=='warrior'&&!dispatch&&s&&Object.keys(s.paid).length===4){
    assert(c.p.level>=25,'The dispatch client can only accept a report at Lv.25+');
    dispatch=sum(packs.dispatch[last].fields.map(f=>Math.round(c.xpToNextLevel(24+f.i)*.2)));gain(dispatch);
   }
@@ -61,7 +65,7 @@ async function early(job){
  // remaining level check in this route is the second promotion at 30.
  const {levels,kills,extra}=await journey(c,0,{
   get train(){return !!c.LeafJobChapters.active()?.current()?.promotion},
-  survey:true,
+  survey:!main,trainingCap:main?3000:700,
   start(q){if(q.kind==='kill')totals[keys.indexOf(c.LeafJobChapters.active().key)]+=q.total}
  });
  assert(extra.slice(0,-1).every(n=>n===0));
@@ -69,7 +73,7 @@ async function early(job){
  assert.equal(sum(totals)+sum(extra),kills);
  const regular=totals.map((n,i)=>n-1+extra[i]);
  if(job==='warrior')regular.unshift(city.kills,grain.kills[0],grain.kills[1]-1);
- else assert(dispatch>0);
+ else assert(main?dispatch===0:dispatch>0);
  return {keys:[...keys],levels,extra,dispatch,regular,carry:levels.at(-1)[1]};
 }
 async function late(job,carry,sideKills=40,echo=true){
@@ -85,7 +89,7 @@ async function late(job,carry,sideKills=40,echo=true){
  const rows=[];
  for(let i=0;i<6;i++){
   const arc=p.story.journal.finale,book=arc.books[i],kills=[0,0,0],hp=[0,0,0];let echoes=0;
-  go(i,0);await talk(650);await talk(850);
+  go(i,0);await talk(650);if(!main)await talk(850);
   const kill=k=>{
    const m=(echo&&c.mobs.find(x=>x.alive&&x.echo))||c.mobs.find(x=>x.alive&&!x.elite);
    assert(m);if(m.echo)echoes++;
@@ -93,22 +97,24 @@ async function late(job,carry,sideKills=40,echo=true){
    m.alive=false;api.killed(m);m.t=0;api.tick(.02);
   };
   go(i,1);const baseHP=c.mobs[0].maxHP,xp=c.mobs[0].xp;
-  api.patrolCredit(arc,i,book,1,20);
+  if(!main)api.patrolCredit(arc,i,book,1,20);
   while(book.step===1){assert(kills[0]<200);kill(1)}
   assert.equal(book.step,2);go(i,2);
   for(let n=0;n<sideKills;n++)kill(2);
-  for(const b of c.MAPS[p.map].platforms.filter(b=>b.y>434).slice(0,3))await talk(b.x+b.w/2,b.y);
-  assert.equal(book.seals.length,3);
+  if(!main){
+   for(const b of c.MAPS[p.map].platforms.filter(b=>b.y>434).slice(0,3))await talk(b.x+b.w/2,b.y);
+   assert.equal(book.seals.length,3);
+  }else assert(!book.seals);
   assert(!book.posted);
   for(const n of [740,1590,2430])await talk(n);
-  assert.equal(book.step,3);go(i,3);api.patrolCredit(arc,i,book,3,30);
+  assert.equal(book.step,3);go(i,3);if(!main)api.patrolCredit(arc,i,book,3,30);
   while(book.step===3){assert(kills[2]<230);kill(3)}
   assert.equal(book.step,4);let extra=0;
   while(p.level<35+i*5){assert(++extra<500);kill(3)}
   go(i,4);assert(c.mobs[0].finaleBoss);kill(4);await talk(760);
   // Like finale-play.navigate(), deliver all three seals on the way
   // from the keeper to the chapter guide. No advance XP for the level gate.
-  assert.equal(book.step,5);await talk(850);assert(book.posted);
+  assert.equal(book.step,5);if(!main){await talk(850);assert(book.posted)}else assert(!book.posted);
   await talk(650);assert.equal(book.step,6);
   rows.push({level:30+i*5,goals:[api.goal(i,1),api.goal(i,3)],kills,extra,echoes,xp,baseHP,hp,equivalent:sum(hp)/baseHP,carry:p.xp});
  }
@@ -143,13 +149,13 @@ function atJob(job,keys){
    speech([a.title,a.question,...a.choices.map(s=>s.text)],1);
   }
   const d=packs.dispatch[key];
-  if(d){
+  if(d&&!main){
    speech([...d.intro,...d.ending,...d.fields.flatMap(f=>[...f.lead,...f.done])]);
    speech([d.title,'사냥터 네 곳에서 부탁을 들어줄까요? 25레벨부터 마친 곳을 따로 보고할 수 있어요.도울게요나중에 올게요'],1);
    data.steps+=sum(d.fields.map(f=>f.scene.goals.length));data.choices++;
    data.interaction+=6*1.5; // field objects, offer, report
    data.moving+=2*(1830-1070)/walk;
-  }else{
+  }else if(!d){
    const h=packs.hearth[key];speech([...h.intro,...h.ending]);
    speech([h.scene.title,h.ask,h.accept,'주민에게 맡기고 길을 나선다'],1);
    data.steps+=h.scene.goals.length;data.choices++;
@@ -181,7 +187,7 @@ function atJob(job,keys){
  return data;
 }
 const passage=LeafPassageStory.chapters.map((r,i)=>{
- const parts=['brief','room1','room2','room3','finish','report'].flatMap(k=>LeafPassageStory.steps(i,k,{}));
+ const parts=(main?['brief','room1']:['brief','room1','room2','room3','finish','report']).flatMap(k=>LeafPassageStory.steps(i,k,{}));
  const words=parts.flatMap(v=>v.lines||[]);return {chars:sum(words.map(v=>v.line.length)),lines:words.length,duration:sum(parts.map(v=>v.ms||0))/1000};
 });
 const coefficients=JSON.parse(ev('passage').match(/const coef=main\?(\[[^\]]+\])/)[1]);
@@ -201,12 +207,12 @@ function model(job,e,l,extra,mode){
   const wall=sum(paired.map(v=>v.wall)),kills=sum(paired.map(v=>v.kills));
   return kills*60/wall;
  });
- const dungeon=l.map((r,i)=>sum(coefficients.map((factor,k)=>{
+ const dungeon=main?[]:l.map((r,i)=>sum(coefficients.map((factor,k)=>{
    const seconds=factor*60/rates[i]*mix,used=k<5?Math.min(8,seconds/1.42):0;
    return seconds-.42*used;
  })));
- const dWalk=6*((2400-285-128)*2+2400-285-150)/walk;
- const dStory=sum(passage.map(t=>read(t)+t.duration+7*.86));
+ const dWalk=main?0:6*((2400-285-128)*2+2400-285-150)/walk;
+ const dStory=sum(passage.map(t=>read(t)+t.duration+(main?3:7*.86)));
  const origins=story.originChars[job]-story.originChars.mage;
  const report=LastLeaf.homecoming[job].flatMap(t=>LastLeaf.lines(t));
  const bookText={chars:sum(report.map(t=>t.line.length))+origins,lines:report.length};
@@ -223,7 +229,7 @@ function model(job,e,l,extra,mode){
  // Town → 1 → 2 → 3 → keeper → town. New chapter from
  // the golden marker takes one transition, not two. Two for each return
  // story, one additional passage entrance per chapter, one initial arrival.
- const lateWalk=5*6+5+2*5+6+1;
+ const lateWalk=5*6+5+1+(main?0:2*5+6);
  const lateFight=sum(l.map((r,i)=>r.equivalent*60/rates[i]*mix));
  const baseUnits=sum(l.map((r,i)=>sum(r.kills)*60/rates[i]*mix));
  const q=knobs.goalSec[trial],act=knobs.interactSec[trial],detour=2*knobs.detoursPerArea[trial];
@@ -244,11 +250,11 @@ function model(job,e,l,extra,mode){
    latePortal:(lateWalk+6*detour)*portalSeconds,
    // In addition to rescue posts the player must accept and hand in each
    // rescue, then request and deliver each villager errand. Only direct inputs.
-   lateEvents:sum(late.map(t=>t.actions))*act+(12*2+6*2)*1.5,
+   lateEvents:main?6*4*act:sum(late.map(t=>t.actions))*act+(12*2+6*2)*1.5,
    latePuzzles:q*sum(story.late.map(t=>t.goals+t.afterword.puzzle)),
    // Only the newly accepted resident requests use the 18 ledge puzzles.
    // Inspecting the location and moving between ledges already count above.
-   lateDesks:story.late.length*3*[15,30,60][trial],
+   lateDesks:main?0:story.late.length*3*[15,30,60][trial],
    latePrep:6*shops*manage,
    dungeonStory:dStory,dungeonWalk:dWalk,dungeonFight:sum(dungeon),
    retry:knobs.failedBossesPerChapter[trial]*(earlyBosses+lateBosses+(earlyWalk+lateWalk)/2*portalSeconds)
@@ -259,14 +265,19 @@ function model(job,e,l,extra,mode){
  return {minutes,byPart,byZone,earlyWalk,lateWalk,rates,evenHPMinutes:baseUnits/60,lateHuntOld:sum(late.map(t=>t.hunt))/60,rate,portalSeconds};
 }
 (async()=>{
- const output={inputs:{cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
+ const output={...(main?{route:'main'}:{}),inputs:{cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
   long55:prior.samples.map(({job,kills,wall})=>({job,kills,wall})),lowKpm:prev.earlyKpm,launchXP,city,grain,passage,warriorDialogue:story.warrior.map(({id,chars,lines})=>({id,chars,lines}))},jobs:{}};
  for(const job of jobs){
-  const e=await early(job),arr=await late(job,e.carry),noHunt=await late(job,e.carry,0),text=atJob(job,e.keys);
+  const e=await early(job),arr=await late(job,e.carry,main?0:40),noHunt=main?arr:await late(job,e.carry,0),text=atJob(job,e.keys);
   const cases=Object.fromEntries(['fast','base','slow'].map(k=>[k,model(job,e,arr,text,k)]));
   const {minutes,byPart,byZone,earlyWalk,lateWalk,rates}=cases.base;
   const secondary=Object.fromEntries([['noField2',model(job,e,noHunt,text,'base').minutes],['allPortals',(earlyWalk+lateWalk+20)*portal/60],
    ['noHPRatio',minutes-byPart.lateFight+cases.base.evenHPMinutes],['huntScaled1_5',minutes+.5*(byPart.lateFight+byPart.dungeonFight)]]);
+  if(main){
+   assert(arr.every(r=>r.kills[1]===0));assert.equal(e.dispatch,0);
+   const survey=await late(job,e.carry,40);
+   secondary.fieldStudyOnly={minutes:model(job,e,survey,text,'base').minutes,kills:survey.map(r=>r.kills),extra:survey.map(r=>r.extra)};
+  }
   output.jobs[job]={e,arr,text,cases,secondary,noField2:noHunt.map(t=>t.kills)};
   console.log(job, {ordinary:e.regular,late:sum(arr.map(t=>sum(t.kills))),noSecond:sum(noHunt.map(t=>sum(t.kills))),fast:cases.fast.minutes.toFixed(1),ref:minutes.toFixed(1),slow:cases.slow.minutes.toFixed(1),zone:byZone,secondary,kpm:rates});
  }

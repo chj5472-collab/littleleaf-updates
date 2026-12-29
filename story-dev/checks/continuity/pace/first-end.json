@@ -1,0 +1,261 @@
+{
+  "sample": [
+    [
+      "arrival",
+      0
+    ],
+    [
+      "start0",
+      452
+    ],
+    [
+      "post dialogue",
+      2713
+    ],
+    [
+      "gold2",
+      16352
+    ],
+    [
+      "post dialogue",
+      19495
+    ],
+    [
+      "start1",
+      24660
+    ],
+    [
+      "post dialogue",
+      26964
+    ],
+    [
+      "gold4",
+      44541
+    ],
+    [
+      "post dialogue",
+      46938
+    ],
+    [
+      "start2",
+      54387
+    ],
+    [
+      "post dialogue",
+      57154
+    ],
+    [
+      "gold7",
+      78039
+    ],
+    [
+      "post dialogue",
+      81653
+    ],
+    [
+      "arrival",
+      84454
+    ]
+  ],
+  "steps": 67968,
+  "cps": 7,
+  "advance": 0.55,
+  "jobs": {
+    "warrior": {
+      "byChapter": [
+        {
+          "name": "빨래가 걷히는 시간",
+          "chars": 561,
+          "lines": 20,
+          "readSec": 91.1,
+          "combinedSec": 159.1
+        },
+        {
+          "name": "한 집에 한 장씩",
+          "chars": 586,
+          "lines": 19,
+          "readSec": 94.2,
+          "combinedSec": 162.1
+        },
+        {
+          "name": "빈 등짐을 진 말",
+          "chars": 564,
+          "lines": 19,
+          "readSec": 91,
+          "combinedSec": 159
+        },
+        {
+          "name": "문턱 한 뼘",
+          "chars": 570,
+          "lines": 19,
+          "readSec": 91.9,
+          "combinedSec": 159.8
+        },
+        {
+          "name": "솥 바닥의 별",
+          "chars": 607,
+          "lines": 20,
+          "readSec": 97.7,
+          "combinedSec": 165.7
+        },
+        {
+          "name": "마중 나온 발자국",
+          "chars": 634,
+          "lines": 21,
+          "readSec": 102.1,
+          "combinedSec": 170.1
+        }
+      ],
+      "before": 517.3,
+      "optional": 16.3,
+      "withTwins": 533.6
+    },
+    "mage": {
+      "byChapter": [
+        {
+          "name": "빨래가 걷히는 시간",
+          "chars": 556,
+          "lines": 20,
+          "readSec": 90.4,
+          "combinedSec": 158.4
+        },
+        {
+          "name": "한 집에 한 장씩",
+          "chars": 588,
+          "lines": 19,
+          "readSec": 94.5,
+          "combinedSec": 162.4
+        },
+        {
+          "name": "빈 등짐을 진 말",
+          "chars": 572,
+          "lines": 19,
+          "readSec": 92.2,
+          "combinedSec": 160.1
+        },
+        {
+          "name": "문턱 한 뼘",
+          "chars": 567,
+          "lines": 19,
+          "readSec": 91.5,
+          "combinedSec": 159.4
+        },
+        {
+          "name": "솥 바닥의 별",
+          "chars": 616,
+          "lines": 20,
+          "readSec": 99,
+          "combinedSec": 167
+        },
+        {
+          "name": "마중 나온 발자국",
+          "chars": 631,
+          "lines": 21,
+          "readSec": 101.7,
+          "combinedSec": 169.7
+        }
+      ],
+      "before": 479.1,
+      "optional": 16.3,
+      "withTwins": 495.4
+    },
+    "archer": {
+      "byChapter": [
+        {
+          "name": "빨래가 걷히는 시간",
+          "chars": 555,
+          "lines": 20,
+          "readSec": 90.3,
+          "combinedSec": 158.3
+        },
+        {
+          "name": "한 집에 한 장씩",
+          "chars": 590,
+          "lines": 19,
+          "readSec": 94.7,
+          "combinedSec": 162.7
+        },
+        {
+          "name": "빈 등짐을 진 말",
+          "chars": 576,
+          "lines": 19,
+          "readSec": 92.7,
+          "combinedSec": 160.7
+        },
+        {
+          "name": "문턱 한 뼘",
+          "chars": 573,
+          "lines": 19,
+          "readSec": 92.3,
+          "combinedSec": 160.3
+        },
+        {
+          "name": "솥 바닥의 별",
+          "chars": 611,
+          "lines": 20,
+          "readSec": 98.3,
+          "combinedSec": 166.3
+        },
+        {
+          "name": "마중 나온 발자국",
+          "chars": 630,
+          "lines": 21,
+          "readSec": 101.6,
+          "combinedSec": 169.5
+        }
+      ],
+      "before": 474,
+      "optional": 16.3,
+      "withTwins": 490.3
+    },
+    "fighter": {
+      "byChapter": [
+        {
+          "name": "빨래가 걷히는 시간",
+          "chars": 562,
+          "lines": 20,
+          "readSec": 91.3,
+          "combinedSec": 159.3
+        },
+        {
+          "name": "한 집에 한 장씩",
+          "chars": 583,
+          "lines": 19,
+          "readSec": 93.7,
+          "combinedSec": 161.7
+        },
+        {
+          "name": "빈 등짐을 진 말",
+          "chars": 579,
+          "lines": 19,
+          "readSec": 93.2,
+          "combinedSec": 161.1
+        },
+        {
+          "name": "문턱 한 뼘",
+          "chars": 566,
+          "lines": 19,
+          "readSec": 91.3,
+          "combinedSec": 159.3
+        },
+        {
+          "name": "솥 바닥의 별",
+          "chars": 613,
+          "lines": 20,
+          "readSec": 98.6,
+          "combinedSec": 166.5
+        },
+        {
+          "name": "마중 나온 발자국",
+          "chars": 637,
+          "lines": 21,
+          "readSec": 102.6,
+          "combinedSec": 170.5
+        }
+      ],
+      "before": 438.9,
+      "optional": 16.3,
+      "withTwins": 455.2
+    }
+  }
+}

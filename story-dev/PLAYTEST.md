@@ -1,5 +1,13 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-30 개발판 0578caf7
+
+[실행 파일과 첫 사냥터 화면](checks/continuity/FIRST-HUNTS.md) · [네 캐릭터의 신규 생성과 엔딩](checks/continuity/new-game.json) · [일반 의뢰 유무에 따른 시간 추정](checks/continuity/pace/README.md)
+
+- 2,060건 통과, 실패와 생략 0건. 이전 빌드에서 6개 파일로 갱신 후 재검사에서 추가 다운로드 0개.
+- 새 사건 12개의 두 갈래 경로 총 24개와 세 직업 첫 지역의 표식 사이 이동을 확인했다. 대화가 열린 뒤 걷기를 계속 기다리던 검사 코드를 고치고 다시 실행했다.
+- 네 개 새 슬롯에서 전직과 원정 6장, 엔딩과 재접속을 확인했다. 반복 전투와 경험치는 단축했고 일부 장면을 건너뛰었다. 실제 초회 플레이 시간이나 모든 보스의 난이도를 실측한 결과는 아니다.
+
 ## 2026-12-30 개발판 e0cfc288
 
 [다운로드와 게임 화면](checks/continuity/GROVES.md) · [22레벨 습득과 재접속](checks/continuity/grove-skills.json) · [직업별 소요시간 추정](checks/continuity/pace/README.md)

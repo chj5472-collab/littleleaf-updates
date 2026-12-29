@@ -1,0 +1,819 @@
+{
+  "build": "0578caf7",
+  "skill": [
+    {
+      "job": "mage",
+      "c": 0,
+      "active": true,
+      "walk": false,
+      "id": "magicBolt",
+      "level": 10,
+      "name": "등불 나루",
+      "title": "빈 배 한 척",
+      "key": "stillwater",
+      "moments": [
+        [
+          "lift",
+          920
+        ],
+        [
+          "place",
+          762
+        ],
+        [
+          "strike",
+          1279
+        ],
+        [
+          "talk",
+          675
+        ]
+      ],
+      "ms": 17968
+    },
+    {
+      "job": "mage",
+      "c": 1,
+      "active": true,
+      "walk": false,
+      "id": "fireball",
+      "level": 16,
+      "name": "그림자 과수원",
+      "title": "엄마 몫의 한 조각",
+      "key": "wordfall",
+      "moments": [
+        [
+          "lift",
+          677
+        ],
+        [
+          "place",
+          704
+        ],
+        [
+          "jump",
+          1360
+        ],
+        [
+          "talk",
+          678
+        ]
+      ],
+      "ms": 15804
+    },
+    {
+      "job": "mage",
+      "c": 2,
+      "active": true,
+      "walk": false,
+      "id": "lightningChain",
+      "level": 22,
+      "name": "낙장 골목",
+      "title": "빈칸의 주인",
+      "key": "unbound",
+      "moments": [
+        [
+          "lift",
+          695
+        ],
+        [
+          "place",
+          703
+        ],
+        [
+          "strike",
+          1224
+        ],
+        [
+          "talk",
+          641
+        ]
+      ],
+      "ms": 16574
+    },
+    {
+      "job": "mage",
+      "c": 3,
+      "active": true,
+      "walk": false,
+      "id": "meteor",
+      "level": 25,
+      "name": "들숨 정원",
+      "title": "나를 부르는 쪽",
+      "key": "vowelspring",
+      "moments": [
+        [
+          "strike",
+          1217
+        ],
+        [
+          "lift",
+          650
+        ],
+        [
+          "place",
+          686
+        ],
+        [
+          "talk",
+          689
+        ]
+      ],
+      "ms": 15978
+    },
+    {
+      "job": "archer",
+      "c": 0,
+      "active": true,
+      "walk": false,
+      "id": "twinShot",
+      "level": 10,
+      "name": "솔이슬 오솔길",
+      "title": "첫 손님의 다릿삯",
+      "key": "pinewatch",
+      "moments": [
+        [
+          "jump",
+          1365
+        ],
+        [
+          "strike",
+          1246
+        ],
+        [
+          "rescue",
+          693
+        ],
+        [
+          "talk",
+          641
+        ]
+      ],
+      "ms": 16878
+    },
+    {
+      "job": "archer",
+      "c": 1,
+      "active": true,
+      "walk": false,
+      "id": "piercingShot",
+      "level": 16,
+      "name": "버들 물길",
+      "title": "나무 오리의 첫날",
+      "key": "reedveil",
+      "moments": [
+        [
+          "talk",
+          696
+        ],
+        [
+          "lift",
+          715
+        ],
+        [
+          "place",
+          683
+        ],
+        [
+          "rescue",
+          667
+        ]
+      ],
+      "ms": 16457
+    },
+    {
+      "job": "archer",
+      "c": 2,
+      "active": true,
+      "walk": false,
+      "id": "fanShot",
+      "level": 22,
+      "name": "거울 소금밭",
+      "title": "그늘 한 칸",
+      "key": "saltflight",
+      "moments": [
+        [
+          "talk",
+          669
+        ],
+        [
+          "strike",
+          1726
+        ],
+        [
+          "rescue",
+          686
+        ],
+        [
+          "rescue",
+          670
+        ]
+      ],
+      "ms": 17178
+    },
+    {
+      "job": "archer",
+      "c": 3,
+      "active": true,
+      "walk": false,
+      "id": "arrowRain",
+      "level": 25,
+      "name": "달 없는 갯길",
+      "title": "맨 끝에 남는 사람",
+      "key": "nightpine",
+      "moments": [
+        [
+          "strike",
+          1218
+        ],
+        [
+          "rescue",
+          698
+        ],
+        [
+          "talk",
+          721
+        ],
+        [
+          "rescue",
+          692
+        ]
+      ],
+      "ms": 17355
+    },
+    {
+      "job": "fighter",
+      "c": 0,
+      "active": true,
+      "walk": false,
+      "id": "fistChain",
+      "level": 10,
+      "name": "붉은 흙길",
+      "title": "손에서 손으로",
+      "key": "emberstep",
+      "moments": [
+        [
+          "strike",
+          1283
+        ],
+        [
+          "strike",
+          1303
+        ],
+        [
+          "lift",
+          706
+        ],
+        [
+          "place",
+          665
+        ]
+      ],
+      "ms": 17032
+    },
+    {
+      "job": "fighter",
+      "c": 1,
+      "active": true,
+      "walk": false,
+      "id": "galeKick",
+      "level": 16,
+      "name": "갯돌 훈련장",
+      "title": "새끼 게의 주먹",
+      "key": "tidebreak",
+      "moments": [
+        [
+          "lift",
+          665
+        ],
+        [
+          "place",
+          668
+        ],
+        [
+          "rescue",
+          695
+        ],
+        [
+          "talk",
+          662
+        ]
+      ],
+      "ms": 15830
+    },
+    {
+      "job": "fighter",
+      "c": 2,
+      "active": true,
+      "walk": false,
+      "id": "flashStep",
+      "level": 22,
+      "name": "대기 통로",
+      "title": "심판의 교대 시간",
+      "key": "cinderpit",
+      "moments": [
+        [
+          "talk",
+          690
+        ],
+        [
+          "lift",
+          750
+        ],
+        [
+          "place",
+          695
+        ],
+        [
+          "rescue",
+          695
+        ]
+      ],
+      "ms": 15860
+    },
+    {
+      "job": "fighter",
+      "c": 3,
+      "active": true,
+      "walk": false,
+      "id": "skybreaker",
+      "level": 25,
+      "name": "진흙 둑",
+      "title": "맨 뒤의 길잡이",
+      "key": "openhand",
+      "moments": [
+        [
+          "jump",
+          1101
+        ],
+        [
+          "talk",
+          723
+        ],
+        [
+          "lift",
+          704
+        ],
+        [
+          "place",
+          696
+        ]
+      ],
+      "ms": 16643
+    }
+  ],
+  "normal": [
+    {
+      "job": "mage",
+      "c": 1,
+      "active": false,
+      "walk": false,
+      "id": "fireball",
+      "level": 16,
+      "name": "그림자 과수원",
+      "title": "엄마 몫의 한 조각",
+      "key": "wordfall",
+      "moments": [
+        [
+          "cross",
+          1111
+        ],
+        [
+          "lift",
+          848
+        ],
+        [
+          "place",
+          740
+        ],
+        [
+          "rescue",
+          773
+        ]
+      ],
+      "ms": 17368
+    },
+    {
+      "job": "mage",
+      "c": 0,
+      "active": false,
+      "walk": false,
+      "id": "magicBolt",
+      "level": 10,
+      "name": "등불 나루",
+      "title": "빈 배 한 척",
+      "key": "stillwater",
+      "moments": [
+        [
+          "strike",
+          1312
+        ],
+        [
+          "lift",
+          729
+        ],
+        [
+          "place",
+          771
+        ],
+        [
+          "rescue",
+          836
+        ]
+      ],
+      "ms": 18433
+    },
+    {
+      "job": "mage",
+      "c": 3,
+      "active": false,
+      "walk": false,
+      "id": "meteor",
+      "level": 25,
+      "name": "들숨 정원",
+      "title": "나를 부르는 쪽",
+      "key": "vowelspring",
+      "moments": [
+        [
+          "back",
+          814
+        ],
+        [
+          "lift",
+          741
+        ],
+        [
+          "place",
+          760
+        ],
+        [
+          "talk",
+          746
+        ]
+      ],
+      "ms": 15874
+    },
+    {
+      "job": "mage",
+      "c": 2,
+      "active": false,
+      "walk": false,
+      "id": "lightningChain",
+      "level": 22,
+      "name": "낙장 골목",
+      "title": "빈칸의 주인",
+      "key": "unbound",
+      "moments": [
+        [
+          "lift",
+          760
+        ],
+        [
+          "place",
+          719
+        ],
+        [
+          "cross",
+          840
+        ],
+        [
+          "talk",
+          797
+        ]
+      ],
+      "ms": 16546
+    },
+    {
+      "job": "archer",
+      "c": 0,
+      "active": false,
+      "walk": false,
+      "id": "twinShot",
+      "level": 10,
+      "name": "솔이슬 오솔길",
+      "title": "첫 손님의 다릿삯",
+      "key": "pinewatch",
+      "moments": [
+        [
+          "talk",
+          758
+        ],
+        [
+          "lift",
+          781
+        ],
+        [
+          "place",
+          730
+        ],
+        [
+          "rescue",
+          746
+        ]
+      ],
+      "ms": 16533
+    },
+    {
+      "job": "archer",
+      "c": 1,
+      "active": false,
+      "walk": false,
+      "id": "piercingShot",
+      "level": 16,
+      "name": "버들 물길",
+      "title": "나무 오리의 첫날",
+      "key": "reedveil",
+      "moments": [
+        [
+          "lift",
+          791
+        ],
+        [
+          "place",
+          788
+        ],
+        [
+          "cross",
+          868
+        ],
+        [
+          "rescue",
+          774
+        ]
+      ],
+      "ms": 16781
+    },
+    {
+      "job": "archer",
+      "c": 2,
+      "active": false,
+      "walk": false,
+      "id": "fanShot",
+      "level": 22,
+      "name": "거울 소금밭",
+      "title": "그늘 한 칸",
+      "key": "saltflight",
+      "moments": [
+        [
+          "lift",
+          789
+        ],
+        [
+          "place",
+          813
+        ],
+        [
+          "down",
+          976
+        ],
+        [
+          "back",
+          869
+        ]
+      ],
+      "ms": 16349
+    },
+    {
+      "job": "archer",
+      "c": 3,
+      "active": false,
+      "walk": false,
+      "id": "arrowRain",
+      "level": 25,
+      "name": "달 없는 갯길",
+      "title": "맨 끝에 남는 사람",
+      "key": "nightpine",
+      "moments": [
+        [
+          "lift",
+          748
+        ],
+        [
+          "place",
+          795
+        ],
+        [
+          "talk",
+          770
+        ],
+        [
+          "rescue",
+          763
+        ]
+      ],
+      "ms": 17358
+    },
+    {
+      "job": "fighter",
+      "c": 0,
+      "active": false,
+      "walk": false,
+      "id": "fistChain",
+      "level": 10,
+      "name": "붉은 흙길",
+      "title": "손에서 손으로",
+      "key": "emberstep",
+      "moments": [
+        [
+          "lift",
+          765
+        ],
+        [
+          "place",
+          741
+        ],
+        [
+          "rescue",
+          737
+        ],
+        [
+          "talk",
+          757
+        ]
+      ],
+      "ms": 15907
+    },
+    {
+      "job": "fighter",
+      "c": 1,
+      "active": false,
+      "walk": false,
+      "id": "galeKick",
+      "level": 16,
+      "name": "갯돌 훈련장",
+      "title": "새끼 게의 주먹",
+      "key": "tidebreak",
+      "moments": [
+        [
+          "cross",
+          850
+        ],
+        [
+          "talk",
+          726
+        ],
+        [
+          "lift",
+          755
+        ],
+        [
+          "place",
+          769
+        ]
+      ],
+      "ms": 16946
+    },
+    {
+      "job": "fighter",
+      "c": 2,
+      "active": false,
+      "walk": false,
+      "id": "flashStep",
+      "level": 22,
+      "name": "대기 통로",
+      "title": "심판의 교대 시간",
+      "key": "cinderpit",
+      "moments": [
+        [
+          "talk",
+          710
+        ],
+        [
+          "rescue",
+          796
+        ],
+        [
+          "lift",
+          812
+        ],
+        [
+          "place",
+          707
+        ]
+      ],
+      "ms": 16393
+    },
+    {
+      "job": "fighter",
+      "c": 3,
+      "active": false,
+      "walk": false,
+      "id": "skybreaker",
+      "level": 25,
+      "name": "진흙 둑",
+      "title": "맨 뒤의 길잡이",
+      "key": "openhand",
+      "moments": [
+        [
+          "talk",
+          754
+        ],
+        [
+          "strike",
+          1292
+        ],
+        [
+          "lift",
+          777
+        ],
+        [
+          "place",
+          767
+        ]
+      ],
+      "ms": 16607
+    }
+  ],
+  "walk": [
+    {
+      "job": "mage",
+      "c": 0,
+      "active": true,
+      "walk": true,
+      "id": "magicBolt",
+      "level": 10,
+      "name": "등불 나루",
+      "title": "빈 배 한 척",
+      "key": "stillwater",
+      "moments": [
+        [
+          "lift",
+          767
+        ],
+        [
+          "place",
+          699
+        ],
+        [
+          "strike",
+          1270
+        ],
+        [
+          "talk",
+          670
+        ]
+      ],
+      "ms": 36018
+    },
+    {
+      "job": "archer",
+      "c": 0,
+      "active": true,
+      "walk": true,
+      "id": "twinShot",
+      "level": 10,
+      "name": "솔이슬 오솔길",
+      "title": "첫 손님의 다릿삯",
+      "key": "pinewatch",
+      "moments": [
+        [
+          "jump",
+          1438
+        ],
+        [
+          "strike",
+          1238
+        ],
+        [
+          "rescue",
+          662
+        ],
+        [
+          "talk",
+          619
+        ]
+      ],
+      "ms": 44190
+    },
+    {
+      "job": "fighter",
+      "c": 0,
+      "active": true,
+      "walk": true,
+      "id": "fistChain",
+      "level": 10,
+      "name": "붉은 흙길",
+      "title": "손에서 손으로",
+      "key": "emberstep",
+      "moments": [
+        [
+          "strike",
+          1185
+        ],
+        [
+          "strike",
+          1199
+        ],
+        [
+          "lift",
+          620
+        ],
+        [
+          "place",
+          618
+        ]
+      ],
+      "ms": 35427
+    }
+  ]
+}
