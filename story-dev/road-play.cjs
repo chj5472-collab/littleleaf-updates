@@ -1,270 +1,242 @@
 'use strict';
-// Continue the SAME Playwright page after continueJob(). No setup, save imports,
-// teleports, combat hooks, input injection via DOM, or simulated clock.
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const choices={mage:'Druid',archer:'ShadowArcher',fighter:'Qi'};
+// Accelerated QA for a disposable profile already inside the game.
+// Start on the same page as second-play.cjs. All map changes, inspections,
+// dialogue receipts and promotions belong to the normal input handlers.
+// Only a local kill counter (including bosses), XP gaps and coordinates are
+// staged. This is NOT a combat, reward drop, side quest or timing benchmark.
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const choices={mage:['Druid','druid'],archer:['ShadowArcher','shadowArcher'],fighter:['Qi','qigong']};
 
-// Observation only. Return snapshots, never handles to mutable game objects.
-function observe(){
- const map=MAPS[p.map],j=map.journey,a=LeafJobChapters.active(),q=a?.current();
- const common={job:p.job,second:p.secondJob,level:p.level,xp:p.xp,hp:p.hp,max:maxHP(),mp:p.mp,
-  nearRope:map.traversal?.climbs?.some(c=>Math.abs(c.x-p.x)<95),onRope:!!(map.traversal&&typeof TerrainTraversal!=='undefined'&&TerrainTraversal.climbing(map)),
-  map:map.storyId,x:p.x,y:p.y,dir:p.dir,kills:p.kills||0,potions:p.potions||0,coins:p.coins||0,
-  loading:!!window.leafLoading,paused:Story.paused,menu:menuOpen,dialogue:StoryDialogue.active(),scene:StoryEvents.active()};
- if(!j||!q||common.loading||common.second)return common;
- const region=j.key,part=j.part,fields=MAPS.filter(m=>m.journey?.key===region&&m.journey?.hunt);
- const survey=p.story.journal.surveys?.[region],archive=LeafJobChapters.archive();
- const gathered=id=>[0,1,2].some(n=>p.story.gathering?.cooldowns?.[id+':g'+n]);
- const samples=fields.filter(m=>gathered(m.storyId)).length;
- const trial=fields.sort((b,c)=>c.min-b.min)[0];
- // Some layouts have no ground spawns. Lane centers are on platforms. A normal
- // jump reaches the first tier from below, away from the ladders at their edges.
- const lanes=j.hunt?.slots||[];
- const live=mobs.filter(m=>m.alive&&m.road);
- const accessible=live.filter(m=>m.base>=GROUND-110);
- const closest=accessible.sort((a,b)=>(a.base===p.y?0:360)+Math.abs(a.x-p.x)-(b.base===p.y?0:360)-Math.abs(b.x-p.x))[0];
- const ledge=closest&&closest.base<GROUND-70&&lanes[closest.lane]?{lane:closest.lane,x:lanes[closest.lane].x,y:closest.base}:null;
- const goal=MAPS[Story.ids[q.map]]?.journey;
- const doors=LeafRoads.gates().map(d=>({x:d.x,map:MAPS[d.to].storyId}));
- const actions=activeJobSkills().map((id,i)=>({id,code:bindings['job'+(i+1)],learned:p.jobSkills[id]||0,
-   ready:!(jobCooldowns[id]>0)&&p.mp>=JOB_SKILLS[id].mp}));
- return {...common,region,part,area:j.i,width:map.width,doors,hunt:!!j.hunt,
-  spring:map.spring?.x,registered:!!p.story.springs?.active?.[map.spring?.id],
-  archive:archive&&{x:archive.x,copy:!archive.rows,accept:!survey,report:archive.mark==='report'},
-  gather:survey&&j.hunt&&samples<2&&!gathered(map.storyId)?LeafRoads.gatherNodes(map).map(n=>({x:n.x,ms:n.seconds*1000})):[],
-  freeArea:trial.journey.i,quest:q.id,kind:q.kind,target:q.map,targetArea:goal?.i,targetRegion:goal?.key,
-  count:LeafJobChapters.tally(a.key),seen:LeafJobChapters.seen(a.key),clue:q.target,total:q.total,promotion:!!q.promotion,
-  actions,stats:availableStats(),sp:jobPoints(),skills:JOBS[p.job].skills,
-  busy:!!action,ledge,foes:mobs.filter(m=>m.alive&&m.road&&(ledge?m.lane===ledge.lane:Math.abs(m.base-GROUND)<70))
-    .map(m=>({x:m.x,hp:m.hp,name:m.monsterId,boss:!!m.roadBoss,lane:m.lane}))};
+function anchor(job){
+ if(!started||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||p.job!==job||p.level<10||
+    p.secondJob||!p.story?.journal||!LeafJobChapters.active())throw Error('Expected an active first-job character: '+job);
+ return {job,slot:activeCharacterSlot,hero:p,journal:p.story.journal,name:custom.name,route:Array.from(LeafJobChapters.paths[job])};
 }
+
+// Runs in the page. The handle pins the original character and journal, not a
+// serialized copy. Never reset a quest, change its step or overwrite seen clues.
+function inspect({owner,prepare}){
+ const {job,hero,slot,journal,name,route}=owner;
+ if(!started||hero!==p||p.job!==job||p.story?.journal!==journal||name!==custom.name||slot!==activeCharacterSlot)
+  throw Error('The character, save slot or journal changed during road QA');
+ const m=MAPS[p.map],j=m?.journey,a=LeafJobChapters.active(),q=a?.current();
+ const progress=route.map(k=>journal.pilgrimage?.[k]?.step??0);
+ const s={slot,job,map:m?.storyId,level:p.level,xp:p.xp,kills:p.kills||0,hp:p.hp,
+  second:p.secondJob||null,chapter:a?.key,quest:q?.id,kind:q?.kind,goal:q?.total,
+  target:q?.map,progress,area:j?.i,x:Math.round(p.x),y:Math.round(p.y),
+  menu:menuOpen,scene:StoryEvents.active(),dialogue:StoryDialogue.active(),
+  choice:!!document.querySelector('.ls-crossroads'),help:document.querySelector('.ls-crossroads button:last-of-type')?.textContent?.includes('도움 요청'),paused:Story.paused,loading:!!window.leafLoading,
+  episode:!!window.LeafEpisodes?.active(),busy:!!action,
+  count:a?LeafJobChapters.tally(a.key):0,finale:!!journal.finale};
+ if(!prepare||s.loading||s.menu||s.scene||s.dialogue||s.episode||s.paused||s.second||s.busy||p.hp<=0)return s;
+ if(!q||!route.includes(a.key)||!q.id.startsWith('vow:'))throw Error('No active road objective on '+s.map);
+ const target=MAPS[Story.ids[q.map]]?.journey,book=journal.pilgrimage?.[a.key];
+ if(target?.key!==a.key||target.job!==job||j&&j.job!==job||!j&&s.map!=='landing_'+job)
+  throw Error('Invalid road '+JSON.stringify(s));
+ const idx=route.indexOf(a.key),step=progress[idx];
+ const expected='vow:'+a.key+(q.promotion?'':':'+step);
+ if(q.id!==expected||q.promotion&&!(idx===route.length-1&&step===13))throw Error('Journal mismatch '+s.quest);
+ // Top up only the missing XP. Existing quest XP, skills, loot, and money stay.
+ const level=q.promotion?30:q.level;
+ if(!Number.isInteger(level)||level<10||level>30)throw Error('Unexpected goal level: '+level);
+ if(p.level<level){
+  let gap=-p.xp;
+  for(let n=p.level;n<level;n++)gap+=xpToNextLevel(n);
+  if(!Number.isSafeInteger(gap)||gap<=0)throw Error('Bad level gap '+gap);
+  gainXP(gap);
+  if(p.level!==level)throw Error('Could not reach Lv.'+level);
+  s.addedXP=gap;s.level=p.level;s.xp=p.xp;
+ }
+ function stand(x){
+  if(!Number.isFinite(x)||x<32||x>m.width-32)throw Error('Bad interaction position: '+x);
+  Object.assign(p,{x,y:GROUND,vx:0,vy:0});
+  cam=cameraForPlayer();s.x=x;s.y=GROUND;
+ }
+ if(s.map!==q.map){
+  // Doors are read from the live map. Fields run leftwards, the boss's
+  // left exit returns home, and the next district opens only after report.
+  const doors=LeafRoads.gates();
+  const x=!j?126:!j.i?(a.key===j.key?150:idx>route.indexOf(j.key)?2040:m.width-150):
+   (j.key===a.key&&(j.i<target.i||j.i===6&&target.i===0)?150:m.width-150);
+  const door=doors.find(d=>MAPS[d.to]?.storyId===q.map)||doors.find(d=>d.x===x);
+  const next=MAPS[door?.to];
+  if(!door||!next?.journey||next.journey.job!==job||next===m)throw Error('No route '+s.map+' -> '+q.map);
+  stand(door.x);s.to=next.storyId;s.input=bindings.dropThrough||'ArrowDown';
+  return s;
+ }
+ let x=Math.round(m.width/2);
+ if(q.kind==='kill'){
+  if(!book||book.step!==step||!Number.isInteger(book.count)||book.count<0||book.count>q.total||
+     (j.i===6?q.total!==1:!j.hunt||q.total<=1))throw Error('Invalid hunt '+q.id);
+  if(book.count<q.total){
+   s.staged=q.total-book.count;book.count=q.total;s.count=book.count;
+   hud();
+  }
+ }else if(q.kind==='inspect'){
+  const seen=LeafJobChapters.seen(a.key);
+  const n=Array.from({length:q.total},(_,i)=>i+1).find(i=>!seen.includes(q.target+'_'+i));
+  if(n!=null){
+   x=Math.round(520+(m.width-1040)*n/(q.total+1));s.clue=n;
+  }else if(s.count<q.total)throw Error('Inconsistent clues '+q.id);
+ }else if(q.kind!=='talk'||j.i!==0)throw Error('Invalid audience '+q.id);
+ stand(x);s.input=bindings.talk||'Space';
+ return s;
+}
+
+// Opt in with LEAF_ROAD_SKILL=1 in a test profile. Use the skill window and
+// an unoccupied key only. Cast once on quiet ground, never farm a mob.
+async function checkVolley(page,id,shot){
+ const card='#jobcard-'+id;
+ const press=k=>page.keyboard.press(k),click=sel=>page.locator(sel).first().click({timeout:4500});
+ const until=(f,arg)=>page.waitForFunction(f,arg,{timeout:5000,polling:35});
+ const before=await page.evaluate(id=>({rank:p.jobSkills?.[id]||0,sp:jobPoints(),listed:activeJobSkills().includes(id),
+  available:p.level>=JOB_SKILLS[id]?.min,weapon:p.equipment?.weapon}),id);
+ if(!before.listed||!before.available||!before.weapon)throw Error('Unavailable skill '+id+' '+JSON.stringify(before));
+ if(!before.rank&&!before.sp)return {id,skipped:'No spare SP in existing profile'};
+ await press('KeyK');await click('#tabJob');
+ if(!before.rank){
+  await click(card+' .invest-button:enabled');
+  await until(k=>p.jobSkills[k]>0,id);
+ }
+ await click(card+' h3');
+ await click('#skillsPanel .ls-bind:visible');
+ const code=await page.evaluate(()=>{
+  const free=[...document.querySelectorAll('#bindingRows [data-code]')]
+   .filter(el=>el.getClientRects().length&&!el.disabled).map(el=>el.dataset.code);
+  return ['KeyJ','KeyU','KeyB','KeyN','KeyL','KeyH','Digit7','Digit8','Digit9','Digit0']
+   .find(key=>free.includes(key)&&!controlOnKey(key));
+ });
+ if(!code)throw Error('No open key on the skill keyboard');
+ await click('#bindingRows [data-code="'+code+'"]');
+ await until(({id,code})=>controlOnKey(code)===keyboardControl(id),{id,code});
+ await press('Escape');
+ await until(id=>!menuOpen&&!window.LeafWindows?.has('skills')&&!Story.paused&&!action&&cool<=0&&
+   !(jobCooldowns[id]>0)&&p.mp>=JOB_SKILLS[id].mp,id);
+ const mp=await page.evaluate(()=>p.mp);
+ await press(code);
+ const cast=await page.waitForFunction(id=>action?.kind===id&&jobCooldowns[id]>0&&action,id,{timeout:3200,polling:25});
+ try{
+  await until(a=>a?.firedVolley===true,cast);
+  const info=await page.evaluate(({id,code})=>({id,code,rank:p.jobSkills[id],mpAfter:p.mp,
+   cooldown:jobCooldowns[id],slot:activeCharacterSlot,weapon:p.equipment?.weapon}),{id,code});
+  if(info.rank!==(before.rank||1)||!(info.cooldown>0)||info.mpAfter>=mp)throw Error('Missing cast receipt '+id);
+  await shot('skill-'+id);
+  await until(()=>!action);
+  return {...info,mpBefore:mp};
+ }finally{await cast.dispose().catch(()=>{})}
+}
+
 async function continueRoad(page,job){
  if(!Object.hasOwn(choices,job))throw Error('Unsupported route: '+job);
+ const [card,secondJob]=choices[job],start=Date.now();
  const output=process.env.OUTPUT||os.tmpdir(),prefix=path.join(output,'road-'+job);
  fs.mkdirSync(output,{recursive:true});
- const start=Date.now(),wait=ms=>page.waitForTimeout(ms),key=k=>page.keyboard.press(k);
- const shot=name=>page.screenshot({path:prefix+'-'+name+'.png'});
- const hold=async(k,ms)=>{await page.keyboard.down(k);try{await wait(ms)}finally{await page.keyboard.up(k)}};
- const click=sel=>page.locator(sel).first().click({timeout:5000});
- const record=(event,s)=>{
-  const row={elapsedMs:Date.now()-start,event,job,level:s.level,xp:s.xp,map:s.map,quest:s.quest,
-   count:s.count,kills:s.kills,hp:s.hp,potions:s.potions,coins:s.coins,secondJob:s.second};
-  fs.appendFileSync(prefix+'.jsonl',JSON.stringify(row)+'\n');console.log('road',JSON.stringify(row));
+ const wait=ms=>page.waitForTimeout(ms),press=k=>page.keyboard.press(k);
+ const shot=title=>page.screenshot({path:prefix+'-'+title+'.png',timeout:5000});
+ const errors=[],onError=e=>errors.push(String(e.stack||e.message).slice(0,700));
+ const totals={portals:0,stagedHunts:0,stagedBosses:0,addedXP:0,clues:0,accepts:0,reports:0};
+ const log=(event,s,details={},quiet=false)=>{
+  const row={event,elapsedMs:Date.now()-start,mode:'accelerated',job,slot:s.slot,level:s.level,
+   map:s.map,quest:s.quest,progress:s.progress,...details};
+  fs.appendFileSync(prefix+'.jsonl',JSON.stringify(row)+'\n');
+  if(!quiet)console.log('road',JSON.stringify(row));
  };
- const move=async(s,x,margin=18)=>{
-  if(Math.abs(s.y-574)>1){await hold('ArrowDown',320);return false}
-  const d=x-s.x;
-  if(Math.abs(d)<=margin)return true;
-  await hold(d<0?'ArrowLeft':'ArrowRight',Math.min(s.hunt?210:720,Math.max(52,Math.abs(d)*3.05)));return false;
- };
- const talk=async(s,x)=>{
-  if(await move(s,x)){await key('Space');await wait(310)}
- };
- const travel=async(s,x)=>{
-  if(!s.doors.some(d=>d.x===x))throw Error('No open door at '+x+' in '+s.map);
-  const facing=x>s.x?1:-1;
-  // Clear the rope horizontally before trying to jump over another foe.
-  // Alternating up and down near ground level can keep attaching at the same x.
-  if(s.onRope){await hold(facing>0?'ArrowRight':'ArrowLeft',370);return}
-  if(s.hunt && !s.nearRope && s.y===574 && Math.abs(x-s.x)>220 && s.foes.some(m=>(m.x-s.x)*facing>0&&(m.x-s.x)*facing<185)){
-   const dir=facing>0?'ArrowRight':'ArrowLeft';
-   await page.keyboard.down(dir);try{await key('ArrowUp');await wait(850)}finally{await page.keyboard.up(dir)}
-   return;
-  }
-  if(await move(s,x,35)){await key('ArrowDown');await wait(470)}
- };
- const buy=async s=>{
-  if(!await move(s,330))return;
-  await key('Space');
-  const shop=page.locator('dialog.lfw[open]');
-  await shop.waitFor({timeout:5500});
-  const tab=shop.getByRole('button',{name:'보급품',exact:true});
-  if(await tab.isVisible())await tab.click();
-  const line=shop.locator('.lfw-line').filter({hasText:'혼합 물약'});
-  const n=Math.min(Math.ceil((45-s.potions)/5),Math.floor(s.coins/40));
-  for(let i=0;i<n;i++){
-   await line.getByRole('button',{name:/^5개/}).click({timeout:3500});
-   await shop.getByRole('button',{name:'구매 확정'}).click({timeout:3500});
-  }
-  await shop.getByRole('button',{name:'닫기',exact:true}).click();
-  if(await page.evaluate(()=>p.potions)<s.potions+n*5)throw Error('Road supply purchase was not credited');
- };
- const improve=async s=>{
-  if(s.stats){
-   await key('KeyO');await wait(280);
-   const stats=page.locator('.stat-board-header .invest-button:enabled:visible').first();
-   if(await stats.count())await stats.click();
-   await key('Escape');await wait(270);
-  }
-  if(s.sp){
-   await key('KeyK');await click('#tabJob');await wait(280);
-   for(let n=0;n<s.sp;n++){
-    let learned=false;
-    for(const i of [0,2,1,4,3,5]){
-     const id=s.skills[i];if(!id)continue;
-     const invest=page.locator('#jobcard-'+id+' .invest-button:enabled');
-     if(await invest.count()){await invest.click({timeout:3500});await wait(175);learned=true;break}
-    }
-    if(!learned)break;
-   }
-   await key('Escape');await wait(250);
-  }
-  // Only use the UI's unambiguous upgrade arrow. Never sell, destroy or reroll.
-  await key('KeyI');await wait(290);
-  const tab=page.locator('#inventoryDetails .skill-tab:visible').filter({hasText:/^장비$/});
-  if(await tab.count())await tab.first().click();
-  for(let i=0;i<10;i++){
-   const cell=page.locator('#inventoryDetails button.ll-cell:has(.lb-up):not([aria-pressed="true"])').first();
-   if(!await cell.count())break;
-   await cell.dblclick({timeout:4500});await wait(310);
-  }
-  await key('Escape');await wait(310);
- };
- let lastTarget=null,lastPosition=null,lastHit=Date.now(),loot=null,healed=0;
- const fight=async s=>{
-  const target=s.foes.sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x))[0];
-  const now=Date.now();
-  if(now-changed>30000&&now-lastReport>25000){lastReport=now;console.log('slow combat',JSON.stringify([s.map,s.x,s.y,s.ledge,target,s.busy,s.actions,s.hp,s.potions]))}
-  if(s.ledge&&Math.abs(s.y-s.ledge.y)>1){
-   if(await move(s,s.ledge.x,14)){await key('ArrowUp');await wait(880)}
-   return;
-  }
-  if(!s.ledge&&s.y<573){await hold('ArrowDown',305);return}
-  if(loot){
-   if(now<loot.until){
-    await page.keyboard.down('KeyZ');
-    try{
-     if(Math.abs(loot.x-s.x)>40)await hold(loot.x<s.x?'ArrowLeft':'ArrowRight',Math.min(460,Math.abs(loot.x-s.x)*3));
-     else{await wait(315);loot=null}
-    }finally{await page.keyboard.up('KeyZ')}
-    return;
-   }
-   loot=null;
-  }
-  if(!target){await key('KeyZ');await hold(s.x>s.width/2?'ArrowLeft':'ArrowRight',450);return}
-  const dx=target.x-s.x,d=Math.abs(dx),dir=dx<0?'ArrowLeft':'ArrowRight';
-  const mark=[s.map,target.lane,Math.ceil(target.hp)].join('/');
-  if(mark!==lastTarget){lastHit=now;lastTarget=mark}
-  const reach=job==='fighter'?68:target.boss?280:230;
-  lastPosition={x:target.x,map:s.map,kills:s.kills};
-  if(d<46&&now-lastHit>2900&&(job==='archer'||job==='mage')){
-   const back=s.x>s.width-245?'ArrowLeft':s.x<245?'ArrowRight':dx<0?'ArrowRight':'ArrowLeft';
-   await hold(back,540);await hold(back==='ArrowRight'?'ArrowLeft':'ArrowRight',40);
-   await key('KeyA');await wait(220);return;
-  }
-  if(d>reach){
-   await hold(dir,Math.min(590,Math.max(65,(d-reach+28)*3)));return;
-  }
-  if(dx*s.dir<0&&d>4){await hold(dir,56);return}
-  if(!s.busy){
-   const ability=s.actions.find(o=>o.code&&o.learned&&o.ready&&o.id!=='windStep');
-   if(ability)await key(ability.code);else await hold('KeyX',260);
-  }
-  await key('KeyZ');await wait(100);
- };
- let lastReport=0,trained=0,nextEquip=0,stage='',snapshot='',changed=start,returning=false,fallen=false;
- const gathered=new Map();
- async function step(s){
-  if(s.job!==job)throw Error('Unexpected job: '+s.job);
-  if(s.loading)return;
-  if(s.second){
-   if(s.map==='finale_0_0'){
-    if(s.level<30||s.second!==({mage:'druid',archer:'shadowArcher',fighter:'qigong'})[job])throw Error('Unexpected promotion '+JSON.stringify(s));
-    await shot('promoted');record('promotion',s);return true;
-   }
-   return;
-  }
-  if(!s.hp){if(!fallen){record('death',s);fallen=true}return}
-  fallen=false;
-  if(s.menu==='secondJob'||s.promotion&&s.level>=30&&await page.locator('#choose'+choices[job]+':visible').count()){
-   await shot('choices');await click('#choose'+choices[job]);await wait(550);return;
-  }
-  if(s.scene){await key('Escape');await wait(310);return}
-  if(s.dialogue){await key('Space');await wait(135);return}
-  if(s.menu){await key('Escape');await wait(280);return}
-  if(s.paused)return;
-  if(!s.region){
-   if(s.map==='landing_'+job)return travel({...s,doors:[{x:126}]},126);
-   throw Error('No active road at '+s.map);
-  }
-  const id=[s.quest,s.map,s.level].join('/');
-  if(stage!==id){
-   stage=id;record('stage',s);lastPosition=loot=null;
-   if(s.area===6&&s.kind==='kill')await shot('boss-'+s.region);
-  }
-  if(lastPosition&&s.kills>lastPosition.kills){
-   if(lastPosition.map===s.map)loot={x:lastPosition.x,until:Date.now()+1500};
-   lastPosition=null;
-   if(s.kills%20===0)record('kills',s);
-  }
-  if(s.area&&s.hp<s.max*.58&&s.potions&&Date.now()-healed>420){
-   await key('Digit1');healed=Date.now();return;
-  }
-  const local=s.map===s.target,complete=s.count>=s.total;
-  if(!s.area){
-   returning=false;
-   if(!s.registered||s.hp<s.max*.85)return talk(s,s.spring);
-   if(s.archive?.accept||s.archive?.report)return talk(s,s.archive.x);
-   if(s.potions<20&&s.coins>=40)return buy(s);
-  }
-  // Use the stat board, skill cards and inventory after each level and at
-  // quiet field checkpoints. Avoid opening menus while an enemy is attacking.
-  if(!s.area||local&&(complete||s.kind==='inspect')){
-   if(trained<s.level||nextEquip<=s.kills){
-    await improve(s);trained=s.level;nextEquip=s.kills+35;return;
-   }
-  }
-  if(s.archive?.copy)return talk(s,s.archive.x);
-  const practice=s.promotion&&s.level<30;
-  if(local&&!practice){
-   if(s.kind==='talk')return talk(s,s.width/2);
-   if(complete)return talk(s,s.x);
-   if(s.kind==='inspect'){
-    const n=Array.from({length:s.total},(_,i)=>i+1).find(i=>!s.seen.includes(s.clue+'_'+i));
-    if(!n)throw Error('Missing clue '+s.quest);
-    return talk(s,Math.round(520+(s.width-1040)*n/(s.total+1)));
-   }
-  }
-  if(!returning&&s.area===1&&s.targetArea>1&&s.potions<4&&s.coins<120&&s.hp>s.max*.38)return fight(s);
-  if(s.area&&s.area<6&&!s.potions&&(s.coins>=40||s.hp<s.max*.36))returning=true;
-  if(returning)return travel(s,s.width-150);
-  if(!s.area&&s.region!==s.targetRegion)return travel(s,2040);
-  const destination=practice?s.freeArea:s.targetArea;
-  if(s.area!==destination){
-   const forward=s.area<destination||s.area===6&&destination===0;
-   return travel(s,forward?150:s.width-150);
-  }
-  if(!practice&&s.kind!=='kill')throw Error('Unsupported objective '+s.quest);
-  // One successful sample in each of two hunting grounds is sufficient.
-  // If an attack interrupts gathering, try another node instead of blocking combat.
-  const attempts=gathered.get(s.map)||0;
-  if(s.gather.length&&attempts<s.gather.length){
-   const sorted=s.gather.slice().sort((a,b)=>b.x-a.x),node=sorted[attempts];
-   if(s.foes.some(m=>Math.abs(m.x-node.x)<205)){gathered.set(s.map,attempts+1);return}
-   if(await move(s,node.x,27)){
-    await key('Space');await wait(node.ms+470);gathered.set(s.map,attempts+1);
-   }
-   return;
-  }
-  return fight(s);
- }
- const errors=[],onError=e=>errors.push(e.message);
+ const skill=process.env.LEAF_ROAD_SKILL==='1'&&({mage:'lightningChain',archer:'fanShot'})[job];
+ let owner,last,pending,stamp,chosen=false,volley;
+ let changed=start;
+ const read=prepare=>page.evaluate(inspect,{owner,prepare});
  page.on('pageerror',onError);
  try{
+  await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:25000});
+  owner=await page.evaluateHandle(anchor,job);
+  last=await read(false);
+  log('resume',last,{kills:last.kills});
   for(;;){
-   const s=await page.evaluate(observe);
-   if(errors.length)throw Error('Browser exception: '+errors[0]);
-   const progress=[s.quest,s.count,s.level,s.xp,s.kills,s.second,s.coins].join('/');
-   if(!s.loading&&progress!==snapshot){snapshot=progress;changed=Date.now()}
-   if(Date.now()-changed>240000)throw Error('No objective or combat progress for 240s: '+JSON.stringify(s));
-   if(await step(s)===true)return {job,secondJob:s.second,level:s.level,map:s.map,kills:s.kills,elapsedMs:Date.now()-start};
-   await wait(75);
+   const s=last=await read(true);
+   if(errors.length)throw Error('Road browser exception: '+errors[0]);
+   const token=JSON.stringify([s.map,s.quest,s.count,s.progress,s.level,s.second]);
+   if(token!==stamp){changed=Date.now();stamp=token}
+   if(Date.now()-start>240000||Date.now()-changed>28000)throw Error('No road progress '+JSON.stringify(s));
+   if(s.loading){await wait(75);continue}
+   if(s.hp<=0)throw Error('Character fell at '+s.map);
+   if(pending){
+    if(pending.to){
+     if(s.map!==pending.to)throw Error('Portal arrived at '+s.map+' instead of '+pending.to);
+     totals.portals++;log('portal',s,{from:pending.map},true);pending=null;
+    }else if(pending.quest!==s.quest){
+     const diffs=s.progress.map((n,i)=>n-pending.progress[i]);
+     if(diffs.filter(n=>n===1).length!==1||diffs.some(n=>n<0||n>1))
+      throw Error('Missing or duplicate receipt for '+pending.quest);
+     const event=pending.quest.endsWith(':0')?'accept':pending.quest.endsWith(':12')?'report':'receipt';
+     if(event==='accept')totals.accepts++;
+     if(event==='report')totals.reports++;
+     log(event,s,{cleared:pending.quest},event==='receipt');
+     pending=null;
+    }else if(pending.clue&&s.count>pending.count)pending=null;
+   }
+   if(s.second){
+    if(!chosen||s.second!==secondJob||s.level<30||!s.progress.every(n=>n===13))throw Error('Unexpected promotion '+JSON.stringify(s));
+    if(s.map!=='finale_0_0'||!s.finale||s.paused||s.menu){await wait(65);continue}
+    if(volley?.code){
+     const kept=await page.evaluate(({id,rank,code})=>p.jobSkills?.[id]===rank&&controlOnKey(code)===keyboardControl(id),volley);
+     if(!kept)throw Error('Lost learned skill or binding after promotion '+volley.id);
+     log('skill-retained',s,volley);
+    }
+    await shot('promoted');
+    if(errors.length)throw Error(errors[0]);
+    const result={job,secondJob,level:s.level,map:s.map,kills:s.kills,elapsedMs:Date.now()-start};
+    log('promotion',s,{...result,...totals});
+    return result;
+   }
+   if(s.menu==='secondJob'){
+    if(chosen){await wait(100);continue}
+    if(!s.progress.every(n=>n===13)||s.level<30)throw Error('Premature second-job menu');
+    const button=page.locator('#choose'+card);
+    await button.waitFor({state:'visible',timeout:6000});await shot('choices');
+    chosen=true;pending=null;await button.click({timeout:6000});await wait(120);continue;
+   }
+   if(s.episode){await press('Escape');await wait(140);continue}
+   if(s.dialogue||s.scene){
+    // Advance main audiences in person, and take the game's skip in optional
+    // field scenes and the post-report village activity. No forced completion.
+    const help=s.choice&&s.help;
+    if(help){
+     await wait(400);await page.locator('.ls-crossroads button').nth(1).click({timeout:3000});
+    }else if(s.kind==='talk'&&!s.choice){
+     if(s.dialogue)await press('Space');
+    }else await press('Escape');
+    await wait(62);continue;
+   }
+   if(s.paused||s.busy||chosen){await wait(70);continue}
+   if(s.menu)throw Error('Unexpected menu '+s.menu);
+   if(!s.input)throw Error('Missing road action '+JSON.stringify(s));
+   totals.addedXP+=s.addedXP||0;
+   if(skill&&!volley&&!s.to&&s.level>=25&&s.kind==='talk'&&s.area===0){
+    volley=await checkVolley(page,skill,shot);
+    log(volley.skipped?'skill-skip':'skill-cast',s,volley);
+    continue;
+   }
+   if(s.to){
+    pending=s;await press(s.input);
+    await page.waitForFunction(before=>MAPS[p.map].storyId!==before,s.map,{timeout:6500});
+   }else{
+    if(s.staged){
+     if(s.area===6)totals.stagedBosses++;else totals.stagedHunts++;
+     log('debug-count',s,{added:s.staged},true);
+    }
+    if(s.clue)totals.clues++;
+    pending=s;await press(s.input);
+   }
+   await wait(65);
   }
- }catch(err){
+ }catch(e){
   await shot('failure').catch(()=>{});
-  const s=await page.evaluate(observe).catch(()=>null);
-  if(s){record('error',s);console.error('road failure',JSON.stringify(s))}
-  throw err;
- }finally{page.off('pageerror',onError)}
+  if(owner)last=await read(false).catch(()=>last);
+  if(last)log('failure',last,{message:e.message,...totals,state:last});
+  throw e;
+ }finally{
+  page.off('pageerror',onError);
+  if(owner)await owner.dispose().catch(()=>{});
+ }
 }
 module.exports={continueRoad};
