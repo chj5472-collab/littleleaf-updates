@@ -234,6 +234,7 @@ window.LeafJobChapters=(()=>{
    region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':canFinish?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
+  window.LeafFirstTrails?.describe(q,done,baseRow);
   return window.LeafHearth?.description(q,done,baseRow)??window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
  }
  const mapKey=q=>q.id.split(':')[1];
@@ -476,11 +477,19 @@ window.LeafJobChapters=(()=>{
   const witness=plan.people[q.who],voices=window.LeafRoadVoices?.[api.key];
   const exchange=part=>(voices?.[part]||[]).map((text,i)=>[i%2?'모험가':witness,text]);
   const lines=q.kind==='talk'?[...exchange(next?'open':'close'),[name,q.line],['모험가',replies[api.key][next?0:1]]]:[['모험가',q.line,'serious']];
-  if(q.kind==='talk'&&next)lines.push([name,leads[api.key]]);
+  if(q.kind==='talk'&&next){
+   lines.push([name,leads[api.key]]);
+   const hint=window.LeafFirstTrails?.clue(api.key);
+   if(hint)lines.push([name,hint]);
+  }else if(q.kind==='talk'){
+   const echo=window.LeafFirstTrails?.recall(api.key);
+   if(echo)lines.push(['모험가',echo]);
+  }
   if(serial(api.key)===6)lines.push(...exchange('middle'));
   const credit=result=>{
    if(api.current()?.id!==q.id)return;
    const book=journal().pilgrimage??={};
+   if(serial(api.key)===1)window.LeafFirstTrails?.record(api.key,book[api.key]);
    book[api.key]={step:serial(api.key)+1,count:0,seen:[]};
    const xp=levelXP(q.level);gainXP(xp);
    save();hud();msg(q.title+' · '+xp+' EXP');
