@@ -599,7 +599,10 @@ window.LeafFinale=(()=>{
   if(f.passage)return window.LeafPassage?.draw(ctx,time);
   window.LeafFieldRescue?.draw(ctx,time);
   const {chapter:c,stage}=f,r=rows[c],a=s.books[c];
-  for(const e of map.localLinks)drawTravelPortal(e.x,window.LeafPassage?.gateName(e)||MAPS[Story.ids[e.to]].name,'이동',140,stage===3&&e.dir===1);
+  for(const e of map.localLinks){
+   const beforeReport=stage===4&&e.dir===1&&a?.step===5;
+   drawTravelPortal(e.x,window.LeafPassage?.gateName(e)||MAPS[Story.ids[e.to]].name,beforeReport?'먼저 중앙에서 귀환 후 보고':'이동',140,stage===3&&e.dir===1);
+  }
   if(c===0&&!stage&&home()>=0)drawTravelPortal(150,MAPS[home()].name,'귀환');
   if(stage===4&&c===5)drawTravelPortal(map.width-150,r.places[0],'귀환');
   if(!stage){
@@ -621,7 +624,7 @@ window.LeafFinale=(()=>{
    if(a?.seals&&!a.posted)sites(map).forEach(([x,y],i)=>{if(!a.seals.includes(i))mark(x,y-45,window.LeafFieldLetters?.has(a)?LeafFieldLetters.rows[c].action:letters[c][3])});
    if(a?.step===2)pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,stepHint(c,a))});
   }else if(stage===4&&!mobs.some(m=>m.alive)){
-   mark(760,GROUND-175,a?.step>=5?'귀환 · '+r.places[0]:a?.step===4?min(c,4)+'레벨 필요':'앞선 의뢰를 마쳐 주세요');
+   mark(760,GROUND-175,a?.step===5?'귀환 · '+r.speaker[1]+'에게 보고':a?.step>=5?'귀환 · '+r.places[0]:a?.step===4?min(c,4)+'레벨 필요':'앞선 의뢰를 마쳐 주세요');
    if(a?.boss)mark(1010,GROUND-175,'수호자 재도전');
    if(s.ended&&a?.boss)mark(1270,GROUND-175,'심층 도전'+(a.best?' · 최고 '+a.best.toFixed(1)+'초':' · 강화된 수호자'));
   }
