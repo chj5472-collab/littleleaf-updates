@@ -177,7 +177,14 @@ async function continueFinale(page,job,options={}){
   const c=s.chapter;
   if(s.choice)return choose(s);
   if(s.episode){
-   assert.equal(s.stage,2);assert.equal(s.step,2);
+   assert.equal(s.stage,2);
+   const desk=/([첫둘셋])째 자리/.exec(await page.locator('#ll-episode-title').innerText());
+   if(desk){
+    const i='첫둘셋'.indexOf(desk[1]);
+    await require('./letters-keys.cjs').play(page,c,i);
+    return log('resident',{chapter:c,i});
+   }
+   assert.equal(s.step,2);
    await episodes.play(page,c,s.previous,5);
    return log('investigation',{chapter:c});
   }
