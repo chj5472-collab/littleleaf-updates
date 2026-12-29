@@ -15,7 +15,7 @@ window.LeafFirstWorkshop=(()=>{
   const late=map?.finale?.stage===0&&api.advanced(a);
   const near=()=>started&&a===p&&slot===activeCharacterSlot&&a.job===job&&a.secondJob===second&&api.eligible(a)&&a.hp>0&&
    MAPS[a.map]===map&&(late?x===400:map.journey?.i===0&&map.journey.job===a.job&&x===330)&&
-   Math.abs(a.x-x)<=82&&Math.abs(a.y-GROUND)<20&&!menuOpen&&!window.leafLoading;
+   Math.abs(a.x-x)<=(late?98:82)&&Math.abs(a.y-GROUND)<20&&!menuOpen&&!window.leafLoading;
   if(!near())return null;
   const live=StoryLedger.session(a,slot);
   if(!live)return null;

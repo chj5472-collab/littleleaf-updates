@@ -44,7 +44,7 @@ window.LeafFinale=(()=>{
   ['barley_theo','테오','뒤처진 짐마차','바퀴의 흔적','아버지 마차만 아직 안 왔어요. 산길 높은 바위에 바퀴 자국이 있는지 살펴 주세요.','가운데가 한번 끊겼다고요? 그게 아버지 바퀴예요! 저 고갯길로 가면 되겠네요!'],
   ['lin','신호수 린','마지막 당번','초병의 인식표','마지막까지 성을 지킨 분들 이름을 알고 싶어요. 무너진 감시탑에 남은 인식표를 찾아 줄래요?','이제 실종자 대신 한 사람씩 이름을 적을 수 있어요. 그분들 가족에게 제가 갈게요.'],
   ['barley_marta','요리사 마르타','겨울에 여는 찻집','설화나무 열매','언 손을 녹여 줄 차를 끓이려는데, 설화나무는 꼭 높은 데서만 자라네. 서리 맺힌 열매를 세 알 따 줄래?','한 잔은 자네 거야. 차가 식을 때까지는 여기 앉아 쉬어도 좋단다.'],
-  ['gara','퇴역병 가람','내일로 보낸 편지','빈 편지함','나무가 우리 편지를 오늘 아침으로만 되돌려 보내. 가지 끝의 편지함 셋을 내일 쪽으로 돌려 놓겠나?','첫 편지는 내 몫일세. 자네가 살아서 돌아왔다고 온 마을에 알려야지.']
+  ['gara','퇴역병 가람','내일로 보낸 편지','빈 편지함','나무가 우리 편지를 오늘 아침으로만 되돌려 보내. 가지 끝의 편지함 셋을 내일 쪽으로 돌려 놓겠나?','자네가 돌아오면 내가 제일 먼저 편지를 부치겠네. 기다리는 사람이 한둘이어야지.']
  ];
  const sites=map=>map.platforms.filter(b=>b.y>GROUND-140).slice(0,3).map(b=>[b.x+b.w/2,b.y]);
  const homes={warrior:'dawnwall',mage:'vowelspring',archer:'nightpine',fighter:'openhand'};
@@ -259,6 +259,7 @@ window.LeafFinale=(()=>{
   journal.finale={version:1,chapter:0,books:[],ended:false};record(journal.finale,0);
   loadMap(idx(0,0));msg('물길에 쓴 이름 · 신호수 린에게 말을 걸어 보세요.');return true;
  }
+ const fieldXP=(level,c,patrols)=>Math.ceil(xpToNextLevel(level)/(patrols?145+14*c:58+5*c));
  function monster(map,x,y,k,boss=false){
   const {chapter:c,stage}=map.finale,level=map.min,l=level-30;
   // Only an unfinished legacy contract keeps the old monster stats. Visiting
@@ -268,7 +269,7 @@ window.LeafFinale=(()=>{
   const hp=boss?[21000,33000,50000,71000,98000,152000][c]:Math.round((390+l*25+l*l*.95)*(k%11===10?1.65:1)*(patrols?2.3+.22*c:1));
   const foe=c*3+stage-1,elite=!boss&&k%11===10;
   return {...spawn(x,y),foe,role:boss?'keeper':roles[foe],elite,name:(elite?'정예 ':'')+map.mob,level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,
-   hp,maxHP:hp,touch:boss?[41,50,61,71,83,96][c]:Math.round(23+l*1.18),xp:Math.ceil(xpToNextLevel(level)/(patrols?145+14*c:58+5*c)),paid:false,
+   hp,maxHP:hp,touch:boss?[41,50,61,71,83,96][c]:Math.round(23+l*1.18),xp:fieldXP(level,c,patrols),paid:false,
    finaleRematch:!!current()?.books[c]?.boss,cd:boss?2.5:2+k%4,cycle:k,mode:stage===4?c:(stage+c)%6};
  }
  function enter(){
@@ -290,9 +291,9 @@ window.LeafFinale=(()=>{
   for(const [x,y] of map.finale.slots)mobs.push(monster(map,x,y,mobs.length));
   window.LeafFieldRescue?.enter(map,a,goal(c,stage));
  }
- function returnGate(){
-  if(p.map===home())return 850;
-  const m=now();if(!m.spring||m.spring.dry||m.finale||['fire','ruins'].includes(m.storyId))return null;
+ function gateAt(m,base){
+  if(m===base)return 850;
+  if(!m?.spring||m.spring.dry||m.finale||['fire','ruins'].includes(m.storyId))return null;
   const occupied=[...(m.npcs||[]),...(m.localLinks||[]),...(m.fieldLinks||[]),m.spring];
   for(const dx of [230,-230,410,-410,600,-600]){
    const x=m.spring.x+dx;
@@ -300,18 +301,51 @@ window.LeafFinale=(()=>{
   }
   return null;
  }
+ function returnGate(){return gateAt(now(),MAPS[home()])}
+ function travelMarker(){
+  if(!permitted()||!current()||now()?.finale)return;
+  const x=returnGate(),target=MAPS[idx(current().chapter,0)];
+  if(x!=null&&target)return {x,name:target.name};
+ }
+ // The expedition is reachable at a live spring or the final job town.
+ // Else point to a real exit on the way, not to a distant hub on the atlas.
+ function toSpring(){
+  const m=now(),base=MAPS[home()];
+  if(gateAt(m,base)!=null)return rows[current().chapter].places[0];
+  if(m.journey&&!m.harvest){
+   const town=MAPS[Story.ids[m.journey.key]];
+   const door=window.LeafRoads?.routeGate?.(town);
+   if(door)return MAPS[door.to]?.name;
+  }
+  if(m.landingJob||m.storyId==='caldeonAcademy'){
+   const door=window.LeafRoads?.gates?.().find(d=>MAPS[d.to]?.journey?.i===0);
+   if(door)return MAPS[door.to].name;
+  }
+  const seen=new Set([m]),queue=[[m,null]];
+  for(const [area,first] of queue){
+   const built=area.harvest?.links?.length?area.harvest.links:area.localLinks;
+   const edges=built?.length?built:area.fieldLinks?.filter(e=>window.LeafChapter?.open?.(e))||[];
+   for(const edge of edges){
+    const next=MAPS[edge.to==='hall'?Windhaven.indexOf?.(edge.to):Story.ids[edge.to]];
+    if(!next||seen.has(next)||next.finale)continue;
+    if(gateAt(next,base)!=null)return (first||next).name;
+    seen.add(next);queue.push([next,first||next]);
+   }
+  }
+ }
  function nextStop(map){
   if(!map?.finale||!current())return;
   const through=window.LeafPassage?.nextStop(map);if(through)return through;
   if(now().finale?.grove)return MAPS[Story.ids[now().finale.host]].name;
-  if(!now().finale)return rows[current().chapter].places[0];
+  if(!now().finale)return toSpring();
   if(map===now())return;
   const f=now().finale,goal=map.finale;
   if(f.stage===4&&!goal.stage&&f.chapter===goal.chapter&&current().books[f.chapter]?.boss&&!mobs.some(m=>m.alive))
    return '중앙 금빛 표식 · 거점 귀환';
   if(!f.stage&&goal.chapter===current().chapter&&f.chapter!==goal.chapter)return window.LeafReturnRoad?.arriving?.()?'기억의 길 · 수호자 앞':'기억의 길';
   const right=goal.chapter*5+goal.stage>f.chapter*5+f.stage;
-  return MAPS[Story.ids[now().localLinks.find(e=>e.dir===(right?1:-1))?.to]]?.name;
+  const edge=now().localLinks?.find(e=>e.dir===(right?1:-1));
+  if(edge)return gateName(edge);
  }
  const atTravelGate=x=>Math.abs(p.x-x)<140&&Math.abs(p.y-GROUND)<=20;
  function portal(){
@@ -364,10 +398,52 @@ window.LeafFinale=(()=>{
   const line='선택 · '+(area?area+' ':'')+'생태 조사 '+n+'/'+next+'마리 · +'+xp.toLocaleString('ko-KR')+' EXP';
   return {line,area,n,next,xp};
  }
- function remainingXP(target){
+ function missingXP(target){
   let left=-(p.xp||0);
   for(let level=p.level;level<target;level++)left+=xpToNextLevel(level);
-  return Math.max(0,left).toLocaleString('ko-KR');
+  return Math.max(0,left);
+ }
+ const remainingXP=target=>missingXP(target).toLocaleString('ko-KR');
+ // Only sources still payable BEFORE the guardian. Count field-three milestones
+ // once, as part of the hunt. Do not assume kills or elite spawns in other fields.
+ function preparation(c,a,escort){
+  const target=min(c,4),left=missingXP(target),tasks=[],r=rows[c];
+  const add=(stage,name,hint,xp)=>tasks.push({map:idx(c,stage),area:r.places[stage],name,hint,xp});
+  if(!a.posted){
+   const n=a.seals?.length||0,report=n===3,value=xpToNextLevel(r.level+2);
+   add(!a.seals||report?0:2,letters[c][1],report?'의뢰 보고':!a.seals?'부탁 받기 · 단서 3개와 보고':'단서 '+n+'/3 · 나머지 조사와 보고',
+    (3-n)*Math.round(value*.15)+Math.round(value*.2));
+  }
+  if(escort&&window.LeafEscort?.reward){
+   const n=a.escort?.i||0;
+   add(3,'기록 속 아이','입구 쪽 지상 · 남은 '+(3-n)+'구간',(3-n)*LeafEscort.reward(c));
+  }
+  const optional=tasks.reduce((sum,t)=>sum+t.xp,0);
+  const tally=k=>a.trail?.[k]||0;
+  const bonus=k=>Math.round(xpToNextLevel(MAPS[idx(c,k)].min)*.2);
+  for(const k of [3,2,1]){
+   const n=tally(k);if(n>=40)continue;
+   add(k,'생태 조사',n+'/'+(n<20?20:40)+'마리 · 다음 보상',bonus(k));
+  }
+  const mob=MAPS[idx(c,3)],each=fieldXP(mob.min,c,a.patrols);
+  let gap=left-optional,kills=0;
+  if(each>0&&gap>0){
+   for(const limit of [20,40]){
+    if(tally(3)>=limit)continue;
+    const count=limit-tally(3)-kills;
+    if(each*count>=gap)break;
+    gap-=each*count+bonus(3);kills+=count;
+    if(gap<=0)break;
+   }
+   kills+=Math.max(0,Math.ceil(gap/each));
+  }
+  return {left,target,tasks,optional,kills,mob:mob.mob,area:mob.name};
+ }
+ function openRescues(book){
+  return [1,3].filter(i=>{
+   const note=book.rescue?.[i];
+   return note?.v===1&&note.points===0&&!note.done;
+  });
  }
  function log(){
   const s=current();if(!s||!permitted())return [];
@@ -379,10 +455,7 @@ window.LeafFinale=(()=>{
    const eliteCredit=!!(a.patrols&&(step===1||step===3));
    const label=done?'기록 복원':stepHint(c,a);
    const rescue=now()?.finale?.chapter===c&&window.LeafFieldRescue?.hint(now())||eliteCredit&&window.LeafFieldRescue?.hint(MAPS[map]);
-   const awayRescues=done?[]:[1,3].filter(i=>{
-    const note=a.rescue?.[i];
-    return note?.v===1&&note.points===0&&!note.done&&(!rescue||now()!==MAPS[idx(c,i)]);
-   });
+   const awayRescues=openRescues(a).filter(i=>!rescue||now()!==MAPS[idx(c,i)]);
    const escort=window.LeafEscort?.tip?.(c,a);
    const walkHere=escort&&now()?.finale?.stage===3&&now().finale.chapter===c&&!now().finale.grove&&!now().finale.passage;
    const guide=surveyHint(c,a,gate),survey=guide?.line||'';
@@ -405,7 +478,7 @@ window.LeafFinale=(()=>{
     (grove&&!grove.endsWith('✓')?'\n탐험 · '+grove:'')+
     (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'')+
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
-   return {practice,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
+   return {practice,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor?errand:rescue?.active?rescue.short:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||'',objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:c===5||a.reportAtCap||!done&&p.level>=60?0:reward(c),coins:600+200*c,items:[]},...window.LeafPassage?.log(c)};
@@ -614,6 +687,7 @@ window.LeafFinale=(()=>{
  const roadHome=(s,c)=>s.chapter>0||c>s.chapter;
  function townMark(n,a,c){
   if(c>current().chapter)return null;
+  if(n.x===650&&window.LeafPassage?.canResume?.(c))return 'offer';
   if(n.x===850&&a?.step&&!a.posted)return a.seals?.length===3?'report':a.seals?null:'sideOffer';
   return n.x===650&&a&&(a.step===0||a.step===5)?a.step?'report':'offer':null;
  }
@@ -625,7 +699,11 @@ window.LeafFinale=(()=>{
   const gate=(x,name,bossGate=false)=>pins.push({x,y:GROUND,kind:'portal',name,bossGate});
   const point=(x,y,name)=>{if(Number.isFinite(x)&&Number.isFinite(y)&&name)pins.push({x,y,kind:'quest',name})};
   for(const e of map.localLinks)gate(e.x,gateName(e),stage===3&&e.dir===1);
+  const rescue=window.LeafFieldRescue?.marker?.(map);
+  if(rescue)pins.push(rescue);
   if(!stage){
+   const mentor=window.LeafJobChapters?.mentorPin?.();
+   if(mentor)pins.push(mentor);
    const back=!c&&MAPS[home()];
    if(back)gate(150,back.name);
    for(const n of map.npcs){
@@ -843,7 +921,8 @@ window.LeafFinale=(()=>{
   add(top,'h2','기억의 길').id='expedition-routes-title';
   button(top,'닫기',()=>{});
   const count=key=>rows.filter((_,i)=>s.books[i]?.[key]).length;
-  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  두 길, 한 걸음 '+s.books.reduce((n,b)=>n+(b?.escort?.i||0),0)+'/18  ·  심층 수호자 '+count('best')+'/6  ·  거점 오른쪽에서 남은 전갈을, 놓친 기억에서 협력 던전을 이어가세요.');
+  const groves=window.LeafGroves;
+  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  두 길, 한 걸음 '+s.books.reduce((n,b)=>n+(b?.escort?.i||0),0)+'/18  ·  엘리나에게 답한 기억 '+(groves?.replies?.(p)||0)+'/6  ·  심층 수호자 '+count('best')+'/6');
   const list=add(panel,'section','');
   for(const [i,r] of rows.entries()){
    const a=s.books[i];if(a?.step!==6)continue;
@@ -852,6 +931,10 @@ window.LeafFinale=(()=>{
    const letter=a.posted?'의뢰 완료':a.seals?.length===3?'보고 가능':a.seals?'조사 '+a.seals.length+'/3':'새 의뢰';
    const remaining=window.LeafAfterword?.pending?.(i+1);
    add(text,'small',letters[i][1]+' · '+letter+(remaining?' · 전갈 '+remaining.step+'/3':''));
+   const grove=groves?.pending?.(p,i);
+   if(grove)add(text,'small',r.places[grove.stage]+' · '+grove.hint);
+   const unfinished=openRescues(a);
+   if(unfinished.length)add(text,'small','피난길 · '+unfinished.map(stage=>r.places[stage]).join(' / '));
    const enemy=add(line,'div','');
    add(enemy,'strong',r.monsters[3]);
    add(enemy,'small',a.best?'심층 최고 '+a.best.toFixed(1)+'초':'심층 기록 없음');
@@ -868,12 +951,17 @@ window.LeafFinale=(()=>{
    boss.disabled=!a.boss;boss.setAttribute('aria-label',r.places[4]+' 심층 입구 이동');
   }
   const prize=window.LeafLife?.deepReady?.(p)?'도감 → 제작에서 전설 장비 한 부위를 선택하세요.':
-   p.story.life?.deepPiece?'전설 장비 제작 완료. 마지막 샘 왼쪽에서 에필로그를 다시 볼 수 있어요.':'여섯 수호자를 모두 이기면 도감에서 전설 장비 한 부위를 제작할 수 있어요.';
-  add(panel,'p','심층 입구의 금빛 표식에서 '+keyLabel('talk','SPACE')+'로 도전하세요. '+prize);
+   p.story.life?.deepPiece?'전설 장비 제작 완료.':'여섯 수호자를 모두 이기면 도감에서 전설 장비 한 부위를 제작할 수 있어요.';
+  add(panel,'p','거점 오른쪽에서 전갈을 이어 하고 마지막 샘 왼쪽에서 에필로그를 다시 볼 수 있어요. 심층 입구의 금빛 표식에서 '+keyLabel('talk','SPACE')+'로 도전하세요. '+prize);
   const foot=add(panel,'footer','');
   const unclaimed=window.LeafAchievements?.read(p,slot)?.reduce((sum,row)=>sum+(row.earned&&!row.claimed?row.coins:0),0);
   const medals=button(foot,'업적 · '+keyLabel('medals','퀘스트 → 업적')+(unclaimed?'  ('+unclaimed.toLocaleString('ko-KR')+'코인 수령 가능)':''),()=>window.LeafMedals?.toggle());
   const codex=button(foot,'도감 보기 · '+keyLabel('codex','도감'),()=>window.LeafGearUI?.openBook());
+  const currentBook=s.books[c],visit=LastLeaf.reunion(c,currentBook.response,window.LeafAfterword?.help?.(c+1));
+  if(visit)button(foot,'대화 · '+rows[c].speaker[1],()=>{
+   if(s.books[c]===currentBook&&currentBook.step===6&&!window.leafLoading&&!menuOpen&&!Story.paused)
+    void play([dialogue(visit)],()=>{});
+  }).setAttribute('data-reunion',String(c));
   panel.oncancel=e=>{e.preventDefault();close()};
   panel.onkeydown=e=>{
    e.stopPropagation();
@@ -961,7 +1049,7 @@ window.LeafFinale=(()=>{
      msg(final?'엔딩 · 내일을 고르는 사람  |  레온에게 다시 말을 걸면 거점과 심층 입구로 이동할 수 있어요.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
     },final).finally(()=>passage?.leave());
    }else if(a.step===6){
-    const visit=LastLeaf.reunion(c,a.response);
+    const visit=LastLeaf.reunion(c,a.response,window.LeafAfterword?.help?.(c+1));
     if(visit)void play([dialogue(visit)],()=>{});
     else msg('오늘의 이야기는 기록에 남았습니다.');
    }else msg(stepHint(c,a));
@@ -1012,5 +1100,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {absorb,extras,install,begin,miniMarkers,nextStop,returnGate,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
+ return {absorb,extras,install,begin,miniMarkers,nextStop,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
 })();

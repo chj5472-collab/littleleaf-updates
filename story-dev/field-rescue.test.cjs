@@ -227,3 +227,19 @@ test('미리 마친 피난길은 토벌 후 다음 거점을 열어도 출구에
  await g.finish();assert(page().done);assert.equal(c.p.xp,before);
  g.refresh();assert(!g.render().actor);assert(!f.talk());
 });
+
+test('피난길 미니맵은 시작 인물, 현장 목표, 마지막 보고를 따라가고 완료 즉시 사라진다',async()=>{
+ for(let c=0;c<6;c++)for(const stage of [1,3]){
+  const w=world(c,stage),pin=()=>w.rescue.marker(w.map);
+  const verify=()=>assert(w.f.miniMarkers().some(p=>p.x===pin().x&&p.name===pin().name&&p.kind===pin().kind));
+  assert.equal(pin().kind,'questNpc');assert.equal(pin().x,390);verify();
+  assert.equal(w.rescue.marker({}),undefined);
+  await w.offer();
+  while(w.render().post){
+   const point=pin();assert.equal(point.kind,'quest');assert.equal(point.x,w.render().post.x);verify();
+   w.clear();
+  }
+  assert.equal(pin().x,w.map.width-390);assert.equal(pin().kind,'questNpc');verify();
+  w.refresh();verify();await w.finish();assert.equal(pin(),undefined);
+ }
+});
