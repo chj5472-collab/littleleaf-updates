@@ -1,6 +1,7 @@
 'use strict';
 // Node --expose-internals accesses the parser shipped with Node. Use the harvest simulator for generated quest dialogue.
 const fs=require('fs'),path=require('path'),acorn=require('internal/deps/acorn/acorn/dist/acorn');
+const main=process.env.MAIN_JOURNEY==='1';
 const home=path.resolve(__dirname,'../../../dist');
 function parse(id){return acorn.parse(fs.readFileSync(path.join(home,id+'.js'),'utf8'),{ecmaVersion:'latest',locations:true})}
 function nodes(t,out=[]){
@@ -40,7 +41,7 @@ const finalOption=nodes(functionNode(parse('events/finale'),'epilogue')).filter(
 
 for(const [job,keys] of Object.entries(jobs)){
  story.roads[job]=keys.map((k,i)=>{
-   const lines=[...tales[k].slice(2),...replies[k].slice(0,2),...insights[k][2].split('|'),leads[k],...archive];
+   const lines=[...tales[k].slice(2),...replies[k].slice(0,2),...insights[k][2].split('|'),leads[k],...(main?[]:archive)];
    if(i===0&&job!=='warrior')lines.push(...oaths[job],firstWords[job]);
    if(i===keys.length-1)lines.push(...vows[job]);
    const more=Object.values(voices[k]).flat();
@@ -65,15 +66,15 @@ const lastReply=variable(functionNode(finale,'memory'),'reply');
 const slippers=val(decl(functionNode(finale,'epilogue'),'memory').consequent);
 story.lastMemory=Object.fromEntries(Object.keys(origins).map(job=>{
  const last=q[5][10],clue=job==='warrior'?last:last.replace(/그럼 수확제[^|]+/,lastReply[job]);
- const lines=spoken([clue,slippers]);
- if(lines.length!==8)throw Error('Final discovery or epilogue changed');
+ const lines=spoken(main?[clue]:[clue,slippers]);
+ if(lines.length!==(main?4:8))throw Error('Final discovery or epilogue changed');
  return [job,total(lines)];
 }));
 story.originChars=Object.fromEntries(Object.entries(origins).map(([job,s])=>[job,s.length]));
 for(let i=0;i<6;i++){
  const ep=episodes[i],r=q[i],tasks=rescue[i];
- const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),...rows(choices[i].slice(0,3)),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...letters[i].slice(4,6),desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))];
- const af=after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?.slice(0,3)||[])]:[];
+ const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...(main?[finalOption[1]]:finalOption)]:[]].filter(Boolean)),...rows(choices[i].slice(0,3)),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[...letters[i].slice(4,6),desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))])];
+ const af=!main&&after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?.slice(0,3)||[])]:[];
  lines.push(...lettersBack);
  story.late.push({id:r[0],afterword:{...total(lettersBack),steps:af?.path?.length||0,puzzle:+!!af?.puzzle},...total(lines),goals:ep.goals.length,posts:tasks.reduce((a,n)=>a+n[6].length,0),cutSec:i===5?13.62:0});
 }
@@ -88,8 +89,8 @@ const requests=(file,count)=>variable(parse(file),'defs').slice(0,count).flatMap
 const motions=nodes(harbor).filter(n=>n.loc.start.line>=palaceStart&&n.loc.start.line<palaceEnd).map(n=>n.type==='Property'&&n.key.name==='ms'?val(n.value):n.type==='CallExpression'&&name(n)==='actor'?val(n.arguments[0]):0).filter(x=>typeof x==='number');
 const filmSec=Object.values(variable(albert,'films')).flat().reduce((sum,x)=>sum+x[0],0);
 story.warrior=[
- {id:'칼데온',...total([...sayLines(harbor,palaceStart,palaceEnd),...roadLines,...requests('events/quest-log',3)]),cutSec:motions.reduce((x,y)=>x+y,0)/1000},
- {id:'보리여울',...total([...order.slice(0,12).flatMap(i=>byId[i]),...requests('events/harvest-errands',2),...sayLines(albert,functionNode(albert,'speakAt').loc.start.line,functionNode(albert,'draw').loc.start.line),...rows(variable(albert,'clues'))]),cutSec:feast.reduce((a,n)=>a+n[1],0)/1000+filmSec,feastSec:feast.reduce((a,n)=>a+n[1],0)/1000,filmSec,feast:total(byId[10])},
+ {id:'칼데온',...total([...sayLines(harbor,palaceStart,palaceEnd),...roadLines,...(main?[]:requests('events/quest-log',3))]),cutSec:motions.reduce((x,y)=>x+y,0)/1000},
+ {id:'보리여울',...total([...order.slice(0,12).flatMap(i=>byId[i]),...(main?[]:[...requests('events/harvest-errands',2),...sayLines(albert,functionNode(albert,'speakAt').loc.start.line,functionNode(albert,'draw').loc.start.line),...rows(variable(albert,'clues'))])]),cutSec:feast.reduce((a,n)=>a+n[1],0)/1000+(main?0:filmSec),feastSec:feast.reduce((a,n)=>a+n[1],0)/1000,filmSec,feast:total(byId[10])},
  {id:'잿빛 관문',...total(order.slice(12).flatMap(i=>byId[i])),beacons:Object.keys(variable(h,'beacons')).length,beaconActions: Object.values(variable(h,'beacons')).reduce((s,x)=>s+x.actions.length,0),cutSec:0}
 ];
 module.exports=story;

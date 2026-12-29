@@ -116,7 +116,7 @@ async function journey(c,branch=0,ops={}){
    for(const id of ids)walk(id);
    while(!room().journey.hunt)walk(ids[ids.indexOf(room().storyId)-1]);
    while(c.p.level<goal){
-    assert(free<700,key);r.tick(5);
+    assert(free<(ops.trainingCap??700),key);r.tick(5);
     const m=c.mobs.find(m=>m.alive);assert(m);
     if(ops.hit)ops.hit(m,free,plan.rows.at(-1));
     else{m.alive=false;m.death=0;r.killed(m)}
