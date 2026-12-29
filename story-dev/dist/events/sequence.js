@@ -247,7 +247,7 @@ const StoryEvents=(()=>{
   for(const s of steps){
    if(!['walk','focus','say','dialogue','face','fade','wait','leaf','actor','choice'].includes(s.type)||
       ((s.type==='dialogue'||s.type==='walk'&&s.lines)&&(!Array.isArray(s.lines)||!s.lines.length))||
-      (s.type==='choice'&&(!Array.isArray(s.options)||s.options.length!==2||typeof s.select!=='function'))||
+      (s.type==='choice'&&(!Array.isArray(s.options)||![2,3].includes(s.options.length)||typeof s.select!=='function'))||
       (!['say','dialogue','face','choice'].includes(s.type)&&!(Number.isFinite(s.ms)&&s.ms>0))||
       (['focus','leaf'].includes(s.type)&&!(Number.isFinite(s.x)&&s.x>=0&&s.x<=WORLD))||
       (s.type==='walk'&&(p.y!==GROUND||!Number.isFinite(s.x)||(s.exitLeft===true?s.x< -192||s.x>=0:s.x<32||s.x>WORLD-32)))||
