@@ -49,7 +49,7 @@ async function check(t){
   for(let n=0;n<110;n++){
    const a=await read();if(a.loading){await pause(150);continue}
    if(a.hp<a.max*.78&&a.pots)await tap('Digit1');
-   if(a.y<y-10){await hold('ArrowDown',370);continue}
+   if(a.y<y-10){if(a.trail&&Math.abs(a.x-a.trail.x)<95&&Math.abs(a.y-a.trail.y)<22)await hold('ArrowLeft',530);else await hold('ArrowDown',370);continue}
    const d=x-a.x;
    if(Math.abs(d)>19){await hold(d<0?'ArrowLeft':'ArrowRight',Math.min(520,Math.max(50,Math.abs(d)*3.15)));continue}
    if(a.y>y+10){await tap('ArrowUp');await pause(870);continue}
@@ -88,7 +88,7 @@ async function check(t){
  await photo('recipe');await t.locator('.life-card button:enabled').first().click({timeout:4000});
  await pause(420);const after=await read();console.log('crafted',JSON.stringify(after));assert.equal(after.herb,g.herb-1);
  await tap('Escape');await pause(400);await go(150,'finale_0_1');
- await walk(150);await go(150,'finale_0_0');await pause(650);await t.reload();await selectSlot(t,0);await pause(650);
+ await hold('ArrowLeft',1430);await go(150,'finale_0_0');await pause(650);await t.reload();await selectSlot(t,0);await pause(650);
  const back=await read();assert(back.ended&&back.grove.claimed);assert.equal(back.herb,after.herb);assert.equal(back.amber,g.amber);
  console.log('AFTER_OK',JSON.stringify(back));
  }catch(e){console.log('at',JSON.stringify(await read()),(await t.locator('body').innerText()).slice(-450));await photo('failure');throw e}
