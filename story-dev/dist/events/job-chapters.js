@@ -234,7 +234,7 @@ window.LeafJobChapters=(()=>{
    region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':canFinish?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
-  return window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
+  return window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
  }
  const mapKey=q=>q.id.split(':')[1];
  // The former capital-road instructors are retired. A single training record
@@ -486,7 +486,7 @@ window.LeafJobChapters=(()=>{
    save();hud();msg(q.title+' · '+xp+' EXP');
    if(result==='complete'&&q.kind==='inspect'&&q.total===3)window.LeafRoadCases?.offer();
   };
-  if(window.LeafReunion?.handle(q,credit,lines))return true;
+  if(window.LeafTrek?.handle(q,credit,lines)||window.LeafReunion?.handle(q,credit,lines))return true;
   if(!window.LeafFieldStories?.handle(q,credit,lines))void play(lines,credit);
   return true;
  }

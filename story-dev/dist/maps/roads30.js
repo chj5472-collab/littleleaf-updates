@@ -732,6 +732,7 @@ window.LeafRoads=(()=>{
   if(q.kind==='talk')return q.promotion&&p.level<30?[]:['talk',q.label,actorX(),GROUND-212];
   const meeting=window.LeafFieldStories?.field();
   if(meeting)return LeafFieldStories.guide(meeting);
+  if(window.LeafTrek?.field())return LeafTrek.guide();
   if(window.LeafReunion?.field())return LeafReunion.guide();
   if(count()>=q.total)return [];
   if(q.kind==='inspect'){
@@ -1414,6 +1415,7 @@ window.LeafRoads=(()=>{
   if((q?.id==='main:leaf-veins'||!q&&window.LeafFinale?.replayHere?.())&&current().journey.i===0&&close(actorX(),150)&&window.LeafFinale?.open?.())return true;
   if(LeafJobChapters.visit?.())return true;
   if(!q||q.map!==current().storyId)return msg('빛나는 길표지를 따라 이동하세요.');
+  if(window.LeafTrek?.field())return LeafJobChapters.conclude();
   if(!ground())return msg('바닥에 내려와 대화하세요.');
   if(!ready()&&q.kind==='inspect'){
    const n=Array.from({length:q.total},(_,i)=>i+1).find(i=>window.LeafFieldStories?.field()?LeafFieldStories.near():close(siteX(i,q.total),96));
@@ -1550,6 +1552,12 @@ window.LeafRoads=(()=>{
   if(q?.map!==current().storyId)return markers;
   const reunion=window.LeafReunion?.field();
   if(reunion?.phase==='action')add(reunion.x,'quest','#ffde78',reunion.cy,reunion.object);
+  const trek=window.LeafTrek?.field();
+  if(trek?.phase==='action'){
+   add(trek.x,trek.person?'questNpc':'quest','#ffe178',trek.cy,trek.object);
+   const b=trek.climb;
+   if(b&&p.y>b.top+24)add(b.x,'quest','#85f4e8',b.bottom-34,b.type==='rope'?'밧줄':'사다리');
+  }
   const event=window.LeafFieldStories?.field();
   if(event){
    const t=LeafFieldStories.target(event);
@@ -1886,6 +1894,7 @@ window.LeafRoads=(()=>{
   const local=q?.map===map.storyId,combat=local&&q.kind==='kill'&&count()<q.total;
   if(victory&&(victory.map!==map||victory.owner!==p||victory.roster!==mobs||(victory.age+=dt)>=2))victory=null;
   if(j.i===6)window.LeafReunion?.tick(dt);
+  else if(j.hunt)window.LeafTrek?.tick(dt);
   const repeat=j.i===6&&rematch(book);
   const arden=j.key==='ashgate'&&j.i===6&&window.LeafHarvest?.boss();
   const boss=j.i===6&&(!map.harvest||!ardenCleared)&&(arden||combat&&q.total===1||repeat);
@@ -2748,6 +2757,8 @@ window.LeafRoads=(()=>{
    if(meeting)witness(g,meeting,map,t,canPrompt);
    const reunion=j.i===6&&window.LeafReunion?.field();
    if(reunion&&canPrompt)window.LeafReunionArt?.draw(g,reunion,tag);
+   const trek=j.hunt&&window.LeafTrek?.field();
+   if(trek&&canPrompt)window.LeafTrekArt?.draw(g,trek,tag,actor);
    if(q?.map===map.storyId&&(!meeting||!meeting.choice&&count()===0)){
     if(q.kind==='talk'){
      const name=book.plan.people[q.target]||book.plan.people[q.who]||q.target;
@@ -2763,7 +2774,7 @@ window.LeafRoads=(()=>{
       if(canPrompt)tag(g,x,close(x,130)?(meeting?325:395):456,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
      }
     }
-    if(!reunion&&q.kind!=='talk'&&count()===q.total&&canPrompt)
+    if(!trek&&!reunion&&q.kind!=='talk'&&count()===q.total&&canPrompt)
      tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');
    }
    if(j.hunt)for(const m of mobs)if(m.road&&!m.harvest)intent(g,m,a[3]);
@@ -2826,6 +2837,7 @@ window.LeafRoads=(()=>{
    glint.addColorStop(0,'#ffe69e98');glint.addColorStop(1,'#ffc85200');
    g.fillStyle=glint;g.fillRect(190,52,214,215);
    if(j.i===6&&window.LeafReunionArt)LeafReunionArt.card(g,j.key,sheet(j,'cast'));
+   else if(window.LeafTrek?.field()&&window.LeafTrekArt)LeafTrekArt.card(g,current());
    else if(art.clues?.naturalWidth)g.drawImage(art.clues,c%4*104,(c>>2)*104,104,104,217,75,156,156);
    if(head?.naturalWidth)g.drawImage(head,f.x/136*120,f.y/160*144,120,144,0,17,240,288);
    g.fillStyle='#10252ad9';g.fillRect(0,274,416,58);
