@@ -1555,6 +1555,8 @@ window.LeafRoads=(()=>{
   if(fieldEligible(current()))for(const node of gatherNodes(current()))if(!remaining(node))add(node.x,'gather',['#8fe19d','#c4d2df','#acb7ff','#e7ac6e'][node.kind],node.y,window.LeafMaterials?.get(node.itemId)?.name);
   const q=objective();
   if(!q&&window.LeafFinale?.replayHere?.())add(actorX(),'npc','#abbcec',GROUND,'레온');
+  if(q?.training&&current().journey.i===0&&current().journey.key===LeafJobChapters.trainingTown?.())
+   add(actorX(),'npc','#ffe7bf',GROUND,LeafJobChapters.teachers[p.job]);
   const resident=LeafJobChapters.resident?.();
   if(resident)add(actorX(),'npc','#ffe7bf',GROUND,resident.name);
   if(q?.map!==current().storyId)return markers;
@@ -1726,8 +1728,23 @@ window.LeafRoads=(()=>{
    return {monster:[...new Set(mobs)].join(' · '),level:map.range.replace('Lv.',''),npcs:(map.npcs||[]).map(n=>n.npcName||n.name).filter(Boolean)};
   }
   if(!guide.has(map))guide.set(map,describe(map));
-  const row=guide.get(map);
-  return {...row,npcs:row.npcs.slice()};
+  const row=guide.get(map),npcs=row.npcs.slice(),j=map.journey;
+  // A quest can open the atlas on another town. Query that town's ledger,
+  // never the current map's actor, and keep display labels out of the cast.
+  if(j.i===0&&rangeArt[j.key]&&typeof p!=='undefined'&&p?.story&&p.job===j.job){
+   const jobs=window.LeafJobChapters,active=jobs?.active?.();
+   if(active?.key===j.key&&active.current()?.promotion){
+    // The raw quest stays in town even while its training pin is in field 5.
+    const teacher=jobs.teachers[j.job],resident=npcs.indexOf(jobs.townSpeaker(j.key));
+    if(teacher&&resident>=0){
+     const names=Object.values(active.plan().people);
+     npcs[resident]=names.find(n=>n==='교관 '+teacher||n==='사범 '+teacher)||teacher;
+    }
+   }
+   const mark=jobs?.archiveMark?.(j.key),i=npcs.indexOf('기록관 마렌');
+   if(i>=0&&(mark==='report'||mark==='sideOffer'))npcs[i]=(mark==='report'?'[보고] ':'[수락] ')+npcs[i];
+  }
+  return {...row,npcs};
  }
  function describe(map){
   const row=catalog().find(v=>v.mapId===map.storyId),book=books.get(map.journey.key);
@@ -2743,6 +2760,11 @@ window.LeafRoads=(()=>{
    if(!q&&window.LeafFinale?.replayHere?.()){
     StoryActors.sprite('레온',actorX(),p.x<actorX()?-1:1);
     Story.npcName?.(g,'레온',actorX(),438);
+   }
+   if(q?.training&&j.i===0&&j.key===LeafJobChapters.trainingTown?.()){
+    const teacher=LeafJobChapters.teachers[p.job];
+    actor(g,teacher,actorX(),t);Story.npcName?.(g,teacher,actorX(),412);
+    if(canPrompt&&close(actorX(),145))tag(g,actorX(),321,Story.control('talk')+' · 2차 전직 안내','#ffe8a6');
    }
    const resident=LeafJobChapters.resident?.();
    if(resident&&Math.abs(actorX()-cam-W/2)<=W/2+150){
