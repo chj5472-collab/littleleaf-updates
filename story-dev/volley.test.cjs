@@ -79,3 +79,39 @@ test('Fan Shot uses one charge on the hand anchor, preserving the normal piercin
  wrapped(g,normal,.5,'blue',18,-80);
  assert.deepEqual(points,[[g,normal,.5,'blue',18,-80]]);assert.equal(green.length,1);
 });
+
+function hitModel(c){
+ let game=base('game.js');
+ for(const [name,a,b] of require('./rules.json'))if(name==='game.js')game=game.replace(a,()=>b);
+ const start=game.indexOf('function monsterHitHeight('),end=game.indexOf('function segmentCrossesMonster(');
+ assert(start>0&&end>start);
+ c.MAPS=[{},{}];vm.runInContext(game.slice(start,end),c);
+}
+test('airborne fan crosses a road guardian torso and misses above the head in either direction',()=>{
+ for(const dir of [-1,1])for(const kit of ['longbow','shortbow','crossbow'])for(const hz of [12,60,144]){
+  const {p,c,run,add}=boot('archer',dir,kit);hitModel(c);
+  const boss=Object.assign(add(180,124),{roadBoss:true});
+  const over=Object.assign(add(180,240),{roadBoss:true}),small=add(180,124);
+  assert.equal(c.monsterHitHeight(boss),128);assert.equal(c.monsterHitHalfWidth(boss,128),59);
+  const other={roadBoss:true,harvest:{def:{height:123,half:44}}};
+  assert.equal(c.monsterHitHeight(other),123);assert.equal(c.monsterHitHalfWidth(other,123),44);
+  run(hz);
+  assert.deepEqual([boss,over,small].map(m=>m.hits.length),[1,0,0],kit+' '+hz);
+ }
+});
+test('one heavy bomb per fan, shared area damage and no second explosion on a later enemy',()=>{
+ for(const dir of [-1,1])for(const miss of [false,true]){
+  const {p,c,run,add}=boot('archer',dir,'longbow');hitModel(c);
+  p.level=36;p.secondJob='heavyArcher';p.jobSkills.bombArrow=1;
+  vm.runInContext('bombReady=true;bombChargeTime=7;',c);
+  const flashes=[];c.fx=(...args)=>flashes.push(args);
+  const near=add(miss?-120:110),next=add(miss?-150:175),far=add(miss?-350:355);
+  c.damageMob=(m,k,d,n)=>m.hits.push([k,d,n]);run(60);
+  assert.equal(vm.runInContext('bombReady||bombChargeTime',c),0);
+  assert.equal(flashes.length,miss?0:1);
+  const direct=['fanShot',dir,350],area=['bombArrow',dir,200];
+  assert.deepEqual(near.hits,miss?[]:[direct,area]);
+  assert.deepEqual(next.hits,miss?[]:[area,direct]);
+  assert.deepEqual(far.hits,miss?[]:[direct]);
+ }
+});

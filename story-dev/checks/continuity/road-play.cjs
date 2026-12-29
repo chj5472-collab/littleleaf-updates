@@ -5,7 +5,7 @@
 // Only a local kill counter (including bosses), XP gaps and coordinates are
 // staged. This is NOT a combat, reward drop, side quest or timing benchmark.
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const choices={mage:['Druid','druid'],archer:['ShadowArcher','shadowArcher'],fighter:['Qi','qigong']};
+const promotion=require('./promotion.cjs');
 
 function anchor(job){
  if(!started||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||p.job!==job||p.level<10||
@@ -128,7 +128,7 @@ async function checkVolley(page,id,shot){
 
 async function continueRoad(page,job){
  if(!Object.hasOwn(choices,job))throw Error('Unsupported route: '+job);
- const [card,secondJob]=choices[job],start=Date.now();
+ const [card,secondJob]=promotion(job),start=Date.now();
  const output=process.env.OUTPUT||os.tmpdir(),prefix=path.join(output,'road-'+job);
  fs.mkdirSync(output,{recursive:true});
  const wait=ms=>page.waitForTimeout(ms),press=k=>page.keyboard.press(k);

@@ -7,6 +7,7 @@
 const fs=require('node:fs'),path=require('node:path');
 
 async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-warrior',timeoutMs=23*60000}={}){
+ const [card,career]=require('./promotion.cjs')('warrior');
  if(![10,15,20,25,30].includes(until))throw Error('Unknown warrior milestone '+until);
  fs.mkdirSync(output,{recursive:true});
  const start=Date.now(),wait=n=>page.waitForTimeout(n),key=k=>page.keyboard.press(k);
@@ -40,7 +41,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
  }
  function done(s){
   return s.job==='warrior'&&({10:true,15:s.map==='boriyeoul'&&s.level>=15,20:s.map==='ashgate'&&s.level>=20,
-   25:s.map==='dawnwall'&&s.level>=25,30:s.second==='darkKnight'&&s.map==='finale_0_0'})[until];
+   25:s.map==='dawnwall'&&s.level>=25,30:s.second===career&&s.map==='finale_0_0'})[until];
  }
 
  async function snapshot(){
@@ -61,7 +62,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
     harvest:h?.i,accepted:h?.accepted,kills:h?.kills,items:h?.items,sites:h?.sites,award:h?.paid?.[10],receipts:h?.paid,
     road:dawn?m.journey.i:null,task:q?.id,target:q?.map,kind:q?.kind,total:q?.total,promotion:q?.promotion,
     count:book?.count,chapter:book?.step,decision:book?.reunion?.pick,help:book?.reunion?.help,
-    advance:!!document.querySelector('#chooseDarkKnight')?.getClientRects().length};
+    advance:!!document.querySelector('[id^="choose"]:is(#chooseDarkKnight,#chooseBladeDancer,#choosePaladin)')?.getClientRects().length};
    if(!ready||p.secondJob)return result;
    function walk(x,button,label,dir){
     if(!Number.isFinite(x))throw Error('Missing field location '+label+' at '+place);
@@ -188,8 +189,8 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
   }
   if(s.menu==='secondJob'||s.advance&&s.promotion){
    if(s.level<30||s.chapter!==13)throw Error('2nd promotion opened before final report');
-   await shot('second-job');log('promotion-choice','darkKnight');
-   await click('#chooseDarkKnight');return wait(450);
+   await shot('second-job');log('promotion-choice',career);
+   await click('#choose'+card);return wait(450);
   }
   if(s.scene||s.reading||s.episode){
    // Retain the boss epilogue decision, skip its cutscene walk and the feast.

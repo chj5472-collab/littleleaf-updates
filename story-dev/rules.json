@@ -699,8 +699,8 @@
   ["game.js","drawMobHealth(m,m.roadBoss?144:82)","drawMobHealth(m,m.harvest?m.harvest.def.height+19:m.roadBoss?144:82)"],
   ["index.html","<script src=\"maps/east-road.js\"></script>","<script src=\"maps/east-road.js\"></script><script src=\"maps/harvest-combat.js\"></script><script src=\"maps/harvest.js\"></script>"],
   ["game.js","EastRoad.install(MAPS,Story.ids);","EastRoad.install(MAPS,Story.ids);if(typeof LeafHarvestMaps!=='undefined')LeafHarvestMaps.install(MAPS,Story.ids);"],
-  ["game.js","function monsterHitHeight(m){","function monsterHitHeight(m){\n if(m.harvest)return m.harvest.def.height;"],
-  ["game.js","function monsterHitHalfWidth(m,height){","function monsterHitHalfWidth(m,height){\n if(m.harvest)return m.harvest.def.half;"],
+  ["game.js","function monsterHitHeight(m){","function monsterHitHeight(m){\n if(m.harvest)return m.harvest.def.height;\n if(m.roadBoss)return 128;"],
+  ["game.js","function monsterHitHalfWidth(m,height){","function monsterHitHalfWidth(m,height){\n if(m.harvest)return m.harvest.def.half;\n if(m.roadBoss)return 59;"],
   ["game.js","const touchesPlayer=!m.dust&&","const touchesPlayer=m.harvest?LeafHarvestCombat.contact(m):!m.dust&&"],
   ["index.html","<script src=\"maps/harvest-combat.js\"></script>","<script src=\"maps/harvest-attacks.js\"></script><script src=\"maps/harvest-combat.js\"></script>"],
   ["game.js","window.AscentSound?.enter(MAPS[index]);","window.AscentSound?.enter(MAPS[index]);window.LeafHarvestAttacks?.enter(MAPS[index]);"],
@@ -787,5 +787,8 @@
   ["game.js"," skillTab='adventurer';\n loadMap(p.map);"," skillTab='adventurer';\n loadMap(p.map);\n globalThis.LeafHearth?.rejoin?.();"],
   ["game.js","custom,p:{story:p.story,achievements:p.achievements,","custom,p:{story:p.story,achievements:p.achievements,hearthSeat:typeof p.hearthSeat==='string'?p.hearthSeat:globalThis.LeafHearth?.seat?.(),"],
   ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14-6,'#fff8dc');"],
-  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14)-6,'#fff8dc');"]
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14)-6,'#fff8dc');"],
+  ["game.js","+' · '+percent.toFixed(1)+'%';","+' · '+(p.xp<needed?Math.min(99.9,percent):percent).toFixed(1)+'%';"],
+  ["game.js","if(r.bombPower){\n const power=r.bombPower;r.bombPower=0;\n const x=target.x,y=target.y-monsterHitHeight(target)/2;\n fx('bombBurst',x,y,r.dir,.48);leafSound.play('bombBurst');\n for(const mob of mobs){\n  if(!mob.alive)continue;\n  const h=monsterHitHeight(mob);\n  const dx=Math.max(0,Math.abs(mob.x-x)-monsterHitHalfWidth(mob,h));\n  const dy=Math.max(0,y-mob.y,mob.y-h-y);\n  if(Math.hypot(dx,dy)<=124)damageMob(mob,'bombArrow',r.dir,power,0,false);\n }\n}","if(r.bombPower)burstHeavyBomb(r,target);"],
+  ["game.js","function segmentCrossesMonster(m,x0,y0,x1,y1,xPadding,yPadding,below=yPadding){","function burstHeavyBomb(r,target){\n const power=r.bombPower;r.bombPower=0;\n const x=target.x,y=target.y-monsterHitHeight(target)/2;\n fx('bombBurst',x,y,r.dir,.48);leafSound.play('bombBurst');\n for(const mob of mobs){\n  if(!mob.alive)continue;\n  const h=monsterHitHeight(mob);\n  const dx=Math.max(0,Math.abs(mob.x-x)-monsterHitHalfWidth(mob,h));\n  const dy=Math.max(0,y-mob.y,mob.y-h-y);\n  if(Math.hypot(dx,dy)<=124)damageMob(mob,'bombArrow',r.dir,power,0,false);\n }\n}\nfunction segmentCrossesMonster(m,x0,y0,x1,y1,xPadding,yPadding,below=yPadding){"]
 ]
