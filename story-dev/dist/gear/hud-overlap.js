@@ -39,6 +39,14 @@ window.LeafQuestOverlap=(()=>{
    // Recover the default anchor so successive measurements cannot drift.
    toastBox=bounds(toast,shift);
    headroom=fixed.map(n=>bounds(n)).concat(panels.map(p=>p.box)).filter(Boolean);
+   // The painted road-boss HP and cast timer have no DOM rectangle.
+   // Reserve the whole warning strip even on a fresh rejoin before the
+   // perfect badge is visible, when an unspent-skill notice can still be up.
+   if(typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.journey?.i===6){
+    const badge=document.getElementById('perfect-status');
+    headroom.unshift({left:W/2-245,right:W/2+245,top:0,
+     bottom:Math.max(H*.28+45/zoom,badge&&bounds(badge)?.bottom||0)});
+   }
   }
  }
  // One small soft opening follows the character. Never resize the slots,

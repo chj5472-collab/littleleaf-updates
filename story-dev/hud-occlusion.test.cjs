@@ -85,3 +85,12 @@ test('같은 안내가 떠 있는 중에 전체 화면이 되면 새 화면에�
  Object.assign(toast,{x:822,y:915});
  resize();run();assert(!toast.values['--leaf-notice-y']);
 });
+test('보스방에서 재접속 알림이 체력과 공격 예고, 퍼펙트 도전을 가리지 않는다',()=>{
+ for(const [w,h,rw,rh] of [[960,540,509,173],[1280,720,528,179]]){
+  const {ctx,run,show,toast,rack}=fixture(w,h,rw,rh);
+  ctx.MAPS=[{journey:{i:6}},{journey:{i:1}}];ctx.p={map:0};show();run(640);
+  const a=toast.getBoundingClientRect();
+  assert(a.top>=h*.28+45);assert(a.bottom<rack.y);
+  ctx.p.map=1;toast.textContent='다음 사냥터';run(640,574,300);assert(toast.getBoundingClientRect().top<a.top);
+ }
+});

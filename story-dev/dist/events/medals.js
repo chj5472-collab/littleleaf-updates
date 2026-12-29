@@ -12,6 +12,10 @@ window.LeafMedals=(()=>{
   '<nav aria-label="업적 분류"></nav><div class="lm-bar"><span></span><select aria-label="달성 상태"><option>전체 상태</option><option>수령 가능</option><option>진행 중</option><option>수령 완료</option></select></div>'+
   '<section aria-label="업적 목록"></section><footer><span role="status"></span><button>모두 받기</button></footer>';
  const badge=document.createElement('div');badge.id='perfect-status';badge.hidden=true;
+ // Road boss warnings occupy rows 154–197 of the centered 1280×720 field.
+ // Start below 28% of the fitted field, including letterboxing on narrow screens.
+ const roadTop='calc(50dvh - min(100dvh, 56.25vw) * 0.22 + 8px)';
+ let roadBadge=false;
  document.body.append(book,toast,badge);
  const get=s=>book.querySelector(s),list=get('section'),filters=get('nav'),status=get('select'),all=get('footer button');
  const pending=d=>d.earned&&!d.claimed;
@@ -155,6 +159,11 @@ window.LeafMedals=(()=>{
  return Object.freeze({owns,notify,attach,toggle,check(){
   if(book.open&&!owns(owner,slot))close(false);
   const label=window.LeafPerfect?.status()||'';
+  const road=!!label&&MAPS[p.map]?.journey?.i===6;
+  if(road!==roadBadge){
+   roadBadge=road;
+   if(badge.style)badge.style.top=road?roadTop:'';
+  }
   if(label!==badge.textContent){
    badge.textContent=label;badge.hidden=!label;
    badge.dataset.failed=String(label.includes('실패')||label.includes('피격 있음'));
