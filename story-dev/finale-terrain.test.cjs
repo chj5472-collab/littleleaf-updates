@@ -116,3 +116,25 @@ test('36 maps draw native floors and continuous proportional ledges at both ends
   for(const b of m.platforms)if(b.x<Math.round(view)+1280&&b.x+b.w>Math.round(view))assert.equal(rows.get(b),b.x+b.w);
  }
 });
+test('dropping below a warned ledge exits the attack, floor and jump boundaries stay unchanged',()=>{
+ const c=setup();
+ c.WORLD=3200;c.time=1;c.immune=0;c.leafSound={play(){}};
+ c.p.map=c.MAPS.indexOf(c.fields[0]);c.platforms=[];
+ for(const k of [0,1,2,3,4,5,6]){
+  const height=k===2?28:74;
+  const strike=(x,y,immune=0)=>{
+   c.p.x=x;c.p.y=y;c.immune=immune;
+   const m={alive:true,role:'close',home:930,x:930,hp:100,maxHP:100,base:c.GROUND,
+    warn:{k,zones:[[740,50],[1110,35]],y:420,t:.01,delay:.95}};
+   return c.LeafFinale.strike(m,.02);
+  };
+  assert.equal(strike(740,420),true);
+  assert.equal(strike(740,421),false);
+  assert.equal(strike(740,420+height-1),false);
+  assert.equal(strike(740,420-height),false);
+  assert.equal(strike(740,421-height),true);
+  assert.equal(strike(1110,416),true);
+  assert.equal(strike(790,416),false);
+  assert.equal(strike(740,420,1),false);
+ }
+});

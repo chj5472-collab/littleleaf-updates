@@ -115,7 +115,7 @@
     const group=endgameNames[tier]+' · '+it.group;
     const label=kit==='broom'?'마법 빗자루':it.label;
     list.push(Object.freeze({...it,kit,label,job,set,level,tier,late:true,artId:it.id,group,
-     name:endgameNames[tier]+'의 '+(label||it.name.slice(it.group.length).trim()),
+     name:endgameNames[tier]+(endgameNames[tier].includes('의 ')?' ':'의 ')+(label||it.name.slice(it.group.length).trim()),
      id:set+'_'+(kit||it.slot)}));
    }
   }

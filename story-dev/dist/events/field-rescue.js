@@ -193,7 +193,7 @@ window.LeafFieldRescue=(()=>{
   if(w){
    if(!m.alive||b.action!==breakSeal||Math.abs(p.x-b.x)>380||w.y!==b.y||
     !w.zones.some(([x,d])=>Math.abs(x-b.x)<d)||
-    Math.abs(p.y-w.y)<(w.k===2?28:74)&&w.zones.some(([x,d])=>Math.abs(x-p.x)<d))return;
+    window.LeafFinale.warningHit(w,p.x,p.y))return;
   }else if(m.alive!==false||!m.paid||m.home!==b.home)return;
   // The host is still tallying this kill. Let its own XP save include the
   // checkpoint, instead of writing a partial kill with an old patrol count.
