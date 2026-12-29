@@ -379,6 +379,8 @@ window.LeafFinale=(()=>{
    const eliteCredit=!!(a.patrols&&(step===1||step===3));
    const label=done?'기록 복원':stepHint(c,a);
    const rescue=now()?.finale?.chapter===c&&window.LeafFieldRescue?.hint(now())||eliteCredit&&window.LeafFieldRescue?.hint(MAPS[map]);
+   const escort=window.LeafEscort?.tip?.(c,a);
+   const walkHere=escort&&now()?.finale?.stage===3&&now().finale.chapter===c&&!now().finale.grove&&!now().finale.passage;
    const guide=surveyHint(c,a,gate),survey=guide?.line||'';
    const letter=!done&&step===4&&c===s.chapter&&window.LeafReturnRoad?.info();
    const visitor=letter&&window.LeafReturnRoad.arriving(letter);
@@ -390,6 +392,7 @@ window.LeafFinale=(()=>{
    const late=window.LeafAfterword?.pending?.(c+1);
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (rescue?'\n'+rescue.long:'')+
+    (escort?'\n선택 · '+r.places[3]+' 입구 쪽 지상에서 기록 속 아이와 대화 · '+escort+(p.level<60?' (구간마다 '+LeafEscort.reward(c)+' EXP)':''):'')+
      (step===4&&c<5?'\n첫 수호자 처치 시 '+reward(c)+' EXP를 따로 받아요.':'')+
     (step===2&&window.LeafTwins&&a.twins?.n!==3?'\n선택 · '+r.places[2]+'의 두 사람의 발자국에서 기억을 되찾으면 수호자전에서 체력이 한 번 회복돼요.':'')+
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
@@ -399,7 +402,7 @@ window.LeafFinale=(()=>{
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
    return {practice,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
-    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:errand||(rescue?.active?rescue.short:survey||rescue?.short||''),objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor?errand:rescue?.active?rescue.short:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||'',objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:reward(c),coins:600+200*c,items:[]},...window.LeafPassage?.log(c)};
   });
  }
@@ -413,9 +416,11 @@ window.LeafFinale=(()=>{
    const detail=!a.seals||done?'':ready?'\n'+npc+'에게 돌아가 보고하세요.':
     '\n'+r.places[2]+'의 낮은 발판 세 곳에서 '+keyLabel('talk','SPACE')+' · '+(activity?activity.action+'\n'+activity.goal+' H로 힌트, Esc로 나간 뒤 이어 할 수 있어요.':item+' 조사');
    return [{id:'lastleaf:post:'+c,type:'side',title,level:r.level+2,npc,npcId,map,requestMap:idx(c,0),region:MAPS[map].name,
-    status:done?'completed':ready?'ready':a.seals?'active':'available',claimed:done,description:letters[c][4]+detail,
+    status:done?'completed':ready?'ready':a.seals?'active':'available',claimed:done,description:done?letters[c][5]:letters[c][4]+detail+
+     (p.level<60&&!ready?'\n낮은 발판에서 단서를 하나씩 찾을 때마다 '+Math.round(xpToNextLevel(r.level+2)*.15)+' EXP를 받아요.':'')+
+     (p.level>=60?'\n최고 레벨에서는 코인만 받아요.':c===5?'\n60레벨 전에 보고하면 경험치도 받을 수 있어요.':''),
     objectives:[{kind:'inspect',label:done||ready?item:activity?activity.action:item+' · 발판 위에서 '+keyLabel('talk','SPACE'),count:a.seals?.length||0,total:3}],
-    reward:{xp:Math.round(xpToNextLevel(r.level+2)*.2),coins:400+c*100,items:[]}}]
+    reward:{xp:!done&&p.level>=60?0:Math.round(xpToNextLevel(r.level+2)*.2),coins:400+c*100,items:[]}}]
   }).concat(window.LeafTwins?.log()||[]);
  }
  const reward=c=>Math.round(xpToNextLevel(min(c,4))*.2);
@@ -594,6 +599,54 @@ window.LeafFinale=(()=>{
   ctx.save();ctx.fillStyle='#ffdf8e';ctx.translate(x,y+Math.sin(time*3)*4);ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);
   ctx.fillStyle='#42665c';ctx.fillRect(-4,-4,8,8);ctx.restore();Story.npcName(ctx,label,x,y-25);
  }
+ // Use only the six expedition roads. Rooms, groves and the twin paths
+ // own their exits. Drawing a pin must never start a quest or unlock a map.
+ function gateName(e){
+  return window.LeafPassage?.gateName?.(e)||MAPS[Story.ids[e.to]]?.name;
+ }
+ function townMark(n,a){
+  if(n.x===850&&a?.step&&!a.posted)return a.seals?.length===3?'report':a.seals?null:'sideOffer';
+  return n.x===650&&a&&(a.step===0||a.step===5)?a.step?'report':'offer':null;
+ }
+ function miniMarkers(map=now()){
+  const f=map?.finale,s=current();
+  if(!f||map!==now()||!s||!permitted()||f.passage||f.grove||f.twins||
+     map.storyId!==id(f.chapter,f.stage)||f.stage<0||f.stage>4)return;
+  const {chapter:c,stage}=f,a=s.books?.[c],pins=[];
+  const gate=(x,name,bossGate=false)=>pins.push({x,y:GROUND,kind:'portal',name,bossGate});
+  const point=(x,y,name)=>{if(Number.isFinite(x)&&Number.isFinite(y)&&name)pins.push({x,y,kind:'quest',name})};
+  for(const e of map.localLinks)gate(e.x,gateName(e),stage===3&&e.dir===1);
+  if(!stage){
+   const back=!c&&MAPS[home()];
+   if(back)gate(150,back.name);
+   for(const n of map.npcs){
+    const state=townMark(n,a),suffix=state==='report'?' · 보고':state==='sideOffer'?' · 일반 의뢰':state==='offer'?' · 메인 의뢰':'';
+    pins.push({x:n.x,y:n.y??GROUND,kind:state?'questNpc':'npc',name:n.npcName+suffix});
+   }
+   if(s.chapter>0){
+    const returning=window.LeafReturnRoad?.arriving?.();
+    const dest=returning?rows[s.chapter].places[3]:rows[c===s.chapter?0:s.chapter].places[0];
+    point(1340,GROUND,'기억의 길 · '+dest);
+    const visit=returning?window.LeafReturnRoad.info?.():window.LeafAfterword?.pending?.(c+1);
+    if(visit&&!visit.done)point(visit.x,GROUND,visit.hint);
+   }
+  }else if(stage===2){
+   if(a?.seals&&!a.posted){
+    const label=window.LeafFieldLetters?.has(a)?LeafFieldLetters.rows[c].action:letters[c][3];
+    sites(map).forEach(([x,y],i)=>{if(!a.seals.includes(i))point(x,y,label)});
+   }
+   if(a?.step===2&&s.chapter===c)pos.forEach((x,i)=>{if(!a.clues.includes(i))point(x,GROUND,stepHint(c,a))});
+  }else if(stage===3){
+   const note=window.LeafReturnRoad?.info?.();
+   if(note?.chapter===c&&!note.done)point(map.width-280,GROUND,note.npc+'의 전갈');
+   const escort=window.LeafEscort?.marker?.(map);
+   if(escort)point(escort.x,escort.y,escort.label);
+  }else if(stage===4){
+   if(c===5)gate(map.width-150,rows[c].places[0]);
+   if(a?.boss&&!mobs.some(m=>m.alive))point(760,GROUND,'귀환 · '+rows[c].places[0]);
+  }
+  return pins;
+ }
  function draw(){
   if(!permitted()||!current())return;
   const map=now(),f=map.finale,s=current();
@@ -605,7 +658,7 @@ window.LeafFinale=(()=>{
   const {chapter:c,stage}=f,r=rows[c],a=s.books[c];
   for(const e of map.localLinks){
    const beforeReport=stage===4&&e.dir===1&&a?.step===5;
-   drawTravelPortal(e.x,window.LeafPassage?.gateName(e)||MAPS[Story.ids[e.to]].name,beforeReport?'먼저 중앙에서 귀환 후 보고':'이동',140,stage===3&&e.dir===1);
+   drawTravelPortal(e.x,gateName(e),beforeReport?'먼저 중앙에서 귀환 후 보고':'이동',140,stage===3&&e.dir===1);
   }
   if(c===0&&!stage&&home()>=0)drawTravelPortal(150,MAPS[home()].name,'귀환');
   if(stage===4&&c===5)drawTravelPortal(map.width-150,r.places[0],'귀환');
@@ -614,7 +667,7 @@ window.LeafFinale=(()=>{
    window.LeafJobChapters?.masteryDraw?.(ctx);
    for(const n of map.npcs){
     if(n.npcId==='leon')StoryActors.sprite('레온',n.x,p.x<n.x?-1:1);else LeafGateCast.draw(ctx,n.npcId,n.x,GROUND,time,p.x>n.x?1:-1);
-    Story.npcName(ctx,n.npcName,n.x,GROUND-148,undefined,n.x===850&&a?.step&&!a.posted?(a.seals?.length===3?'report':a.seals?null:'sideOffer'):n.x===650&&a&&(a.step===0||a.step===5)?a.step?'report':'offer':null);
+    Story.npcName(ctx,n.npcName,n.x,GROUND-148,undefined,townMark(n,a));
    }
    
    window.LeafAfterword?.draw(ctx,time,pending||StoryEvents.active()?null:mark);
@@ -623,7 +676,10 @@ window.LeafFinale=(()=>{
    if(s.ended&&a?.step===6)mark(650,GROUND-195,'거점·심층 안내 · '+keyLabel('talk','SPACE'));
    if(s.ended&&c===5)mark(265,GROUND-75,'에필로그 다시 보기');
   }else if(stage===3){
-   if(!pending&&!StoryEvents.active())window.LeafReturnRoad?.paint(mark);
+   if(!pending&&!StoryEvents.active()){
+    window.LeafEscort?.draw(ctx,time,map);
+    window.LeafReturnRoad?.paint(mark);
+   }
   }else if(stage===2){
    if(a?.seals&&!a.posted)sites(map).forEach(([x,y],i)=>{if(!a.seals.includes(i))mark(x,y-45,window.LeafFieldLetters?.has(a)?LeafFieldLetters.rows[c].action:letters[c][3])});
    if(a?.step===2)pos.forEach((x,i)=>{if(!a.clues.includes(i))mark(x,GROUND-65,stepHint(c,a))});
@@ -769,7 +825,7 @@ window.LeafFinale=(()=>{
   add(top,'h2','기억의 길').id='expedition-routes-title';
   button(top,'닫기',()=>{});
   const count=key=>rows.filter((_,i)=>s.books[i]?.[key]).length;
-  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  심층 수호자 '+count('best')+'/6  ·  거점 오른쪽에서 남은 전갈을, 놓친 기억에서 협력 던전을 이어가세요.');
+  add(panel,'p','주민 의뢰 '+count('posted')+'/6  ·  두 길, 한 걸음 '+s.books.reduce((n,b)=>n+(b?.escort?.i||0),0)+'/18  ·  심층 수호자 '+count('best')+'/6  ·  거점 오른쪽에서 남은 전갈을, 놓친 기억에서 협력 던전을 이어가세요.');
   const list=add(panel,'section','');
   for(const [i,r] of rows.entries()){
    const a=s.books[i];if(a?.step!==6)continue;
@@ -823,6 +879,7 @@ window.LeafFinale=(()=>{
    window.LeafKeepers?.gift(mobs[0]);
    return true;
   }
+  if(stage===3&&window.LeafEscort?.talk(play,artFor(c,'horizon')))return true;
   if(stage===3&&window.LeafReturnRoad?.activate(play))return true;
   if(stage===0){
    if(window.LeafAfterword?.talk(play))return true;
@@ -929,5 +986,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {absorb,extras,install,begin,nextStop,returnGate,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
+ return {absorb,extras,install,begin,miniMarkers,nextStop,returnGate,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
 })();
