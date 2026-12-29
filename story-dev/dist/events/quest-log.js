@@ -260,7 +260,9 @@ window.LeafErrands=(()=>{
  const needed=k=>phase(item(k))==='active';
  const nameOf=k=>item(k)?.name;
  function quests(){
-  return defs.filter(d=>p.level>=13&&Story.ids[d.home]!=null&&Story.ids[d.target]!=null).map(d=>{
+  const known=p.job==='warrior'||!!p.story?.journal?.windhaven?.cityIntro||p.story?.springs?.active?.spring_caldeon||
+   p.story?.consumables?.visited?.[city]||MAPS[p.map]?.storyId===city||MAPS[p.map]?.storyId==='eastCaravan';
+  return defs.filter(d=>p.level>=13&&(known||entry(d))&&Story.ids[d.home]!=null&&Story.ids[d.target]!=null).map(d=>{
    const status=({sideOffer:'available',active:'active',report:'ready'})[phase(d)]||'completed';
    const map=Story.ids[status==='active'?d.target:d.home],claimed=status==='completed';
    return {id:d.id,title:d.title,type:'side',level:13,status,npc:d.npc,npcId:d.npcId,reportNpcId:d.npcId,
