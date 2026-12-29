@@ -197,3 +197,26 @@ test('옛 계약은 그대로, 피난길 미수락과 도중 일반 토벌 완�
   if(variant==='invalid')assert.equal(g.page().v,9);
  }
 });
+
+test('마지막 토벌이 표식 적이면 구조 후속 작업과 보고는 유지하고 추가 점수는 주지 않는다',async()=>{
+ const g=world(0,1),{c,f,book,page,render}=g;await g.offer();
+ book().first=f.goal(0,1)-1;
+ const {mark}=render(),m=c.mobs.find(m=>m.x===mark.x&&m.y===mark.y+131);
+ g.kill(m);assert.equal(book().step,2);assert(page().ready);
+ g.refresh();assert(render().post);assert(render().actor);
+ while(render().post)g.clear();
+ const before=[book().step,book().first,c.p.xp,c.p.coins,c.p.kills];
+ g.refresh();g.full=true;await g.finish();assert(!page().done);
+ g.full=false;await g.finish();assert(page().done);assert.equal(page().points,0);
+ g.refresh();assert(!render().actor);
+ assert.deepEqual([book().step,book().first,c.p.xp,c.p.coins,c.p.kills],before);
+});
+test('미리 마친 피난길은 토벌 후 다음 거점을 열어도 출구에 한 번 보고할 수 있다',async()=>{
+ const g=world(0,3),{c,f,book,page}=g;
+ await g.offer();while(g.render().post)g.clear();
+ book().last=f.goal(0,3)-1;g.kill(c.mobs.find(m=>m.alive));assert.equal(book().step,4);
+ book().step=6;c.p.story.journal.finale.chapter=1;g.refresh();
+ const before=c.p.xp;
+ await g.finish();assert(page().done);assert.equal(c.p.xp,before);
+ g.refresh();assert(!g.render().actor);assert(!f.talk());
+});

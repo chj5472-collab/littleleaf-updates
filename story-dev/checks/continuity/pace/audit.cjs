@@ -243,6 +243,9 @@ function model(job,e,l,extra,mode){
    // rescue, then request and deliver each villager errand. Only direct inputs.
    lateEvents:sum(late.map(t=>t.actions))*act+(12*2+6*2)*1.5,
    latePuzzles:q*sum(story.late.map(t=>t.goals+t.afterword.puzzle)),
+   // Only the newly accepted resident requests use the 18 ledge puzzles.
+   // Inspecting the location and moving between ledges already count above.
+   lateDesks:story.late.length*3*[15,30,60][trial],
    latePrep:6*shops*manage,
    dungeonStory:dStory,dungeonWalk:dWalk,dungeonFight:sum(dungeon),
    retry:knobs.failedBossesPerChapter[trial]*(earlyBosses+lateBosses+(earlyWalk+lateWalk)/2*portalSeconds)
