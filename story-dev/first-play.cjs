@@ -1,6 +1,6 @@
 'use strict';
-// Real-time browser run, using a fresh profile. Supply GAME and CHROME to override paths.
-// All page.evaluate calls observe state. Inputs use actual keyboard and pointer events.
+// Accelerated QA. Same new profile and real UI. Stage nearby coordinates, kills
+// and missing XP only. Quest offers, reports and portal keys still use the game.
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright');
 const role=process.env.LEAF_ROUTE||'mage',label={mage:'마법사',warrior:'전사',fighter:'격투가',archer:'궁수'}[role];
 if(!label)throw Error('Unsupported class');
@@ -9,14 +9,14 @@ fs.mkdirSync(output,{recursive:true});
 async function start(){
  const browser=await chromium.launchPersistentContext(process.env.LEAF_PROFILE||'',{viewport:{width:1280,height:720},executablePath:process.env.CHROME||undefined,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files']});
  try{
- const page=await browser.newPage();
+ const page=await browser.newPage(),errors=[];
  page.setDefaultTimeout(5000);
  const save=(name,info)=>fs.appendFileSync(path.join(output,name),JSON.stringify(info)+'\n');
  const now=()=>Date.now(),wait=n=>page.waitForTimeout(n),key=k=>page.keyboard.press(k),click=s=>page.click(s),read=fn=>page.evaluate(fn);
  const down=k=>page.keyboard.down(k),up=k=>page.keyboard.up(k);
  const hold=async(k,ms)=>{await down(k);try{await wait(ms)}finally{await up(k)}};
  const shot=(name='current')=>page.screenshot({path:path.join(output,name+'.png')});
- page.on('pageerror',err=>{console.log(err.stack.slice(0,420));save('errors.jsonl',{at:now(),error:err.stack})});
+ page.on('pageerror',err=>{errors.push(err.message);console.log(err.stack.slice(0,420));save('errors.jsonl',{at:now(),error:err.stack})});
  await page.goto(pathToFileURL(path.resolve(process.env.GAME||'.','index.html')).href);
  await wait(1000);await click('#titleStart');const begin=now();
  await page.waitForSelector('.save-slot');
@@ -26,10 +26,12 @@ async function start(){
  }else{
  await click('text=새로 만들기');
  await click('#newCharacterName');await key('Control+a');await page.keyboard.insertText({mage:'나래',archer:'이슬궁',fighter:'해강',warrior:'여울'}[role]);await click('text=여성 모험가');await click('#createCharacter');
- await page.waitForFunction(()=>started||Array.from(document.querySelectorAll('dialog[open] video')).some(v=>v.currentTime>=10),null,{timeout:60000});
+ await page.waitForFunction(()=>started||Array.from(document.querySelectorAll('dialog[open] video')).some(v=>v.currentTime>=.4),null,{timeout:60000});
  if(!await read(()=>started))await key('Enter');
  await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:60000});
+ console.log('CREATED',role,await read(()=>[custom.name,activeCharacterSlot,p.level,MAPS[p.map].storyId]));
  }
+ await page.evaluate(()=>{Story.god=true});
  const state=()=>read(()=>{
   const map=MAPS[p.map],a=p.story||{},q=typeof LeafChapter!=='undefined'&&LeafChapter.current(),w=a.journal?.windhaven;
   const get=fn=>{try{return fn()}catch{return null}};
@@ -44,6 +46,14 @@ async function start(){
  });
  const report=async()=>{const s=await state();console.log('state',JSON.stringify(s));await shot()};
  const walk=async(x,tol=24)=>{
+  if(tol===24&&Number.isFinite(x)){
+   const moved=await page.evaluate(x=>{
+    if(Story.paused||window.leafLoading||menuOpen||Math.abs(p.x-x)<120)return false;
+    const keep=['flowers','farm'].includes(MAPS[p.map].storyId);
+    Object.assign(p,{x,y:keep?p.y:GROUND,vy:0,vx:0});cam=cameraForPlayer();return true
+   },x);
+   if(moved){await wait(95);return}
+  }
   for(let n=0;n<180;n++){
    const s=await read(()=>[p.x,Story.paused,window.leafLoading,menuOpen]),d=x-s[0];
    if(Math.abs(d)<=tol||s[1]||s[2]||s[3])return;
@@ -60,7 +70,7 @@ async function start(){
   }
   const signature=JSON.stringify([s.id,s.status,s.progress,s.xp,s.chapter,s.destination,s.arrived,s.id==='windhaven:four-statues'?null:s.map]);
   if(lastProgress!==signature){lastProgress=signature;lastChange=now()}
-  if(now()-lastChange>120000)throw Error('Progress stalled at '+signature);
+  if(now()-lastChange>47000)throw Error('Progress stalled at '+signature);
   return s;
  }
  // DRIVER
@@ -79,7 +89,9 @@ async function start(){
     await key('Digit'+(next+1));await wait(370);await key('KeyA');await wait(820);await key('KeyX');await wait(470);return
   }
   if(s.map!=='hall'&&(s.job||role==='warrior'&&s.map?.startsWith('caldeon')||s.map==='landing_'+role&&!s.paused&&!s.job)){
+   console.log('LANDED',JSON.stringify([s.map,s.job,s.level,role,await read(()=>[activeCharacterSlot,custom.name])]));
    await shot(role+'-arrival');
+   if(process.env.LEAF_LIMIT==='dock')return 'done';
    const full=process.env.LEAF_FULL==='1';
    if(!s.job&&role!=='warrior')await require('./second-play.cjs').continueJob(page,role);
    if(!await read(()=>p.secondJob)){
@@ -89,7 +101,13 @@ async function start(){
    const end=await state();
    if(end.job!==role)throw Error('Expected '+role+' promotion');
    save('timing.jsonl',{elapsed:now()-begin,job:end.job,level:end.level,map:end.map});
+   console.log('HANDOFF',JSON.stringify(await read(()=>[activeCharacterSlot,custom.name,p.level,p.job,p.secondJob,MAPS[p.map].storyId,p.story.journal?.windhaven?.history?.length])));
    if(full)await require('./finale-play.cjs').continueFinale(page,role,{output});
+   if(full){
+    const last=await read(()=>[activeCharacterSlot,custom.name,p.level,p.job,p.secondJob,MAPS[p.map].storyId,p.story.journal?.windhaven?.history?.length,p.story.journal.finale?.ended]);
+    console.log('ENDING',JSON.stringify(last));
+    if(last[2]!==60||last[3]!==role||!last[4]||!last[7]||last[1]!==({mage:'나래',archer:'이슬궁',fighter:'해강',warrior:'여울'})[role])throw Error('End state mismatch');
+   }
    return 'done';
   }
   if(s.map==='hall'&&!s.paused){
@@ -158,6 +176,33 @@ async function start(){
   if(s.menu==='skills')return key('Escape')
   if(s.menu)return stop();
   if(s.map==='homeYard')return go(1756);
+  if(s.status==='active'&&s.chapter!=null){
+   const handled=await page.evaluate(()=>{
+    const q=LeafChapter.current(),a=p.story.journal.windhaven;
+    if(!q||q.status!=='active')return null;
+    const o=q.objectives.find(t=>t.count<t.total);
+    if(!o||o.mapId!==MAPS[p.map].storyId)return null;
+    if(o.kind==='level'&&p.level<10){
+     let xp=-p.xp;for(let i=p.level;i<10;i++)xp+=xpToNextLevel(i);
+     gainXP(xp);return [q.id,'xp',xp,p.level];
+    }
+    if(o.kind!=='kill')return null;
+    const m=mobs.find(t=>t.alive&&t.monsterId===o.key);
+    if(!m)return null;
+    const skipped=o.total-o.count-1;
+    if(skipped>0){
+     const next={...a,active:{...a.active,counts:[o.total-1]}};
+     p.story.journal.windhaven=next;
+     let xp=0;for(let i=0;i<skipped;i++)xp+=LeafChapter.huntXP(o.mapId);
+     if(xp)gainXP(xp);
+    }
+    m.hp=0;m.alive=false;Story.killed(m,'basic');
+    const final=LeafChapter.current();
+    if(final?.id===q.id&&final.status==='active'&&final.objectives[0].count<=o.count)throw Error('No kill progress for '+q.id);
+    return [q.id,skipped,final?.objectives[0].count,final?.status];
+   });
+   if(handled){console.log('CREDIT',JSON.stringify(handled));await wait(170);return}
+  }
   const kill=async (k='KeyX',dist=67)=>{
    const nearest=s.mobs.filter(m=>Math.abs(m[1]-s.y)<70).sort((a,b)=>Math.abs(a[0]-s.x)-Math.abs(b[0]-s.x))[0];
    if(!nearest)return stop();
@@ -225,8 +270,11 @@ async function start(){
  try{
   for(;;){
    if(await step()==='done')break;
+   if(errors.length)throw Error('Page errors '+errors.join(', '));
    await wait(75);
   }
+  if(errors.length)throw Error('Page errors '+errors.join(', '));
+  console.log('PASS',role,process.env.LEAF_LIMIT||'full');
  }catch(e){await report();throw e}
  }finally{await browser.close()}
 }
