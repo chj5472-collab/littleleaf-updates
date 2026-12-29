@@ -67,7 +67,7 @@ window.LeafConsumables=(()=>{
   }
  }
  function shop(){
-  if(MAPS[p.map]?.finale?.stage===0&&Math.abs(p.x-400)<=82&&Math.abs(p.y-GROUND)<20)return 'road';
+  if(MAPS[p.map]?.finale?.stage===0&&Math.abs(p.x-400)<=98&&Math.abs(p.y-GROUND)<20)return 'road';
   if(window.LeafRoads?.atSmith?.())return 'road';
   const desk=Story.shopAt(),target=desk?.target,map=MAPS[p.map],town=townAt(map);
   if(desk?.generalStore&&desk.scene===map?.storyId&&map.shops?.includes(desk))return map.storyId;

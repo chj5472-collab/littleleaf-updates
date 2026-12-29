@@ -82,6 +82,9 @@ test('actual wrapper resolves map labels from live local, chapter and legacy des
  const c={p:{map:0},MAPS:[{storyId:'village'}, {name:'작은 언덕'}, {name:'별꽃 숲'}, {name:'농장'}],Story:{here:()=>true,localPortals:()=>[{x:90,to:'hill'},{x:400,to:'flowers'}],ids:{hill:1,flowers:2},marker:()=>null,minimapCollectibles:()=>[]},previousMapIndex:()=>undefined,nextMapIndex:()=>undefined,kingFight:false,KING_LOBBY:20,StoryActors:{minimapEntries:()=>[]},LeafMinimap:{render:d=>result=d},$:()=>({}),WORLD:1000,GROUND:574,platforms:[],mobs:[],druidGardenRank:()=>0};
  const draw=vm.runInNewContext(r[2]+';drawLocalMap',c);draw();
  assert.deepEqual(JSON.parse(JSON.stringify(result.portals)),[{x:90,name:'작은 언덕'},{x:400,name:'별꽃 숲'}]);
+ c.LeafFinale={travelMarker:()=>({x:700,name:'물안개 종나루'})};
+ draw();assert.deepEqual(JSON.parse(JSON.stringify(result.portals)),[{x:90,name:'작은 언덕'},{x:400,name:'별꽃 숲'},{x:700,name:'물안개 종나루'}]);
+ delete c.LeafFinale;
  c.Story.localPortals=()=>[];c.LeafChapter={travel:()=>true,open:()=>true};c.Windhaven={linksFrom:()=>[{x:800,to:'farm'}],indexOf:()=>3};
  draw();assert.deepEqual(JSON.parse(JSON.stringify(result.portals)),[{x:800,name:'농장'}]);
  c.Story.here=()=>false;c.MAPS[0].leonX=350;c.previousMapIndex=()=>1;c.nextMapIndex=()=>2;c.StoryPrologue={doorX:()=>850};
