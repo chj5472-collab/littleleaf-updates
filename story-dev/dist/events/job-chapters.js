@@ -388,7 +388,7 @@ window.LeafJobChapters=(()=>{
    const detail=note?task+' 기록은 의뢰를 받기 전에도 남아요. '+plan.places[key]+'의 마렌에게 보고하세요.':claimed?'마렌에게 보고한 조사예요.':status==='ready'?'조사를 마쳤어요. 마렌에게 보고하세요.':
     !s&&count===total?'이미 기록이 있어요. 마렌에게 의뢰를 받고 한 번 더 말을 걸어 보고하세요.':task+(!s?' 먼저 마렌에게 의뢰를 받으세요.':' 조사를 마치면 마렌에게 보고하세요.');
    return {id,type:'side',fieldNote:note,title:plan.places[key]+' · '+title,npc:archivist,level:lv,map,requestMap:Story.ids[key],region:MAPS[map]?.name,
-    claimed,status,description:detail,reward:{xp:levelXP(lv),coins:0,items:[]},
+    claimed,status,description:detail,reward:{xp:(claimed?s?.atCap?.[i]:p.level>=60)?0:levelXP(lv),coins:0,items:[]},
     objectives:[{kind:status==='ready'?'talk':'inspect',label:status==='ready'?archivist+'에게 보고':label,count,total}]};
   });
  }
@@ -402,7 +402,7 @@ window.LeafJobChapters=(()=>{
  function missing(){
   let n=-(Number.isFinite(p.xp)?p.xp:0);
   for(let i=p.level;i<30;i++)n+=xpToNextLevel(i);
-  return Math.max(0,Math.ceil(n));
+  return Math.max(0,n);
  }
  function reportDesk(key){
   if(!key||!eligible(key))return;
@@ -468,18 +468,22 @@ window.LeafJobChapters=(()=>{
      if(!eligible(id)||book[id])continue;
      book[id]=owner.rubbings?.[id]?{paid:{},copy:true}:{paid:{}};
     }
-    save();hud();msg(complete.length?'조사 수락 · 마렌에게 다시 보고하면 '+value(complete)+' EXP':town+' 현장 조사 수락');return;
+    save();hud();msg(complete.length?(p.level>=60?'조사 수락 · 마렌에게 다시 보고하세요.':'조사 수락 · 마렌에게 다시 보고하면 '+value(complete)+' EXP'):town+' 현장 조사 수락');return;
    }
    let xp=0,count=0;
    for(const row of live.ready){
     if(!chosen.has(row.id))continue;
     const [,id,i]=row.id.split(':'),s=book[id];
     if(!s||s.paid?.[i])continue;
-    (s.paid??={})[i]=row.reward.xp;xp+=row.reward.xp;count++;
+    // Keep the old positive receipt even when no experience can be earned.
+    (s.paid??={})[i]=levelXP(row.level);
+    if(p.level>=60)(s.atCap??={})[i]=true;
+    xp+=row.reward.xp;count++;
    }
-   if(xp){
-    gainXP(xp);save();hud();
-    msg('현장 조사 '+count+'건 보고 · +'+xp+' EXP'+(trainingTown()?' · 30레벨까지 '+missing()+' EXP':''));
+   if(count){
+    if(xp)gainXP(xp);
+    save();hud();
+    msg('현장 조사 '+count+'건 보고'+(xp?' · +'+xp+' EXP':' 완료')+(trainingTown()?' · 30레벨까지 '+missing()+' EXP':''));
    }
   });
   return true;

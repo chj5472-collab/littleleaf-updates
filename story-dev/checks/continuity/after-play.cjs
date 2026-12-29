@@ -3,7 +3,8 @@
 const {chromium}=require('playwright'),path=require('node:path'),fs=require('node:fs');
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {LEAF_ROUTE:job,CHROME,GAME,LEAF_PROFILE,OUTPUT}=process.env;
-const [name,career,skill]=({mage:['나래','druid','lightningChain'],archer:['이슬궁','shadowArcher','fanShot'],warrior:['여울','darkKnight'],fighter:['해강','qigong']})[job];
+const [,career]=require('./promotion.cjs')(job);
+const [name,skill]=({mage:['나래','lightningChain'],archer:['이슬궁','fanShot'],warrior:['여울'],fighter:['해강']})[job];
 function state(skill){
  const j=p.story.journal.finale,b=mobs.find(m=>m.alive&&m.deep);
  return {job:p.job,slot:activeCharacterSlot,name:custom.name,career:p.secondJob,level:p.level,area:MAPS[p.map].storyId,x:p.x,y:p.y,dir:p.dir,

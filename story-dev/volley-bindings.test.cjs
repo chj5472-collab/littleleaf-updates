@@ -78,3 +78,21 @@ test('no change to first jobs, unrelated classes or existing Lv22 rank maps',()=
   assert.equal(restore(hero),false);assert.equal(JSON.stringify(hero),before);
  }
 });
+
+for(const [job,sub,n,skill] of [['mage','scholar',5,'magicBolt'],['archer','heavyArcher',6,'twinShot']]){
+ test(job+' · normalize legacy DigitN defaults before moving a second-job key',()=>{
+  for(const version of [undefined,1,2,3,4]){
+   const {p,restore,defaults}=boot(job,sub),src='job'+n;
+   p.directKeys=false;p.bindingVersion=version;
+   p.bindings={[src]:'Digit'+n,job8:'Digit8',job9:'Digit9',job10:'Digit2'};
+   const slots=Array(16).fill(null);slots[n+5]=skill;
+   p.desktopQuickbar={slots};
+   assert(restore());
+   assert.equal(p.bindings['job'+(n+1)],version>=3?'Digit'+n:defaults[src]);
+   assert.equal(p.bindings.job9,version>=3?'Digit8':defaults.job8);
+   assert.equal(p.bindings.job10,'Digit9');assert.equal(p.bindings.job11,'Digit2');
+   assert.equal(p.desktopQuickbar.slots[n+5],skill);
+   assert.equal(restore(),false);
+  }
+ });
+}

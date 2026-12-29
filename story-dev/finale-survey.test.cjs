@@ -94,3 +94,19 @@ test('원정 권장 레벨은 현재 목표를 따르고 수호자 보고 때에
   }
  }
 });
+
+test('0.5 경험치가 남을 때 잔량을 지키고 만렙 보고 보상은 코인만 표기한다',()=>{
+ for(let c=0;c<6;c++){
+  const {g,current}=setup(c);
+  g.p.level=34+5*c;g.p.xp=g.xpToNextLevel(g.p.level)-.5;
+  const row=()=>g.LeafFinale.log().at(-1);
+  assert(row().description.includes('0.5 EXP 남음'));
+  assert.equal(row().reward.xp,c===5?0:Math.round(g.xpToNextLevel(35+c*5)*.2));
+  g.p.level=60;g.p.xp=0;
+  assert.equal(row().reward.xp,0);assert(!row().description.includes('첫 수호자 처치 시'));
+  current.step=5;assert.equal(row().reward.xp,0);assert.equal(row().reward.coins,600+200*c);
+  current.step=6;current.reportAtCap=true;assert.equal(row().reward.xp,0);
+  delete current.reportAtCap;
+  assert.equal(row().reward.xp,c===5?0:Math.round(g.xpToNextLevel(35+c*5)*.2));
+ }
+});

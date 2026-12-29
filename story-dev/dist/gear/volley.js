@@ -35,6 +35,7 @@ window.LeafVolley=(()=>{
   v.contacts.push({from,at,start});
   if(v.seen.size===1)leafSound.play(v.mage?'lightningShock':'arrowImpact');
   damageMob(m,v.id,v.dir,v.amount,0,false);
+  if(v.bombPower&&valid(v))burstHeavyBomb(v,m);
  }
  function jump(v){
   while(!v.stop&&v.seen.size<6&&v.age+1e-7>=v.seen.size*interval){
@@ -102,6 +103,11 @@ window.LeafVolley=(()=>{
   const start=origin(a);
   live={...start,owner:p,map:p.map,id:a.kind,mage,dir:a.dir,age:0,seen:new Set(),contacts:[],
    amount:(a.soulPower??basicPower())*pct(p.jobSkills[a.kind])/100,last:start,body:{x:p.x,y:p.y-52}};
+  // The five arrows share a single charge. Match a normal arrow on a miss.
+  if(!mage&&p.secondJob==='heavyArcher'&&p.jobSkills.bombArrow&&bombReady){
+   bombReady=false;bombChargeTime=0;
+   live.bombPower=basicPower()*heavyPercent('bombArrow')/100;
+  }
   leafSound.play(mage?'magicBoltRelease':'heavyArrow');
   tick(Math.max(0,a.elapsed-a.impactAt));
  }
