@@ -10,7 +10,7 @@ const promotions={
  fighter:{Qi:'qigong',Wildcard:'wildcard',Breaker:'breaker'},
  archer:{Mechanic:'mechanic',ShadowArcher:'shadowArcher',HeavyArcher:'heavyArcher'}
 };
-async function checkpoint(job,segment,card){
+async function checkpoint(job,segment,card,afterPromotion){
 if(!['mage','archer','fighter','warrior'].includes(job)||!['dock','10','15','20','25','promote'].includes(segment))throw Error('Invalid checkpoint');
 
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files']});
@@ -65,6 +65,7 @@ try{
   const after=await read();
   if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Save mismatch '+JSON.stringify([before,after]));
   console.log('PROMOTION_OK',JSON.stringify(after));
+  if(afterPromotion)await afterPromotion(t,after);
  }
  if(errors.length)throw Error(errors[0]);
 }finally{await b.close()}
@@ -137,7 +138,7 @@ async function continueJob(t,job,segment='dock',card){
  }
  await t.screenshot({path:path.join(process.env.OUTPUT||os.tmpdir(),'second-'+job+'-'+(card||segment)+'.png')});
 }
-module.exports={continueJob};
+module.exports={continueJob,checkpoint,promotions};
 async function verifyPromotions(){
  const failures=[];
  for(const [job,cards] of Object.entries(promotions))for(const card of Object.keys(cards)){
