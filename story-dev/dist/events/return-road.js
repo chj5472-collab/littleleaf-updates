@@ -27,7 +27,10 @@ window.LeafReturnRoad=(()=>{
   const i=info();
   if(!arriving(i))return false;
   const field=MAPS[Story.ids['finale_'+i.chapter+'_3']];
-  if(field&&jump(i.chapter,3,field.width-244))msg('오른쪽 포탈 · '+rows()[i.chapter].places[4]);
+  if(field&&jump(i.chapter,3,field.width-244)){
+   const level=35+i.chapter*5;
+   msg(p.level<level?level+'레벨 필요 · Q에서 남은 조사와 의뢰 확인':'오른쪽 포탈 · '+rows()[i.chapter].places[4]);
+  }
   return true;
  }
  function activate(play){

@@ -5,6 +5,17 @@ const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), a
 // The story route accepts choices offered during a main report, but no
 // side-quest XP. Keep the optional co-op combat separate from that route.
 const main=process.env.MAIN_JOURNEY==='1';
+const earlyReport=!main&&process.env.EARLY_REPORT==='1';
+// Each chapter contains three boards. A move includes thinking time. Travel
+// to the boards is part of the regular field route, only add direct inputs.
+const escort=process.env.ESCORT==='1'?require('./escort-input.json'):null;
+const moveSeconds=[1,2.5,5],escortUseSeconds=6;
+if(process.env.ESCORT==='1'){
+ assert(Array.isArray(escort)&&escort.length===6,'Expected six chapters in escort-input.json');
+ for(const row of escort)for(const k of ['chars','lines','moves']){
+  assert(Number.isSafeInteger(row?.[k])&&row[k]>=(k==='moves'?1:0),'Invalid escort '+k);
+ }
+}
 const base=path.resolve(__dirname,'../../..');
 assert(process.env.LEAF_TEST_DIST,'Set LEAF_TEST_DIST to the verified v1.0.675 resources/dist directory');
 const read=f=>fs.readFileSync(f,'utf8'), ev=f=>read(base+'/dist/events/'+f+'.js');
@@ -107,14 +118,29 @@ async function late(job,carry,sideKills=40,echo=true){
   }else assert(!book.seals);
   assert(!book.posted);
   for(const n of [740,1590,2430])await talk(n);
-  assert.equal(book.step,3);go(i,3);if(!main)api.patrolCredit(arc,i,book,3,30);
+  assert.equal(book.step,3);
+  if(earlyReport){
+   // Field 2 → field 1 → town, then return to field 2. Use the real
+   // resident receipt so that reward timing, level cap and carry stay native.
+   go(i,1);go(i,0);await talk(850);assert(book.posted);
+   go(i,1);go(i,2);assert.equal(book.step,3);
+  }
+  go(i,3);
+  if(escort){
+   // 두 길, 한 걸음. Settle each board before rescue and combat. Rounding
+   // applies per board and the native XP ledger clears overflow at Lv.60.
+   const reward=Math.round(c.xpToNextLevel(33+i*5)*.2);
+   for(let board=0;board<3&&p.level<60;board++)c.gainXP(reward);
+  }
+  if(!main)api.patrolCredit(arc,i,book,3,30);
   while(book.step===3){assert(kills[2]<230);kill(3)}
   assert.equal(book.step,4);let extra=0;
   while(p.level<35+i*5){assert(++extra<500);kill(3)}
   go(i,4);assert(c.mobs[0].finaleBoss);kill(4);await talk(760);
-  // Like finale-play.navigate(), deliver all three seals on the way
-  // from the keeper to the chapter guide. No advance XP for the level gate.
-  assert.equal(book.step,5);if(!main){await talk(850);assert(book.posted)}else assert(!book.posted);
+  // The default route reports on the way back from the keeper.
+  assert.equal(book.step,5);
+  if(!main&&!earlyReport)await talk(850);
+  assert.equal(!!book.posted,!main);
   await talk(650);assert.equal(book.step,6);
   rows.push({level:30+i*5,goals:[api.goal(i,1),api.goal(i,3)],kills,extra,echoes,xp,baseHP,hp,equivalent:sum(hp)/baseHP,carry:p.xp});
  }
@@ -229,7 +255,7 @@ function model(job,e,l,extra,mode){
  // Town → 1 → 2 → 3 → keeper → town. New chapter from
  // the golden marker takes one transition, not two. Two for each return
  // story, one additional passage entrance per chapter, one initial arrival.
- const lateWalk=5*6+5+1+(main?0:2*5+6);
+ const lateWalk=5*6+5+1+(main?0:2*5+6)+(earlyReport?4*l.length:0);
  const lateFight=sum(l.map((r,i)=>r.equivalent*60/rates[i]*mix));
  const baseUnits=sum(l.map((r,i)=>sum(r.kills)*60/rates[i]*mix));
  const q=knobs.goalSec[trial],act=knobs.interactSec[trial],detour=2*knobs.detoursPerArea[trial];
@@ -255,6 +281,7 @@ function model(job,e,l,extra,mode){
    // Only the newly accepted resident requests use the 18 ledge puzzles.
    // Inspecting the location and moving between ledges already count above.
    lateDesks:main?0:story.late.length*3*[15,30,60][trial],
+   ...(escort?{lateEscort:sum(escort.map(t=>read(t)+t.moves*moveSeconds[trial]+escortUseSeconds))}:{}),
    latePrep:6*shops*manage,
    dungeonStory:dStory,dungeonWalk:dWalk,dungeonFight:sum(dungeon),
    retry:knobs.failedBossesPerChapter[trial]*(earlyBosses+lateBosses+(earlyWalk+lateWalk)/2*portalSeconds)
@@ -267,6 +294,8 @@ function model(job,e,l,extra,mode){
 (async()=>{
  const output={...(main?{route:'main'}:{}),inputs:{cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
   long55:prior.samples.map(({job,kills,wall})=>({job,kills,wall})),lowKpm:prev.earlyKpm,launchXP,city,grain,passage,warriorDialogue:story.warrior.map(({id,chars,lines})=>({id,chars,lines}))},jobs:{}};
+ if(earlyReport)output.inputs.earlyReport=true;
+ if(escort)output.inputs.escort={chapters:escort,moveSeconds,interactionSecondsPerChapter:escortUseSeconds};
  for(const job of jobs){
   const e=await early(job),arr=await late(job,e.carry,main?0:40),noHunt=main?arr:await late(job,e.carry,0),text=atJob(job,e.keys);
   const cases=Object.fromEntries(['fast','base','slow'].map(k=>[k,model(job,e,arr,text,k)]));

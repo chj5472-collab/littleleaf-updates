@@ -126,6 +126,19 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  // Keep the optional work in the same quest list. An unaccepted request
  // is a link to its details, never a pinned quest or a new journal entry.
  function opportunities(q,v){
+  if(v?.split&&q?.type==='main'&&q.status==='active'&&/^lastleaf:\d+$/.test(q.id)){
+   const c=q.id.split(':')[1],here=MAPS[p.map]?.finale;
+   const atHome=here?.stage===0&&String(here.chapter)===c;
+   const r=v.quests?.find(o=>o.id==='lastleaf:post:'+c);
+   if(!r||r.claimed||p.story?.journal?.muted?.includes(r.id)||!['available','ready'].includes(r.status))return [];
+   const ready=r.status==='ready',training=q.objectives?.[0]?.kind==='level';
+   if(!atHome&&!training&&!(ready&&c==='5'&&p.level<60))return [];
+   const who=r.npc.replace(/^기록관 /,''),line=who+'에게 '+(ready?'의뢰 보고':'부탁 받기');
+   const area=MAPS[r.map]?.name||r.region;
+   const prize=p.level<60&&r.reward?.xp?number(r.reward.xp)+' EXP':number(r.reward?.coins||0)+' 코인';
+   return [{id:r.id,priority:ready?0:2,line:(atHome?'':area+' · ')+line,
+    detail:area+' · '+line+(ready?'  +'+prize:'  (보고 시 '+prize+')'),tracked:v.tracked?.includes(r.id)}];
+  }
   if(!q||!v.split||q.type!=='main'||q.status==='completed'||!q.id.startsWith('vow:')||p.secondJob||p.level>=30)return [];
   const here=MAPS[p.map]?.journey;
   const training=q.objectives[0]?.kind==='level';
