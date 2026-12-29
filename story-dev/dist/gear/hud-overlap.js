@@ -67,6 +67,9 @@ window.LeafQuestOverlap=(()=>{
    // The guardian HP bar, arrival gift and memory window share this canvas lane.
    if(typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.finale?.stage===4)
     headroom.unshift({left:W/2-258,right:W/2+258,top:80,bottom:216});
+   // Passage directions are painted above play, not a DOM panel.
+   if(typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.finale?.passage)
+    headroom.unshift({left:W/2-213,right:W/2+213,top:80,bottom:144});
    // The painted road-boss HP and cast timer have no DOM rectangle.
    // Reserve the whole warning strip even on a fresh rejoin before the
    // perfect badge is visible, when an unspent-skill notice can still be up.
