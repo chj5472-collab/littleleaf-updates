@@ -1,0 +1,911 @@
+{
+  "version": "f77e843a",
+  "revision": "7bb107ac4f37b3126c1d14a76bdd80fe008f879a",
+  "checks": {
+    "windows": 52512670189,
+    "towns": 52509792994,
+    "initial": 52508831975,
+    "baseGear": 52510141708,
+    "skills": 52511577491,
+    "paths": 52513124722,
+    "basicElementalRetry": 52514293498,
+    "hunt": 52513542522
+  },
+  "boss": {
+    "mage": {
+      "name": "드루이드",
+      "ok": true,
+      "run": 52511577491,
+      "job": 162458400492,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 지팡이",
+          "grade": 2
+        }
+      ],
+      "seconds": 170,
+      "used": 51,
+      "hp": 756,
+      "abilities": {
+        "lightningChain": 19,
+        "basic": 32,
+        "druidLinkBeam": 12
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "archer": {
+      "name": "그림자궁수",
+      "ok": true,
+      "run": 52511577491,
+      "job": 162458400853,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 단궁",
+          "grade": 2
+        }
+      ],
+      "seconds": 74,
+      "used": 20,
+      "hp": 620,
+      "abilities": {
+        "fanShot": 12,
+        "basic": 49,
+        "shadowEnchant": 5,
+        "spiralVolley": 7,
+        "crowStrike": 4,
+        "moonHunt": 4,
+        "piercingShot": 9,
+        "keenEye": 3,
+        "twinShot": 5
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "warrior": {
+      "name": "다크나이트",
+      "ok": true,
+      "run": 52511577491,
+      "job": 162458400926,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 대검",
+          "grade": 2
+        }
+      ],
+      "seconds": 111,
+      "used": 53,
+      "hp": 806,
+      "abilities": {
+        "crossfire": 31,
+        "shadowBlade": 13,
+        "deathRoar": 5,
+        "abyssGrasp": 12,
+        "ironGuard": 8,
+        "doubleAttack": 34,
+        "basic": 2
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "fighter": {
+      "name": "기공사",
+      "ok": true,
+      "run": 52511577491,
+      "job": 162458401003,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 머리띠",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 권갑 붕대",
+          "grade": 2
+        }
+      ],
+      "seconds": 59,
+      "used": 25,
+      "hp": 715,
+      "abilities": {
+        "energyPalm": 3,
+        "basic": 14,
+        "qiWave": 19,
+        "qiVolley": 7,
+        "qiVortex": 4,
+        "fistChain": 16,
+        "skybreaker": 5
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        2,
+        1
+      ]
+    },
+    "paladin": {
+      "name": "성기사",
+      "ok": true,
+      "run": 52513124722,
+      "job": 162463584732,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 검과 방패",
+          "grade": 2
+        }
+      ],
+      "seconds": 73,
+      "used": 19,
+      "hp": 1380,
+      "abilities": {
+        "holySword": 25,
+        "basic": 46,
+        "holyShield": 5,
+        "holyOrb": 4,
+        "gungnir": 2,
+        "holyRevelation": 2,
+        "doubleAttack": 6,
+        "holyRevelationGather": 2,
+        "holyRevelationSlam": 2
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "bladeDancer": {
+      "name": "블레이드 댄서",
+      "ok": true,
+      "run": 52513124722,
+      "job": 162463585181,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 쌍검",
+          "grade": 2
+        }
+      ],
+      "seconds": 74,
+      "used": 20,
+      "hp": 635,
+      "abilities": {
+        "bladeFlurry": 16,
+        "bladeRing": 6,
+        "basic": 10,
+        "bladeStep": 5,
+        "moonGlaive": 5,
+        "spiralDash": 3
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "scholar": {
+      "name": "마도학자",
+      "ok": true,
+      "run": 52513124722,
+      "job": 162463585208,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 마법 빗자루",
+          "grade": 2
+        }
+      ],
+      "seconds": 77,
+      "used": 13,
+      "hp": 414,
+      "abilities": {
+        "lightningChain": 13,
+        "basic": 68,
+        "constellation": 18,
+        "scholarFairy": 16
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "breaker": {
+      "name": "브레이커",
+      "ok": true,
+      "run": 52513124722,
+      "job": 162463585258,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 머리띠",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 철제 권갑",
+          "grade": 2
+        }
+      ],
+      "seconds": 91,
+      "used": 57,
+      "hp": 783,
+      "abilities": {
+        "deadBolt": 22,
+        "basic": 20,
+        "groundUpper": 7,
+        "homingMissile": 4
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "mechanic": {
+      "name": "기계공",
+      "ok": true,
+      "run": 52513124722,
+      "job": 162463585323,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 쇠뇌",
+          "grade": 2
+        }
+      ],
+      "seconds": 59,
+      "used": 12,
+      "hp": 595,
+      "abilities": {
+        "fanShot": 9,
+        "basic": 35,
+        "laserArm": 5,
+        "clockNest": 4,
+        "steamWalker": 2,
+        "airship": 2,
+        "royalTitan": 2,
+        "piercingShot": 4,
+        "keenEye": 1,
+        "twinShot": 1
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "elementalMaster": {
+      "name": "엘리멘탈 마스터",
+      "ok": true,
+      "run": 52514293498,
+      "job": 162467495202,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 디스턴스 스태프",
+          "grade": 2
+        }
+      ],
+      "seconds": 64,
+      "used": 12,
+      "hp": 440,
+      "abilities": {
+        "emberBloom": 6,
+        "glacierRain": 6,
+        "basic": 11,
+        "earthBarrage": 3,
+        "lightningJudgment": 1
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "heavyArcher": {
+      "name": "헤비아쳐",
+      "ok": true,
+      "run": 52513124722,
+      "job": 162463585408,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 장궁",
+          "grade": 2
+        }
+      ],
+      "seconds": 116,
+      "used": 65,
+      "hp": 320,
+      "abilities": {
+        "fanShot": 15,
+        "basic": 26,
+        "fiveVolley": 11,
+        "lockOn": 4,
+        "skyBomb": 1,
+        "fragmentBloom": 1,
+        "chargeShot": 1,
+        "piercingShot": 1
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "wildcard": {
+      "name": "와일드카드",
+      "ok": true,
+      "run": 52513124722,
+      "job": 162463585462,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 머리띠",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 가죽 권갑",
+          "grade": 2
+        }
+      ],
+      "seconds": 58,
+      "used": 15,
+      "hp": 515,
+      "abilities": {
+        "cardOrbit": 8,
+        "basic": 16,
+        "cardSnap": 12,
+        "cardSpin": 9,
+        "cardCyclone": 4,
+        "deadHand": 4,
+        "fistChain": 2
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        2,
+        1
+      ]
+    },
+    "yokai": {
+      "name": "요괴술사",
+      "ok": true,
+      "run": 52513124722,
+      "job": 162463585511,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃의 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃의 마력 보주",
+          "grade": 2
+        }
+      ],
+      "seconds": 76,
+      "used": 26,
+      "hp": 456,
+      "abilities": {
+        "lightningChain": 10,
+        "basic": 21
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    }
+  },
+  "samples": [
+    {
+      "job": "mage",
+      "id": 162464974742,
+      "seconds": 148.37480000001355,
+      "wall": 150.936,
+      "xp": 2664,
+      "bonus": 3100,
+      "kills": 68,
+      "points": 72,
+      "level": 55,
+      "used": 4,
+      "uses": {
+        "lightningChain": 21,
+        "basic": 25,
+        "druidLinkBeam": 15,
+        "druidThorn": 8,
+        "druidSun": 2
+      }
+    },
+    {
+      "job": "warrior",
+      "id": 162464975164,
+      "seconds": 148.3156000000147,
+      "wall": 151.034,
+      "xp": 4020,
+      "bonus": 3100,
+      "kills": 102,
+      "points": 108,
+      "level": 55,
+      "used": 65,
+      "uses": {
+        "crossfire": 41,
+        "shadowBlade": 17,
+        "deathRoar": 6,
+        "abyssGrasp": 16,
+        "ironGuard": 10,
+        "doubleAttack": 37,
+        "basic": 5
+      }
+    },
+    {
+      "job": "archer",
+      "id": 162464975277,
+      "seconds": 148.2420000000034,
+      "wall": 181.353,
+      "xp": 4634,
+      "bonus": 3100,
+      "kills": 116,
+      "points": 122,
+      "level": 55,
+      "used": 48,
+      "uses": {
+        "fanShot": 26,
+        "basic": 93,
+        "shadowEnchant": 10,
+        "spiralVolley": 15,
+        "crowStrike": 9,
+        "moonHunt": 7,
+        "piercingShot": 21,
+        "keenEye": 7,
+        "twinShot": 3
+      }
+    },
+    {
+      "job": "fighter",
+      "id": 162464975444,
+      "seconds": 147.40250000001063,
+      "wall": 154.73,
+      "xp": 5581,
+      "bonus": 4650,
+      "kills": 137,
+      "points": 145,
+      "level": 56,
+      "used": 35,
+      "uses": {
+        "energyPalm": 8,
+        "basic": 38,
+        "qiWave": 50,
+        "qiVolley": 16,
+        "qiVortex": 8,
+        "fistChain": 26,
+        "skybreaker": 9
+      }
+    }
+  ]
+}
