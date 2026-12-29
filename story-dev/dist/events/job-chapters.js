@@ -402,7 +402,7 @@ window.LeafJobChapters=(()=>{
  function missing(){
   let n=-(Number.isFinite(p.xp)?p.xp:0);
   for(let i=p.level;i<30;i++)n+=xpToNextLevel(i);
-  return Math.max(0,Math.ceil(n));
+  return Math.max(0,n);
  }
  function reportDesk(key){
   if(!key||!eligible(key))return;

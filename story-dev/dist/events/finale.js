@@ -367,7 +367,7 @@ window.LeafFinale=(()=>{
  function remainingXP(target){
   let left=-(p.xp||0);
   for(let level=p.level;level<target;level++)left+=xpToNextLevel(level);
-  return Math.max(0,Math.ceil(left)).toLocaleString('ko-KR');
+  return Math.max(0,left).toLocaleString('ko-KR');
  }
  function log(){
   const s=current();if(!s||!permitted())return [];
@@ -393,7 +393,7 @@ window.LeafFinale=(()=>{
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (rescue?'\n'+rescue.long:'')+
     (escort?'\n선택 · '+r.places[3]+' 입구 쪽 지상에서 기록 속 아이와 대화 · '+escort+(p.level<60?' (구간마다 '+LeafEscort.reward(c)+' EXP)':''):'')+
-     (step===4&&c<5?'\n첫 수호자 처치 시 '+reward(c)+' EXP를 따로 받아요.':'')+
+     (step===4&&c<5&&p.level<60?'\n첫 수호자 처치 시 '+reward(c)+' EXP를 따로 받아요.':'')+
     (step===2&&window.LeafTwins&&a.twins?.n!==3?'\n선택 · '+r.places[2]+'의 두 사람의 발자국에서 기억을 되찾으면 수호자전에서 체력이 한 번 회복돼요.':'')+
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
     (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
@@ -403,7 +403,7 @@ window.LeafFinale=(()=>{
    return {practice,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor?errand:rescue?.active?rescue.short:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||'',objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
-    reward:{xp:reward(c),coins:600+200*c,items:[]},...window.LeafPassage?.log(c)};
+    reward:{xp:c===5||a.reportAtCap||!done&&p.level>=60?0:reward(c),coins:600+200*c,items:[]},...window.LeafPassage?.log(c)};
   });
  }
  function extras(){
@@ -935,6 +935,7 @@ window.LeafFinale=(()=>{
     const passage=window.LeafPassage?.scene(c,'report');
     void play([...(passage?.steps||[]),dialogue(r.report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
+     if(p.level>=60)a.reportAtCap=true;
      a.step=6;p.coins+=600+c*200;
      if(final)s.ended=true;else record(s,++s.chapter);
      gainXP(reward(c));
