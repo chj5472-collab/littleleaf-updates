@@ -110,19 +110,23 @@ test('deep encounter blocks scroll, death returns to registered spring, next vic
  g.back();assert.equal(p.map,spring);
 });
 
-test('hidden grove: return and reload keep collected materials and prevent duplicate claims',()=>{
+test('hidden grove: return and reload keep collected materials and prevent duplicate claims',async()=>{
  const g=game(),{p,c,s}=g;
+ c.StoryEvents={active:()=>false,play:async()=> 'skip'};
  g.enter(3);
  const trail=c.MAPS[p.map].finale.trail;
  Object.assign(p,{x:trail.x,y:trail.y});assert(c.LeafFinale.portal());
  const grove=c.MAPS[p.map];assert(grove.finale.grove);
- for(const b of grove.platforms){Object.assign(p,{x:b.x+b.w/2,y:b.y});assert(c.LeafFinale.talk())}
- Object.assign(p,{x:1450,y:c.GROUND});assert(c.LeafFinale.talk());
+ const tree=c.LeafGroves.treeX(grove.finale.chapter);
+ for(const b of grove.platforms.slice(0,3)){Object.assign(p,{x:b.x+b.w/2,y:b.y});assert(c.LeafFinale.talk())}
+ Object.assign(p,{x:tree,y:c.GROUND});assert(c.LeafFinale.talk());
  assert.equal(p.story.materials.gather_amber,1);
  g.back();c.p=g.saves().at(-1);c.LeafFinale.restore();
  assert.equal(c.p.map,s.ids.finale_5_0);
- c.loadMap(s.ids[grove.storyId]);Object.assign(c.p,{x:1450,y:c.GROUND});
- assert(c.LeafFinale.talk());assert.equal(c.p.story.materials.gather_amber,1);
+ c.loadMap(s.ids[grove.storyId]);Object.assign(c.p,{x:tree,y:c.GROUND});
+ assert(c.LeafFinale.talk());await new Promise(r=>setImmediate(r));
+ assert.equal(c.p.story.materials.gather_amber,1);
+ assert.equal(c.p.story.journal.finale.groves[5].reply,undefined);
 });
 
 test('the first save of a third clue or paid report already points to the next objective',async()=>{

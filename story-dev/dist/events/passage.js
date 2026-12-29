@@ -466,7 +466,10 @@ window.LeafPassage=(()=>{
  function skillTip(){
   if(typeof advancementSkills!=='function'||typeof bindings==='undefined'||typeof keyboardControl!=='function'||
    typeof controlOnKey!=='function'||typeof keyName!=='function'||typeof JOB_SKILLS==='undefined')return '';
-  const [id,tip]=tactics[p.secondJob]||[],learned=advancementSkills();
+  const learned=advancementSkills();
+  const ready=id=>p.jobSkills?.[id]>0&&learned.includes(id)&&Object.values(bindings).some(k=>k&&controlOnKey(k)===keyboardControl(id));
+  const [id,tip]=p.secondJob==='shadowArcher'&&!ready('abyssPiercer')?
+   ['shadowEnchant','그림자 화살을 켠 뒤 기본 공격을 해요']:tactics[p.secondJob]||[];
   if(!id||p.jobSkills?.[id]<=0||!p.jobSkills?.[id]||!learned.includes(id)||JOB_SKILLS[id]?.type!=='active')return '';
   const a=keyboardControl(id),key=a&&Object.values(bindings).find(k=>k&&controlOnKey(k)===a);
   return key?keyName(key)+' · '+tip:'';
