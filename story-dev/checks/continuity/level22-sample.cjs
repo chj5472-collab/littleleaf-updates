@@ -1,5 +1,5 @@
 'use strict';
-// Separate test profile with a staged level-22 save. Real keys during each sample.
+// Isolated Lv.22 save or MAX_RANK=1 for Lv.29 in the last training field. Real keys during sampling.
 const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
@@ -16,32 +16,32 @@ if(!process.env.OUTPUT)throw Error('Set OUTPUT to an empty directory for this ru
 fs.mkdirSync(process.env.OUTPUT,{recursive:true});
 assert(names.every(n=>cfgs.some(c=>n===c.job)));
 const args=['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage'];
-function prep({job,weapon,id}){
+function prep({job,weapon,id,maxRank}){
  started=true;characterCreated=true;activeCharacterSlot=0;custom.name='연속기검수';
  p.story={id:'patrol',items:[],history:{},status:'done',chapter:1,journal:{windhaven:{},pins:[],entries:{},muted:[]}};
  p.level=10;p.xp=0;LeafChapter.debugRouteStart({job,map:Story.ids['landing_'+job]});
- setFirstJob(job);p.level=22;p.secondJob=null;
+ setFirstJob(job);p.level=maxRank?29:22;p.secondJob=null;
  const j=p.story.journal;
  j.pilgrimage={};j.windhaven.arrivedJob=job;
  delete j.windhaven.debugReplay;delete j.windhaven.farewellJob;delete j.windhaven.passageJob;
  p.equipment={weapon,armor:false};
- for(const [i,k] of JOBS[job].skills.entries())p.jobSkills[k]=k===id?1:[4,4,4,0,0,0][i]||0;
+ for(const [i,k] of JOBS[job].skills.entries())p.jobSkills[k]=k===id?(maxRank?5:1):[4,4,4,0,0,0][i]||0;
  initJobState();initializeStats();
  p.stats[mainStat()]=(p.stats[mainStat()]||0)+Math.floor(availableStats()*.75);
  p.stats.vigor=(p.stats.vigor||0)+availableStats();
  p.hp=maxHP();p.mp=maxMP();p.potions=65;
  const keys=LeafJobChapters.paths[job];
- for(const key of keys.slice(0,2))j.pilgrimage[key]={step:13,count:0,seen:[]};
- j.pilgrimage[keys[2]]={step:5,count:0,seen:[]};
- p.map=Story.ids[keys[2]];p.story.place=keys[2];
+ for(const key of keys.slice(0,maxRank?4:2))j.pilgrimage[key]={step:13,count:0,seen:[]};
+ if(!maxRank)j.pilgrimage[keys[2]]={step:5,count:0,seen:[]};
+ const town=keys[maxRank?3:2];p.map=Story.ids[town];p.story.place=town;
  p.coins=700;p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
  p.story.consumables={counts:{return_windhaven:0,mixed_potion:65},visited:{windhaven:true},until:{}};
  loadMap(p.map);StoryLedger.session(p,0);save();
  return {level:p.level,skills:jobSkillIds(),name:JOB_SKILLS[id]?.name};
 }
-function stageField({job,id}){
- const k=LeafJobChapters.paths[job][2],list=MAPS.filter(m=>m.journey?.key===k);
- const field=list.find(m=>m.journey.hunt&&m.min===22);
+function stageField({job,id,maxRank}){
+ const k=LeafJobChapters.paths[job][maxRank?3:2],list=MAPS.filter(m=>m.journey?.key===k);
+ const field=list.find(m=>m.journey.hunt&&(maxRank?m.journey.i===5:m.min===22));
  if(!field||!field.journey.hunt)throw Error('No matching field '+k);
  const control=keyboardControl(id);
  
@@ -54,6 +54,8 @@ function stageField({job,id}){
   const cfg=cfgs.find(x=>x.job===names[0]),t=await b.newPage({viewport:{width:1280,height:720}}),errors=[];
   t.on('pageerror',e=>errors.push(e.message));t.setDefaultTimeout(10000);
   await t.goto(url,{waitUntil:'domcontentloaded'});await t.waitForTimeout(350);
+  cfg.maxRank=process.env.MAX_RANK==='1';
+  assert(!(cfg.maxRank&&process.env.LEARN_FIRST==='1'));
   await t.evaluate(prep,cfg);
   const ready=()=>t.waitForFunction(()=>started&&!window.leafLoading&&!Story.paused&&!menuOpen&&!StoryEvents.active());
   await ready();
@@ -130,7 +132,7 @@ function stageField({job,id}){
     return {name:MAPS[p.map].name,level:p.level,xp:p.xp,mp:p.mp,hp:p.hp,rank:p.jobSkills[id],potions:p.potions,power:basicPower(),weapon:p.equipment?.weapon};
   },cfg);
   console.log('begin',begin);
-  assert.equal(begin.name,field.field);assert.equal(begin.level,22);assert.equal(begin.rank,1);
+  assert.equal(begin.name,field.field);assert.equal(begin.level,cfg.maxRank?29:22);assert.equal(begin.rank,cfg.maxRank?5:1);
   let walk='',dir=1,next=30,shot=false;
   const history=[],limit=Number(process.env.SAMPLE_SECONDS||300);
   const walkTo=async key=>{if(walk===key)return;if(walk)await t.keyboard.up(walk);if(key)await t.keyboard.down(key);walk=key};

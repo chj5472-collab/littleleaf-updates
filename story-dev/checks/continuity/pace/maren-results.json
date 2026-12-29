@@ -1,0 +1,300 @@
+{
+  "tag": "229df8d5",
+  "commit": "e982a910064e542c5b4cc526ffdba9dc2ff99735",
+  "run": 52589563022,
+  "route": "main → late Maren reports only",
+  "results": [
+    {
+      "job": "mage",
+      "entryXP": 602.5,
+      "chapterEnd": [
+        [
+          14,
+          1111.5
+        ],
+        [
+          19,
+          48.5
+        ],
+        [
+          23,
+          307.5
+        ],
+        [
+          27,
+          860.5
+        ]
+      ],
+      "questKillsIncludingBosses": 1204,
+      "before": [
+        27,
+        860.5
+      ],
+      "after": [
+        28,
+        968.5
+      ],
+      "accepted": 16,
+      "reported": 8,
+      "xp": 2978,
+      "regions": [
+        {
+          "key": "stillwater",
+          "species": 6,
+          "paid": {
+            "0": 150,
+            "3": 230
+          },
+          "xp": 380
+        },
+        {
+          "key": "wordfall",
+          "species": 6,
+          "paid": {
+            "0": 250,
+            "3": 346
+          },
+          "xp": 596
+        },
+        {
+          "key": "unbound",
+          "species": 6,
+          "paid": {
+            "0": 370,
+            "3": 482
+          },
+          "xp": 852
+        },
+        {
+          "key": "vowelspring",
+          "species": 6,
+          "paid": {
+            "0": 510,
+            "3": 640
+          },
+          "xp": 1150
+        }
+      ],
+      "extraWithout": 1075,
+      "extraWith": 677,
+      "savedKills": 398,
+      "carry": [
+        4.5,
+        1.5
+      ]
+    },
+    {
+      "job": "archer",
+      "entryXP": 602.5,
+      "chapterEnd": [
+        [
+          14,
+          1081.5
+        ],
+        [
+          18,
+          1566.5
+        ],
+        [
+          23,
+          223.5
+        ],
+        [
+          27,
+          706.5
+        ]
+      ],
+      "questKillsIncludingBosses": 1204,
+      "before": [
+        27,
+        706.5
+      ],
+      "after": [
+        28,
+        814.5
+      ],
+      "accepted": 16,
+      "reported": 8,
+      "xp": 2978,
+      "regions": [
+        {
+          "key": "pinewatch",
+          "species": 6,
+          "paid": {
+            "0": 150,
+            "3": 230
+          },
+          "xp": 380
+        },
+        {
+          "key": "reedveil",
+          "species": 6,
+          "paid": {
+            "0": 250,
+            "3": 346
+          },
+          "xp": 596
+        },
+        {
+          "key": "saltflight",
+          "species": 6,
+          "paid": {
+            "0": 370,
+            "3": 482
+          },
+          "xp": 852
+        },
+        {
+          "key": "nightpine",
+          "species": 6,
+          "paid": {
+            "0": 510,
+            "3": 640
+          },
+          "xp": 1150
+        }
+      ],
+      "extraWithout": 1074,
+      "extraWith": 676,
+      "savedKills": 398,
+      "carry": [
+        0.5,
+        5.5
+      ]
+    },
+    {
+      "job": "fighter",
+      "entryXP": 602.5,
+      "chapterEnd": [
+        [
+          14,
+          1114.5
+        ],
+        [
+          18,
+          1605.5
+        ],
+        [
+          23,
+          249.5
+        ],
+        [
+          27,
+          734.5
+        ]
+      ],
+      "questKillsIncludingBosses": 1204,
+      "before": [
+        27,
+        734.5
+      ],
+      "after": [
+        28,
+        842.5
+      ],
+      "accepted": 16,
+      "reported": 8,
+      "xp": 2978,
+      "regions": [
+        {
+          "key": "emberstep",
+          "species": 6,
+          "paid": {
+            "0": 150,
+            "3": 230
+          },
+          "xp": 380
+        },
+        {
+          "key": "tidebreak",
+          "species": 6,
+          "paid": {
+            "0": 250,
+            "3": 346
+          },
+          "xp": 596
+        },
+        {
+          "key": "cinderpit",
+          "species": 6,
+          "paid": {
+            "0": 370,
+            "3": 482
+          },
+          "xp": 852
+        },
+        {
+          "key": "openhand",
+          "species": 6,
+          "paid": {
+            "0": 510,
+            "3": 640
+          },
+          "xp": 1150
+        }
+      ],
+      "extraWithout": 1092,
+      "extraWith": 693,
+      "savedKills": 399,
+      "carry": [
+        4.5,
+        0.5
+      ]
+    },
+    {
+      "job": "warrior",
+      "entryXP": 1786.5,
+      "chapterEnd": [
+        [
+          29,
+          1062.5
+        ]
+      ],
+      "questKillsIncludingBosses": 361,
+      "before": [
+        29,
+        1062.5
+      ],
+      "after": [
+        29,
+        2212.5
+      ],
+      "accepted": 4,
+      "reported": 2,
+      "xp": 1150,
+      "regions": [
+        {
+          "key": "dawnwall",
+          "species": 6,
+          "paid": {
+            "0": 510,
+            "3": 640
+          },
+          "xp": 1150
+        }
+      ],
+      "extraWithout": 275,
+      "extraWith": 127,
+      "savedKills": 148,
+      "carry": [
+        2.5,
+        0.5
+      ]
+    }
+  ],
+  "scope": {
+    "beforeFinalReport": true,
+    "otherTown": true,
+    "creditedEarlier": 852,
+    "remainingXP": 2126,
+    "oneXPto30": {
+      "accepted": 12,
+      "reported": 8,
+      "xp": 2978,
+      "after": [
+        30,
+        2977
+      ]
+    }
+  }
+}

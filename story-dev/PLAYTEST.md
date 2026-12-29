@@ -1,5 +1,11 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-30 개발판 229df8d5
+
+[Windows 다운로드와 검증 결과](checks/continuity/MAREN.md) · [네 직업 저장 확인](checks/continuity/maren/journey.json) · [5단계 사냥 표본](checks/continuity/maren/rank5.json)
+
+Windows 개발판에서 자동 검사 2,082건을 통과했다. 새 캐릭터 네 명의 1차 전직부터 엔딩과 재접속까지 각기 같은 슬롯으로 확인했다. 사냥 횟수, 보스 처리와 부족 경험치 등은 검사 기능으로 앞당겼다. 별도로 29레벨 마법사와 궁수의 5분 사냥을 각각 측정했다. 단축키와 1차 기술은 2차 전직 후에도 유지됐고, 엔딩 저장을 다시 열어 심층에서 첫 피해를 줬다. 사용자 조건의 전체 소요 시간과 모든 2차 직업의 연속 플레이 검증은 남아 있다.
+
 ## 2026-12-30 개발판 a864f443
 
 [Windows 다운로드와 검증 범위](checks/continuity/VILLAGES.md) · [마을 13곳](checks/continuity/village-offers.json) · [전직 13종](checks/continuity/all-promotions.json)

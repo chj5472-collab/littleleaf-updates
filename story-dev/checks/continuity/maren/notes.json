@@ -1,0 +1,89 @@
+{
+  "tag": "229df8d5",
+  "commit": "e982a910064e542c5b4cc526ffdba9dc2ff99735",
+  "run": 52589563022,
+  "hud": [
+    {
+      "job": "mage",
+      "width": 1280,
+      "gap": 88.25,
+      "visible": true,
+      "items": 2,
+      "rack": 179,
+      "board": 329.75,
+      "room": "373px"
+    },
+    {
+      "job": "archer",
+      "width": 960,
+      "gap": 8.4375,
+      "visible": true,
+      "items": 2,
+      "rack": 172.5625,
+      "board": 236,
+      "room": "199px"
+    },
+    {
+      "job": "fighter",
+      "width": 1280,
+      "gap": 88.25,
+      "visible": true,
+      "items": 2,
+      "rack": 179,
+      "board": 329.75,
+      "room": "373px"
+    },
+    {
+      "job": "warrior",
+      "width": 1280,
+      "gap": 88.25,
+      "visible": true,
+      "items": 2,
+      "rack": 179,
+      "board": 329.75,
+      "room": "373px"
+    }
+  ],
+  "maren": [
+    {
+      "job": "mage",
+      "town": "vowelspring",
+      "teacher": "세라",
+      "portals": 5,
+      "xp": 3552,
+      "from": 29,
+      "to": 31,
+      "paid": 9
+    },
+    {
+      "job": "archer",
+      "town": "nightpine",
+      "teacher": "리안",
+      "portals": 5,
+      "xp": 3552,
+      "from": 27,
+      "to": 28,
+      "paid": 9
+    },
+    {
+      "job": "fighter",
+      "town": "openhand",
+      "teacher": "단",
+      "portals": 5,
+      "xp": 3552,
+      "from": 27,
+      "to": 28,
+      "paid": 9
+    },
+    {
+      "job": "warrior",
+      "town": "dawnwall",
+      "teacher": "브란",
+      "portals": 5,
+      "xp": 1724,
+      "from": 29,
+      "to": 29,
+      "paid": 3
+    }
+  ]
+}
