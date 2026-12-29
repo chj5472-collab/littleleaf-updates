@@ -36,9 +36,9 @@ function prep({job,second,weapon,level,c,skills}){
  p.map=Story.ids.windhaven;p.story.place='windhaven';
  p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
  p.story.consumables={counts:{return_windhaven:0},visited:{windhaven:true},until:{}};
- const books=Array.from({length:c+1},(_,i)=>({step:i===c?4:6,boss:i===c?0:1,first:300,last:315,clues:[0,1,2],patrols:true,response:i%2,posted:true}));
+ const books=Array.from({length:c+1},(_,i)=>({step:i===c?1:6,boss:i===c?0:1,first:i===c?0:300,last:i===c?0:315,clues:i===c?[]:[0,1,2],patrols:true,response:i%2,posted:true}));
  j.finale={version:1,chapter:c,books,ended:false};
- loadMap(Story.ids['finale_'+c+'_4']);
+ loadMap(Story.ids['finale_'+c+'_1']);
  StoryLedger.session(p,0);
  const keys=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyL','KeyU','KeyV'];
  const ids=activeJobSkills(),hot={};
@@ -52,14 +52,16 @@ function prep({job,second,weapon,level,c,skills}){
 }
 
 function view({c,hot}){
- const a=p.story.journal.finale.books[c],m=mobs.find(v=>v.finaleBoss&&v.alive);
- return {x:p.x,y:p.y,dir:p.dir,ground:GROUND,hp:p.hp,mp:p.mp,pots:p.potions,step:a.step,boss:a.boss,area:MAPS[p.map].storyId,
+ const a=p.story.journal.finale.books[c],m=mobs.filter(v=>v.alive&&v.finale&&v.base===GROUND).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
+ let total=p.xp;for(let i=55;i<p.level;i++)total+=xpToNextLevel(i);
+ const kills=a.trail?.[1]||0,earned=Math.round(xpToNextLevel(MAPS[p.map].min)*.2)*(Number(kills>=20)+Number(kills>=40)+Number(a.step>1));
+ return {total,earned,kills,score:a.first,level:p.level,x:p.x,y:p.y,dir:p.dir,ground:GROUND,hp:p.hp,mp:p.mp,pots:p.potions,step:a.step,boss:a.boss,area:MAPS[p.map].storyId,
   skill:action?.kind,cool,paused:Story.paused,loading:window.leafLoading,seconds:time,
   m:m&&{x:m.x,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
   actions:Object.keys(hot).filter(id=>p.jobSkills[id]>0&&!(jobCooldowns[id]>0)&&p.mp>=(JOB_SKILLS[id]?.mp||0)&&controlOnKey(hot[id])==='job'+(activeJobSkills().indexOf(id)+1))};
 }
 async function duel(browser,job,c){
- const [second,weapon,skills]=plans[job],level=35+5*c,prefix=job+'-'+level,errors=[],shots=new Set(),events=[],uses={},signals=new Set();
+ const [second,weapon,skills]=plans[job],level=30+5*c,prefix=job+'-'+level,errors=[],shots=new Set(),events=[],uses={},signals=new Set();
  const page=await browser.newPage({viewport:{width:1280,height:720}});page.on('pageerror',e=>errors.push(e.stack.slice(0,600)));
  const pause=ms=>page.waitForTimeout(ms),press=(k,d=38)=>page.keyboard.press(k,{delay:d});
  const shot=async k=>{if(shots.has(k))return;shots.add(k);await page.screenshot({path:path.join(output,prefix+'-'+k+'.jpg'),quality:77})};
@@ -68,19 +70,34 @@ async function duel(browser,job,c){
  try{
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:50000});await pause(580);
   build=await page.evaluate(prep,{job,second,weapon,c,skills,level});const {hot}=build;
-  console.log('PLAN',prefix,JSON.stringify(build));
+  await load();const kit=await page.evaluate(()=>{
+   const F=LeafFirstJob,set=F.craftPool(p,55),items=[];
+   const prior=menuOpen;
+   try{
+    for(const item of set){
+     if(!['weapon','shirt','pants','hat','boots','gloves','cape'].includes(item.slot)||items.some(r=>r.slot===item.slot))continue;
+     const row=F.craft(p,activeCharacterSlot,item.id);if(!row)throw Error('Craft failed '+item.id);
+     menuOpen='inventory';
+     if(!F.equip(p,activeCharacterSlot,item.slot,row.uid))throw Error('Equip failed '+item.id);
+     menuOpen=prior;items.push({slot:item.slot,name:item.name,grade:LeafEquipment.gradeOf(row)});
+    }
+   }finally{menuOpen=prior}
+   if(!items.length)throw Error('No level 55 recipes');
+   p.hp=maxHP();p.mp=maxMP();save();hud();return {items,power:basicPower(),maxHP:maxHP(),maxMP:maxMP()}
+  });
+  Object.assign(build,kit);console.log('GEAR',prefix,JSON.stringify(kit));console.log('PLAN',prefix,JSON.stringify(build));
   await load();const read=()=>page.evaluate(view,{c,hot});
-  state=await read();assert.equal(state.m.max,[21000,33000,50000,71000,98000,152000][c]);
+  state=await read();assert(state.m.max>0);
   assert(state.actions.length>0);begin=state.seconds;startedAt=Date.now();
   let potion=-5,attack=-5,jump=-5;
   await shot('entry');
-  while(state.step===4){
-   state=await read();if(state.step===5)break;
+  while(state.step===1&&state.seconds-begin<148){
+   state=await read();if(state.step!==1)break;if(!state.m&&state.hp>0&&state.area==="finale_5_1"){await pause(135);continue}
    if(state.hp<=0||!state.m||state.seconds-begin>245||Date.now()-startedAt>365000)throw Error('Fight interrupted '+JSON.stringify(state));
    if(state.paused||state.loading){await pause(75);continue}
    const m=state.m,dx=m.x-state.x,dir=dx>0?'ArrowRight':'ArrowLeft',ranged=job==='mage'||job==='archer',dist=Math.abs(dx);
    if(state.skill&&state.skill!==last?.skill)uses[state.skill]=(uses[state.skill]||0)+1;
-   if(!last||m.phase!==last.m.phase||events.length===0||state.seconds-events.at(-1).seconds>=3){events.push(state);if(m.phase)await shot('phase'+m.phase)}
+   if(!last||m.phase!==last.m?.phase||events.length===0||state.seconds-events.at(-1).seconds>=3){events.push(state);if(m.phase)await shot('phase'+m.phase)}
    last=state;
    if(m.cue!=null)signals.add(m.cue);
    if(state.pots>0&&state.seconds-potion>.48&&(state.hp<build.maxHP*.68||state.mp<build.maxMP*.35)){await press('Digit1');potion=state.seconds}
@@ -94,24 +111,10 @@ async function duel(browser,job,c){
    else await press('KeyX',122);
    await pause(45);
   }
-  assert.equal(state.step,5);assert.equal(state.boss,1);
-  console.log('WIN',prefix,JSON.stringify({seconds:Math.round(state.seconds-begin),used:65-state.pots,hp:state.hp,abilities:uses,signals:[...signals]}));
-  await shot('reward');await pause(450);await press('KeyZ');
-  const move=async x=>{
-   for(let n=0;n<55;n++){
-    let s=await read();if(s.paused){await press('Escape');await pause(310);continue}
-    if(Math.abs(s.x-x)<48&&s.y===s.ground)return;
-    await press(s.x<x?'ArrowRight':'ArrowLeft',Math.round(Math.min(360,Math.max(65,Math.abs(s.x-x)*2.6))));await pause(50)
-   }
-   throw Error('Travel to '+x);
-  };
-  await move(760);await press('Space');await page.waitForFunction(c=>MAPS[p.map]?.storyId==='finale_'+c+'_0',c,{timeout:18000});await load();
-  await move(650);await press('Space');await pause(550);
-  for(let n=0;n<60;n++){if((await read()).step===6)break;await press('Space');await pause(112);if(n===48)await press('Escape')}
-  await load();assert.equal((await read()).step,6);
-  await page.reload({waitUntil:'domcontentloaded'});await pause(650);await page.click('#titleStart');await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await load();
-  const end=await read();assert.equal(end.step,6);assert.equal(end.boss,1);assert.equal(await page.evaluate(()=>!!p.story.journal.finale.ended),c===5);
-  assert.deepEqual(errors,[]);await shot('rejoined');console.log('PASS',prefix,end.area);
+  state=await read();assert.equal(state.area,'finale_5_1');assert.equal(errors.length,0);
+  assert(state.kills>0&&state.total>state.earned);
+  console.log('SAMPLE',job,JSON.stringify({seconds:state.seconds-begin,wall:(Date.now()-startedAt)/1000,xp:state.total-state.earned,bonus:state.earned,kills:state.kills,points:state.score,level:state.level,used:65-state.pots,uses}));
+  await shot('end');
  }catch(e){console.error('FAIL',prefix,e.stack,JSON.stringify(errors),JSON.stringify(state));await shot('stop').catch(()=>{});process.exitCode=1}
  finally{fs.writeFileSync(path.join(output,prefix+'.json'),JSON.stringify({job,level,c,build,state,events,errors,uses,signals:[...signals]},null,1));await page.close()}
 }
