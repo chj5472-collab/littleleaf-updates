@@ -1,5 +1,11 @@
 # 리틀리프 완성 작업 기록
 
+## 2026-12-30 개발판 d57fa773 · 스킬 창
+
+마법사와 궁수가 22레벨에 1 SP를 회수해 새 기술을 배우고 스킬 창을 확인했다. 960×540, 1024×600, 1280×720, 1366×768, 1440×900에서 투자와 퀵슬롯 버튼이 스크롤 없이 보이고 다른 창에 가리지 않는지 브라우저에서 확인했다. 기존 2차 전직 단축키와 격투가 스킬은 유지했다.
+
+[스킬 창 검사](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52618790137) · [직전 버전 검사](checks/continuity/COMPASS.md)
+
 ## 2026-12-30 개발판 c33bfa29 · 수호자를 만나기 전과 마지막 샘 이후
 
 [개발 기록과 내려받기](checks/continuity/COMPASS.md) · [검사 원본](checks/continuity/compass/results.json)
