@@ -87,8 +87,8 @@ story.lastMemory=Object.fromEntries(Object.keys(origins).map(job=>{
 story.originChars=Object.fromEntries(Object.entries(origins).map(([job,s])=>[job,s.length]));
 for(let i=0;i<6;i++){
  const ep=episodes[i],r=q[i],tasks=rescue[i];
- const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),...rows(choices[i].slice(0,3)),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[letters[i][4],desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))])];
- const af=!main&&after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?.slice(0,3)||[])]:[];
+ const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),rows(choices[i].slice(0,3)).join(''),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[letters[i][4],desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))])];
+ const af=!main&&after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?[[af.title,...af.puzzle.slice(0,3)].join('')]:[])]:[];
  lines.push(...lettersBack);
  story.late.push({id:r[0],afterword:{...total(lettersBack),steps:af?.path?.length||0,puzzle:+!!af?.puzzle},...total(lines),goals:ep.goals.length,posts:tasks.reduce((a,n)=>a+n[6].length,0),cutSec:i===5?13.62:0});
 }
