@@ -370,14 +370,19 @@ window.LeafJobChapters=(()=>{
   const unrecorded=fields.find(id=>MAPS[Story.ids[id]]?.journey?.hunt?.slots.some(slot=>!kills(slot.monsterId)));
   const here=map()?.journey,local=here?.key===key&&!!here.i&&!p.secondJob&&p.level<30;
   const canCollect=local&&here.hunt&&fields.includes(map().storyId)&&!visited.includes(map().storyId)&&LeafRoads.gatherNodes(map()).length>0;
+  // Old slots can predate the bestiary. Only an exact guardian objective is evidence.
+  const guardian=enemies.at(-1);
+  const cleared=plan.rows.some((q,i)=>q.kind==='kill'&&q.target===guardian&&
+   (serial(key)>i||serial(key)===i&&tally(key)>=q.total));
   const targets=[
    ['야생동물 관찰','서로 다른 일반 몬스터 4종 처치',Math.min(4,species),4,unrecorded||fields[0]],
    ['약초와 광맥','서로 다른 사냥터 두 곳에서 채집',Math.min(2,visited.length),2,missed],
    ['종이 위의 흔적',plan.places[clue.map]+'의 푸른 탁본 조사',Number(!!(s?.copy||journal().rubbings?.[key])),1,clue.map],
-   ['돌아오는 길',plan.enemies[enemies.at(-1)]+' 처치 기록',Number(kills(enemies.at(-1))>0),1,plan.rows.at(-2).map]
+   ['돌아오는 길',plan.enemies[enemies.at(-1)]+' 처치 기록',Number(cleared||kills(guardian)>0),1,plan.rows.at(-2).map]
   ];
   return targets.map(([title,label,count,total,dest],i)=>{
    const id='survey:'+key+':'+i,claimed=!!s?.paid?.[i];
+   if(claimed)count=total;
    const status=claimed?'completed':!s?'available':count===total?'ready':'active';
    const note=count<total&&local&&(i===1&&canCollect?'채집하기 · 서로 다른 사냥터 '+count+'/2곳':i===2&&here.story?'왼쪽 끝 푸른 탁본 조사':'')||'';
    const map=note&&status==='active'?p.map:Story.ids[status==='active'?dest:key],lv=level+[0,1,2,4][i];
@@ -504,7 +509,7 @@ window.LeafJobChapters=(()=>{
    if(!hub&&!journal().surveys?.[key]&&!at(key)&&(!map()?.journey||map().journey.key!==key||p.secondJob||p.level>=30))continue;
    for(const row of survey(key)||[]){
     if(hub&&!row.claimed&&['available','ready'].includes(row.status)){
-     const desk=at(key)?key:hub;
+     const desk=map()?.journey?.key===key?key:hub;
      row.map=Story.ids[desk];row.region=MAPS[row.map].name;
      row.reportAt=desk;
      if(desk!==key)row.description+='\n'+row.region+'의 마렌에게 지난 기록도 가져갈 수 있어요.';
@@ -525,7 +530,17 @@ window.LeafJobChapters=(()=>{
     aim.description+='\n'+(full>=missing()?'의뢰 보상만으로 30레벨에 도달할 수 있어요.':'전부 보고하면 30레벨까지 '+(missing()-full)+' EXP가 남아요. 추가 사냥 경험치는 별도예요.');
    }
   }
-  return rows.concat(masteryLog());
+  const pages=window.LeafWayboard?.log()||[];
+  const vow=hub&&rows.find(r=>r.id==='vow:'+hub);
+  if(vow&&pages.some(q=>!q.claimed)){
+   const amount=LeafWayboard.estimate();
+   const ready=rows.filter(r=>!r.claimed&&(r.id.startsWith('dispatch:'+hub+':')||r.id.startsWith('survey:'+hub+':')||
+    r.id.startsWith('survey:')&&r.objectives.some(o=>o.total>0&&o.count>=o.total)));
+   const earned=ready.reduce((n,r)=>n+r.reward.xp,amount);
+   vow.description+='\n오른쪽 끝 포탈 왼편 작전판 · 남은 실습 보상 '+amount+' EXP';
+   vow.description+='\n지난 처치 기록과 이 지역 의뢰, 실습을 모두 보고하면 '+(earned>=missing()?'30레벨에 도달할 수 있어요.':'30레벨까지 '+Math.ceil(missing()-earned)+' EXP가 남아요.');
+  }
+  return rows.concat(pages,masteryLog());
  }
  const near=x=>Math.abs(p.x-x)<=150&&Math.abs(p.y-GROUND)<20;
  const landing=()=>valid()&&!p.job&&at('landing_'+job());
@@ -583,7 +598,8 @@ window.LeafJobChapters=(()=>{
       desk.mark==='sideOffer'?'마렌이 지도를 만든다고 했죠. 지나온 길에서 적은 것도 가져가 볼게요.':
       desk.rows.some(r=>!r.claimed)?'맞아요. 마렌의 지도에도 아직 빈자리가 있어요.':
       '한 번 더 연습하고 올게요.';
-     const tail=job()==='warrior'?town+'에서 몸을 더 풀고 오게. 30레벨이 되면 이 자리에서 두 번째 맹세를 받겠네.':
+     const drill=window.LeafWayboard?.client(api.key);
+     const tail=drill?({warrior:'오른쪽 끝 작전판에 동문 지도를 걸어 두었네.',mage:'오른쪽 끝 작전판에 네가 들었던 목소리들을 옮겨 뒀어.',archer:'오른쪽 끝 작전판에서 돌아오는 길도 찾아볼래?',fighter:'오른쪽 끝 작전판에 자네 발자국을 그려 보았네.'}[job()]+' 30레벨에 여기서 다시 만나자.'):job()==='warrior'?town+'에서 몸을 더 풀고 오게. 30레벨이 되면 이 자리에서 두 번째 맹세를 받겠네.':
       job()==='archer'?town+'에 한 번 더 다녀와. 30레벨이 되면 여기서 두 번째 맹세를 하자.':
       town+'에서 조금 더 몸을 풀고 오너라. 30레벨이 되면 두 번째 맹세를 받겠다.';
      void play([[teachers[job()],lead],['모험가',advice],[teachers[job()],tail]],()=>{msg('30레벨까지 '+missing()+' EXP 남음')});

@@ -692,7 +692,9 @@ window.LeafRoads=(()=>{
   if(q){
    const target=MAPS[index(q.map)]?.journey;
    const forward=target?.key===j.key?target?.i>j.i:target?.part>j.part;
-   const desired=j.i?(j.i===6&&q.map===j.key?150:forward?150:far):target?.key===j.key?150:forward?2040:far;
+   // A six-field loop has two returns. Leave it via the closer town gate.
+   const homeward=target&&(!target.i||target.key!==j.key);
+   const desired=j.i?(homeward?(j.i>=4?150:far):forward?150:far):target?.key===j.key?150:forward?2040:far;
    const n=out.findIndex(d=>d.x===desired);
    if(n>=0)out.push(...out.splice(n,1));
   }
@@ -1412,7 +1414,7 @@ window.LeafRoads=(()=>{
  }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
-  if(window.LeafHearth?.talk()||window.LeafDispatch?.talk()||LeafJobChapters.speak?.()||window.LeafRoadCases?.talk())return true;
+  if(window.LeafHearth?.talk()||window.LeafWayboard?.talk()||window.LeafDispatch?.talk()||LeafJobChapters.speak?.()||window.LeafRoadCases?.talk())return true;
   if(current().harvest&&LeafHarvestMaps.inspect())return true;
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
   if(current().spring&&LeafSprings.interact())return;
@@ -1544,6 +1546,8 @@ window.LeafRoads=(()=>{
   if(!current().journey)return markers;
   const archive=LeafJobChapters.archive?.();
   if(archive)add(archive.x,archive.rows?(archive.mark?'questNpc':'npc'):'quest',archive.mark?'#6fcaff':'#ffe7bf',GROUND,archive.name);
+  const exercise=window.LeafWayboard?.spot();
+  if(exercise)add(exercise.x,'quest','#6fcaff',GROUND,exercise.name);
   const request=window.LeafDispatch?.spot();
   if(request)add(request.x,request.field?'quest':request.mark?'questNpc':'npc',request.mark?'#6fcaff':'#ffe7bf',GROUND,request.name);
   const keepsake=window.LeafHearth?.spot();
@@ -1740,6 +1744,9 @@ window.LeafRoads=(()=>{
      const names=Object.values(active.plan().people);
      npcs[resident]=names.find(n=>n==='교관 '+teacher||n==='사범 '+teacher)||teacher;
     }
+   }
+   for(const client of [window.LeafDispatch?.client?.(j.key),window.LeafWayboard?.client(j.key)]){
+    if(client)npcs.push((client.mark==='report'?'[보고] ':client.mark==='sideOffer'?'[수락] ':'')+client.name);
    }
    const mark=jobs?.archiveMark?.(j.key),i=npcs.indexOf('기록관 마렌');
    if(i>=0&&(mark==='report'||mark==='sideOffer'))npcs[i]=(mark==='report'?'[보고] ':'[수락] ')+npcs[i];
@@ -2770,6 +2777,12 @@ window.LeafRoads=(()=>{
    if(resident&&Math.abs(actorX()-cam-W/2)<=W/2+150){
     actor(g,resident.name,actorX(),t);
     Story.npcName?.(g,resident.name,actorX(),412);
+   }
+   const exercise=window.LeafWayboard?.spot();
+   if(exercise&&Math.abs(exercise.x-cam-W/2)<W/2+150){
+    LeafWayboard.draw(g,exercise,t);
+    Story.npcName?.(g,exercise.name,exercise.x,425,undefined,exercise.mark);
+    if(canPrompt&&close(exercise.x,113))tag(g,exercise.x,340,Story.control('talk')+' · '+(exercise.entry?.won?'결과 보고':exercise.entry?'실습 이어 하기':'길잡이 실습'),'#95e2ff');
    }
    const request=window.LeafDispatch?.spot();
    if(request&&Math.abs(request.x-cam-W/2)<W/2+160){
