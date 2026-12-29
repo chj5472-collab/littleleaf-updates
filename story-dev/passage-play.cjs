@@ -6,6 +6,7 @@
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const url=require('node:url').pathToFileURL(path.resolve(process.env.GAME||'shortqa/game','index.html')).href;
 const opts=process.argv.slice(2),[from=0,to=6]=opts.filter(a=>!a.startsWith('--')).map(Number);
+const team=opts.includes('--team');
 const skipOnly=opts.includes('--skip-only'),clearOnly=opts.includes('--clear-only'),read=opts.includes('--read'),lean=opts.includes('--lean');
 assert(Number.isInteger(from)&&Number.isInteger(to)&&0<=from&&from<to&&to<=6&&!(skipOnly&&clearOnly));
 const D=path.resolve(__dirname,'proof'),run=from+'-'+to+'-'+(skipOnly?'skip':clearOnly?'clear':'both');
@@ -141,11 +142,15 @@ function place(point){
  async function choose(which){
   await idle();await press('Space');
   const panel=t.locator('.ls-crossroads');await panel.waitFor({state:'visible'});await wait(395);
-  assert.equal(await panel.locator('button').count(),2);assert.match(await panel.locator('button').nth(1).innerText(),/건너뛰기/);
+  assert.equal(await panel.locator('button').count(),which==='retry'?3:2);assert.match(await panel.locator('button').nth(1).innerText(),/건너뛰기/);
   await snap(which);
   if(which==='cancel')await press('Escape');
   else{
    if(which==='skip')await press('ArrowDown');
+   if(which==='retry'){
+    assert.match(await panel.locator('button').last().innerText(),/전투로/);
+    await press('ArrowUp');
+   }
    await press('Space');
   }
   await panel.waitFor({state:'detached'});await ready();
@@ -181,6 +186,9 @@ function place(point){
    const r=LeafPassage.state();
    return r?.room===n&&r.wave===k+1;
   },[n,k],{timeout:5200});
+  if(team&&n===3&&k===2){
+   await press('Space',45);assert.equal(await t.locator('.ls-crossroads').count(),0);
+  }
   const s=await observe('kill-'+n+'-'+k);
   assert.equal(s.a.wave,k+1);assert.deepEqual(s.progress,baseline);
   if(k===2&&n<3)assert.equal(s.r.phase,'clear');
@@ -192,6 +200,80 @@ function place(point){
   try{await t.waitForFunction(n=>LeafPassage.state()?.room===n+1,n,{timeout:5200})}
   finally{await t.keyboard.up('ArrowRight')}
   await cinema('room'+(n+1));
+ }
+ // No coordinate changes between guide markers in walking mode.
+ async function walkTo(x){
+  await idle();
+  const delta=x-await t.evaluate(()=>p.x);
+  if(Math.abs(delta)<=23)return;
+  const key=delta>0?'ArrowRight':'ArrowLeft';
+  await t.keyboard.down(key);
+  try{
+   await t.waitForFunction(([x,d])=>d*(x-p.x)<17,[x,Math.sign(delta)],{timeout:18000});
+  }finally{await t.keyboard.up(key)}
+  await idle();
+  const a=await t.evaluate(()=>[p.x,p.y]);
+  assert(Math.abs(a[0]-x)<45,'walking to '+x+' stopped at '+a.join(','));
+ }
+ async function trail(c,n,baseline){
+  await locate((n-1)*2400+1060);
+  await press('Space');
+  await t.waitForFunction(()=>LeafPassage.state()?.phase==='guide');
+  if(n===1){
+   await walkTo(920);await choose('retry');
+   const battleAgain=await battle(n,1);
+   assert.deepEqual(battleAgain.progress,baseline);assert.equal(battleAgain.a.guiding,undefined);
+   await walkTo(1060);await press('Space');
+   await t.waitForFunction(()=>LeafPassage.state()?.phase==='guide');
+   await observe('reopened');
+  }
+  const start=await observe('guide-'+n);assert.equal(start.enemy.length,0);
+  for(let i=0;i<=n;i++){
+   if(n===2&&i===1){
+    const current=await observe('partial');
+    await rejoin();const saved=await observe('resume-partial');
+    assert.deepEqual(saved.a,current.a);assert.equal(saved.r.guide.i,i);
+   }
+   const q=await t.evaluate(()=>LeafPassage.state()?.guide);
+   assert.equal(q.i,i);
+   const below=await t.evaluate(()=>GROUND);
+   const needJump=c===0||q.y!==below;
+   if(opts.includes('--walk-trail')){
+    await walkTo(q.x);
+    if(await t.evaluate(y=>p.y<y-20,q.y)){await press('ArrowDown',76);await idle()}
+   }else await locate(q.x);
+   if(needJump&&await t.evaluate(i=>LeafPassage.state()?.guide?.i===i,i)){
+    const jump=await t.evaluate(()=>Object.values(bindings).find(key=>key&&controlOnKey(key)==='jump')||bindings.jump||'AltLeft');
+    console.log('jump',c,n,i,jump,q.x,q.y);
+    await press(jump,78);
+    await t.waitForFunction(()=>p.vy!==0||p.y<GROUND);
+   }
+   if(c!==0){
+    await idle();
+    if(c===2||c===3)await press(q.dir===1?'ArrowRight':'ArrowLeft',66);
+    if(c===1||c===2)await press('Space');
+    if(c===5){
+     await t.waitForFunction(()=>LeafPassage.state()?.guide?.echo);
+     await t.keyboard.down('ArrowRight');
+    }
+   }
+   try{
+    await t.waitForFunction(i=>{const r=LeafPassage.state();return r?.wave===2||r?.guide?.i===i+1},i,{timeout:3600});
+   }finally{if(c===5)await t.keyboard.up('ArrowRight')}
+   if(process.env.TEAM_SNAP&&n===2&&i===0){
+    const toast=await t.evaluate(()=>{
+     const a=document.getElementById('toast'),b=a.getBoundingClientRect();
+     return {top:b.top,bottom:b.bottom,caption:a.style.opacity==='1'?a.textContent:''};
+    });
+    console.log('TRAIL_NOTICE',c,JSON.stringify(toast));
+    if(toast.caption)assert(toast.top>=144||toast.bottom<=80);
+    const pic=await t.screenshot({type:'jpeg',quality:74}),s=pic.toString('base64');
+    for(let j=0;j<s.length;j+=3400)console.log('TEAMDRAW'+c+' '+j+' '+s.slice(j,j+3400));
+   }
+  }
+  const last=await observe('cooperated-'+n);
+  assert.equal(last.a.teamwork,(1<<n)-1);assert.equal(last.a.wave,2);
+  assert.equal(last.a.guiding,undefined);assert.deepEqual(last.progress,baseline);
  }
  async function complete(c,baseline){
   const home='finale_'+c+'_0',next='finale_'+c+'_2';
@@ -215,7 +297,8 @@ function place(point){
      assert.equal(loaded.map,before.map);assert.deepEqual(loaded.a,before.a);assert.deepEqual(loaded.progress,baseline);
      await battle(n,k);
     }
-    await defeat(n,k,baseline);
+    if(team&&k===1)await trail(c,n,baseline);
+    else await defeat(n,k,baseline);
    }
    if(n!==3)await advance(n);
   }
@@ -254,7 +337,7 @@ function place(point){
    }
   }
   const count=name=>events.filter(e=>e.name.startsWith(name)).length;
-  assert.equal(count('kill-'),skipOnly?0:9*(to-from));
+  assert.equal(count('kill-'),skipOnly?0:(team?6:9)*(to-from));
   assert.equal(count('clue'),(skipOnly||clearOnly?1:2)*(to-from));
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
   console.log('PASS',run,'hits',count('kill-'),'reloads',count('reload'),'clues',count('clue'));
