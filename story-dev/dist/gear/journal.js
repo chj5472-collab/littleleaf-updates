@@ -131,7 +131,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section>'+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
-   '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+(q.id.startsWith('lastleaf:')?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
+   '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+((q.id.startsWith('lastleaf:')||q.id.startsWith('vow:'))?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
    (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+reportLine(q)+
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
    (mode?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
@@ -141,6 +141,10 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(area&&views.has(area.id))find('.jrhero').style.setProperty('--scenery','url("../assets/story/world-atlas/views/'+area.id+'.webp")');
   find('.leon').style.background='#e0bb7f url(dialogue/'+portrait(q);
   if(typeof StoryDialogue!=='undefined')StoryDialogue.paintSpeaker?.(find('.leon'),q.npcName||q.npc,q.description,'neutral',q.npcId);
+  if(q.id.startsWith('vow:')){
+   const f=window.LeafRoads?.dialogueFace?.(q.npc);
+   if(f)find('.leon').style.background='#e0bb7f url('+f.url+') '+(f.x/136*25)+'% '+(f.y/160/((f.page?7:6)-1)*100)+'% / 500% '+(f.page?700:600)+'% no-repeat';
+  }
   if(q.npcId==='caravanDriver')find('.leon').style.background='#e0bb7f url(assets/story/remorse/rowen-face.webp) center bottom / contain no-repeat';
   if(q.npcId==='tomas'||q.npcId==='gatherer')find('.leon').style.background='#e0bb7f url(assets/story/caldeon/portraits.webp) 0 '+(q.npcId==='tomas'?'66.666%':'100%')+' / 400% 400% no-repeat';
   if(q.npcId==='caldeonMilly')find('.leon').style.background='#e0bb7f url(assets/story/caldeon/milly-face.webp) center bottom / contain no-repeat';

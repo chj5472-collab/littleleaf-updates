@@ -273,3 +273,29 @@ test('episodes • changing character, death or a map change cannot submit the p
   assert.equal(c.p.xp,0);assert.equal(a.step,2);assert.equal(a.clues.length,2);assert.equal(a.response,undefined);
  }
 });
+
+for(const job of ['warrior','mage','archer','fighter']){
+ test(job+' • six personal memories play at report, preserving choices, payment and ending',async()=>{
+  const g=setup(job),s=g.p.story.journal.finale;
+  g.p.level=60;
+  for(let c=0;c<6;c++){
+   assert.equal(s.chapter,c);
+   const b=s.books[c];
+   Object.assign(b,{step:5,boss:1,response:c%2});
+   g.loadMap(g.Story.ids['finale_'+c+'_0']);Object.assign(g.p,{x:650,y:574});
+   const coins=g.p.coins;
+   let list;g.StoryEvents.play=async steps=>{list=steps.filter(step=>step.type==="dialogue");return 'complete'};
+   assert(g.LeafFinale.talk());await settle();
+   const {lines,homecoming,choices,rows}=g.LastLeaf;
+   assert.deepEqual(list[0].lines,lines(rows[c].report));
+   assert.deepEqual(list[1].lines,lines(homecoming[job][c]));
+   assert.deepEqual(list[2].lines,lines(choices[c].replies[c%2]));
+   assert(list[1].lines.length>=4&&list[1].lines.some(l=>l.npcId==='player'));
+   for(const l of list[1].lines)assert(l.speaker&&l.line&&l.npcId);
+   assert.equal(new Set(Object.values(homecoming).map(v=>v[c])).size,4);
+   assert.equal(g.p.coins,coins+600+200*c);assert.equal(b.step,6);
+   assert.equal(Boolean(s.ended),c===5);
+  }
+  assert.equal(g.p.coins,6600);
+ });
+}

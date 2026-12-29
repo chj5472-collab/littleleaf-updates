@@ -230,10 +230,11 @@ window.LeafJobChapters=(()=>{
   const key=mapKey(q),id=Story.ids[q.map],count=done?q.total:tally(key),leveling=q.promotion&&p.level<30;
   const report=q.kind==='talk'&&!q.promotion&&q.id.endsWith(':12');
   const canFinish=!done&&!leveling&&(q.kind!=='talk'&&ready(q)||report);
-  return {id:q.id,type:'main',title:q.title,level:q.level,npc:all.get(key)?.plan().people[q.who||q.target]||teachers[job()],map:id,
+  const baseRow={id:q.id,type:'main',title:q.title,level:q.level,npc:all.get(key)?.plan().people[q.who||q.target]||teachers[job()],map:id,
    region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':canFinish?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
+  return window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
  }
  const mapKey=q=>q.id.split(':')[1];
  // The former capital-road instructors are retired. A single training record
@@ -476,14 +477,15 @@ window.LeafJobChapters=(()=>{
   const lines=q.kind==='talk'?[...exchange(next?'open':'close'),[name,q.line],['모험가',replies[api.key][next?0:1]]]:[['모험가',q.line,'serious']];
   if(q.kind==='talk')lines.push(...(next?[[name,leads[api.key]]]:exchange('bridge')));
   if(serial(api.key)===6)lines.push(...exchange('middle'));
-  void play(lines,result=>{
+  const credit=result=>{
    if(api.current()?.id!==q.id)return;
    const book=journal().pilgrimage??={};
    book[api.key]={step:serial(api.key)+1,count:0,seen:[]};
    const xp=levelXP(q.level);gainXP(xp);
    save();hud();msg(q.title+' · '+xp+' EXP');
    if(result==='complete'&&q.kind==='inspect'&&q.total===3)window.LeafRoadCases?.offer();
-  });
+  };
+  if(!window.LeafFieldStories?.handle(q,credit,lines))void play(lines,credit);
   return true;
  }
  function resident(){

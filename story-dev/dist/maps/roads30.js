@@ -19,7 +19,7 @@ window.LeafRoads=(()=>{
   if(q.kind==='talk')return id===q.target&&close(actorX(),150);
   if(q.kind!=='inspect')return false;
   const n=Number(id.slice(id.lastIndexOf('_')+1));
-  return n>=1&&n<=q.total&&id===q.target+'_'+n&&close(siteX(n,q.total),96);
+  return n>=1&&n<=q.total&&id===q.target+'_'+n&&(window.LeafFieldStories?.field()?LeafFieldStories.near():close(siteX(n,q.total),96));
  }
  let cached;
  function objective(){
@@ -729,6 +729,8 @@ window.LeafRoads=(()=>{
    return [near?'dropThrough':d.x<p.x?'left':'right',dest.name+' 이동',d.x,top-52,'',true];
   }
   if(q.kind==='talk')return q.promotion&&p.level<30?[]:['talk',q.label,actorX(),GROUND-212];
+  const meeting=window.LeafFieldStories?.field();
+  if(meeting)return LeafFieldStories.guide(meeting);
   if(count()>=q.total)return [];
   if(q.kind==='inspect'){
    const seen=LeafJobChapters.seen(m.journey.key);
@@ -876,6 +878,7 @@ window.LeafRoads=(()=>{
  }
  function questPriority(q,map){
   if(q?.map!==map.storyId)return false;
+  if(window.LeafFieldStories?.field())return LeafFieldStories.near();
   if(ready())return true;
   if(q.kind==='inspect')for(let n=1;n<=q.total;n++)if(close(siteX(n,q.total),96))return true;
   return false;
@@ -1411,7 +1414,7 @@ window.LeafRoads=(()=>{
   if(!q||q.map!==current().storyId)return msg('빛나는 길표지를 따라 이동하세요.');
   if(!ground())return msg('바닥에 내려와 대화하세요.');
   if(!ready()&&q.kind==='inspect'){
-   const n=Array.from({length:q.total},(_,i)=>i+1).find(i=>close(siteX(i,q.total),96));
+   const n=Array.from({length:q.total},(_,i)=>i+1).find(i=>window.LeafFieldStories?.field()?LeafFieldStories.near():close(siteX(i,q.total),96));
    if(!n)return msg(q.label);
    const key=q.target+'_'+n;
    if(!LeafJobChapters.active().record(activeCharacterSlot,q.id,{kind:'inspect',key}))return msg('이미 조사했거나 순서가 달라요.');
@@ -1437,7 +1440,20 @@ window.LeafRoads=(()=>{
   const n=here&&q.order?.[count()]?.split('_').pop();
   $('questText').textContent=here?(ready()?'대화 · '+Story.control('talk'):q.label+(n?' · '+n+'번부터':'')+(q.kind!=='kill'?'  '+Story.control('talk'):'')):
     (door?(door.x<200?'← ':'→ ')+MAPS[door.to].name+' · '+Story.control('dropThrough'):'직업 이야기 완료');
-  $('questProgress').max=q?.total||1;$('questProgress').value=here?count():0;return true;
+  $('questProgress').max=q?.total||1;$('questProgress').value=here?count():0;
+  const field=window.LeafFieldStories?.field();
+  if(field&&!field.choice&&count()){
+   $('questText').textContent=field.event.npc+' 만나기 · '+Story.control('talk');
+   $('count').textContent='대화';$('questProgress').value=0;
+  }
+  if(field?.choice){
+   const t=LeafFieldStories.target(field);
+   $('questTitle').textContent=field.event.title;
+   $('count').textContent=t?t.k+' / '+t.n:'보고';
+   $('questText').textContent=t?field.choice.target+' · '+LeafFieldStories.tip(t):field.event.npc+'에게 보고';
+   $('questProgress').max=t?.n||1;$('questProgress').value=t?.k??1;
+  }
+  return true;
  }
  let wait=0,ardenCleared=false;
  function enter(){
@@ -1528,6 +1544,13 @@ window.LeafRoads=(()=>{
   const resident=LeafJobChapters.resident?.();
   if(resident)add(actorX(),'npc','#ffe7bf',GROUND,resident.name);
   if(q?.map!==current().storyId)return markers;
+  const event=window.LeafFieldStories?.field();
+  if(event){
+   const t=LeafFieldStories.target(event);
+   add(LeafFieldStories.speakerX(),'questNpc','#ffcd59',GROUND,event.event.npc);
+   if(t)add(t.x,'quest','#64ffd4',t.y,event.choice.target);
+   return markers;
+  }
   if(q.kind==='talk'){const book=books.get(current().journey.key);add(actorX(),'questNpc','#ffcd59',GROUND,book?.plan.people[q.target]||book?.plan.people[q.who]||q.target)}
   if(q.kind==='inspect')for(let n=1;n<=q.total;n++){
    if(!(LeafJobChapters.eligible?.(current().journey?.key)?LeafJobChapters.seen(current().journey.key):status()?.seen)?.includes(q.target+'_'+n))add(siteX(n,q.total),'quest','#fff3a7',GROUND,q.title+' · '+n+'번');
@@ -2693,7 +2716,9 @@ window.LeafRoads=(()=>{
     actor(g,resident.name,actorX(),t);
     Story.npcName?.(g,resident.name,actorX(),412);
    }
-   if(q?.map===map.storyId){
+   const meeting=window.LeafFieldStories?.field();
+   if(meeting)witness(g,meeting,map,t,canPrompt);
+   if(q?.map===map.storyId&&(!meeting||!meeting.choice&&count()===0)){
     if(q.kind==='talk'){
      const name=book.plan.people[q.target]||book.plan.people[q.who]||q.target;
      if(Math.abs(actorX()-cam-W/2)<=W/2+150){
@@ -2705,7 +2730,7 @@ window.LeafRoads=(()=>{
      for(let n=1;n<=q.total;n++){
       const x=siteX(n,q.total),key=q.target+'_'+n,done=(LeafJobChapters.eligible?.(current().journey?.key)?LeafJobChapters.seen(current().journey.key):status()?.seen)?.includes(key),next=!done&&(!q.order||q.order[count()]===key);
       clue(g,j,x,t,n,q.total,done);
-      if(canPrompt)tag(g,x,close(x,130)?395:456,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
+      if(canPrompt)tag(g,x,close(x,130)?(meeting?325:395):456,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
      }
     }
     if(q.kind!=='talk'&&count()===q.total&&canPrompt)
@@ -2755,6 +2780,91 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
+ function witnessArt(name){
+  const canvas=document.createElement('canvas');canvas.width=416;canvas.height=332;
+  canvas.setAttribute('aria-label',current().name+' · '+name);
+  const g=canvas.getContext('2d'),j=current().journey,art=scenery(j);
+  const f=face(name),head=f&&fieldPage(f.page),c=art.first+j.i-1;
+  g.imageSmoothingEnabled=false;
+  function render(){
+   g.fillStyle='#18353e';g.fillRect(0,0,416,332);
+   if(art.vista.naturalWidth)g.drawImage(art.vista,Math.round((art.vista.naturalWidth-624)/2),art.top,624,498,0,0,416,332);
+   const dusk=g.createLinearGradient(0,24,0,332);
+   dusk.addColorStop(0,'#10243609');dusk.addColorStop(.8,'#0f2135ad');dusk.addColorStop(1,'#071d28');
+   g.fillStyle=dusk;g.fillRect(0,0,416,332);
+   const glint=g.createRadialGradient(295,160,12,295,160,104);
+   glint.addColorStop(0,'#ffe69e98');glint.addColorStop(1,'#ffc85200');
+   g.fillStyle=glint;g.fillRect(190,52,214,215);
+   if(art.clues?.naturalWidth)g.drawImage(art.clues,c%4*104,(c>>2)*104,104,104,217,75,156,156);
+   if(head?.naturalWidth)g.drawImage(head,f.x/136*120,f.y/160*144,120,144,0,17,240,288);
+   g.fillStyle='#10252ad9';g.fillRect(0,274,416,58);
+   g.textAlign='center';g.font='bold 19px system-ui';g.fillStyle='#ffeab7';g.fillText(name,208,310);
+   g.strokeStyle='#ffe69e99';g.strokeRect(5.5,5.5,405,321);
+  }
+  render();
+  for(const img of [head,art.clues,art.vista])if(img&&!img.complete)img.addEventListener('load',render,{once:true});
+  return canvas;
+ }
+ function witness(g,a,m,t,canPrompt){
+  const key=LeafFieldStories,x=key.speakerX(),site=key.target(a),n=a.event.npc;
+  if(x>=cam-136&&x<=cam+W+136){
+   actor(g,n,x,t);
+   Story.npcName?.(g,n,x,419,undefined,a.choice&&!site?'report':null);
+   if(canPrompt&&!a.choice&&count())tag(g,x,348,'대화 · '+Story.control('talk'),'#ffe29e');
+   if(canPrompt&&a.choice)tag(g,x,366,(site?'도움 요청':'보고')+(key.near()?' · '+Story.control('talk'):''),'#ffe29e');
+  }
+  const burst=key.burst();
+  if(burst){
+   const life=(time-burst.when)/.46;
+   g.save();g.globalAlpha=1-life;
+   for(let i=0;i<18;i++){
+    const d=(24+(i%3)*18)*(1+life*.8),theta=i*Math.PI/9;
+    const xx=burst.x+Math.round(Math.cos(theta)*d),yy=burst.y+Math.round(Math.sin(theta)*d-22*life);
+    g.fillStyle=i%2?'#fffada':'#8effdf';g.fillRect(xx-5,yy-1,10,2);g.fillRect(xx-1,yy-5,2,10);
+   }g.restore();
+  }
+  if(!site||site.cx<cam-145||site.cx>cam+W+145)return;
+  const {cx,cy,turn,open,k,n:total}=site,hero=p.job;
+  const light=hero==='mage'?'#a6ecff':hero==='archer'?'#b3ffbb':open?'#ffe798':'#f5a480';
+  const art=scenery(m.journey),c=art.first+m.journey.i-1;
+  g.save();g.translate(cx,cy);g.imageSmoothingEnabled=false;
+  const r=site.rhythm?42+Math.round(site.drift*10):42;
+  const glow=g.createRadialGradient(0,0,8,0,0,74);
+  glow.addColorStop(0,light+'bb');glow.addColorStop(1,light+'00');
+  g.fillStyle=glow;g.fillRect(-75,-75,150,150);
+  for(let i=0;i<48;i++){
+   const theta=i*Math.PI/24+(hero==='mage'?t*.38:0);
+   const d=hero==='mage'?r/(Math.abs(Math.cos(theta))+Math.abs(Math.sin(theta))):r;
+   const xx=Math.round(Math.cos(theta)*d/2)*2,yy=Math.round(Math.sin(theta)*d/2)*2;
+   g.fillStyle='#152935';g.fillRect(xx-4,yy-4,8,8);
+   g.fillStyle=i%6?light:'#fffde5';g.fillRect(xx-2,yy-2,4,4);
+  }
+  if(art.clues?.naturalWidth){
+   g.globalAlpha=open?1:.4;g.drawImage(art.clues,c%4*104,(c>>2)*104,104,104,-31,-31,62,62);g.globalAlpha=1;
+  }
+  if(hero==='archer'){
+   for(let i=0;i<4;i++){
+    g.fillStyle='#0c3537';g.fillRect(-4,24,8,24);g.fillStyle=light;g.fillRect(-2,26,4,22);g.rotate(Math.PI/2);
+   }
+  }
+  if(turn){
+   g.scale(turn,1);g.fillStyle=light;
+   for(let i=-4;i<=4;i++)g.fillRect(-56-Math.abs(i)*3,i*3,6,3);
+   g.fillRect(-92,-2,29,5);
+  }
+  g.restore();
+  if(canPrompt){
+   const face=hero==='fighter'&&site.rhythm?(open?'지금!':'기다리기'):turn?(turn===1?'왼쪽에서 →':'← 오른쪽에서'):'';
+   const label=a.choice.target+'  '+(k+1)+' / '+total;
+   const top=m.journey.story?site.y-274:site.y-204;
+   // Gathering is drawn last, so move its prompt clear of both aiming rows.
+   if(pendingGatherTag?.map===m&&Math.abs(pendingGatherTag.x-cx)<254&&
+      pendingGatherTag.y>top-38&&pendingGatherTag.y<top+70)pendingGatherTag.y=top-40;
+   tag(g,cx,top,label,'#ffe6ac');
+   tag(g,cx,top+32,(face?face+' · ':'')+Story.control('basic')+' 기본 공격',light);
+  }
+ }
+
  function caseArt(){
   const art=scenery(current().journey),cell=art.first+6;
   return {
@@ -2762,7 +2872,7 @@ window.LeafRoads=(()=>{
    draw(g){if(art.vista?.naturalWidth)g.drawImage(art.vista,Math.floor((art.vista.naturalWidth-960)/2),art.top+54,960,376,0,0,960,376)}
   };
  }
- return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt});
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt,witnessArt});
 })();
 
 

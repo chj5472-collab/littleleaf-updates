@@ -117,10 +117,10 @@ const StoryEvents=(()=>{
   r.resolve(reason);
  }
  function decision(r,s){
-  const panel=document.createElement('section'),art=document.createElement('img'),body=document.createElement('div');
+  const panel=document.createElement('section'),art=s.landscape?s.landscape():document.createElement('img'),body=document.createElement('div');
   panel.className='ls-crossroads';panel.setAttribute('aria-label',s.title);
   const make=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;body.append(n);return n};
-  art.alt=s.title;art.src=s.image;art.onerror=()=>{art.hidden=true};
+  if(!s.landscape){art.alt=s.title;art.src=s.image;art.onerror=()=>{art.hidden=true}}
   make('small',s.title);make('p',s.prompt);
   let index=0;
   const buttons=s.options.map((option,i)=>{

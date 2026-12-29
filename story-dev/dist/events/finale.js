@@ -780,7 +780,8 @@ window.LeafFinale=(()=>{
    }else if(a.step===5){
     const final=c===5;
     const reply=LastLeaf.choices[c].replies[a.response];
-    void play([dialogue(r.report),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
+    const memoryOfHome=LastLeaf.homecoming[p.job]?.[c];
+    void play([dialogue(r.report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
      a.step=6;p.coins+=600+c*200;
      if(final)s.ended=true;else record(s,++s.chapter);

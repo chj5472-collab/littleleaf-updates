@@ -77,7 +77,8 @@ window.LeafQuestOverlap=(()=>{
   if(!toastBox)return;
   const {top,bottom,left,right}=toastBox,h=bottom-top,gap=8/zoom;
   const hero={left:x-51*size,right:x+51*size,top:y-132*size-30,bottom:y+6};
-  const avoid=[hero,...headroom].filter(b=>b.right+gap>left&&b.left-gap<right);
+  const witness=window.LeafFieldStories?.bounds(x,y);
+  const avoid=[hero,...headroom,...(witness?[witness]:[])].filter(b=>b.right+gap>left&&b.left-gap<right);
   const free=t=>t>=gap&&t+h<=H-gap&&avoid.every(b=>t+h+gap<=b.top||t-gap>=b.bottom);
   if(positioned&&free(top+shift/zoom))return;
   const choices=[top,H*.16,...avoid.flatMap(b=>[b.bottom+gap+1/zoom,b.top-gap-h-1/zoom]),gap];
@@ -124,9 +125,12 @@ window.LeafQuestOverlap=(()=>{
    const {box,dim}=panel,pad=dim?10:3;
    if(panel.node===rack)reveal(box,x,y,scale);
    const gate=panel.node===board&&window.LeafRoads?.portalHint?.();
+   const witness=box&&window.LeafFieldStories?.bounds(x,y);
+   const coversSite=witness&&witness.right>box.left&&witness.left<box.right&&witness.bottom>box.top&&witness.top<box.bottom;
+   if(coversSite&&panel.node===rack)reveal(box,witness.x,witness.y,1.15);
    const coversGate=box&&gate&&gate.right>box.left&&gate.left<box.right&&
       gate.bottom>box.top&&gate.top<box.bottom;
-   fade(panel,!!coversGate||!!box&&x+47*scale+pad>box.left&&x-47*scale-pad<box.right&&
+   fade(panel,!!coversSite||!!coversGate||!!box&&x+47*scale+pad>box.left&&x-47*scale-pad<box.right&&
         y+pad>box.top&&y-132*scale-pad<box.bottom);
   }
  };
