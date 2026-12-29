@@ -168,3 +168,34 @@ test('duplicate scene completions, failed saves, interruption and a resumed retu
  c.p.x=api.info().x;c.save=()=>false;assert(api.talk(play));assert(!api.help(1));assert.equal(api.info().step,2);
  c.save=save;assert(api.talk(play));assert(api.help(1));
 });
+
+test('지나친 전갈과 도중에 닫은 전갈을 엔딩 뒤 원래 마을에서만 이어서 마친다',()=>{
+ for(let chapter=1;chapter<=5;chapter++)for(const choice of [0,1]){
+  const {c,go,a,s,api,road,play,resume}=world(chapter,choice);
+  if(choice===1){a().afterword={choice,step:1};a().openedRoad=true}
+  a().step=6;a().boss=1;s().ended=true;
+  const before=clone(s().books[chapter-1]);
+  assert(!api.info());assert(!road.info());assert(!road.activate(play));
+  go(chapter-1,0);
+  assert.equal(art(api).markers.length,1);
+  const initial=api.pending(chapter);
+  assert.equal(initial.step,choice);c.p.x=initial.x;
+  c.save=()=>{throw Error('disk full')};
+  const input=(steps,done)=>{for(const item of steps)if(item.type==='choice')item.select(0);done()};
+  api.talk(input);assert.equal(api.pending(chapter).step,choice);
+  c.save=()=>{c.saved=clone(c.p);return true};
+  for(let i=choice;i<3;i++){
+   const next=api.pending(chapter);
+   assert.equal(next.step,i);c.p.x=next.x;
+   assert(api.talk(input));
+   if(api.pending(chapter)?.step===i)api.talk((steps,done)=>{steps[0].select(1);done()});
+   resume();
+  }
+  assert(!api.pending(chapter));assert(!api.talk(input));
+  assert.equal(api.help(chapter).aid,gifts[chapter-1][choice]);
+  assert.deepEqual(clone(s().books[chapter-1]),before);
+  assert.equal(a().step,6);assert.equal(a().boss,1);assert.equal(c.p.xp,14);
+  go(chapter,4);c.mobs=[{alive:true,finaleBoss:true,finaleRematch:true}];
+  assert.equal(road.gift(c.mobs[0]),undefined);
+ }
+});

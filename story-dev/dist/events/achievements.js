@@ -97,6 +97,8 @@ window.LeafAchievements=(()=>{
   if(Array.isArray(arc?.books)){
    for(const [id,title,hint,goal,n,coins] of [
     ['first-dawn','다시 아침으로','마지막 샘에서 레온에게 돌아가기',1,+!!arc.ended,1000],
+    ['pressed-leaves','봄을 간직한 사람','원정지의 숨은 쉼터 여섯 곳에서 큰 꽃을 다시 조사하고 엘리나와의 기억 남기기',6,
+     Array.from({length:6},(_,i)=>arc.groves?.[i]).filter(g=>g?.claimed===true&&(g.reply===0||g.reply===1)).length,1200],
     ['all-letters','여섯 통의 답장','여섯 거점의 주민 의뢰 완료',6,arc.books.filter(b=>b?.posted).length,1500],
     ['deep-watch','시간을 새기는 사람','심층 수호자 6종 격파 · 전설 장비 제작 1회 해금',6,arc.books.slice(0,6).filter(b=>Number.isFinite(b?.best)&&b.best>0).length,3000]
    ]){values[id]=n;after.push({category:id==='deep-watch'?'전투':'이야기',id,title,hint,metric:id,goal,coins})}

@@ -131,6 +131,10 @@ window.LeafAtlas=(()=>{
   put(find('.la-meta small'),(node.current?'현재 위치'+(node.caption?' · '+node.caption:''):node.zoom?'클릭하여 확대':node.preview?'위치 안내':'방문한 지역')+
    (node.place==='village'&&node.id!=='village'?' · 햇살잎 마을':''));
   put(find('h3'),node.name);
+  const host=!node.preview&&!node.zoom&&typeof Story!=='undefined'&&MAPS[Story.ids?.[node.id]];
+  const trail=host?.finale&&window.LeafGroves?.guide?.(p,host);
+  if(trail){art.setAttribute('data-trail',trail);art.setAttribute('aria-label',trail)}
+  else{art.removeAttribute?.('data-trail');art.removeAttribute?.('aria-label')}
   const links=find('footer small');
   links.replaceChildren();
   links.classList.toggle('la-exits',!!node.exitIds?.length);

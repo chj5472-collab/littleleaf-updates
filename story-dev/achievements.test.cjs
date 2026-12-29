@@ -210,3 +210,17 @@ test('claimed title survives new rewards, rejects foreign ownership and rolls ba
  assert.equal(c.p.achievements.title.id,'level-5');
  c.full=false;assert(model.choose(c.p,0,'level-5'));assert.equal(saved().achievements.title,null);
 });
+
+test('six recorded memories grant a single reward, including on a reopened save',()=>{
+ const {c,model,rows,saved,key}=fixture(),id='pressed-leaves';
+ const groves=Array.from({length:6},(_,i)=>({claimed:true,reply:i%2}));
+ c.p.story.journal={finale:{books:[],groves}};
+ delete groves[4].reply;key();
+ assert(!rows().find(r=>r.id===id).earned);
+ assert(!model.claim(c.p,0,id));
+ groves[4].reply=0;
+ assert(rows().find(r=>r.id===id).earned);
+ assert.equal(model.claim(c.p,0,id),1200);
+ key();c.p=saved();key();assert(rows().find(r=>r.id===id).claimed);
+ assert(!model.claim(c.p,0,id));assert.equal(c.p.coins,1211);
+});
