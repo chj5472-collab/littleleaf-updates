@@ -42,8 +42,17 @@ const sandbox=registry;registry.window=registry;for(const tag of ['dispatch','he
 for(const id of ['vowelspring','nightpine','openhand'])vm.runInNewContext(ev('hearth-'+id),sandbox);
 assert.equal(Object.keys(packs.hearth).length,12);
 vm.runInNewContext(ev('first-trails'),sandbox);
-for(const tag of ['voices-near','voices-far','witnesses','last-leaf','passage-story'])vm.runInNewContext(ev(tag),sandbox);
-const {LeafWitnesses,LastLeaf,LeafPassageStory}=registry;
+for(const tag of ['voices-near','voices-far','witnesses','road-voices','last-leaf','passage-story'])vm.runInNewContext(ev(tag),sandbox);
+const {LeafWitnesses,LastLeaf,LeafPassageStory,LeafRoadAnswers,LeafRoadVoices}=registry;
+// The route below plays branch zero in each reunion. Count the replacement
+// line instead of paying for both versions, then replay the saved answer
+// only when the later report actually includes that memory.
+const paths=Object.fromEntries(jobs.map(job=>[job,story.roads[job].map(row=>row.id)]));
+registry.LeafJobChapters={paths};
+const answers=Object.fromEntries(jobs.map(job=>[job,{
+ pilgrimage:Object.fromEntries(paths[job].map(key=>[key,{step:13}])),
+ roadAnswers:Object.fromEntries(paths[job].map(key=>[key,0]))
+}]));
 // Warrior harvest ledger only. Reuse data, award calculations and fieldXP from the installed story code.
 const {harvest,war}=require('./harvest.cjs');
 function caldeon(){
@@ -282,6 +291,10 @@ function atJob(job,keys){
  for(const key of keys){
   const v=packs.reunion[key],b=v.choices[0],path=[1980*.64,...b.steps.map(s=>s.x),150];
   speech([...v.intro,...b.start,...b.steps.flatMap(s=>s.lines),...v.ending]);
+  const close=LeafRoadVoices[key].close;
+  const index=close.findIndex((_,i)=>LeafRoadAnswers.report(answers[job],key,i));
+  assert(index>=0,'Missing saved line '+key);
+  data.chars+=[...LeafRoadAnswers.report(answers[job],key,index)].length-[...close[index]].length;
   speech([v.title,v.question,...v.choices.map(s=>s.text)],1);
   data.moving+=(span(path)-(path[0]-150))/walk;
   data.interaction+=b.steps.length*1.5;data.choices++;
@@ -376,7 +389,7 @@ function model(job,e,l,extra,mode){
  // Read shared copy once. Each menu title and confirmation cost another input.
  const dStory=sum(passage.map((t,i)=>read(t)+t.duration+(skipDungeon?read({chars:[...LeafPassageStory.chapters[i].title].length+(i?0:skipChars),lines:1}):7*.86)));
  const origins=story.originChars[job]-story.originChars.mage;
- const report=LastLeaf.homecoming[job].flatMap(t=>LastLeaf.lines(t));
+ const report=LastLeaf.homecoming[job].flatMap((_,i)=>LastLeaf.lines(LastLeaf.memoryOfHome(job,i,answers[job])));
  // Both the river briefing and farewell are function calls, not
  // literals in the array parsed by text.cjs. Count actual spoken lines.
  const spoken=script=>LastLeaf.lines(script).map(t=>[...t.line].length);

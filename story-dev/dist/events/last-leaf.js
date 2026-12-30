@@ -238,7 +238,12 @@ window.LastLeaf=(()=>{
  farewell(),
  '레 다녀왔느냐?|나+네. ……다녀왔습니다.'
  ];
- return {lines,origins,riverClue,farewell,remembered,ending,reunion,afterPuzzle,homecoming,choices,traces,discoveries,news,rows:rows.map(([title,guide,...values],chapter)=>{
+ function memoryOfHome(job,chapter,journal){
+  const base=homecoming[job]?.[chapter];
+  const answer=window.LeafRoadAnswers?.expedition(journal,job,chapter);
+  return base&&answer?base+'|'+answer:base;
+ }
+ return {lines,origins,riverClue,farewell,remembered,ending,reunion,afterPuzzle,homecoming,memoryOfHome,choices,traces,discoveries,news,rows:rows.map(([title,guide,...values],chapter)=>{
   const [town,a,b,c,boss,names,music,begin,clue,report]=values;
   return {chapter,level:30+chapter*5,title,guide,speaker:speakers[guide],places:[town,a,b,c,boss],monsters:names.split('|'),music,begin,clue,report};
  })};
