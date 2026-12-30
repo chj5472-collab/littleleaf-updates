@@ -60,7 +60,7 @@ window.LeafJobChapters=(()=>{
   pinewatch:['깃줄|젖은 모래|신호 나팔|발목 고리|흰 털','꺼진 화로|연통|횃불걸이','매듭이 세 개다. 정찰병이 남긴 구조 신호와 같아.|발끝이 전부 물을 향한다. 돌아온 자국은 어디 있지?|불어 보지 않아도 바람만 불면 소리가 난다. 저 새 울음이다.|고리를 달아 놓고 새가 어느 쪽으로 나는지 지켜본 건가?|털이 아직 따뜻하다. 여기서 실랑이를 벌인 지 얼마 안 됐어.|고리를 자르자 울음이 딱 두 번 들렸다. 이번엔 무사하다는 신호다.'],
   reedveil:['버들잎 꾸러미|둥지|그물 매듭|치료 기록|모래 속 쇠창살','새 깃털|치료 일지|빠진 바늘','화살촉 끝이 뭉툭하다. 산 채로 잡으려 했구나.|피가 굳은 쪽은 언제나 왼쪽 발목 자리다.|실 한 가닥을 당겼더니 먼 둥지까지 한꺼번에 흔들렸다.|다친 새들이 마지막으로 날아간 날이 전부 같아.|물이 차오르고 있어. 저 안에 아직 새가 남아 있다!|새 한 마리가 날지 않고 내 옆에 앉는다. 천천히 가자.'],
   saltflight:['군화 자국|흰 깃털|거래 장부|접힌 돛|그을린 살대','낙찰표|노선도|돈주머니','누가 신발을 거꾸로 신고 걸었어. 추적을 따돌리려고.|깃대가 잘렸다. 바람을 타는 방향을 바꿔 놓은 거야.|사람 수보다 배가 몇 척인지 더 비싸게 쳐 주고 있어.|돛을 펼치면 멀리 있는 등대에서도 보일 크기다.|셋을 포개 보니 등대가 한 바퀴 도는 사이에 뱃길이 드러난다.|등대가 멎었다. 이제 이 명단을 유라에게 가져가야 해.'],
-  nightpine:['작은 발자국|신호기|밥그릇|가려진 등불|돛줄','빈 바구니|밥상|숨은 쪽문','두 걸음마다 어른 발자국이 멈춘다. 아이를 기다린 거야.|빨간 천을 올리자 멀리서 추적선이 뱃머리를 돌렸다.|밥상 밑에 아이가 그린 작은 배가 있다. 모두 웃고 있어.|불을 끈 쪽으로 노 젓는 소리가 지나간다. 숨을 죽이자.|돛줄 하나만 끊으면 바람을 타고 저쪽을 가릴 수 있어.|배 한 척에서 작은 손이 올라왔다. 나도 활을 내려놓고 손을 흔들었다.'],
+  nightpine:['작은 발자국|신호기|밥그릇|가려진 등불|돛줄','빈 바구니|밥상|숨은 쪽문','두 걸음마다 어른 발자국이 멈춘다. 아이를 기다린 거야.|빨간 천을 올리자 멀리서 추적선이 뱃머리를 돌렸다.|밥상 밑에 아이가 그린 작은 배가 있다. 모두 웃고 있어.|불을 끈 쪽으로 노 젓는 소리가 지나간다. 숨을 죽이자.|돛줄 하나만 끊으면 바람을 타고 저쪽을 가릴 수 있어.|네 번째 배에서 작은 손이 올라왔다. 나한테도 보이냐고 묻는 건가?'],
   emberstep:['울리는 바닥|금 간 옹기|손바닥 자국|거꾸로 흐르는 물|돌계단','불씨통|재 더미|가마 문','땅이 울릴 때마다 가슴이 조여 온다.|손가락으로 금을 쓸자 가마 쪽에서 대답하듯 불꽃이 튄다.|작은 손 옆에 더 큰 손자국이 있다. 누군가 꺼내려 했어.|물에 손을 넣으니 손목에서 뛰던 맥이 자꾸 느려진다.|두 번 사이의 짧은 틈. 저때 숨을 내쉬면 돼.|쌓인 재 위에 작고 동그란 숨 자국이 생겼다. 아이가 숨을 쉰다!'],
   tidebreak:['젖은 갯돌|잔교 틈|쓰러진 물풀|뱃고동|그림자 드리운 둑','고동관|가루 봉지|풀무','첫 소리는 파도다. 두 번째는 파도를 흉내 낸 북소리다.|물결이 멎는 순간만 내 몸이 가볍다.|물풀에 걸린 끈이 공방 쪽으로 팽팽히 당겨져 있다.|가루가 목에 달라붙자 나도 같은 장단을 내뱉게 된다.|북채가 내려오기 직전에 손을 펴자 숨을 돌릴 틈이 생겼다.|파도가 밀려온다. 이번엔 기다렸다가 내가 먼저 내디뎠다.'],
   cinderpit:['감긴 붕대|연습 목인|부러진 북채|낡은 도복|아이의 편지','목인의 축|매달린 추|연습 일지','붕대에 오늘 날짜가 세 번이나 적혀 있다.|목인의 팔을 내려도 추 하나가 자꾸 도로 잡아당긴다.|부러진 끝에 피가 묻어 있다. 치는 사람도 멈출 수 없었나 봐.|옷 안쪽 주머니가 다 닳았다. 자주 꺼내 읽었겠지.|글씨가 꾹꾹 눌려 있다. 이 편지는 내가 직접 전해야겠어.|강철이 천천히 무릎을 꿇었다. 편지를 건네자 처음으로 눈을 감았다.'],
@@ -912,6 +912,7 @@ window.LeafJobChapters=(()=>{
   const plan=api.plan(),next=plan.rows[serial(api.key)+1],name=plan.people[q.target];
   const witness=plan.people[q.who],voices=window.LeafRoadVoices?.[api.key];
   const exchange=part=>(voices?.[part]||[]).map((text,i)=>{
+   if(part==='close')text=window.LeafRoadAnswers?.report(journal(),api.key,i)??text;
    const sober=part==='open'&&i%2&&({stillwater:[7],pinewatch:[3,7],emberstep:[5,7]})[api.key]?.includes(i);
    if(api.key==='dawnwall'&&part==='middle')return ['모험가',i%2?text:'「'+text+'」','neutral'];
    return [i%2?'모험가':witness,text,sober?'serious':'neutral'];
@@ -942,9 +943,16 @@ window.LeafJobChapters=(()=>{
    }
   }
   if(serial(api.key)===6)lines.push(...exchange('middle'));
-  const credit=result=>{
+  const credit=(result,pick)=>{
    if(api.current()?.id!==q.id)return;
-   const book=journal().pilgrimage??={};
+   const j=journal(),book=j.pilgrimage??={};
+   // Never rewrite a completed chapter when F8 reopens it. Older saves
+   // without an answer keep the unbranched report, even on replay.
+   if(serial(api.key)===11&&(pick===0||pick===1)&&book[api.key]?.reunion?.pick===pick&&
+      (j.labVowThrough?.[api.key]??0)<12){
+    const saved=j.roadAnswers?.[api.key];
+    if(saved!==0&&saved!==1)j.roadAnswers={...j.roadAnswers,[api.key]:pick};
+   }
    if(serial(api.key)===1)window.LeafFirstTrails?.record(api.key,book[api.key]);
    book[api.key]={step:serial(api.key)+1,count:0,seen:[]};
    // F8 can revisit an earlier chapter. Normal saves have no rewind ledger.

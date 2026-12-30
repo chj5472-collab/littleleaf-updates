@@ -118,7 +118,14 @@ window.LeafReunion=(()=>{
   return [id,tip,x,Math.min(y-215,f.cy-86),n];
  }
  function description(q,done,base){
-  if(done)return;
+  if(done){
+   if(q.kind!=='kill'||q.total!==1||!q.id?.endsWith(':11'))return;
+   const key=q.id.split(':')[1],script=scripts.get(key),pick=p.story?.journal?.roadAnswers?.[key];
+   if(script&&q.id==='vow:'+key+':11'&&(pick===0||pick===1)){
+    return {...base,description:base.description+'\n'+script.title+' · '+script.choices[pick].text};
+   }
+   return;
+  }
   const c=info(q);if(!c)return;
   const a=c.phase==='action',f=target(c),label=a?f.label:f.tip;
   const detail=a?f.object+' · '+f.tip+'\n'+keyNameOf('talk')+' 키로 조작 도움을 받을 수 있어요.':f.tip;
@@ -163,7 +170,9 @@ window.LeafReunion=(()=>{
   }
   steps.push(dialogue([...c.script.ending,...lead]));
   const result=await StoryEvents.play(steps);
-  if(completed(result)&&valid(c))credit(result);
+  // Skipping the help walk is different from skipping a closing line
+  // after the player has already performed all of the actions.
+  if(completed(result)&&valid(c))credit(result,result==='complete'||!c.mark.help?c.pick:undefined);
  }
  async function assist(c,credit,lead){
   let help;
