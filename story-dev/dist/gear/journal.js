@@ -716,17 +716,27 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(v.slot===null){clear();nav.hidden=true;return}
   nav.hidden=false;slot=v.slot;owner=p;
   window.LeafAchievements?.observe(v);
-  if(split)board.hidden=point==null&&!v.tracked.length;
+  const project=split&&window.LeafLife?.planHint?.();
+  if(split)board.hidden=point==null&&!v.tracked.length&&!project;
   const customHud=!!direction||!!cadet||split||!special&&(v.tracked.some(id=>id.startsWith('side:'))||mode==='story'||v.quests.some(q=>q.id.startsWith('first:')&&q.status!=='completed')||
    v.tracked.length>0&&!$('questTitle').textContent);
   board.classList.toggle('jr-live',customHud);
   const training=v.split&&v.quests.some(q=>q.type==='main'&&q.status==='active'&&q.objectives[0]?.kind==='level');
   // Refresh once when the shared cooldown expires or a scroll becomes available.
   const returns=split?v.quests.filter(q=>v.tracked.includes(q.id)||dialog.open&&q.id===selected).map(q=>returnScroll(q,v.slot)):null;
-  const signature=JSON.stringify([v,customHud,direction,key,p.map,training?p.xp:null,returns,board.classList.contains('la-hunt')]);
+  const signature=JSON.stringify([v,customHud,direction,key,p.map,training?p.xp:null,returns,project,board.classList.contains('la-hunt')]);
   if(last===signature&&!force)return;
   last=signature;
   if(customHud)renderHud(v,key,direction);else hud.replaceChildren();
+  if(project){
+   const chip=document.createElement('button');
+   chip.type='button';chip.className='jrblueprint';chip.dataset.blueprint=project.key;
+   chip.dataset.ready=String(project.ready);
+   chip.title=project.title+' · '+project.line+' · 제작법 열기';
+   chip.setAttribute('aria-label',chip.title);
+   chip.innerHTML='<span>제작 · '+escape(project.title)+'</span><b>'+escape(project.count)+'</b><small>'+escape(project.line)+' ›</small>';
+   hud.prepend(chip);
+  }
   if(point!=null){
    const back=document.createElement('button');
    back.type='button';back.className='jrsection jrmain';
@@ -766,7 +776,15 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  closeMenu=function(...args){if(dialog.open&&menuOpen==='questLog')return close();return nativeClose.apply(this,args)};
  openMenu=function(...args){if(dialog.open&&!window.LeafWindows)close();return nativeOpen.apply(this,args)};
  nav.onclick=()=>open();
- hud.onclick=e=>{if(valid(slot))open(e.target.closest('[data-offer]')?.dataset.offer||e.target.closest('button')?.dataset.id)};
+ hud.onclick=e=>{
+  if(!valid(slot))return;
+  const button=e.target.closest('button');
+  if(button?.dataset.blueprint){
+   if(window.LeafLife?.blueprint?.(p)?.recipe.key===button.dataset.blueprint)window.LeafGearUI?.openBlueprint?.();
+   return;
+  }
+  open(e.target.closest('[data-offer]')?.dataset.offer||button?.dataset.id);
+ };
  find('nav').onclick=e=>{
   const b=e.target.closest('button');if(!b||!valid(slot))return;
   category=b.dataset.type;selected=null;notice='';folded.clear();list.scrollTop=detail.scrollTop=0;

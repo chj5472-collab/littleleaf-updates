@@ -325,6 +325,16 @@ window.LeafLife=(()=>{
   if(count+recipe.amount>999999)return {reason:'강화석 보관 한도에 도달했어요.'};
   return {field,count};
  }
+ // Receipts survive selling the item, changing jobs and loading older saves.
+ // Dropped or bought equipment never consumes the first-craft allowance.
+ function firstPattern(hero,level){
+  if(level>=60||!hero.secondJob)return false;
+  return !Object.entries(obj(hero.story?.life?.made)).some(([key,n])=>{
+   if(!key.startsWith('gear/')||!num(n))return false;
+   const made=window.LeafFirstJob?.get?.(key.slice(5),hero);
+   return made?.late&&made.level===level;
+  });
+ }
  function recipes(hero,part){
   if(!Number.isInteger(part)||part<0||part>9)return [];
   const herb=item(part,0),ore=item(part,1),crystal=item(part,2),wood=item(part,3),resin=item(part,4);
@@ -350,9 +360,10 @@ window.LeafLife=(()=>{
     cost:[[crystal,2],[ore,1],[wood,1]]});
    const levels=part===9?[55,60]:[Math.max(31,10+5*part)];
    for(const level of levels)if(hero.level>=level){
+    const first=firstPattern(hero,level);
     for(const it of window.LeafFirstJob?.craftPool?.(hero,level)||[]){
-     rows.push({key:'gear/'+it.id,name:'Lv.'+level+' '+it.name,kind:'gear',gear:it,amount:1,
-      cost:[[ore,level===60?4:2],[crystal,level===60?3:2],[wood,1]]});
+     rows.push({key:'gear/'+it.id,name:'Lv.'+level+' '+it.name,kind:'gear',gear:it,amount:1,first,
+      cost:[[ore,first?1:level===60?4:2],[crystal,first?1:level===60?3:2],[wood,1]]});
     }
    }
   }
@@ -424,11 +435,70 @@ window.LeafLife=(()=>{
     life.counts[id]=acquired(hero,id);
     bag[id]-=n;
    }
+   const pin=life.blueprint;
+   if(pin?.part===part&&pin.key===key||recipe.deep&&typeof pin?.key==='string'&&pin.key.startsWith('deep/'))delete life.blueprint;
    life.made[key]=num(life.made[key])+1;life.xp+=2;
    return true;
   });
   if(ok){sound('questDone');msg(recipe.name+' × '+amount+' 제작 완료')}
   return ok;
+ }
+ // One optional, character-owned recipe. A saved pin never grants a recipe
+ // or locks a price. Recheck both equipment eligibility and quantities.
+ const pinnable=r=>!!r&&(r.gear?.late||r.kind==='highShard');
+ function track(hero,slot,part,key){
+  if(!usable(hero,slot))return false;
+  if(key===null)return saveChange(hero,life=>{delete life.blueprint;return true});
+  if(!expeditionCraft(hero,part)||!pinnable(recipes(hero,part).find(r=>r.key===key)))return false;
+  return saveChange(hero,life=>{life.blueprint={part,key};return true});
+ }
+ function blueprint(hero){
+  const pin=hero?.story?.life?.blueprint;
+  if(!pin||!Number.isInteger(pin.part)||!expeditionCraft(hero,pin.part))return;
+  const r=recipes(hero,pin.part).find(row=>row.key===pin.key);
+  if(pinnable(r))return {part:pin.part,recipe:r};
+ }
+ let activeNode;
+ function workTarget(map){
+  const x=activeNode;
+  return x&&x.hero===p&&x.slot===activeCharacterSlot&&x.map===map&&
+   x.pin===p.story?.life?.blueprint&&x.materials===p.story?.materials?x.node:undefined;
+ }
+ function planHint(){
+  activeNode=undefined;
+  const plan=blueprint(p);
+  if(!plan||p.hp<=0)return;
+  const {part,recipe}=plan,chapter=part-4,here=MAPS[p.map],f=here?.finale;
+  const goals=recipe.cost.map(([id,n])=>({id,n,have:stock(p,id),mat:resource(id)}));
+  const missing=goals.filter(t=>t.have<t.n);
+  const count=goals.reduce((a,t)=>a+Math.min(t.have,t.n),0)+'/'+goals.reduce((a,t)=>a+t.n,0);
+  const title=recipe.name,ready=!missing.length;
+  const hint=line=>({line,count,title,ready,key:recipe.key,part});
+  if(ready)return hint('재료 준비 완료 · 제작 열기');
+  const arc=p.story.journal?.finale;
+  if(chapter>(arc?.chapter??-1)&&!arc?.ended&&f?.chapter!==chapter){
+   const home=MAPS[Story.ids['finale_'+chapter+'_0']];
+   return hint((home?.name||'다음 원정지')+' 도착 후 채집');
+  }
+  const job=t=>t.mat.kind===3?'gather':'mine';
+  const usable=missing.filter(t=>!window.LeafGuild?.tool?.(job(t))||LeafGuild.condition(job(t)).left>0);
+  if(!usable.length)return hint('대장간 보급품 · '+(job(missing[0])==='mine'?'곡괭이':'낫')+' 수리');
+  const woodOnly=usable.length===1&&usable[0].mat.kind===3;
+  const pick=LeafRoads.resourceRoute(woodOnly&&f?f.chapter:chapter,n=>usable.some(t=>t.id===n.itemId));
+  if(!pick)return hint(usable[0].mat.name+' · 채집 도감 확인');
+  const {node,map,wait}=pick,t=usable.find(v=>v.id===node.itemId);
+  const name=t.mat.name+' '+t.have+'/'+t.n;
+  if(here!==map){
+   const via=window.LeafFinale?.nextStop?.(map),gate=via&&LeafFinale.nextGate?.(via);
+   return hint((gate?gate.dir<0?'← ':'→ ':'')+(via||map.name)+(via&&via!==map.name?' 경유':'')+' · '+t.mat.name);
+  }
+  if(wait)return hint(name+' · '+wait+'초 후');
+  activeNode={hero:p,slot:activeCharacterSlot,map,materials:p.story.materials,pin:p.story.life.blueprint,node};
+  const dx=node.x-p.x;
+  if(LeafRoads.work()?.node===node)return hint(name+(node.kind===3?' · 채집 중':' · 채광 중'));
+  if(Math.abs(dx)<230&&LeafRoads.gatheringThreat(node))return hint(name+' · 주변 몬스터 먼저 처치');
+  if(Math.abs(dx)<=67)return hint(name+' · '+(Math.abs(p.y-node.y)>20?'지상':Story.control('talk')));
+  return hint((dx<0?'← 왼쪽':'오른쪽 →')+' · '+name);
  }
  function recordKill(m){
   const map=MAPS[p.map];
@@ -599,9 +669,14 @@ window.LeafLife=(()=>{
     const maps=MAPS.filter(m=>m&&!m.retiredFirstJob&&(!m.journey||m.journey.job===hero.job));
     for(let k=0;k<5;k++){
      const id=item(selected,k),it=resource(id),n=acquired(hero,id),where=progress.where[id];
-     const sites=maps.filter(m=>window.LeafRoads?.gatherNodes(m).some(node=>node.itemId===(k===4?'gather_wood':id)&&node.part===selected)).map(m=>m.name);
+     const sites=maps.filter(m=>window.LeafRoads?.gatherNodes(m).some(node=>node.itemId===(k===4?'gather_wood':id)&&node.part===selected)).map(m=>{
+      if(!m.finale)return m.name;
+      const later=MAPS[hero.map]?.finale?.chapter!==m.finale.chapter&&m.finale.chapter>(hero.story?.journal?.finale?.chapter??-1)&&!hero.story?.journal?.finale?.ended;
+      const flag=later?'원정 도착 후':hero.level<m.min?'Lv.'+m.min+'부터':MAPS[hero.map]===m?'현재 위치':'채집 가능';
+      return m.name+' ('+flag+')';
+     });
      const last=n&&typeof where==='string'&&where?MAPS.find(m=>m?.storyId===where)?.name:undefined;
-     const source=(k===4?'마른 가지 채집 시 15% · ':'')+(sites.slice(0,2).join(', ')||it.source);
+     const source=(k===4?'마른 가지 채집 시 15% · ':'')+(sites.slice(0,selected>=4?3:2).join(selected>=4?'\n':', ')||it.source);
      const {goods,dishes}=materialUses(id,data),uses=[...goods,...dishes];
      const extra=selected>=4&&forage.find(row=>row.kind===k);
      if(extra)uses.push(resource(extra.id).name+'도 함께 획득');
@@ -619,8 +694,23 @@ window.LeafLife=(()=>{
       deepReady(hero)?'심층 제작 · 60레벨 전설 장비 7개 중 한 부위만 선택할 수 있어요.':
       '심층 수호자 '+deepCount(hero)+'/6 · 모두 이기면 60레벨 전설 장비 한 부위를 제작할 수 있어요.';
     }
+    const pin=blueprint(hero),active=pin?.part===selected?pin.recipe.key:null;
+    const introductory=data.find(r=>r.first);
+    if(introductory&&!(selected===9&&hero.story?.journal?.finale?.ended))notice.textContent='Lv.'+introductory.gear.level+' 첫 제작 지원 · 한 부위만 광석, 수정, 마른 가지가 1개씩 들어요. 다음부터는 광석과 수정이 2개씩 필요해요.';
+    function trackingButton(r){
+     const on=active===r.key;
+     const b=button(on?'추적 해제':'재료 추적',()=>{
+      const ok=track(hero,slot,selected,on?null:r.key);
+      if(ok){list.scrollTop=0;window.LeafQuestUI?.refresh(true)}
+      repaint(ok?(on?'재료 추적을 해제했어요.':r.name+' · 퀘스트 창에서 재료 안내를 누르면 이 제작법이 열려요.'):'저장하지 못했어요. 다시 시도해 주세요.');
+     });
+     b.dataset.track=r.key;b.setAttribute('aria-pressed',String(on));
+     b.title=r.name+' · '+b.textContent;return b;
+    }
     let resetChoice;
-    for(const recipe of data){
+    for(const recipe of active?[...data].sort((a,b)=>Number(b.key===active)-Number(a.key===active)):data){
+     const pinned=active===recipe.key;
+     const mark=row=>{if(pinned)row.classList.add('life-pinned');return row};
      const needs=requirements(hero,recipe);
      let enabled=hero.job&&hero.level>=10&&selected<=currentBand&&needs.every(v=>v.have>=v.n);
      if(recipe.deep){
@@ -635,10 +725,10 @@ window.LeafLife=(()=>{
         repaint(ok?'전설 · '+name+' 제작 완료':'가방 여유와 재료를 확인해 주세요. 제작 기회는 남아 있어요.');
        }),button('취소',reset));
       };
-      function reset(){actions.replaceChildren(button('선택',selectPiece,enabled))}
+      function reset(){actions.replaceChildren(button('선택',selectPiece,enabled),trackingButton(recipe))}
       reset();
       const art=LeafFirstJob.icon(recipe.gear);
-      card(recipe.name,costs,actions,art).classList.add('life-deep');
+      mark(card(recipe.name,costs,actions,art)).classList.add('life-deep');
       continue;
      }
      if(recipe.kind==='highShard'){
@@ -648,7 +738,8 @@ window.LeafLife=(()=>{
        const ok=craft(hero,slot,selected,recipe.key);
        repaint(ok?'고급 강화석 제작 완료 · 보유 '+hero.gear.forgeHighShards+'개':'재료와 보유 한도, 저장 상태를 확인해 주세요.');
       },enabled&&!quote.reason);
-      card('고급 강화석 × 1',detail+'\n'+(quote.reason||'+9 강화부터 사용 · 보유 '+quote.count+'개'),make,stoneIcon(true));
+      const actions=el('aside','life-actions');actions.append(make,trackingButton(recipe));
+      mark(card('고급 강화석 × 1',detail+'\n'+(quote.reason||'+9 강화부터 사용 · 보유 '+quote.count+'개'),actions,stoneIcon(true)));
       continue;
      }
      const b=button('제작',()=>{
@@ -657,8 +748,14 @@ window.LeafLife=(()=>{
      },enabled);
      const archivedWeapon=recipe.gear?.kit&&hero.secondJob&&recipe.gear.kit!==LeafFirstJob.kitFor(hero);
      const name=recipe.name+(archivedWeapon?' · 수집용 (착용 불가)':' × '+recipe.amount);
-     card(name,needs.map(r=>r.name+' '+r.have+'/'+r.n).join('  ·  '),b,
-      recipe.gear?LeafFirstJob.icon(recipe.gear):recipe.kind==='shard'?stoneIcon(false):LeafMaterials.icon(recipe.cost[0][0]));
+     let actions=b;
+     if(pinnable(recipe)){
+      actions=el('aside','life-actions');actions.append(b,trackingButton(recipe));
+     }
+     const labels=needs.map(r=>r.name+' '+r.have+'/'+r.n);
+     const row=mark(card(name,labels.join('  ·  '),actions,
+      recipe.gear?LeafFirstJob.icon(recipe.gear):recipe.kind==='shard'?stoneIcon(false):LeafMaterials.icon(recipe.cost[0][0])));
+     if(recipe.first)row.classList.add('life-intro');
     }
     if(selected===2&&hero.level<24)list.append(el('p','life-hint','Lv.24가 되면 광전사의 분노 세 부위를 제작할 수 있어요.'));
     if(selected===3&&hero.job==='warrior'&&hero.level<25)list.append(el('p','life-hint','Lv.25가 되면 붉은 사자의 맹세 무기와 방어구를 제작할 수 있어요.'));
@@ -730,5 +827,5 @@ window.LeafLife=(()=>{
   if(view.lifeNotice){notice.textContent=view.lifeNotice;notice.dataset.result='1';delete view.lifeNotice}
   list.scrollTop=view.lifeScroll||0;delete view.lifeScroll;
  }
- return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,fishing,drawFishing,stopFishing(){cast=null;landing=null},recordKill,collect,recipes,materialInfo,craft,eat,tasks,reward,mount,deepReady,deepCount});
+ return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,fishing,drawFishing,track,blueprint,planHint,workTarget,stopFishing(){cast=null;landing=null},recordKill,collect,recipes,materialInfo,craft,eat,tasks,reward,mount,deepReady,deepCount});
 })();
