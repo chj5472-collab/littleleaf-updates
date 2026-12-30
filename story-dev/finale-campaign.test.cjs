@@ -284,14 +284,27 @@ for(const job of ['warrior','mage','archer','fighter']){
    Object.assign(b,{step:5,boss:1,response:c%2});
    g.loadMap(g.Story.ids['finale_'+c+'_0']);Object.assign(g.p,{x:650,y:574});
    const coins=g.p.coins;
-   let list;g.StoryEvents.play=async steps=>{list=steps.filter(step=>step.type==="dialogue");return 'complete'};
+   let list,scene;g.StoryEvents.play=async steps=>{scene=steps;list=steps.filter(step=>step.type==="dialogue");return 'complete'};
    assert(g.LeafFinale.talk());await settle();
    const {lines,homecoming,choices,rows}=g.LastLeaf;
-   assert.deepEqual(list[0].lines,lines(rows[c].report));
-   assert.deepEqual(list[1].lines,lines(homecoming[job][c]));
-   assert.deepEqual(list[2].lines,lines(choices[c].replies[c%2]));
-   assert(list[1].lines.length>=4&&list[1].lines.some(l=>l.npcId==='player'));
-   for(const l of list[1].lines)assert(l.speaker&&l.line&&l.npcId);
+   const expected=lines(rows[c].report),offset=c===4?2:1;
+   if(c===4){
+    // Garam's introduction precedes Leon's walk. The greeting, memory
+    // and prior decision must remain in order before he walks out.
+    const i=scene.indexOf(list[0]);
+    assert.deepEqual(list[0].lines,expected.slice(0,1));
+    assert.equal(scene[i+1].type,'actor');
+    assert.equal(scene[i+2],list[1]);
+    assert.deepEqual(list[1].lines,expected.slice(1));
+    assert(list[1].lines.some(l=>l.npcId==='leon'));
+    assert.equal(scene[i+3],list[2]);assert.equal(scene[i+4],list[3]);
+    assert.equal(scene[i+5].type,'actor');
+   }else assert.deepEqual(list[0].lines,expected);
+   const memory=list[offset].lines;
+   assert.deepEqual(memory,lines(homecoming[job][c]));
+   assert.deepEqual(list[offset+1].lines,lines(choices[c].replies[c%2]));
+   assert(memory.length>=4&&memory.some(l=>l.npcId==='player'));
+   for(const l of memory)assert(l.speaker&&l.line&&l.npcId);
    assert.equal(new Set(Object.values(homecoming).map(v=>v[c])).size,4);
    assert.equal(g.p.coins,coins+600+200*c);assert.equal(b.step,6);
    assert.equal(Boolean(s.ended),c===5);
