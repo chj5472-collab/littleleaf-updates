@@ -1,0 +1,1837 @@
+{
+  "method": "Level 58, crafted seven-piece set with normal option rolls, unmodified field spawns. Samples are game seconds, not elapsed wall time. The profile records successful casts and actual HP lost for each damage source. uses is an action-state transition count, not a cast count. Ordinary XP rates exclude milestone rewards. Timed runs do not share a random seed. Lane and tactical variants are not causal comparisons.",
+  "omitted": "An additional 35 s pre-fix trial was invalid: a projectile landed between reading the time and reading kill rows. The sampler now snapshots both in the same evaluation.",
+  "geometry": "Only run i computes both decisions on the same actor, target and tick. outside = current-only. upper and lower count height differences over 100px. gaps = former-only. Examples are [tick, dx, dy] in field pixels. The old decision is observational only.",
+  "runs": [
+    {
+      "code": "a",
+      "name": "original key order",
+      "job": "warrior",
+      "second": "bladeDancer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 56142,
+      "elite": 0,
+      "echo": 0,
+      "upper": 1,
+      "start": 58,
+      "hpLost": 246,
+      "mpLost": 421.21050000000076,
+      "hp": 0,
+      "mp": 0,
+      "coins": 84,
+      "cost": 0,
+      "net": 84,
+      "finalHP": 619,
+      "finalMP": 357.56999999999476,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 35.095300000000414,
+      "wall": 43.737,
+      "xp": 351,
+      "total": 351,
+      "bonus": 0,
+      "kills": 9,
+      "points": 9,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "bladeFlurry": 5,
+        "bladeRing": 3,
+        "basic": 3,
+        "bladeStep": 1,
+        "moonGlaive": 2
+      },
+      "power": 260.4382,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쌍검",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "bladeFlurry": {
+          "attempt": 5,
+          "trigger": 5,
+          "hits": 46,
+          "upper": 6,
+          "damage": 20970,
+          "lastHits": 1
+        },
+        "bladeRing": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 271,
+          "upper": 47,
+          "damage": 45169,
+          "lastHits": 4
+        },
+        "bladeStep": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 8,
+          "upper": 4,
+          "damage": 13004,
+          "lastHits": 2
+        },
+        "moonGlaive": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 63,
+          "upper": 25,
+          "damage": 17055,
+          "lastHits": 2
+        }
+      },
+      "build": "9a04caf0",
+      "nativeXpPerMinute": 600
+    },
+    {
+      "code": "a",
+      "name": "original key order",
+      "job": "archer",
+      "second": "mechanic",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 338724,
+      "elite": 2,
+      "echo": 0,
+      "upper": 31,
+      "start": 58,
+      "hpLost": 350,
+      "mpLost": 731.8760000000007,
+      "hp": 1,
+      "mp": 2,
+      "coins": 96,
+      "cost": 30,
+      "net": 66,
+      "finalHP": 457,
+      "finalMP": 342.7469999999995,
+      "maxHP": 657,
+      "maxMP": 620,
+      "seconds": 35.17680000000052,
+      "wall": 49.797,
+      "xp": 2117,
+      "total": 5427,
+      "bonus": 3310,
+      "kills": 53,
+      "points": 53,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "fanShot": 5,
+        "laserArm": 3,
+        "clockNest": 2,
+        "steamWalker": 2,
+        "airship": 1,
+        "royalTitan": 1,
+        "piercingShot": 3,
+        "basic": 1
+      },
+      "power": 284.39488,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쇠뇌",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "fanShot": {
+          "attempt": 5,
+          "trigger": 5,
+          "hits": 25,
+          "upper": 13,
+          "damage": 32051,
+          "lastHits": 0
+        },
+        "laserArm": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 44,
+          "upper": 20,
+          "damage": 29794,
+          "lastHits": 3
+        },
+        "clockNest": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 48,
+          "upper": 21,
+          "damage": 39859,
+          "lastHits": 6
+        },
+        "steamWalker": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 99,
+          "upper": 65,
+          "damage": 122074,
+          "lastHits": 14
+        },
+        "airship": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 81,
+          "upper": 44,
+          "damage": 79416,
+          "lastHits": 14
+        },
+        "royalTitan": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 245,
+          "upper": 162,
+          "damage": 75081,
+          "lastHits": 15
+        },
+        "piercingShot": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 0,
+          "upper": 0,
+          "damage": 0,
+          "lastHits": 0
+        },
+        "piercing": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 8,
+          "upper": 0,
+          "damage": 5810,
+          "lastHits": 1
+        },
+        "arrow": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 1,
+          "upper": 0,
+          "damage": 142,
+          "lastHits": 0
+        }
+      },
+      "build": "9a04caf0",
+      "nativeXpPerMinute": 3611
+    },
+    {
+      "code": "b",
+      "name": "projectiles first",
+      "job": "warrior",
+      "second": "bladeDancer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 124760,
+      "elite": 0,
+      "echo": 0,
+      "upper": 9,
+      "start": 58,
+      "hpLost": 338,
+      "mpLost": 738.7445000000001,
+      "hp": 1,
+      "mp": 2,
+      "coins": 84,
+      "cost": 30,
+      "net": 54,
+      "finalHP": 677,
+      "finalMP": 339.6560000000101,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 35.110700000000385,
+      "wall": 42.561,
+      "xp": 780,
+      "total": 2435,
+      "bonus": 1655,
+      "kills": 20,
+      "points": 20,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "moonGlaive": 4,
+        "basic": 3,
+        "bladeStep": 3,
+        "earthQuake": 2,
+        "bladeFlurry": 2,
+        "bladeRing": 2
+      },
+      "order": [
+        "moonGlaive",
+        "bladeStep",
+        "earthQuake",
+        "bladeFlurry",
+        "bladeRing"
+      ],
+      "power": 269.49692,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쌍검",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "moonGlaive": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 123,
+          "upper": 62,
+          "damage": 36212,
+          "lastHits": 9
+        },
+        "bladeStep": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 22,
+          "upper": 18,
+          "damage": 59078,
+          "lastHits": 4
+        },
+        "earthQuake": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 10,
+          "upper": 4,
+          "damage": 13074,
+          "lastHits": 2
+        },
+        "basic": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 1,
+          "upper": 0,
+          "damage": 277,
+          "lastHits": 0
+        },
+        "bladeFlurry": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 19,
+          "upper": 1,
+          "damage": 10975,
+          "lastHits": 1
+        },
+        "bladeRing": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 192,
+          "upper": 32,
+          "damage": 35492,
+          "lastHits": 4
+        }
+      },
+      "build": "9a04caf0",
+      "nativeXpPerMinute": 1333
+    },
+    {
+      "code": "b",
+      "name": "projectiles first",
+      "job": "archer",
+      "second": "mechanic",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 351200,
+      "elite": 2,
+      "echo": 0,
+      "upper": 31,
+      "start": 58,
+      "hpLost": 175,
+      "mpLost": 731.2440000000003,
+      "hp": 0,
+      "mp": 2,
+      "coins": 144,
+      "cost": 20,
+      "net": 124,
+      "finalHP": 482,
+      "finalMP": 349.3215000000072,
+      "maxHP": 657,
+      "maxMP": 620,
+      "seconds": 35.1112000000004,
+      "wall": 50.556,
+      "xp": 2195,
+      "total": 5505,
+      "bonus": 3310,
+      "kills": 55,
+      "points": 55,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "airship": 2,
+        "royalTitan": 1,
+        "steamWalker": 2,
+        "clockNest": 3,
+        "laserArm": 1,
+        "basic": 2,
+        "fanShot": 1,
+        "piercingShot": 1,
+        "keenEye": 1
+      },
+      "order": [
+        "airship",
+        "royalTitan",
+        "steamWalker",
+        "clockNest",
+        "laserArm"
+      ],
+      "power": 291.74992,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쇠뇌",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "airship": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 97,
+          "upper": 50,
+          "damage": 109049,
+          "lastHits": 21
+        },
+        "royalTitan": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 188,
+          "upper": 82,
+          "damage": 65499,
+          "lastHits": 9
+        },
+        "steamWalker": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 89,
+          "upper": 68,
+          "damage": 122852,
+          "lastHits": 16
+        },
+        "clockNest": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 39,
+          "upper": 20,
+          "damage": 36048,
+          "lastHits": 4
+        },
+        "laserArm": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 30,
+          "upper": 10,
+          "damage": 22871,
+          "lastHits": 4
+        },
+        "arrow": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 3,
+          "upper": 0,
+          "damage": 792,
+          "lastHits": 0
+        },
+        "fanShot": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 5,
+          "upper": 3,
+          "damage": 5892,
+          "lastHits": 0
+        },
+        "piercingShot": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 0,
+          "upper": 0,
+          "damage": 0,
+          "lastHits": 0
+        },
+        "piercing": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 2,
+          "upper": 0,
+          "damage": 1401,
+          "lastHits": 1
+        },
+        "keenEye": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 0,
+          "upper": 0,
+          "damage": 0,
+          "lastHits": 0
+        }
+      },
+      "build": "9a04caf0",
+      "nativeXpPerMinute": 3751
+    },
+    {
+      "code": "d",
+      "name": "alternate priority",
+      "job": "warrior",
+      "second": "bladeDancer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 68618,
+      "elite": 0,
+      "echo": 0,
+      "upper": 4,
+      "start": 58,
+      "hpLost": 216,
+      "mpLost": 689.3284999999997,
+      "hp": 0,
+      "mp": 1,
+      "coins": 60,
+      "cost": 10,
+      "net": 50,
+      "finalHP": 619,
+      "finalMP": 239.4590000000116,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 35.08570000000033,
+      "wall": 43.046,
+      "xp": 429,
+      "total": 429,
+      "bonus": 0,
+      "kills": 11,
+      "points": 11,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "moonGlaive": 4,
+        "earthQuake": 4,
+        "bladeRing": 2,
+        "basic": 1,
+        "bladeStep": 2
+      },
+      "order": [
+        "moonGlaive",
+        "earthQuake",
+        "bladeRing",
+        "bladeStep"
+      ],
+      "power": 260.4382,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쌍검",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "moonGlaive": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 149,
+          "upper": 58,
+          "damage": 48665,
+          "lastHits": 5
+        },
+        "earthQuake": {
+          "attempt": 4,
+          "trigger": 4,
+          "hits": 14,
+          "upper": 10,
+          "damage": 25318,
+          "lastHits": 2
+        },
+        "bladeRing": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 174,
+          "upper": 92,
+          "damage": 34543,
+          "lastHits": 4
+        },
+        "basic": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 1,
+          "upper": 0,
+          "damage": 260,
+          "lastHits": 0
+        },
+        "bladeStep": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 8,
+          "upper": 5,
+          "damage": 16641,
+          "lastHits": 0
+        }
+      },
+      "build": "9a04caf0",
+      "nativeXpPerMinute": 734
+    },
+    {
+      "code": "e",
+      "name": "projectiles first, follow ledge",
+      "job": "warrior",
+      "second": "bladeDancer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 81094,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 5,
+      "start": 58,
+      "hpLost": 369,
+      "mpLost": 693.0879999999997,
+      "hp": 1,
+      "mp": 1,
+      "coins": 96,
+      "cost": 20,
+      "net": 76,
+      "finalHP": 646,
+      "finalMP": 234.7340000000031,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 35.058200000000284,
+      "wall": 41.715,
+      "xp": 507,
+      "total": 507,
+      "bonus": 0,
+      "kills": 13,
+      "points": 13,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "moonGlaive": 3,
+        "bladeStep": 3,
+        "basic": 2,
+        "earthQuake": 3,
+        "bladeFlurry": 3
+      },
+      "order": [
+        "moonGlaive",
+        "bladeStep",
+        "earthQuake",
+        "bladeFlurry",
+        "bladeRing"
+      ],
+      "power": 260.4382,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쌍검",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "moonGlaive": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 167,
+          "upper": 60,
+          "damage": 50725,
+          "lastHits": 7
+        },
+        "bladeStep": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 23,
+          "upper": 16,
+          "damage": 46236,
+          "lastHits": 2
+        },
+        "earthQuake": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 10,
+          "upper": 7,
+          "damage": 11011,
+          "lastHits": 2
+        },
+        "bladeFlurry": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 26,
+          "upper": 8,
+          "damage": 13335,
+          "lastHits": 2
+        },
+        "basic": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 1,
+          "upper": 0,
+          "damage": 263,
+          "lastHits": 0
+        }
+      },
+      "build": "9a04caf0",
+      "nativeXpPerMinute": 868
+    },
+    {
+      "code": "f",
+      "name": "ring first",
+      "job": "warrior",
+      "second": "bladeDancer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 106046,
+      "elite": 0,
+      "echo": 0,
+      "upper": 7,
+      "start": 58,
+      "hpLost": 369,
+      "mpLost": 650.3980000000001,
+      "hp": 1,
+      "mp": 1,
+      "coins": 132,
+      "cost": 20,
+      "net": 112,
+      "finalHP": 646,
+      "finalMP": 279.99849999999924,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 35.05840000000036,
+      "wall": 49.996,
+      "xp": 663,
+      "total": 663,
+      "bonus": 0,
+      "kills": 17,
+      "points": 17,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "bladeRing": 3,
+        "moonGlaive": 3,
+        "bladeStep": 3,
+        "earthQuake": 2,
+        "basic": 1
+      },
+      "order": [
+        "bladeRing",
+        "moonGlaive",
+        "bladeStep",
+        "earthQuake",
+        "bladeFlurry"
+      ],
+      "power": 264.96756,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쌍검",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "bladeRing": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 351,
+          "upper": 119,
+          "damage": 60462,
+          "lastHits": 7
+        },
+        "moonGlaive": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 104,
+          "upper": 43,
+          "damage": 30090,
+          "lastHits": 5
+        },
+        "bladeStep": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 24,
+          "upper": 19,
+          "damage": 37662,
+          "lastHits": 1
+        },
+        "earthQuake": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 14,
+          "upper": 6,
+          "damage": 18272,
+          "lastHits": 4
+        },
+        "bladeFlurry": {
+          "attempt": 1,
+          "trigger": 0,
+          "hits": 0,
+          "upper": 0,
+          "damage": 0,
+          "lastHits": 0
+        }
+      },
+      "build": "f9c4b103",
+      "nativeXpPerMinute": 1135
+    },
+    {
+      "code": "g",
+      "name": "original key order",
+      "job": "warrior",
+      "second": "bladeDancer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 87332,
+      "elite": 0,
+      "echo": 0,
+      "upper": 7,
+      "start": 58,
+      "hpLost": 338,
+      "mpLost": 519.971500000001,
+      "hp": 1,
+      "mp": 0,
+      "coins": 60,
+      "cost": 10,
+      "net": 50,
+      "finalHP": 677,
+      "finalMP": 259.3909999999913,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 35.03740000000029,
+      "wall": 54.428,
+      "xp": 546,
+      "total": 546,
+      "bonus": 0,
+      "kills": 14,
+      "points": 14,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "bladeFlurry": 6,
+        "bladeRing": 3,
+        "bladeStep": 2,
+        "basic": 4,
+        "moonGlaive": 1
+      },
+      "power": 267.23224000000005,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쌍검",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "bladeFlurry": {
+          "attempt": 6,
+          "trigger": 6,
+          "hits": 49,
+          "upper": 13,
+          "damage": 26130,
+          "lastHits": 2
+        },
+        "bladeRing": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 395,
+          "upper": 155,
+          "damage": 71213,
+          "lastHits": 6
+        },
+        "bladeStep": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 16,
+          "upper": 12,
+          "damage": 25874,
+          "lastHits": 2
+        },
+        "moonGlaive": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 40,
+          "upper": 26,
+          "damage": 12236,
+          "lastHits": 4
+        },
+        "basic": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 2,
+          "upper": 0,
+          "damage": 853,
+          "lastHits": 0
+        }
+      },
+      "build": "f9c4b103",
+      "nativeXpPerMinute": 935
+    },
+    {
+      "code": "g",
+      "name": "original key order",
+      "job": "archer",
+      "second": "mechanic",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 288820,
+      "elite": 2,
+      "echo": 0,
+      "upper": 27,
+      "start": 58,
+      "hpLost": 210,
+      "mpLost": 577.9370000000004,
+      "hp": 0,
+      "mp": 1,
+      "coins": 84,
+      "cost": 10,
+      "net": 74,
+      "finalHP": 447,
+      "finalMP": 346.9770000000011,
+      "maxHP": 657,
+      "maxMP": 620,
+      "seconds": 35.035700000000666,
+      "wall": 55.951,
+      "xp": 1805,
+      "total": 5115,
+      "bonus": 3310,
+      "kills": 45,
+      "points": 45,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "fanShot": 4,
+        "laserArm": 2,
+        "clockNest": 2,
+        "steamWalker": 1,
+        "airship": 1,
+        "royalTitan": 1,
+        "piercingShot": 1,
+        "keenEye": 1,
+        "basic": 1
+      },
+      "power": 277.03983999999997,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쇠뇌",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "fanShot": {
+          "attempt": 4,
+          "trigger": 4,
+          "hits": 20,
+          "upper": 9,
+          "damage": 25554,
+          "lastHits": 1
+        },
+        "laserArm": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 44,
+          "upper": 14,
+          "damage": 31540,
+          "lastHits": 5
+        },
+        "clockNest": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 30,
+          "upper": 16,
+          "damage": 25882,
+          "lastHits": 4
+        },
+        "steamWalker": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 65,
+          "upper": 44,
+          "damage": 78800,
+          "lastHits": 7
+        },
+        "airship": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 86,
+          "upper": 45,
+          "damage": 86150,
+          "lastHits": 14
+        },
+        "royalTitan": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 222,
+          "upper": 151,
+          "damage": 71122,
+          "lastHits": 14
+        },
+        "piercingShot": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 0,
+          "upper": 0,
+          "damage": 0,
+          "lastHits": 0
+        },
+        "piercing": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 3,
+          "upper": 0,
+          "damage": 2078,
+          "lastHits": 0
+        },
+        "keenEye": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 0,
+          "upper": 0,
+          "damage": 0,
+          "lastHits": 0
+        },
+        "arrow": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 1,
+          "upper": 0,
+          "damage": 183,
+          "lastHits": 0
+        }
+      },
+      "build": "f9c4b103",
+      "nativeXpPerMinute": 3091
+    },
+    {
+      "code": "h",
+      "name": "projectiles first",
+      "job": "warrior",
+      "second": "bladeDancer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 106046,
+      "elite": 0,
+      "echo": 0,
+      "upper": 9,
+      "start": 58,
+      "hpLost": 369,
+      "mpLost": 773.2505000000001,
+      "hp": 1,
+      "mp": 2,
+      "coins": 108,
+      "cost": 30,
+      "net": 78,
+      "finalHP": 646,
+      "finalMP": 304.41300000000973,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 35.17490000000027,
+      "wall": 53.531,
+      "xp": 663,
+      "total": 663,
+      "bonus": 0,
+      "kills": 17,
+      "points": 17,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "moonGlaive": 5,
+        "bladeStep": 3,
+        "earthQuake": 3,
+        "bladeFlurry": 2,
+        "bladeRing": 2,
+        "basic": 2
+      },
+      "order": [
+        "moonGlaive",
+        "bladeStep",
+        "earthQuake",
+        "bladeFlurry",
+        "bladeRing"
+      ],
+      "power": 262.70288,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쌍검",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "moonGlaive": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 112,
+          "upper": 64,
+          "damage": 34554,
+          "lastHits": 5
+        },
+        "bladeStep": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 23,
+          "upper": 12,
+          "damage": 50066,
+          "lastHits": 2
+        },
+        "earthQuake": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 19,
+          "upper": 11,
+          "damage": 22125,
+          "lastHits": 4
+        },
+        "bladeFlurry": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 15,
+          "upper": 5,
+          "damage": 7792,
+          "lastHits": 0
+        },
+        "bladeRing": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 246,
+          "upper": 151,
+          "damage": 39119,
+          "lastHits": 6
+        }
+      },
+      "build": "f9c4b103",
+      "nativeXpPerMinute": 1131
+    },
+    {
+      "code": "h",
+      "name": "projectiles first",
+      "job": "archer",
+      "second": "mechanic",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 333734,
+      "elite": 2,
+      "echo": 1,
+      "upper": 31,
+      "start": 58,
+      "hpLost": 315,
+      "mpLost": 693.9079999999997,
+      "hp": 1,
+      "mp": 1,
+      "coins": 108,
+      "cost": 20,
+      "net": 88,
+      "finalHP": 492,
+      "finalMP": 234.98350000001327,
+      "maxHP": 657,
+      "maxMP": 620,
+      "seconds": 35.07100000000059,
+      "wall": 56.845,
+      "xp": 2117,
+      "total": 5427,
+      "bonus": 3310,
+      "kills": 51,
+      "points": 53,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "airship": 2,
+        "royalTitan": 1,
+        "steamWalker": 2,
+        "clockNest": 3,
+        "basic": 7,
+        "laserArm": 1,
+        "fanShot": 1
+      },
+      "order": [
+        "airship",
+        "royalTitan",
+        "steamWalker",
+        "clockNest",
+        "laserArm"
+      ],
+      "power": 279.49152000000004,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쇠뇌",
+          "grade": 2
+        }
+      ],
+      "profile": {
+        "airship": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 72,
+          "upper": 41,
+          "damage": 74915,
+          "lastHits": 12
+        },
+        "royalTitan": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 257,
+          "upper": 146,
+          "damage": 86777,
+          "lastHits": 11
+        },
+        "steamWalker": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 119,
+          "upper": 86,
+          "damage": 147873,
+          "lastHits": 21
+        },
+        "clockNest": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 42,
+          "upper": 26,
+          "damage": 38309,
+          "lastHits": 4
+        },
+        "arrow": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 14,
+          "upper": 0,
+          "damage": 2626,
+          "lastHits": 1
+        },
+        "laserArm": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 24,
+          "upper": 8,
+          "damage": 17389,
+          "lastHits": 2
+        },
+        "fanShot": {
+          "attempt": 1,
+          "trigger": 1,
+          "hits": 5,
+          "upper": 2,
+          "damage": 6398,
+          "lastHits": 0
+        }
+      },
+      "build": "f9c4b103",
+      "nativeXpPerMinute": 3622
+    },
+    {
+      "code": "i",
+      "name": "ring first, follow ledge with parallel contact check",
+      "job": "warrior",
+      "second": "bladeDancer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 130998,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 14,
+      "start": 58,
+      "hpLost": 246,
+      "mpLost": 788.0059999999999,
+      "hp": 0,
+      "mp": 2,
+      "coins": 96,
+      "cost": 20,
+      "net": 76,
+      "finalHP": 619,
+      "finalMP": 292.2270000000065,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 36.11700000000064,
+      "wall": 66.147,
+      "xp": 819,
+      "total": 2474,
+      "bonus": 1655,
+      "kills": 21,
+      "points": 21,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "bladeRing": 3,
+        "moonGlaive": 3,
+        "bladeStep": 3,
+        "basic": 5,
+        "earthQuake": 2,
+        "bladeFlurry": 2
+      },
+      "order": [
+        "bladeRing",
+        "moonGlaive",
+        "bladeStep",
+        "earthQuake",
+        "bladeFlurry"
+      ],
+      "power": 260.4382,
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 쌍검",
+          "grade": 2
+        }
+      ],
+      "ring": {
+        "hits": 413,
+        "shared": 240,
+        "outside": 173,
+        "gaps": 0,
+        "upper": 76,
+        "lower": 74,
+        "maxPerEnemy": 36,
+        "examples": [
+          [
+            1,
+            94,
+            -113
+          ],
+          [
+            2,
+            94,
+            -113
+          ],
+          [
+            3,
+            94,
+            -113
+          ],
+          [
+            4,
+            94,
+            -113
+          ],
+          [
+            7,
+            288,
+            0
+          ],
+          [
+            8,
+            262,
+            0
+          ],
+          [
+            15,
+            266,
+            -113
+          ],
+          [
+            16,
+            -94,
+            -113
+          ],
+          [
+            16,
+            240,
+            -113
+          ],
+          [
+            17,
+            -103,
+            -113
+          ]
+        ]
+      },
+      "profile": {
+        "bladeRing": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 413,
+          "upper": 295,
+          "damage": 75848,
+          "lastHits": 9
+        },
+        "moonGlaive": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 133,
+          "upper": 56,
+          "damage": 41681,
+          "lastHits": 5
+        },
+        "bladeStep": {
+          "attempt": 3,
+          "trigger": 3,
+          "hits": 15,
+          "upper": 8,
+          "damage": 27294,
+          "lastHits": 5
+        },
+        "earthQuake": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 6,
+          "upper": 6,
+          "damage": 6421,
+          "lastHits": 0
+        },
+        "bladeFlurry": {
+          "attempt": 2,
+          "trigger": 2,
+          "hits": 7,
+          "upper": 7,
+          "damage": 2889,
+          "lastHits": 2
+        },
+        "basic": {
+          "attempt": 0,
+          "trigger": 0,
+          "hits": 1,
+          "upper": 1,
+          "damage": 263,
+          "lastHits": 0
+        }
+      },
+      "build": "f9c4b103",
+      "nativeXpPerMinute": 1361
+    }
+  ]
+}

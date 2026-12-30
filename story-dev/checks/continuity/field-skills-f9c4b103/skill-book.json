@@ -1,0 +1,125 @@
+{
+  "notes": [
+    {
+      "career": "bladeDancer",
+      "width": 960,
+      "skills": {
+        "bladeFlurry": "한 걸음 물러서서 정면을 여섯 번 베어요.",
+        "bladeStep": "베고 난 뒤 발판이 바뀌면 같은 층의 적부터 노리세요. 혼자 남은 보스에게는 검흔이 더 강해요.",
+        "moonGlaive": "적이 줄지어 있으면 칼날을 더 날려 보내세요. 적이 흩어지면 다시 눌러 칼날을 나누세요.",
+        "bladeRing": "월륜비검(J)을 먼저 던지고, 칼날이 돌아오는 동안 적 사이를 베며 이동하세요."
+      }
+    },
+    {
+      "career": "bladeDancer",
+      "width": 1280,
+      "skills": {
+        "bladeFlurry": "한 걸음 물러서서 정면을 여섯 번 베어요.",
+        "bladeStep": "베고 난 뒤 발판이 바뀌면 같은 층의 적부터 노리세요. 혼자 남은 보스에게는 검흔이 더 강해요.",
+        "moonGlaive": "적이 줄지어 있으면 칼날을 더 날려 보내세요. 적이 흩어지면 다시 눌러 칼날을 나누세요.",
+        "bladeRing": "월륜비검(J)을 먼저 던지고, 칼날이 돌아오는 동안 적 사이를 베며 이동하세요."
+      }
+    },
+    {
+      "career": "mechanic",
+      "width": 960,
+      "skills": {
+        "laserArm": "지상에 설치한 뒤 적을 일렬로 유인해요.",
+        "steamWalker": "맵 가장자리에서 반대편을 바라보고 보내면 더 멀리 걸어가요.",
+        "airship": "위아래 발판에 적이 흩어졌을 때 띄우세요. 비공선이 공격하는 동안 다른 적을 노릴 수 있어요.",
+        "royalTitan": "통통이가 싸우는 동안 다른 발판에서 적을 상대하세요."
+      }
+    },
+    {
+      "career": "darkKnight",
+      "width": 960,
+      "skills": {
+        "crossfire": "줄지은 적을 검기로 꿰뚫어요."
+      }
+    },
+    {
+      "career": "paladin",
+      "width": 960,
+      "skills": {
+        "holySword": "정면을 한 번 베어 3타를 맞혀요."
+      }
+    },
+    {
+      "career": "elementalMaster",
+      "width": 960,
+      "skills": {
+        "emberBloom": "점화 후 3초 안에 원소 폭발을 써요.",
+        "elementBurst": "익스플로젼으로 불을 붙인 뒤 그 적을 바라보고 사용하세요."
+      }
+    },
+    {
+      "career": "druid",
+      "width": 960,
+      "skills": {
+        "druidLinkBeam": "지상에서 두 적을 광선으로 이어요."
+      }
+    },
+    {
+      "career": "scholar",
+      "width": 960,
+      "skills": {
+        "constellation": "꾹 눌러 적을 더 잇고 떼면 공격해요.",
+        "broomFlight": "방향키로 날고 다시 눌러 내려요."
+      }
+    },
+    {
+      "career": "yokai",
+      "width": 960,
+      "skills": {
+        "foxSummon": "마나가 부족하면 다시 눌러 돌려보내요.",
+        "foxGather": "적을 바라보고 소환수를 모아요."
+      }
+    },
+    {
+      "career": "shadowArcher",
+      "width": 960,
+      "skills": {
+        "shadowEnchant": "먼저 켜고 기본 공격으로 다른 적도 맞혀요.",
+        "spiralVolley": "그림자 화살을 켠 뒤 회전사격해요."
+      }
+    },
+    {
+      "career": "heavyArcher",
+      "width": 960,
+      "skills": {
+        "siegeMode": "안전한 땅에 활을 고정해 피해를 높여요.",
+        "fiveVolley": "시즈모드에서 쏘면 피해가 50% 늘어요."
+      }
+    },
+    {
+      "career": "qigong",
+      "width": 960,
+      "skills": {
+        "qiWave": "땅을 딛고 줄지은 적 셋을 노려요."
+      }
+    },
+    {
+      "career": "wildcard",
+      "width": 960,
+      "skills": {
+        "cardSnap": "먼저 기본 공격으로 적에게 카드를 꽂으세요."
+      }
+    },
+    {
+      "career": "breaker",
+      "width": 960,
+      "skills": {
+        "deadBolt": "바짝 붙어 주먹과 폭발을 모두 맞혀요."
+      }
+    }
+  ],
+  "grants": [
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}"
+  ]
+}

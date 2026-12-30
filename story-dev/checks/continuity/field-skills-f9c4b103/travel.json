@@ -1,0 +1,2200 @@
+{
+ "summary": {
+  "mage": {
+   "portals": 34,
+   "scrolls": 0,
+   "portalMinutes": 7.93,
+   "sameCostMinutes": 7.93,
+   "auditBase": {
+    "hallAlreadyCounted": 2,
+    "previousEarlyWalk": 32,
+    "replacementEarlyWalk": 32,
+    "deltaMinutes": 0,
+    "sameCostDeltaMinutes": 0
+   }
+  },
+  "archer": {
+   "portals": 34,
+   "scrolls": 0,
+   "portalMinutes": 7.93,
+   "sameCostMinutes": 7.93,
+   "auditBase": {
+    "hallAlreadyCounted": 2,
+    "previousEarlyWalk": 32,
+    "replacementEarlyWalk": 32,
+    "deltaMinutes": 0,
+    "sameCostDeltaMinutes": 0
+   }
+  },
+  "fighter": {
+   "portals": 34,
+   "scrolls": 0,
+   "portalMinutes": 7.93,
+   "sameCostMinutes": 7.93,
+   "auditBase": {
+    "hallAlreadyCounted": 2,
+    "previousEarlyWalk": 32,
+    "replacementEarlyWalk": 32,
+    "deltaMinutes": 0,
+    "sameCostDeltaMinutes": 0
+   }
+  },
+  "warrior_walk": {
+   "portals": 233,
+   "scrolls": 0,
+   "portalMinutes": 54.36,
+   "sameCostMinutes": 54.36,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 233,
+    "deltaMinutes": -0.58,
+    "sameCostDeltaMinutes": -0.58
+   },
+   "paidStockConsumed": 0
+  },
+  "warrior_gift": {
+   "portals": 231,
+   "scrolls": 1,
+   "portalMinutes": 53.89,
+   "sameCostMinutes": 54.13,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 231,
+    "deltaMinutes": -1.05,
+    "sameCostDeltaMinutes": -0.82
+   },
+   "paidStockConsumed": 0
+  },
+  "warrior_limited": {
+   "portals": 191,
+   "scrolls": 7,
+   "portalMinutes": 44.56,
+   "sameCostMinutes": 46.19,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 191,
+    "deltaMinutes": -10.38,
+    "sameCostDeltaMinutes": -8.75
+   },
+   "paidStockConsumed": 65
+  },
+  "warrior_nearest10": {
+   "portals": 186,
+   "scrolls": 11,
+   "portalMinutes": 43.39,
+   "sameCostMinutes": 45.96,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 186,
+    "deltaMinutes": -11.55,
+    "sameCostDeltaMinutes": -8.98
+   },
+   "paidStockConsumed": 100
+  },
+  "warrior_stocked": {
+   "portals": 139,
+   "scrolls": 18,
+   "portalMinutes": 32.43,
+   "sameCostMinutes": 36.63,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 139,
+    "deltaMinutes": -22.51,
+    "sameCostDeltaMinutes": -18.31
+   },
+   "paidStockConsumed": 175
+  },
+  "warrior_walk_extra": {
+   "portals": 285,
+   "scrolls": 0,
+   "portalMinutes": 66.49,
+   "sameCostMinutes": 66.49,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 285,
+    "deltaMinutes": 11.55,
+    "sameCostDeltaMinutes": 11.55
+   },
+   "paidStockConsumed": 0
+  },
+  "warrior_gift_extra": {
+   "portals": 283,
+   "scrolls": 1,
+   "portalMinutes": 66.02,
+   "sameCostMinutes": 66.26,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 283,
+    "deltaMinutes": 11.08,
+    "sameCostDeltaMinutes": 11.32
+   },
+   "paidStockConsumed": 0
+  },
+  "warrior_limited_extra": {
+   "portals": 254,
+   "scrolls": 7,
+   "portalMinutes": 59.26,
+   "sameCostMinutes": 60.89,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 254,
+    "deltaMinutes": 4.32,
+    "sameCostDeltaMinutes": 5.95
+   },
+   "paidStockConsumed": 65
+  },
+  "warrior_nearest10_extra": {
+   "portals": 235,
+   "scrolls": 11,
+   "portalMinutes": 54.83,
+   "sameCostMinutes": 57.39,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 235,
+    "deltaMinutes": -0.12,
+    "sameCostDeltaMinutes": 2.45
+   },
+   "paidStockConsumed": 100
+  },
+  "warrior_stocked_extra": {
+   "portals": 167,
+   "scrolls": 22,
+   "portalMinutes": 38.96,
+   "sameCostMinutes": 44.09,
+   "auditBase": {
+    "hallAlreadyCounted": 0,
+    "previousEarlyWalk": 235.5,
+    "replacementEarlyWalk": 167,
+    "deltaMinutes": -15.98,
+    "sameCostDeltaMinutes": -10.85
+   },
+   "paidStockConsumed": 215
+  }
+ },
+ "secondsPerPortal": 13.998000000000001,
+ "extraKills": [
+  112,
+  13,
+  121,
+  136
+ ],
+ "assumptions": [
+  "Scope starts at the Lv10 landing and ends at the final Lv30 report. Final promotion teleport excluded.",
+  "Accelerated new-game.json provides event order, not duration. Warrior quest legs checked map by map. Other jobs verify totals from first field onward. Chapter gates executed in second-sim.",
+  "Commander, harvest and chapter reports are matched by quest stage or ID and map. NPC identities come from game data. Each blocked chapter exit directly links to its report town.",
+  "Walk and gift assume zero bought scrolls. Limited, nearest10 and stocked are hypothetical carried inventory, not observed purchases. One Boriyeoul gift on entry. Use only when skipping at least two gates on a return. No purchase time, new shop visits or key delay.",
+  "Extra variants assume one additional round trip after each level shortfall at 13, 15, 20 and 25. No extra leg if done while on site. Optional training after the last chapter is not costed.",
+  "No purchase or income is assumed. paidStockConsumed is the catalogue coin value of consumed non-gift scrolls. A minimum of ten seconds between uses is assumed.",
+  "auditBase applies a delta to existing earlyWalk only and preserves separate detour and oath charges. Each scenario replaces the previous one. Never add the two deltas together.",
+  "Portal minutes use the audit median per transition. sameCostMinutes assumes one portal-equivalent per scroll instead. Do not add both or count first oath hall travel twice.",
+  "No separate cost attributed to non-link intro changes, extra walking inside a map outside typical portal approach, side trips, off-route training, re-entry tests, dialogue, combat, cutscenes or respawn."
+ ],
+ "byJob": {
+  "warrior": {
+   "moves": [
+    {
+     "from": "caldeonAcademy",
+     "to": "dawnwall",
+     "returnBlocked": false
+    },
+    {
+     "from": "dawnwall",
+     "to": "dawnwall_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "dawnwall_1",
+     "to": "dawnwall_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "dawnwall_2",
+     "to": "dawnwall_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "dawnwall_3",
+     "to": "dawnwall_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "dawnwall_4",
+     "to": "dawnwall_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "dawnwall_5",
+     "to": "dawnwall_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "dawnwall_6",
+     "to": "dawnwall",
+     "returnBlocked": true
+    }
+   ],
+   "optional": [
+    0
+   ],
+   "blockedBossExits": [
+    {
+     "from": "dawnwall_6",
+     "to": "dawnwall",
+     "returnBlocked": true
+    }
+   ],
+   "stageCount": 13
+  },
+  "mage": {
+   "moves": [
+    {
+     "from": "landing_mage",
+     "to": "stillwater",
+     "returnBlocked": false
+    },
+    {
+     "from": "stillwater",
+     "to": "stillwater_hall",
+     "returnBlocked": false
+    },
+    {
+     "from": "stillwater_hall",
+     "to": "stillwater",
+     "returnBlocked": false
+    },
+    {
+     "from": "stillwater",
+     "to": "st_shore",
+     "returnBlocked": false
+    },
+    {
+     "from": "st_shore",
+     "to": "st_tower",
+     "returnBlocked": false
+    },
+    {
+     "from": "st_tower",
+     "to": "st_archive",
+     "returnBlocked": false
+    },
+    {
+     "from": "st_archive",
+     "to": "st_lens",
+     "returnBlocked": false
+    },
+    {
+     "from": "st_lens",
+     "to": "st_lake",
+     "returnBlocked": false
+    },
+    {
+     "from": "st_lake",
+     "to": "st_vault",
+     "returnBlocked": false
+    },
+    {
+     "from": "st_vault",
+     "to": "stillwater",
+     "returnBlocked": true
+    },
+    {
+     "from": "stillwater",
+     "to": "wordfall",
+     "returnBlocked": false
+    },
+    {
+     "from": "wordfall",
+     "to": "wf_orchard",
+     "returnBlocked": false
+    },
+    {
+     "from": "wf_orchard",
+     "to": "wf_pipes",
+     "returnBlocked": false
+    },
+    {
+     "from": "wf_pipes",
+     "to": "wf_press",
+     "returnBlocked": false
+    },
+    {
+     "from": "wf_press",
+     "to": "wf_dome",
+     "returnBlocked": false
+    },
+    {
+     "from": "wf_dome",
+     "to": "wf_choir",
+     "returnBlocked": false
+    },
+    {
+     "from": "wf_choir",
+     "to": "wf_stage",
+     "returnBlocked": false
+    },
+    {
+     "from": "wf_stage",
+     "to": "wordfall",
+     "returnBlocked": true
+    },
+    {
+     "from": "wordfall",
+     "to": "unbound",
+     "returnBlocked": false
+    },
+    {
+     "from": "unbound",
+     "to": "unbound_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "unbound_1",
+     "to": "unbound_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "unbound_2",
+     "to": "unbound_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "unbound_3",
+     "to": "unbound_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "unbound_4",
+     "to": "unbound_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "unbound_5",
+     "to": "unbound_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "unbound_6",
+     "to": "unbound",
+     "returnBlocked": true
+    },
+    {
+     "from": "unbound",
+     "to": "vowelspring",
+     "returnBlocked": false
+    },
+    {
+     "from": "vowelspring",
+     "to": "vowelspring_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "vowelspring_1",
+     "to": "vowelspring_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "vowelspring_2",
+     "to": "vowelspring_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "vowelspring_3",
+     "to": "vowelspring_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "vowelspring_4",
+     "to": "vowelspring_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "vowelspring_5",
+     "to": "vowelspring_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "vowelspring_6",
+     "to": "vowelspring",
+     "returnBlocked": true
+    }
+   ],
+   "optional": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "blockedBossExits": [
+    {
+     "from": "st_vault",
+     "to": "stillwater",
+     "returnBlocked": true
+    },
+    {
+     "from": "wf_stage",
+     "to": "wordfall",
+     "returnBlocked": true
+    },
+    {
+     "from": "unbound_6",
+     "to": "unbound",
+     "returnBlocked": true
+    },
+    {
+     "from": "vowelspring_6",
+     "to": "vowelspring",
+     "returnBlocked": true
+    }
+   ],
+   "tracePortalsAfterResume": 30,
+   "stageCount": 52
+  },
+  "archer": {
+   "moves": [
+    {
+     "from": "landing_archer",
+     "to": "pinewatch",
+     "returnBlocked": false
+    },
+    {
+     "from": "pinewatch",
+     "to": "pinewatch_hall",
+     "returnBlocked": false
+    },
+    {
+     "from": "pinewatch_hall",
+     "to": "pinewatch",
+     "returnBlocked": false
+    },
+    {
+     "from": "pinewatch",
+     "to": "pw_fern",
+     "returnBlocked": false
+    },
+    {
+     "from": "pw_fern",
+     "to": "pw_ford",
+     "returnBlocked": false
+    },
+    {
+     "from": "pw_ford",
+     "to": "pw_bridge",
+     "returnBlocked": false
+    },
+    {
+     "from": "pw_bridge",
+     "to": "pw_post",
+     "returnBlocked": false
+    },
+    {
+     "from": "pw_post",
+     "to": "pw_ridge",
+     "returnBlocked": false
+    },
+    {
+     "from": "pw_ridge",
+     "to": "pw_nest",
+     "returnBlocked": false
+    },
+    {
+     "from": "pw_nest",
+     "to": "pinewatch",
+     "returnBlocked": true
+    },
+    {
+     "from": "pinewatch",
+     "to": "reedveil",
+     "returnBlocked": false
+    },
+    {
+     "from": "reedveil",
+     "to": "reedveil_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "reedveil_1",
+     "to": "reedveil_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "reedveil_2",
+     "to": "reedveil_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "reedveil_3",
+     "to": "reedveil_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "reedveil_4",
+     "to": "reedveil_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "reedveil_5",
+     "to": "reedveil_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "reedveil_6",
+     "to": "reedveil",
+     "returnBlocked": true
+    },
+    {
+     "from": "reedveil",
+     "to": "saltflight",
+     "returnBlocked": false
+    },
+    {
+     "from": "saltflight",
+     "to": "saltflight_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "saltflight_1",
+     "to": "saltflight_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "saltflight_2",
+     "to": "saltflight_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "saltflight_3",
+     "to": "saltflight_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "saltflight_4",
+     "to": "saltflight_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "saltflight_5",
+     "to": "saltflight_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "saltflight_6",
+     "to": "saltflight",
+     "returnBlocked": true
+    },
+    {
+     "from": "saltflight",
+     "to": "nightpine",
+     "returnBlocked": false
+    },
+    {
+     "from": "nightpine",
+     "to": "nightpine_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "nightpine_1",
+     "to": "nightpine_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "nightpine_2",
+     "to": "nightpine_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "nightpine_3",
+     "to": "nightpine_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "nightpine_4",
+     "to": "nightpine_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "nightpine_5",
+     "to": "nightpine_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "nightpine_6",
+     "to": "nightpine",
+     "returnBlocked": true
+    }
+   ],
+   "optional": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "blockedBossExits": [
+    {
+     "from": "pw_nest",
+     "to": "pinewatch",
+     "returnBlocked": true
+    },
+    {
+     "from": "reedveil_6",
+     "to": "reedveil",
+     "returnBlocked": true
+    },
+    {
+     "from": "saltflight_6",
+     "to": "saltflight",
+     "returnBlocked": true
+    },
+    {
+     "from": "nightpine_6",
+     "to": "nightpine",
+     "returnBlocked": true
+    }
+   ],
+   "tracePortalsAfterResume": 30,
+   "stageCount": 52
+  },
+  "fighter": {
+   "moves": [
+    {
+     "from": "landing_fighter",
+     "to": "emberstep",
+     "returnBlocked": false
+    },
+    {
+     "from": "emberstep",
+     "to": "emberstep_hall",
+     "returnBlocked": false
+    },
+    {
+     "from": "emberstep_hall",
+     "to": "emberstep",
+     "returnBlocked": false
+    },
+    {
+     "from": "emberstep",
+     "to": "es_hill",
+     "returnBlocked": false
+    },
+    {
+     "from": "es_hill",
+     "to": "es_yard",
+     "returnBlocked": false
+    },
+    {
+     "from": "es_yard",
+     "to": "es_kiln",
+     "returnBlocked": false
+    },
+    {
+     "from": "es_kiln",
+     "to": "es_canal",
+     "returnBlocked": false
+    },
+    {
+     "from": "es_canal",
+     "to": "es_stairs",
+     "returnBlocked": false
+    },
+    {
+     "from": "es_stairs",
+     "to": "es_hall",
+     "returnBlocked": false
+    },
+    {
+     "from": "es_hall",
+     "to": "emberstep",
+     "returnBlocked": true
+    },
+    {
+     "from": "emberstep",
+     "to": "tidebreak",
+     "returnBlocked": false
+    },
+    {
+     "from": "tidebreak",
+     "to": "tidebreak_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "tidebreak_1",
+     "to": "tidebreak_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "tidebreak_2",
+     "to": "tidebreak_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "tidebreak_3",
+     "to": "tidebreak_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "tidebreak_4",
+     "to": "tidebreak_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "tidebreak_5",
+     "to": "tidebreak_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "tidebreak_6",
+     "to": "tidebreak",
+     "returnBlocked": true
+    },
+    {
+     "from": "tidebreak",
+     "to": "cinderpit",
+     "returnBlocked": false
+    },
+    {
+     "from": "cinderpit",
+     "to": "cinderpit_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "cinderpit_1",
+     "to": "cinderpit_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "cinderpit_2",
+     "to": "cinderpit_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "cinderpit_3",
+     "to": "cinderpit_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "cinderpit_4",
+     "to": "cinderpit_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "cinderpit_5",
+     "to": "cinderpit_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "cinderpit_6",
+     "to": "cinderpit",
+     "returnBlocked": true
+    },
+    {
+     "from": "cinderpit",
+     "to": "openhand",
+     "returnBlocked": false
+    },
+    {
+     "from": "openhand",
+     "to": "openhand_1",
+     "returnBlocked": false
+    },
+    {
+     "from": "openhand_1",
+     "to": "openhand_2",
+     "returnBlocked": false
+    },
+    {
+     "from": "openhand_2",
+     "to": "openhand_3",
+     "returnBlocked": false
+    },
+    {
+     "from": "openhand_3",
+     "to": "openhand_4",
+     "returnBlocked": false
+    },
+    {
+     "from": "openhand_4",
+     "to": "openhand_5",
+     "returnBlocked": false
+    },
+    {
+     "from": "openhand_5",
+     "to": "openhand_6",
+     "returnBlocked": false
+    },
+    {
+     "from": "openhand_6",
+     "to": "openhand",
+     "returnBlocked": true
+    }
+   ],
+   "optional": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "blockedBossExits": [
+    {
+     "from": "es_hall",
+     "to": "emberstep",
+     "returnBlocked": true
+    },
+    {
+     "from": "tidebreak_6",
+     "to": "tidebreak",
+     "returnBlocked": true
+    },
+    {
+     "from": "cinderpit_6",
+     "to": "cinderpit",
+     "returnBlocked": true
+    },
+    {
+     "from": "openhand_6",
+     "to": "openhand",
+     "returnBlocked": true
+    }
+   ],
+   "tracePortalsAfterResume": 30,
+   "stageCount": 52
+  }
+ },
+ "scenarios": {
+  "warrior_walk": {
+   "routes": [
+    {
+     "section": "academy",
+     "id": "caldeon:cloverPatrol",
+     "npc": "knightCommander",
+     "from": "caldeonAcademy",
+     "to": "cloverMeadow",
+     "kind": "hunt",
+     "moves": [
+      "caldeonCity",
+      "caldeonEastGate",
+      "eastCaravan",
+      "cloverMeadow"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:cloverPatrol",
+     "npc": "knightCommander",
+     "from": "cloverMeadow",
+     "to": "caldeonAcademy",
+     "kind": "report",
+     "moves": [
+      "eastCaravan",
+      "caldeonEastGate",
+      "caldeonCity",
+      "caldeonAcademy"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:puffPatrol",
+     "npc": "knightCommander",
+     "from": "caldeonAcademy",
+     "to": "dandelionWay",
+     "kind": "hunt",
+     "moves": [
+      "caldeonCity",
+      "caldeonEastGate",
+      "eastCaravan",
+      "cloverMeadow",
+      "dandelionWay"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:puffPatrol",
+     "npc": "knightCommander",
+     "from": "dandelionWay",
+     "to": "caldeonAcademy",
+     "kind": "report",
+     "moves": [
+      "cloverMeadow",
+      "eastCaravan",
+      "caldeonEastGate",
+      "caldeonCity",
+      "caldeonAcademy"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:dewbrookMeadow",
+     "npc": "knightCommander",
+     "from": "caldeonAcademy",
+     "to": "dewbrookMeadow",
+     "kind": "hunt",
+     "moves": [
+      "caldeonCity",
+      "caldeonEastGate",
+      "eastCaravan",
+      "cloverMeadow",
+      "dandelionWay",
+      "dewbrookMeadow"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:dewbrookMeadow",
+     "npc": "knightCommander",
+     "from": "dewbrookMeadow",
+     "to": "caldeonAcademy",
+     "kind": "report",
+     "moves": [
+      "dandelionWay",
+      "cloverMeadow",
+      "eastCaravan",
+      "caldeonEastGate",
+      "caldeonCity",
+      "caldeonAcademy"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:poppyHill",
+     "npc": "knightCommander",
+     "from": "caldeonAcademy",
+     "to": "poppyHill",
+     "kind": "hunt",
+     "moves": [
+      "caldeonCity",
+      "caldeonEastGate",
+      "eastCaravan",
+      "cloverMeadow",
+      "dandelionWay",
+      "dewbrookMeadow",
+      "poppyHill"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:poppyHill",
+     "npc": "knightCommander",
+     "from": "poppyHill",
+     "to": "caldeonAcademy",
+     "kind": "report",
+     "moves": [
+      "dewbrookMeadow",
+      "dandelionWay",
+      "cloverMeadow",
+      "eastCaravan",
+      "caldeonEastGate",
+      "caldeonCity",
+      "caldeonAcademy"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:barleyFields",
+     "npc": "knightCommander",
+     "from": "caldeonAcademy",
+     "to": "barleyFields",
+     "kind": "hunt",
+     "moves": [
+      "caldeonCity",
+      "caldeonEastGate",
+      "eastCaravan",
+      "cloverMeadow",
+      "dandelionWay",
+      "dewbrookMeadow",
+      "poppyHill",
+      "barleyFields"
+     ]
+    },
+    {
+     "section": "academy",
+     "id": "caldeon:barleyFields",
+     "npc": "knightCommander",
+     "from": "barleyFields",
+     "to": "caldeonAcademy",
+     "kind": "report",
+     "moves": [
+      "poppyHill",
+      "dewbrookMeadow",
+      "dandelionWay",
+      "cloverMeadow",
+      "eastCaravan",
+      "caldeonEastGate",
+      "caldeonCity",
+      "caldeonAcademy"
+     ]
+    },
+    {
+     "section": "toBoriyeoul",
+     "id": "harvest:1",
+     "npc": "kyle",
+     "x": 1590,
+     "from": "caldeonAcademy",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": [
+      "caldeonCity",
+      "caldeonEastGate",
+      "eastCaravan",
+      "cloverMeadow",
+      "dandelionWay",
+      "dewbrookMeadow",
+      "poppyHill",
+      "barleyFields",
+      "boriyeoul"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:2",
+     "npc": "kyle",
+     "x": 1590,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:3",
+     "npc": "barley_howard",
+     "x": 1840,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:4",
+     "npc": "barley_bruno",
+     "x": 620,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:4",
+     "npc": "barley_bruno",
+     "x": 620,
+     "from": "boriyeoul",
+     "to": "barleyWaves",
+     "kind": "hunt",
+     "moves": [
+      "barleyWaves"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:4",
+     "npc": "barley_bruno",
+     "x": 620,
+     "from": "barleyWaves",
+     "to": "boriyeoul",
+     "kind": "report",
+     "moves": [
+      "boriyeoul"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:5",
+     "npc": "barley_bruno",
+     "x": 620,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:5",
+     "npc": "barley_bruno",
+     "x": 620,
+     "from": "boriyeoul",
+     "to": "sparrowField",
+     "kind": "hunt",
+     "moves": [
+      "barleyWaves",
+      "sparrowField"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:5",
+     "npc": "barley_bruno",
+     "x": 620,
+     "from": "sparrowField",
+     "to": "boriyeoul",
+     "kind": "report",
+     "moves": [
+      "barleyWaves",
+      "boriyeoul"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:6",
+     "npc": "barley_emil",
+     "x": 380,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:6",
+     "npc": "barley_emil",
+     "x": 380,
+     "from": "boriyeoul",
+     "to": "windmillHill",
+     "kind": "hunt",
+     "moves": [
+      "barleyWaves",
+      "sparrowField",
+      "windmillHill"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:6",
+     "npc": "barley_emil",
+     "x": 380,
+     "from": "windmillHill",
+     "to": "boriyeoul",
+     "kind": "report",
+     "moves": [
+      "sparrowField",
+      "barleyWaves",
+      "boriyeoul"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:7",
+     "npc": "barley_betty",
+     "x": 805,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:7",
+     "npc": "barley_betty",
+     "x": 805,
+     "from": "boriyeoul",
+     "to": "goatRidge",
+     "kind": "hunt",
+     "moves": [
+      "barleyWaves",
+      "sparrowField",
+      "windmillHill",
+      "goatRidge"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:7",
+     "npc": "barley_betty",
+     "x": 805,
+     "from": "goatRidge",
+     "to": "boriyeoul",
+     "kind": "report",
+     "moves": [
+      "windmillHill",
+      "sparrowField",
+      "barleyWaves",
+      "boriyeoul"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:8",
+     "npc": "kyle",
+     "x": 1590,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:9",
+     "npc": "barley_lucy",
+     "x": 1000,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:10",
+     "npc": "barley_marta",
+     "x": 2700,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:10",
+     "npc": "barley_marta",
+     "x": 2700,
+     "from": "boriyeoul",
+     "to": "brookwoodTrail",
+     "kind": "hunt",
+     "moves": [
+      "barleyWaves",
+      "sparrowField",
+      "windmillHill",
+      "goatRidge",
+      "brookwoodTrail"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:10",
+     "npc": "barley_marta",
+     "x": 2700,
+     "from": "brookwoodTrail",
+     "to": "boriyeoul",
+     "kind": "report",
+     "moves": [
+      "goatRidge",
+      "windmillHill",
+      "sparrowField",
+      "barleyWaves",
+      "boriyeoul"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:24",
+     "npc": "barley_howard",
+     "x": 1840,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:24",
+     "npc": "barley_howard",
+     "x": 1840,
+     "from": "boriyeoul",
+     "to": "boarGlen",
+     "kind": "hunt",
+     "moves": [
+      "barleyWaves",
+      "sparrowField",
+      "windmillHill",
+      "goatRidge",
+      "brookwoodTrail",
+      "boarGlen"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:24",
+     "npc": "barley_howard",
+     "x": 1840,
+     "from": "boarGlen",
+     "to": "boriyeoul",
+     "kind": "report",
+     "moves": [
+      "brookwoodTrail",
+      "goatRidge",
+      "windmillHill",
+      "sparrowField",
+      "barleyWaves",
+      "boriyeoul"
+     ]
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:11",
+     "npc": "barley_howard",
+     "x": 1840,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "boriyeoul",
+     "id": "harvest:12",
+     "npc": "barley_howard",
+     "x": 1840,
+     "from": "boriyeoul",
+     "to": "boriyeoul",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "toAshgateViaRoad",
+     "id": "harvest:13",
+     "npc": "ren",
+     "x": 1240,
+     "from": "boriyeoul",
+     "to": "ag_road",
+     "kind": "meet",
+     "moves": [
+      "barleyWaves",
+      "sparrowField",
+      "windmillHill",
+      "goatRidge",
+      "brookwoodTrail",
+      "boarGlen",
+      "ashgate",
+      "ag_road"
+     ]
+    },
+    {
+     "section": "toAshgateViaRoad",
+     "id": "harvest:14",
+     "npc": "ren",
+     "x": 1240,
+     "from": "ag_road",
+     "to": "ag_road",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:15",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ag_road",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": [
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:25",
+     "npc": "pio",
+     "x": 2360,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:25",
+     "npc": "pio",
+     "x": 2360,
+     "from": "ashgate",
+     "to": "ag_road",
+     "kind": "hunt",
+     "moves": [
+      "ag_road"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:25",
+     "npc": "pio",
+     "x": 2360,
+     "from": "ag_road",
+     "to": "ashgate",
+     "kind": "report",
+     "moves": [
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:26",
+     "npc": "lin",
+     "x": 1660,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:26",
+     "npc": "lin",
+     "x": 1660,
+     "from": "ashgate",
+     "to": "ag_roost",
+     "kind": "hunt",
+     "moves": [
+      "ag_road",
+      "ag_roost"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:26",
+     "npc": "lin",
+     "x": 1660,
+     "from": "ag_roost",
+     "to": "ashgate",
+     "kind": "report",
+     "moves": [
+      "ag_road",
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:27",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:27",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ashgate",
+     "to": "ag_wall",
+     "kind": "hunt",
+     "moves": [
+      "ag_road",
+      "ag_roost",
+      "ag_wall"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:27",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ag_wall",
+     "to": "ashgate",
+     "kind": "report",
+     "moves": [
+      "ag_roost",
+      "ag_road",
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:16",
+     "npc": "otto",
+     "x": 990,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:16",
+     "npc": "otto",
+     "x": 990,
+     "from": "ashgate",
+     "to": "ag_lock",
+     "kind": "hunt",
+     "moves": [
+      "ag_road",
+      "ag_roost",
+      "ag_wall",
+      "ag_lock"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:16",
+     "npc": "otto",
+     "x": 990,
+     "from": "ag_lock",
+     "to": "ashgate",
+     "kind": "report",
+     "moves": [
+      "ag_wall",
+      "ag_roost",
+      "ag_road",
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:17",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:17",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ashgate",
+     "to": "ag_under",
+     "kind": "hunt",
+     "moves": [
+      "ag_road",
+      "ag_roost",
+      "ag_wall",
+      "ag_lock",
+      "ag_under"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:17",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ag_under",
+     "to": "ashgate",
+     "kind": "report",
+     "moves": [
+      "ag_lock",
+      "ag_wall",
+      "ag_roost",
+      "ag_road",
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:28",
+     "npc": "otto",
+     "x": 990,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:28",
+     "npc": "otto",
+     "x": 990,
+     "from": "ashgate",
+     "to": "ag_kennel",
+     "kind": "hunt",
+     "moves": [
+      "ag_road",
+      "ag_roost",
+      "ag_wall",
+      "ag_lock",
+      "ag_under",
+      "ag_kennel"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:28",
+     "npc": "otto",
+     "x": 990,
+     "from": "ag_kennel",
+     "to": "ashgate",
+     "kind": "report",
+     "moves": [
+      "ag_under",
+      "ag_lock",
+      "ag_wall",
+      "ag_roost",
+      "ag_road",
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:18",
+     "npc": "lin",
+     "x": 1660,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:19",
+     "npc": "lin",
+     "x": 1660,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:19",
+     "npc": "lin",
+     "x": 1660,
+     "from": "ashgate",
+     "to": "ag_span",
+     "kind": "hunt",
+     "moves": [
+      "ag_road",
+      "ag_roost",
+      "ag_wall",
+      "ag_lock",
+      "ag_under",
+      "ag_kennel",
+      "ag_span"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:19",
+     "npc": "lin",
+     "x": 1660,
+     "from": "ag_span",
+     "to": "ashgate",
+     "kind": "report",
+     "moves": [
+      "ag_kennel",
+      "ag_under",
+      "ag_lock",
+      "ag_wall",
+      "ag_roost",
+      "ag_road",
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:20",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:20",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ashgate",
+     "to": "ag_keep",
+     "kind": "hunt",
+     "moves": [
+      "ag_road",
+      "ag_roost",
+      "ag_wall",
+      "ag_lock",
+      "ag_under",
+      "ag_kennel",
+      "ag_span",
+      "ag_keep"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:20",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ag_keep",
+     "to": "ashgate",
+     "kind": "report",
+     "moves": [
+      "ag_span",
+      "ag_kennel",
+      "ag_under",
+      "ag_lock",
+      "ag_wall",
+      "ag_roost",
+      "ag_road",
+      "ashgate"
+     ]
+    },
+    {
+     "section": "ashgate",
+     "id": "harvest:21",
+     "npc": "edda",
+     "x": 1350,
+     "from": "ashgate",
+     "to": "ashgate",
+     "kind": "meet",
+     "moves": []
+    },
+    {
+     "section": "commanderReturn",
+     "id": "harvest:22",
+     "npc": "knightCommander",
+     "x": 788,
+     "from": "ashgate",
+     "to": "caldeonAcademy",
+     "kind": "transfer",
+     "moves": [
+      "boarGlen",
+      "brookwoodTrail",
+      "goatRidge",
+      "windmillHill",
+      "sparrowField",
+      "barleyWaves",
+      "boriyeoul",
+      "barleyFields",
+      "poppyHill",
+      "dewbrookMeadow",
+      "dandelionWay",
+      "cloverMeadow",
+      "eastCaravan",
+      "caldeonEastGate",
+      "caldeonCity",
+      "caldeonAcademy"
+     ]
+    }
+   ],
+   "stock": {},
+   "carriedValue": 0,
+   "gift": 1,
+   "left": {
+    "return_boriyeoul": 1
+   },
+   "paidStockConsumed": 0,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 60,
+     "scrolls": 0
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 42,
+     "scrolls": 0
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 73,
+     "scrolls": 0
+    },
+    "commanderReturn": {
+     "portals": 16,
+     "scrolls": 0
+    }
+   },
+   "portals": 225,
+   "scrolls": 0
+  },
+  "warrior_gift": {
+   "stock": {},
+   "carriedValue": 0,
+   "gift": 1,
+   "left": {
+    "return_boriyeoul": 0
+   },
+   "paidStockConsumed": 0,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 60,
+     "scrolls": 0
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 40,
+     "scrolls": 1
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 73,
+     "scrolls": 0
+    },
+    "commanderReturn": {
+     "portals": 16,
+     "scrolls": 0
+    }
+   },
+   "portals": 223,
+   "scrolls": 1
+  },
+  "warrior_limited": {
+   "stock": {
+    "return_nearest": 5,
+    "return_caldeon": 1
+   },
+   "carriedValue": 65,
+   "gift": 1,
+   "left": {
+    "return_nearest": 0,
+    "return_caldeon": 0,
+    "return_boriyeoul": 0
+   },
+   "paidStockConsumed": 65,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 35,
+     "scrolls": 5
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 40,
+     "scrolls": 1
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 73,
+     "scrolls": 0
+    },
+    "commanderReturn": {
+     "portals": 1,
+     "scrolls": 1
+    }
+   },
+   "portals": 183,
+   "scrolls": 7
+  },
+  "warrior_nearest10": {
+   "stock": {
+    "return_nearest": 10
+   },
+   "carriedValue": 100,
+   "gift": 1,
+   "left": {
+    "return_nearest": 0,
+    "return_boriyeoul": 0
+   },
+   "paidStockConsumed": 100,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 35,
+     "scrolls": 5
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 22,
+     "scrolls": 5
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 71,
+     "scrolls": 1
+    },
+    "commanderReturn": {
+     "portals": 16,
+     "scrolls": 0
+    }
+   },
+   "portals": 178,
+   "scrolls": 11
+  },
+  "warrior_stocked": {
+   "stock": {
+    "return_nearest": 30,
+    "return_caldeon": 12
+   },
+   "carriedValue": 480,
+   "gift": 1,
+   "left": {
+    "return_nearest": 14,
+    "return_caldeon": 11,
+    "return_boriyeoul": 0
+   },
+   "paidStockConsumed": 175,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 35,
+     "scrolls": 5
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 22,
+     "scrolls": 5
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 39,
+     "scrolls": 7
+    },
+    "commanderReturn": {
+     "portals": 1,
+     "scrolls": 1
+    }
+   },
+   "portals": 131,
+   "scrolls": 18
+  },
+  "warrior_walk_extra": {
+   "stock": {},
+   "carriedValue": 0,
+   "gift": 1,
+   "left": {
+    "return_boriyeoul": 1
+   },
+   "paidStockConsumed": 0,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 86,
+     "scrolls": 0
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 54,
+     "scrolls": 0
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 87,
+     "scrolls": 0
+    },
+    "commanderReturn": {
+     "portals": 16,
+     "scrolls": 0
+    }
+   },
+   "portals": 277,
+   "scrolls": 0
+  },
+  "warrior_gift_extra": {
+   "stock": {},
+   "carriedValue": 0,
+   "gift": 1,
+   "left": {
+    "return_boriyeoul": 0
+   },
+   "paidStockConsumed": 0,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 86,
+     "scrolls": 0
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 52,
+     "scrolls": 1
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 87,
+     "scrolls": 0
+    },
+    "commanderReturn": {
+     "portals": 16,
+     "scrolls": 0
+    }
+   },
+   "portals": 275,
+   "scrolls": 1
+  },
+  "warrior_limited_extra": {
+   "stock": {
+    "return_nearest": 5,
+    "return_caldeon": 1
+   },
+   "carriedValue": 65,
+   "gift": 1,
+   "left": {
+    "return_nearest": 0,
+    "return_caldeon": 0,
+    "return_boriyeoul": 0
+   },
+   "paidStockConsumed": 65,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 57,
+     "scrolls": 6
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 52,
+     "scrolls": 1
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 87,
+     "scrolls": 0
+    },
+    "commanderReturn": {
+     "portals": 16,
+     "scrolls": 0
+    }
+   },
+   "portals": 246,
+   "scrolls": 7
+  },
+  "warrior_nearest10_extra": {
+   "stock": {
+    "return_nearest": 10
+   },
+   "carriedValue": 100,
+   "gift": 1,
+   "left": {
+    "return_nearest": 0,
+    "return_boriyeoul": 0
+   },
+   "paidStockConsumed": 100,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 50,
+     "scrolls": 7
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 40,
+     "scrolls": 4
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 87,
+     "scrolls": 0
+    },
+    "commanderReturn": {
+     "portals": 16,
+     "scrolls": 0
+    }
+   },
+   "portals": 227,
+   "scrolls": 11
+  },
+  "warrior_stocked_extra": {
+   "stock": {
+    "return_nearest": 30,
+    "return_caldeon": 12
+   },
+   "carriedValue": 480,
+   "gift": 1,
+   "left": {
+    "return_nearest": 10,
+    "return_caldeon": 11,
+    "return_boriyeoul": 0
+   },
+   "paidStockConsumed": 215,
+   "segments": {
+    "oath": {
+     "portals": 17,
+     "scrolls": 0
+    },
+    "academy": {
+     "portals": 50,
+     "scrolls": 7
+    },
+    "toBoriyeoul": {
+     "portals": 9,
+     "scrolls": 0
+    },
+    "boriyeoul": {
+     "portals": 28,
+     "scrolls": 6
+    },
+    "toAshgateViaRoad": {
+     "portals": 8,
+     "scrolls": 0
+    },
+    "ashgate": {
+     "portals": 46,
+     "scrolls": 8
+    },
+    "commanderReturn": {
+     "portals": 1,
+     "scrolls": 1
+    }
+   },
+   "portals": 159,
+   "scrolls": 22
+  }
+ }
+}

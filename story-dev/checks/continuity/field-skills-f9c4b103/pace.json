@@ -1,0 +1,165 @@
+{
+ "assumptions": [
+  "Start from return-be2a78e9/options.json, practice route. Add only the previously uncounted Lv.30 lines and interaction from oath-delta.cjs. Replace the early transfer component by its itinerary.cjs scenario. Same portal-equivalent cost for each scroll. No gear, rare drops or combat-rate corrections from the separate Lv.58 tests.",
+  "Minutes, not stopwatch times. Four more means adding Leon, Twins, Groves and town tasks once each. No added boss retries. The hero may already have completed those activities or may skip them.",
+  "Walking and shopping scenarios are alternatives. Additional hunting round trips are hypothetical. summary includes final dawnwall moves whereas scenarios.warrior_walk.routes stops just before the switch to byJob.warrior."
+ ],
+ "models": {
+  "mage": {
+   "job": "mage",
+   "second": "druid",
+   "questsWithActivities": 497.27,
+   "fourMore": [
+    537.92,
+    540.33
+   ],
+   "portalChange": 0,
+   "sceneChange": 0.58,
+   "priorPractice": 496.69
+  },
+  "archer": {
+   "job": "archer",
+   "second": "shadowArcher",
+   "questsWithActivities": 493.18,
+   "fourMore": [
+    533.89,
+    536.3
+   ],
+   "portalChange": 0,
+   "sceneChange": 0.56,
+   "priorPractice": 492.62
+  },
+  "fighter": {
+   "job": "fighter",
+   "second": "qigong",
+   "questsWithActivities": 460.81,
+   "fourMore": [
+    501.43,
+    503.85
+   ],
+   "portalChange": 0,
+   "sceneChange": 0.62,
+   "priorPractice": 460.19
+  },
+  "warrior_walk": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 532.66,
+   "fourMore": [
+    573.26,
+    575.67
+   ],
+   "portalChange": -0.58,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_gift": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 532.42,
+   "fourMore": [
+    573.02,
+    575.43
+   ],
+   "portalChange": -0.82,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_limited": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 524.49,
+   "fourMore": [
+    565.09,
+    567.5
+   ],
+   "portalChange": -8.75,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_nearest10": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 524.26,
+   "fourMore": [
+    564.86,
+    567.27
+   ],
+   "portalChange": -8.98,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_stocked": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 514.93,
+   "fourMore": [
+    555.53,
+    557.94
+   ],
+   "portalChange": -18.31,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_walk_extra": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 544.79,
+   "fourMore": [
+    585.39,
+    587.8
+   ],
+   "portalChange": 11.55,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_gift_extra": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 544.56,
+   "fourMore": [
+    585.16,
+    587.57
+   ],
+   "portalChange": 11.32,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_limited_extra": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 539.19,
+   "fourMore": [
+    579.79,
+    582.2
+   ],
+   "portalChange": 5.95,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_nearest10_extra": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 535.69,
+   "fourMore": [
+    576.29,
+    578.7
+   ],
+   "portalChange": 2.45,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  },
+  "warrior_stocked_extra": {
+   "job": "warrior",
+   "second": "darkKnight",
+   "questsWithActivities": 522.39,
+   "fourMore": [
+    562.99,
+    565.4
+   ],
+   "portalChange": -10.85,
+   "sceneChange": 0.61,
+   "priorPractice": 532.63
+  }
+ }
+}

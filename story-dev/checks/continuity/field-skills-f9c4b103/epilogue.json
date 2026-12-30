@@ -1,0 +1,1227 @@
+{
+  "procedure": "ending-jobs.cjs, LEAF_AFTER_WORK=1. Starts from staged pre-report saves with guardian defeated. Credits are skipped after entry. Uses staged interaction positions and temporary protection at activity sites, no tool reward writes. Verifies in-game replay, reload, route selector, three tool charges, repairs and persistence.",
+  "tests": {
+    "bladeDancer": {
+      "first": {
+        "job": "warrior",
+        "second": "bladeDancer",
+        "weapon": "dualBlades",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "warrior",
+        "second": "bladeDancer",
+        "weapon": "dualBlades",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "warrior",
+          "second": "bladeDancer",
+          "weapon": "dualBlades",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "darkKnight": {
+      "first": {
+        "job": "warrior",
+        "second": "darkKnight",
+        "weapon": "greatsword",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "warrior",
+        "second": "darkKnight",
+        "weapon": "greatsword",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "warrior",
+          "second": "darkKnight",
+          "weapon": "greatsword",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "paladin": {
+      "first": {
+        "job": "warrior",
+        "second": "paladin",
+        "weapon": "swordShield",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "warrior",
+        "second": "paladin",
+        "weapon": "swordShield",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "warrior",
+          "second": "paladin",
+          "weapon": "swordShield",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "druid": {
+      "first": {
+        "job": "mage",
+        "second": "druid",
+        "weapon": "staff",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "mage",
+        "second": "druid",
+        "weapon": "staff",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "mage",
+          "second": "druid",
+          "weapon": "staff",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "elementalMaster": {
+      "first": {
+        "job": "mage",
+        "second": "elementalMaster",
+        "weapon": "distanceStaff",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "mage",
+        "second": "elementalMaster",
+        "weapon": "distanceStaff",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "mage",
+          "second": "elementalMaster",
+          "weapon": "distanceStaff",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "scholar": {
+      "first": {
+        "job": "mage",
+        "second": "scholar",
+        "weapon": "broom",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "mage",
+        "second": "scholar",
+        "weapon": "broom",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "mage",
+          "second": "scholar",
+          "weapon": "broom",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "yokai": {
+      "first": {
+        "job": "mage",
+        "second": "yokai",
+        "weapon": "orb",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "mage",
+        "second": "yokai",
+        "weapon": "orb",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "mage",
+          "second": "yokai",
+          "weapon": "orb",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "shadowArcher": {
+      "first": {
+        "job": "archer",
+        "second": "shadowArcher",
+        "weapon": "shortbow",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "archer",
+        "second": "shadowArcher",
+        "weapon": "shortbow",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "archer",
+          "second": "shadowArcher",
+          "weapon": "shortbow",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "heavyArcher": {
+      "first": {
+        "job": "archer",
+        "second": "heavyArcher",
+        "weapon": "longbow",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "archer",
+        "second": "heavyArcher",
+        "weapon": "longbow",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "archer",
+          "second": "heavyArcher",
+          "weapon": "longbow",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "mechanic": {
+      "first": {
+        "job": "archer",
+        "second": "mechanic",
+        "weapon": "crossbow",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "archer",
+        "second": "mechanic",
+        "weapon": "crossbow",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "archer",
+          "second": "mechanic",
+          "weapon": "crossbow",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "qigong": {
+      "first": {
+        "job": "fighter",
+        "second": "qigong",
+        "weapon": "handWrap",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "fighter",
+        "second": "qigong",
+        "weapon": "handWrap",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "fighter",
+          "second": "qigong",
+          "weapon": "handWrap",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "wildcard": {
+      "first": {
+        "job": "fighter",
+        "second": "wildcard",
+        "weapon": "leatherFist",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "fighter",
+        "second": "wildcard",
+        "weapon": "leatherFist",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "fighter",
+          "second": "wildcard",
+          "weapon": "leatherFist",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    },
+    "breaker": {
+      "first": {
+        "job": "fighter",
+        "second": "breaker",
+        "weapon": "ironFist",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_5_0",
+        "response": 1,
+        "slot": 0
+      },
+      "back": {
+        "job": "fighter",
+        "second": "breaker",
+        "weapon": "ironFist",
+        "level": 60,
+        "coins": 2300,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      },
+      "work": {
+        "start": {
+          "left": [
+            1,
+            1,
+            1
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": false,
+          "stones": 0,
+          "held": false,
+          "xp": 0
+        },
+        "used": {
+          "left": [
+            0,
+            0,
+            0
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "repaired": {
+          "left": [
+            30,
+            60,
+            100
+          ],
+          "tools": {
+            "mine": 1,
+            "gather": 2,
+            "explore": 3
+          },
+          "site": true,
+          "stones": 1,
+          "held": false,
+          "xp": 0
+        },
+        "final": {
+          "job": "fighter",
+          "second": "breaker",
+          "weapon": "ironFist",
+          "level": 60,
+          "coins": 1980,
+          "ended": true,
+          "step": 6,
+          "boss": 1,
+          "atCap": true,
+          "map": "finale_0_0",
+          "response": 1,
+          "slot": 0
+        }
+      }
+    }
+  }
+}

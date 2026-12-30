@@ -11,7 +11,10 @@ const follow=process.env.LANE_FOLLOW==='1';
 // Optional experiment. Only the order of ready hotbar keys changes, after
 // allocating the exact same SP and equipment in each profile.
 const priority=process.env.LANE_ORDER?.split(',').filter(Boolean)||[];
-const audit=process.env.LANE_AUDIT==='1';
+// LANE_RING=1 compares the old ellipse to the actual contact decision
+// on the very same mobs and ticks. The observer never applies damage.
+const ring=process.env.LANE_RING==='1';
+const audit=ring||process.env.LANE_AUDIT==='1';
 const span=Number(process.env.LANE_SEC||116);
 assert(Number.isFinite(span)&&span>=30&&span<=116); // game seconds, checked against wall time below
 assert(process.env.OUTPUT&&process.env.CHROME&&process.env.GAME);
@@ -85,7 +88,7 @@ function view({c,hot,stage,level,follow,finish,audit}){
  const m=here||enemies.find(v=>v.base===GROUND)||(follow&&enemies[0]);
  let total=p.xp;for(let i=level;i<p.level;i++)total+=xpToNextLevel(i);
  const kills=a.trail?.[stage]||0,earned=Math.round(xpToNextLevel(MAPS[p.map].min)*.2)*(Number(kills>=20)+Number(kills>=40)+Number(a.step>stage));
- return {paid:huntRows.length,nativeXP:huntRows.reduce((n,m)=>n+m.xp,0),hits:finish?huntRows:null,profile:finish&&audit?contactLog:null,hpLeft:p.story.consumables.counts.hp_potion,mpLeft:p.story.consumables.counts.mp_potion,coins:p.coins,total,earned,kills,score:a.last,level:p.level,x:p.x,y:p.y,dir:p.dir,ground:GROUND,hp:p.hp,mp:p.mp,pots:p.potions,step:a.step,boss:a.boss,area:MAPS[p.map].storyId,
+ return {paid:huntRows.length,nativeXP:huntRows.reduce((n,m)=>n+m.xp,0),hits:finish?huntRows:null,profile:finish&&audit?contactLog:null,ring:finish&&window.ringReport||null,hpLeft:p.story.consumables.counts.hp_potion,mpLeft:p.story.consumables.counts.mp_potion,coins:p.coins,total,earned,kills,score:a.last,level:p.level,x:p.x,y:p.y,dir:p.dir,ground:GROUND,hp:p.hp,mp:p.mp,pots:p.potions,step:a.step,boss:a.boss,area:MAPS[p.map].storyId,
   skill:action?.kind,cool,paused:Story.paused,loading:window.leafLoading,seconds:time,
   drop:follow&&!here&&p.y<GROUND-5&&Math.abs(p.vy)<.01,
   m:m&&{x:m.x,y:m.y,base:m.base,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
@@ -149,6 +152,42 @@ async function hunt(browser,role,c,stage){
     return result;
    }
   });
+  if(ring&&second==='bladeDancer')await page.evaluate(()=>{
+   const report=window.ringReport={hits:0,shared:0,outside:0,gaps:0,upper:0,lower:0,maxPerEnemy:0,examples:[]};
+   const touches=bladeRingTouches,tick=tickBladeRing;
+   let active=null;
+   const casts=new WeakMap();
+   tickBladeRing=function(cast){
+    const saved=active;active=cast;
+    try{return tick.call(this,cast)}finally{active=saved}
+   };
+   bladeRingTouches=function(rows,m,scale){
+    const now=touches.call(this,rows,m,scale);
+    if(!active)return now;
+    const h=monsterHitHeight(m),k=.85*fieldArtScale.player,cy=p.y+bladeRingCenterY*k;
+    const u=Math.max(0,Math.abs(m.x-p.x)-monsterHitHalfWidth(m,h))/(bladeRingWidth*.5*k);
+    const v=Math.max(0,m.y-h-cy,cy-m.y)/(bladeRingHeight*.27*k);
+    const old=u*u+v*v<=1;
+    if(now){
+     if(!casts.has(active))casts.set(active,new WeakMap());
+     const targets=casts.get(active);
+     if(!targets.has(m))targets.set(m,new Set());
+     const marks=targets.get(m);
+     if(marks.has(active.ticks)||active.ticks>50||active.ticks<1)throw Error('duplicate or invalid contact');
+     marks.add(active.ticks);report.maxPerEnemy=Math.max(report.maxPerEnemy,marks.size);
+     report.hits++;
+     if(old)report.shared++;
+     else{
+      report.outside++;
+      const difference=m.y-p.y;
+      if(difference<-100)report.upper++;
+      if(difference>100)report.lower++;
+      if(report.examples.length<10)report.examples.push([active.ticks,Math.round(m.x-p.x),Math.round(difference)]);
+     }
+    }else if(old)report.gaps++;
+    return now;
+   };
+  });
   const order=priority.filter(id=>hot[id]);
   if(priority.length)assert(order.length,second+' no matching skill to prioritize');
   await page.evaluate(({c,stage})=>{
@@ -188,6 +227,7 @@ async function hunt(browser,role,c,stage){
    if(!last||m.phase!==last.m?.phase||events.length===0||state.seconds-events.at(-1).seconds>=3){events.push(state);if(m.phase)await shot('phase'+m.phase)}
    if(last){hpLost+=Math.max(0,last.hp-state.hp);mpLost+=Math.max(0,last.mp-state.mp)}
    last=state;
+   if(ring&&state.skill==='bladeRing'&&uses.bladeRing<=3)await shot('ring'+uses.bladeRing);
    if(m.cue!=null)signals.add(m.cue);
    if(state.seconds-potion>.48){
     const needHP=state.hp<build.maxHP*.68,needMP=state.mp<build.maxMP*.35;
@@ -232,6 +272,11 @@ async function hunt(browser,role,c,stage){
   if(order.length)sample.order=order;
   if(audit){
    sample.power=build.power;sample.items=build.items;
+   if(state.ring){
+    const r=sample.ring=state.ring;
+    assert.equal(r.shared+r.outside,r.hits);
+    assert(r.hits>0&&r.outside>0&&r.maxPerEnemy<=50);
+   }
    sample.profile=state.profile;
    for(const row of Object.values(sample.profile))row.damage=Math.round(row.damage);
   }

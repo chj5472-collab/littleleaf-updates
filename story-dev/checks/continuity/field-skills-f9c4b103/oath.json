@@ -1,0 +1,413 @@
+{
+ "rate": {
+  "charsPerSecond": 7,
+  "advancePerPage": 0.55,
+  "decisionSeconds": 2
+ },
+ "scope": "Lv.30 teacher scene only. Add once to earlyText + earlyEvents combined. Excludes two lines already in text.cjs.",
+ "reference": "FIRST_ROUTE=skill (pick 1), warrior side beacons (ag_lock precedes ag_wall), answer 0. Other variants replace this delta. Empty or null means no earlier receipt.",
+ "jobs": {
+  "warrior": {
+   "history": "ashgateSignals (paid)",
+   "excludedBaseline": {
+    "pages": 2,
+    "chars": 72
+   },
+   "deltaSeconds": 36.6614,
+   "deltaMinutes": 0.611,
+   "variants": [
+    {
+     "prior": [
+      "ag_lock",
+      "ag_wall"
+     ],
+     "results": [
+      {
+       "answer": 0,
+       "reply": "성문 아래, 아이 눈높이에 건다",
+       "recall": "권양소 지붕 위로 올렸던 불 기억하나? 그날 멀리서도 집이 보인다며 다들 웃었지.",
+       "dialogueChars": 135,
+       "promptChars": 86,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 36.6614,
+       "deltaMinutes": 0.611
+      },
+      {
+       "answer": 1,
+       "reply": "등불을 들고 성문 밖으로 나간다",
+       "recall": "권양소 지붕 위로 올렸던 불 기억하나? 그날 멀리서도 집이 보인다며 다들 웃었지.",
+       "dialogueChars": 154,
+       "promptChars": 86,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 39.3757,
+       "deltaMinutes": 0.6563
+      }
+     ]
+    },
+    {
+     "prior": [
+      "ag_lock"
+     ],
+     "results": [
+      {
+       "answer": 0,
+       "reply": "성문 아래, 아이 눈높이에 건다",
+       "recall": "권양소 지붕 위로 올렸던 불 기억하나? 그날 멀리서도 집이 보인다며 다들 웃었지.",
+       "dialogueChars": 135,
+       "promptChars": 86,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 36.6614,
+       "deltaMinutes": 0.611
+      },
+      {
+       "answer": 1,
+       "reply": "등불을 들고 성문 밖으로 나간다",
+       "recall": "권양소 지붕 위로 올렸던 불 기억하나? 그날 멀리서도 집이 보인다며 다들 웃었지.",
+       "dialogueChars": 154,
+       "promptChars": 86,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 39.3757,
+       "deltaMinutes": 0.6563
+      }
+     ]
+    },
+    {
+     "prior": [
+      "ag_wall"
+     ],
+     "results": [
+      {
+       "answer": 0,
+       "reply": "성문 아래, 아이 눈높이에 건다",
+       "recall": "자네가 비춘 돌계단으로 마지막 수레꾼이 올라왔네. 어둠 속에선 저 한 칸이 아득하거든.",
+       "dialogueChars": 138,
+       "promptChars": 86,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 37.09,
+       "deltaMinutes": 0.6182
+      },
+      {
+       "answer": 1,
+       "reply": "등불을 들고 성문 밖으로 나간다",
+       "recall": "자네가 비춘 돌계단으로 마지막 수레꾼이 올라왔네. 어둠 속에선 저 한 칸이 아득하거든.",
+       "dialogueChars": 157,
+       "promptChars": 86,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 39.8043,
+       "deltaMinutes": 0.6634
+      }
+     ]
+    },
+    {
+     "prior": [],
+     "results": [
+      {
+       "answer": 0,
+       "reply": "성문 아래, 아이 눈높이에 건다",
+       "recall": "지난번에 등불을 한 자루 달랬지. 심지는 새로 갈아 끼워 뒀네.",
+       "dialogueChars": 125,
+       "promptChars": 86,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 35.2329,
+       "deltaMinutes": 0.5872
+      },
+      {
+       "answer": 1,
+       "reply": "등불을 들고 성문 밖으로 나간다",
+       "recall": "지난번에 등불을 한 자루 달랬지. 심지는 새로 갈아 끼워 뒀네.",
+       "dialogueChars": 144,
+       "promptChars": 86,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 37.9471,
+       "deltaMinutes": 0.6325
+      }
+     ]
+    }
+   ]
+  },
+  "mage": {
+   "history": "firstTrails.vowelspring.pick",
+   "excludedBaseline": {
+    "pages": 2,
+    "chars": 81
+   },
+   "deltaSeconds": 35.09,
+   "deltaMinutes": 0.5848,
+   "variants": [
+    {
+     "prior": 1,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "아이가 직접 쓰도록 손을 내민다",
+       "recall": "네가 마지막 음을 비워 둔 노래, 저 아이가 아직 흥얼거리고 있네.",
+       "dialogueChars": 130,
+       "promptChars": 80,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 35.09,
+       "deltaMinutes": 0.5848
+      },
+      {
+       "answer": 1,
+       "reply": "엘리나가 하던 말을 쓴다",
+       "recall": "네가 마지막 음을 비워 둔 노래, 저 아이가 아직 흥얼거리고 있네.",
+       "dialogueChars": 128,
+       "promptChars": 80,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 34.8043,
+       "deltaMinutes": 0.5801
+      }
+     ]
+    },
+    {
+     "prior": 0,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "아이가 직접 쓰도록 손을 내민다",
+       "recall": "네가 징검돌에 신발을 올렸던 아이 기억나니? 물가에 두 줄로 난 발자국 좀 봐.",
+       "dialogueChars": 137,
+       "promptChars": 80,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 36.09,
+       "deltaMinutes": 0.6015
+      },
+      {
+       "answer": 1,
+       "reply": "엘리나가 하던 말을 쓴다",
+       "recall": "네가 징검돌에 신발을 올렸던 아이 기억나니? 물가에 두 줄로 난 발자국 좀 봐.",
+       "dialogueChars": 135,
+       "promptChars": 80,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 35.8043,
+       "deltaMinutes": 0.5967
+      }
+     ]
+    },
+    {
+     "prior": null,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "아이가 직접 쓰도록 손을 내민다",
+       "recall": "저 아이도 물에 글씨를 써 보고 싶은가 봐. 한참 전부터 네 손끝만 보거든.",
+       "dialogueChars": 135,
+       "promptChars": 80,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 35.8043,
+       "deltaMinutes": 0.5967
+      },
+      {
+       "answer": 1,
+       "reply": "엘리나가 하던 말을 쓴다",
+       "recall": "저 아이도 물에 글씨를 써 보고 싶은가 봐. 한참 전부터 네 손끝만 보거든.",
+       "dialogueChars": 133,
+       "promptChars": 80,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 35.5186,
+       "deltaMinutes": 0.592
+      }
+     ]
+    }
+   ]
+  },
+  "archer": {
+   "history": "firstTrails.nightpine.pick",
+   "excludedBaseline": {
+    "pages": 2,
+    "chars": 82
+   },
+   "deltaSeconds": 33.6614,
+   "deltaMinutes": 0.561,
+   "variants": [
+    {
+     "prior": 1,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "조개를 두 번 부딪쳐 답한다",
+       "recall": "서린이랑 유라가 매단 조개 두 개, 바람이 불 때마다 나란히 부딪히네.",
+       "dialogueChars": 121,
+       "promptChars": 79,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 33.6614,
+       "deltaMinutes": 0.561
+      },
+      {
+       "answer": 1,
+       "reply": "활을 내려놓고 두 팔을 흔든다",
+       "recall": "서린이랑 유라가 매단 조개 두 개, 바람이 불 때마다 나란히 부딪히네.",
+       "dialogueChars": 114,
+       "promptChars": 79,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 32.6614,
+       "deltaMinutes": 0.5444
+      }
+     ]
+    },
+    {
+     "prior": 0,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "조개를 두 번 부딪쳐 답한다",
+       "recall": "마지막 조개를 쥔 유라가 저기서 손을 흔드네. 이번엔 자기 몫도 제대로 셌나 봐.",
+       "dialogueChars": 127,
+       "promptChars": 79,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 34.5186,
+       "deltaMinutes": 0.5753
+      },
+      {
+       "answer": 1,
+       "reply": "활을 내려놓고 두 팔을 흔든다",
+       "recall": "마지막 조개를 쥔 유라가 저기서 손을 흔드네. 이번엔 자기 몫도 제대로 셌나 봐.",
+       "dialogueChars": 120,
+       "promptChars": 79,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 33.5186,
+       "deltaMinutes": 0.5586
+      }
+     ]
+    },
+    {
+     "prior": null,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "조개를 두 번 부딪쳐 답한다",
+       "recall": "저기 돛 너머를 봐. 네가 보이는지 묻던 아이가 오늘도 손을 흔드네.",
+       "dialogueChars": 120,
+       "promptChars": 79,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 33.5186,
+       "deltaMinutes": 0.5586
+      },
+      {
+       "answer": 1,
+       "reply": "활을 내려놓고 두 팔을 흔든다",
+       "recall": "저기 돛 너머를 봐. 네가 보이는지 묻던 아이가 오늘도 손을 흔드네.",
+       "dialogueChars": 113,
+       "promptChars": 79,
+       "pages": 5,
+       "motionMs": 340,
+       "deltaSeconds": 32.5186,
+       "deltaMinutes": 0.542
+      }
+     ]
+    }
+   ]
+  },
+  "fighter": {
+   "history": "firstTrails.openhand.pick",
+   "excludedBaseline": {
+    "pages": 2,
+    "chars": 74
+   },
+   "deltaSeconds": 37.4379,
+   "deltaMinutes": 0.624,
+   "variants": [
+    {
+     "prior": 1,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "“맨 뒷사람, 오늘은 어디까지 뛸까?”",
+       "recall": "아침 수련은 자네 몫이다. 무간의 걸음에 맞춰 돌을 놓던 아이가 또 맨 뒤에 섰구나.",
+       "dialogueChars": 137,
+       "promptChars": 88,
+       "pages": 5,
+       "motionMs": 545,
+       "deltaSeconds": 37.4379,
+       "deltaMinutes": 0.624
+      },
+      {
+       "answer": 1,
+       "reply": "“둘씩 나란히! 옆 친구와 발을 맞춰!”",
+       "recall": "아침 수련은 자네 몫이다. 무간의 걸음에 맞춰 돌을 놓던 아이가 또 맨 뒤에 섰구나.",
+       "dialogueChars": 129,
+       "promptChars": 88,
+       "pages": 5,
+       "motionMs": 545,
+       "deltaSeconds": 36.295,
+       "deltaMinutes": 0.6049
+      }
+     ]
+    },
+    {
+     "prior": 0,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "“맨 뒷사람, 오늘은 어디까지 뛸까?”",
+       "recall": "아침 수련은 자네 몫이다. 진흙 둑에 판자를 깔던 아이도 왔구나. 저기 맨 뒤에.",
+       "dialogueChars": 135,
+       "promptChars": 88,
+       "pages": 5,
+       "motionMs": 545,
+       "deltaSeconds": 37.1521,
+       "deltaMinutes": 0.6192
+      },
+      {
+       "answer": 1,
+       "reply": "“둘씩 나란히! 옆 친구와 발을 맞춰!”",
+       "recall": "아침 수련은 자네 몫이다. 진흙 둑에 판자를 깔던 아이도 왔구나. 저기 맨 뒤에.",
+       "dialogueChars": 127,
+       "promptChars": 88,
+       "pages": 5,
+       "motionMs": 545,
+       "deltaSeconds": 36.0093,
+       "deltaMinutes": 0.6002
+      }
+     ]
+    },
+    {
+     "prior": null,
+     "results": [
+      {
+       "answer": 0,
+       "reply": "“맨 뒷사람, 오늘은 어디까지 뛸까?”",
+       "recall": "약속대로 오늘 아침 수련은 자네가 맡거라. 맨 뒤에 선 아이도 들리게 말이다.",
+       "dialogueChars": 133,
+       "promptChars": 88,
+       "pages": 5,
+       "motionMs": 545,
+       "deltaSeconds": 36.8664,
+       "deltaMinutes": 0.6144
+      },
+      {
+       "answer": 1,
+       "reply": "“둘씩 나란히! 옆 친구와 발을 맞춰!”",
+       "recall": "약속대로 오늘 아침 수련은 자네가 맡거라. 맨 뒤에 선 아이도 들리게 말이다.",
+       "dialogueChars": 125,
+       "promptChars": 88,
+       "pages": 5,
+       "motionMs": 545,
+       "deltaSeconds": 35.7236,
+       "deltaMinutes": 0.5954
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

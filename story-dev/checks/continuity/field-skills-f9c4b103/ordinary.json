@@ -1,0 +1,333 @@
+{
+  "method": "Run from story-dev with LEAF_TEST_DIST, OUTPUT, and each listed env via node --expose-internals checks/continuity/pace/audit.cjs. Prior unadjusted model. Compare scenarios without substituting the travel and scene changes. Extra kills on the last chapter use only the scripted, fixed hunting assumptions and are not a live player requirement.",
+  "inputs": {
+    "practice": {
+      "env": {
+        "MAIN_JOURNEY": 0,
+        "FIRST_ROUTE": "skill",
+        "WAYBOARD": 1,
+        "ESCORT": 1,
+        "EARLY_REPORT": 1,
+        "PASSAGE_RUN": "full",
+        "PACE_LEGACY": 0,
+        "RESCUE_SKILL": 1
+      },
+      "profiles": {
+        "warrior": {
+          "extraBeforePromotion": 0,
+          "ofWhichAt29": 0,
+          "earlyWalk": 235.5,
+          "minutes": 532.6291909749771,
+          "byZone": {
+            "dock": 71.47947500000002,
+            "early": 250.8595480685981,
+            "late": 183.48017938768703,
+            "dungeon": 26.809988518691995,
+            "retry": 0
+          },
+          "byPart": {
+            "dock": 71.47947500000002,
+            "earlyHunt": 101.09233333333334,
+            "earlyBosses": 1.276,
+            "earlyOath": 0,
+            "earlyText": 71.23668571428571,
+            "earlyPortal": 56.808550000000004,
+            "earlyEvents": 12.143347852147853,
+            "earlyPuzzles": 2.225,
+            "earlyPractice": 0,
+            "earlyPrep": 6.07763116883117,
+            "lateFight": 58.415466400674035,
+            "lateBosses": 7.446,
+            "lateText": 32.32535714285714,
+            "latePortal": 20.5304,
+            "lateEvents": 17.083896103896105,
+            "latePuzzles": 8.455,
+            "lateDesks": 9,
+            "lateEscort": 24.14642857142857,
+            "latePrep": 6.07763116883117,
+            "dungeonStory": 13.332238095238093,
+            "dungeonWalk": 1.5092307692307692,
+            "dungeonFight": 11.968519654223135,
+            "retry": 0
+          }
+        },
+        "mage": {
+          "extraBeforePromotion": 0,
+          "ofWhichAt29": 0,
+          "earlyWalk": 32,
+          "minutes": 496.69034495957317,
+          "byZone": {
+            "dock": 71.47947500000002,
+            "early": 206.12305567970347,
+            "late": 190.9111260307198,
+            "dungeon": 28.176688249149908,
+            "retry": 0
+          },
+          "byPart": {
+            "dock": 71.47947500000002,
+            "earlyHunt": 67.00167504187604,
+            "earlyBosses": 1.7013333333333334,
+            "earlyOath": 2.8812648351648353,
+            "earlyText": 77.685,
+            "earlyPortal": 9.332,
+            "earlyEvents": 22.900525759372538,
+            "earlyPuzzles": 17.34,
+            "earlyPractice": 1.203625541125541,
+            "earlyPrep": 6.07763116883117,
+            "lateFight": 66.55796066275443,
+            "lateBosses": 6.8293333333333335,
+            "lateText": 32.23047619047619,
+            "latePortal": 20.5304,
+            "lateEvents": 17.083896103896105,
+            "latePuzzles": 8.455,
+            "lateDesks": 9,
+            "lateEscort": 24.14642857142857,
+            "latePrep": 6.07763116883117,
+            "dungeonStory": 13.332238095238093,
+            "dungeonWalk": 1.5092307692307692,
+            "dungeonFight": 13.335219384681047,
+            "retry": 0
+          }
+        },
+        "archer": {
+          "extraBeforePromotion": 0,
+          "ofWhichAt29": 0,
+          "earlyWalk": 32,
+          "minutes": 492.6219336855782,
+          "byZone": {
+            "dock": 71.47947500000002,
+            "early": 211.23063007509552,
+            "late": 183.11026729148952,
+            "dungeon": 26.801561318993144,
+            "retry": 0
+          },
+          "byPart": {
+            "dock": 71.47947500000002,
+            "earlyHunt": 75.09386733416771,
+            "earlyBosses": 1.7013333333333334,
+            "earlyOath": 2.677143956043956,
+            "earlyText": 74.13261904761904,
+            "earlyPortal": 9.332,
+            "earlyEvents": 22.822409693974734,
+            "earlyPuzzles": 18.34,
+            "earlyPractice": 1.0536255411255413,
+            "earlyPrep": 6.07763116883117,
+            "lateFight": 58.899959066381285,
+            "lateBosses": 6.762666666666666,
+            "lateText": 32.15428571428571,
+            "latePortal": 20.5304,
+            "lateEvents": 17.083896103896105,
+            "latePuzzles": 8.455,
+            "lateDesks": 9,
+            "lateEscort": 24.14642857142857,
+            "latePrep": 6.07763116883117,
+            "dungeonStory": 13.332238095238093,
+            "dungeonWalk": 1.5092307692307692,
+            "dungeonFight": 11.960092454524284,
+            "retry": 0
+          }
+        },
+        "fighter": {
+          "extraBeforePromotion": 0,
+          "ofWhichAt29": 0,
+          "earlyWalk": 32,
+          "minutes": 460.18559511350765,
+          "byZone": {
+            "dock": 71.47947500000002,
+            "early": 198.12827914631308,
+            "late": 166.76722658213407,
+            "dungeon": 23.810614385060525,
+            "retry": 0
+          },
+          "byPart": {
+            "dock": 71.47947500000002,
+            "earlyHunt": 71.06666666666666,
+            "earlyBosses": 1.7013333333333334,
+            "earlyOath": 2.8913380952380954,
+            "earlyText": 64.92916666666666,
+            "earlyPortal": 9.332,
+            "earlyEvents": 23.08794624588021,
+            "earlyPuzzles": 17.785,
+            "earlyPractice": 1.2571969696969698,
+            "earlyPrep": 6.07763116883117,
+            "lateFight": 42.65727549988298,
+            "lateBosses": 6.562666666666667,
+            "lateText": 32.253928571428574,
+            "latePortal": 20.5304,
+            "lateEvents": 17.083896103896105,
+            "latePuzzles": 8.455,
+            "lateDesks": 9,
+            "lateEscort": 24.14642857142857,
+            "latePrep": 6.07763116883117,
+            "dungeonStory": 13.332238095238093,
+            "dungeonWalk": 1.5092307692307692,
+            "dungeonFight": 8.969145520591663,
+            "retry": 0
+          }
+        }
+      }
+    },
+    "main": {
+      "env": {
+        "MAIN_JOURNEY": 1,
+        "FIRST_ROUTE": "skill",
+        "WAYBOARD": 0,
+        "ESCORT": 0,
+        "EARLY_REPORT": 0,
+        "PASSAGE_RUN": "full",
+        "PACE_LEGACY": 0,
+        "RESCUE_SKILL": 1
+      },
+      "profiles": {
+        "warrior": {
+          "extraBeforePromotion": 269,
+          "ofWhichAt29": 269,
+          "earlyWalk": 245.5,
+          "minutes": 564.1547919223136,
+          "byZone": {
+            "dock": 71.47947500000002,
+            "early": 284.7776591797092,
+            "late": 181.08766922391243,
+            "dungeon": 26.809988518691995,
+            "retry": 0
+          },
+          "byPart": {
+            "dock": 71.47947500000002,
+            "earlyHunt": 146.87111111111113,
+            "earlyBosses": 0.8506666666666667,
+            "earlyOath": 0,
+            "earlyText": 57.46835238095238,
+            "earlyPortal": 59.14155000000001,
+            "earlyEvents": 12.143347852147853,
+            "earlyPuzzles": 2.225,
+            "earlyPractice": 0,
+            "earlyPrep": 6.07763116883117,
+            "lateFight": 123.31518870443189,
+            "lateBosses": 7.446,
+            "lateText": 19.69642857142857,
+            "latePortal": 12.5982,
+            "lateEvents": 3.4992207792207792,
+            "latePuzzles": 8.455,
+            "lateDesks": 0,
+            "latePrep": 6.07763116883117,
+            "dungeonStory": 13.332238095238093,
+            "dungeonWalk": 1.5092307692307692,
+            "dungeonFight": 11.968519654223135,
+            "retry": 0
+          }
+        },
+        "mage": {
+          "extraBeforePromotion": 1065,
+          "ofWhichAt29": 401,
+          "earlyWalk": 42,
+          "minutes": 548.1884815034823,
+          "byZone": {
+            "dock": 71.47947500000002,
+            "early": 252.2831475074737,
+            "late": 196.24917074685874,
+            "dungeon": 28.176688249149908,
+            "retry": 0
+          },
+          "byPart": {
+            "dock": 71.47947500000002,
+            "earlyHunt": 126.46566164154105,
+            "earlyBosses": 1.7013333333333334,
+            "earlyOath": 2.8812648351648353,
+            "earlyText": 69.5325,
+            "earlyPortal": 11.665000000000001,
+            "earlyEvents": 22.619756528603308,
+            "earlyPuzzles": 11.34,
+            "earlyPractice": 0,
+            "earlyPrep": 6.07763116883117,
+            "lateFight": 139.1882378464258,
+            "lateBosses": 6.8293333333333335,
+            "lateText": 19.601547619047622,
+            "latePortal": 12.5982,
+            "lateEvents": 3.4992207792207792,
+            "latePuzzles": 8.455,
+            "lateDesks": 0,
+            "latePrep": 6.07763116883117,
+            "dungeonStory": 13.332238095238093,
+            "dungeonWalk": 1.5092307692307692,
+            "dungeonFight": 13.335219384681047,
+            "retry": 0
+          }
+        },
+        "archer": {
+          "extraBeforePromotion": 1089,
+          "ofWhichAt29": 405,
+          "earlyWalk": 42,
+          "minutes": 545.8203092997283,
+          "byZone": {
+            "dock": 71.47947500000002,
+            "early": 266.50501514705314,
+            "late": 181.03425783368192,
+            "dungeon": 26.801561318993144,
+            "retry": 0
+          },
+          "byPart": {
+            "dock": 71.47947500000002,
+            "earlyHunt": 143.2415519399249,
+            "earlyBosses": 1.7013333333333334,
+            "earlyOath": 2.677143956043956,
+            "earlyText": 66.26071428571429,
+            "earlyPortal": 11.665000000000001,
+            "earlyEvents": 22.541640463205503,
+            "earlyPuzzles": 12.34,
+            "earlyPractice": 0,
+            "earlyPrep": 6.07763116883117,
+            "lateFight": 124.11618207610611,
+            "lateBosses": 6.762666666666666,
+            "lateText": 19.525357142857146,
+            "latePortal": 12.5982,
+            "lateEvents": 3.4992207792207792,
+            "latePuzzles": 8.455,
+            "lateDesks": 0,
+            "latePrep": 6.07763116883117,
+            "dungeonStory": 13.332238095238093,
+            "dungeonWalk": 1.5092307692307692,
+            "dungeonFight": 11.960092454524284,
+            "retry": 0
+          }
+        },
+        "fighter": {
+          "extraBeforePromotion": 1082,
+          "ofWhichAt29": 401,
+          "earlyWalk": 42,
+          "minutes": 494.34430759164127,
+          "byZone": {
+            "dock": 71.47947500000002,
+            "early": 250.58556691410092,
+            "late": 148.46865129247982,
+            "dungeon": 23.810614385060525,
+            "retry": 0
+          },
+          "byPart": {
+            "dock": 71.47947500000002,
+            "earlyHunt": 135.14511111111113,
+            "earlyBosses": 1.7013333333333334,
+            "earlyOath": 2.8913380952380954,
+            "earlyText": 58.51297619047619,
+            "earlyPortal": 11.665000000000001,
+            "earlyEvents": 22.80717701511098,
+            "earlyPuzzles": 11.784999999999998,
+            "earlyPractice": 0,
+            "earlyPrep": 6.07763116883117,
+            "lateFight": 91.65093267776118,
+            "lateBosses": 6.562666666666667,
+            "lateText": 19.625,
+            "latePortal": 12.5982,
+            "lateEvents": 3.4992207792207792,
+            "latePuzzles": 8.455,
+            "lateDesks": 0,
+            "latePrep": 6.07763116883117,
+            "dungeonStory": 13.332238095238093,
+            "dungeonWalk": 1.5092307692307692,
+            "dungeonFight": 8.969145520591663,
+            "retry": 0
+          }
+        }
+      }
+    }
+  }
+}
