@@ -54,9 +54,15 @@ async function go(b,url,mode){
   if(await t.locator('#questPanel:not([open]) summary:visible').count())await t.click('#questPanel summary');
   if(!paid){await key('KeyQ');await t.locator('#jrwin .jrlist [data-id="guild:mine"]').click();await wait(120);events.push({quest:await t.locator('#jrwin article').innerText()});await shot('q');await key('Escape');await idle()}
   await key('KeyP');await t.locator('.lc-library-tabs [data-mode="gather"]').click();await wait(200);await shot('codex');events.push({codex:await t.locator('.lc-life .life-card').allInnerTexts()});await key('Escape');await idle();
+  const book=events.at(-1).codex;
+  assert.equal(book.filter(card=>card.includes('수리 필요')).length,3);
+  assert(book.some(card=>card.includes('미발견')));
+  assert(!book.some(card=>card.includes('미발견')&&card.includes('최근 발견')));
+  if(mode==='ready')assert.equal(book.filter(card=>card.includes('최근 발견 · 황금물결 보리밭')).length,2);
   await travel(next);
   for(const [i,n] of [2,3,4].entries()){
-   const k=roles[i];await place(n);await key();await shot(k+'-refused');const stopped=await state('blocked-'+k);assert(stopped.toast.includes('내구도 0'));assert.equal(stopped.wears[i].left,0)
+   const k=roles[i];await place(n);await key();await shot(k+'-refused');const stopped=await state('blocked-'+k);assert(stopped.toast.includes('내구도 0'));assert.equal(stopped.wears[i].left,0);
+   assert.match(stopped.toast,camp?/원정 대장간.*보급품/:/마을의.*수리/);
   }
   await travel(town);let charged=0;
   for(const [i,k] of roles.entries()){

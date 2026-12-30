@@ -1,0 +1,266 @@
+[
+  {
+    "job": "warrior",
+    "firstField": "네잎풀 초원",
+    "killsPerMinute": 11.6,
+    "xpPerMinute": 65.6,
+    "previousFirst60": 3.55,
+    "sampledFirst60": 5.17,
+    "delta": 1.62,
+    "routes": [
+      {
+        "route": "main",
+        "original": [
+          541.51,
+          543.92
+        ],
+        "adjusted": [
+          543.13,
+          545.54
+        ]
+      },
+      {
+        "route": "passages",
+        "original": [
+          566.41,
+          568.82
+        ],
+        "adjusted": [
+          568.03,
+          570.44
+        ]
+      },
+      {
+        "route": "reports",
+        "original": [
+          526.31,
+          528.72
+        ],
+        "adjusted": [
+          527.93,
+          530.34
+        ]
+      },
+      {
+        "route": "escorts",
+        "original": [
+          542.77,
+          545.18
+        ],
+        "adjusted": [
+          544.39,
+          546.8
+        ]
+      },
+      {
+        "route": "practice",
+        "original": [
+          542.77,
+          545.18
+        ],
+        "adjusted": [
+          544.39,
+          546.8
+        ]
+      }
+    ]
+  },
+  {
+    "job": "mage",
+    "firstField": "등불 나루",
+    "killsPerMinute": 21.59,
+    "xpPerMinute": 107.97,
+    "previousFirst60": 3.35,
+    "sampledFirst60": 2.78,
+    "delta": -0.57,
+    "routes": [
+      {
+        "route": "main",
+        "original": [
+          496.73,
+          499.15
+        ],
+        "adjusted": [
+          496.16,
+          498.58
+        ]
+      },
+      {
+        "route": "passages",
+        "original": [
+          523,
+          525.42
+        ],
+        "adjusted": [
+          522.43,
+          524.85
+        ]
+      },
+      {
+        "route": "reports",
+        "original": [
+          482.78,
+          485.2
+        ],
+        "adjusted": [
+          482.21,
+          484.63
+        ]
+      },
+      {
+        "route": "escorts",
+        "original": [
+          498.9,
+          501.32
+        ],
+        "adjusted": [
+          498.33,
+          500.75
+        ]
+      },
+      {
+        "route": "practice",
+        "original": [
+          496.83,
+          499.25
+        ],
+        "adjusted": [
+          496.26,
+          498.68
+        ]
+      }
+    ]
+  },
+  {
+    "job": "archer",
+    "firstField": "솔이슬 오솔길",
+    "killsPerMinute": 21.19,
+    "xpPerMinute": 105.96,
+    "previousFirst60": 3.75,
+    "sampledFirst60": 2.83,
+    "delta": -0.92,
+    "routes": [
+      {
+        "route": "main",
+        "original": [
+          501.48,
+          503.9
+        ],
+        "adjusted": [
+          500.56,
+          502.98
+        ]
+      },
+      {
+        "route": "passages",
+        "original": [
+          526.38,
+          528.8
+        ],
+        "adjusted": [
+          525.46,
+          527.88
+        ]
+      },
+      {
+        "route": "reports",
+        "original": [
+          480.96,
+          483.38
+        ],
+        "adjusted": [
+          480.04,
+          482.46
+        ]
+      },
+      {
+        "route": "escorts",
+        "original": [
+          497.34,
+          499.76
+        ],
+        "adjusted": [
+          496.42,
+          498.84
+        ]
+      },
+      {
+        "route": "practice",
+        "original": [
+          494.81,
+          497.23
+        ],
+        "adjusted": [
+          493.89,
+          496.31
+        ]
+      }
+    ]
+  },
+  {
+    "job": "fighter",
+    "firstField": "붉은 흙길",
+    "killsPerMinute": 14.8,
+    "xpPerMinute": 73.99,
+    "previousFirst60": 3.55,
+    "sampledFirst60": 4.05,
+    "delta": 0.5,
+    "routes": [
+      {
+        "route": "main",
+        "original": [
+          469.46,
+          471.88
+        ],
+        "adjusted": [
+          469.96,
+          472.38
+        ]
+      },
+      {
+        "route": "passages",
+        "original": [
+          491.36,
+          493.78
+        ],
+        "adjusted": [
+          491.86,
+          494.28
+        ]
+      },
+      {
+        "route": "reports",
+        "original": [
+          447.95,
+          450.37
+        ],
+        "adjusted": [
+          448.45,
+          450.87
+        ]
+      },
+      {
+        "route": "escorts",
+        "original": [
+          466.18,
+          468.6
+        ],
+        "adjusted": [
+          466.68,
+          469.1
+        ]
+      },
+      {
+        "route": "practice",
+        "original": [
+          463.43,
+          465.85
+        ],
+        "adjusted": [
+          463.93,
+          466.35
+        ]
+      }
+    ]
+  }
+]

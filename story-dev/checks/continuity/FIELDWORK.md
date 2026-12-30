@@ -1,5 +1,26 @@
 # 채집 동작과 첫 전직 · 40d37d92
 
+[실행 파일 검사](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52714825617) · [게임 코드](https://github.com/chj5472-collab/littleleaf-updates/tree/17364c0a4b3938a71c4a883acb4b9ac035288e4b) · [변경 사항](https://github.com/chj5472-collab/littleleaf-updates/compare/9a7b8c11b0d020634d8065c81314f7c9072537aa...17364c0a4b3938a71c4a883acb4b9ac035288e4b) · [측정 결과](fieldwork-40d37d92/results.json) · [진행 속도](pace/README.md)
+
+## Windows 개발판
+
+- **처음 실행할 때** [LittleLeaf-Windows-Review.zip](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52714825617/artifacts/18225478585) 전체를 풀고 `LittleLeaf.exe`를 실행하세요. 내장된 버전으로 열려면 `Offline.cmd`를 사용하세요.
+- **기존 v1.0.675 설치 환경**에서는 [LittleLeaf-Dev-Tester.zip](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52714825617/artifacts/18226531242) 전체를 풀고 `Start-Story.cmd`를 실행할 수 있어요. 두 패키지 중 한 가지만 받으세요.
+- GitHub 로그인과 저장소 접근 권한이 필요할 수 있습니다. 두 다운로드의 보관 기한은 2027년 1월 13일 17시 52분경까지입니다(한국 시간). [소스](https://github.com/chj5472-collab/littleleaf-updates/archive/17364c0a4b3938a71c4a883acb4b9ac035288e4b.zip)와 [실행 파일 제작 절차](https://github.com/chj5472-collab/littleleaf-updates/blob/316c645e4ebfe225692cb10c7b918259d5452ff1/.github/workflows/leaf-review.yml)는 별도로 보관합니다.
+
+Windows 자동 테스트 2,414건이 모두 통과했습니다. 빌드 578708c3에서 40d37d92로 올릴 때 14개 파일 702,124바이트를 받았고 재실행 시 추가 다운로드는 0개였습니다. 내장 자료를 갖춘 신규 실행에서도 추가 다운로드는 0개였습니다.
+
+Windows에서 마법사로 곡괭이 내구도 5를 소진해 기본 강화석 5개와 상위 강화석 1개를 모았습니다. 수리와 지팡이 +8 → +9 강화 뒤 다시 접속해 내구도 30, 남은 강화석 0개, 964코인과 강화 단계를 확인했습니다. 별도 Windows 환경에서 위 두 배포 파일을 각각 다시 내려받았습니다. 각각 997개 파일의 내용과 빌드 번호를 확인한 뒤 오프라인으로 실행해 창이 8초 뒤에도 응답함을 확인했습니다. 소형 패키지는 같은 v1.0.675 기반 실행 파일 경로를 지정해 `Start-Offline.cmd`로 확인했습니다. 실제 사용자 PC의 자동 경로 탐색까지 시험한 것은 아닙니다.
+
+## 검사 범위와 알려진 한계
+
+- **캐릭터 생성**. Windows의 새 프로필에서 전사와 궁수는 오프닝을 끝까지 재생하고 마법사와 격투가는 건너뛰기를 사용했습니다. 네 캐릭터 모두 1차 전직을 거쳐 15레벨이 됐습니다. 네 캐릭터 모두 재접속 직후 이름, 직업, 레벨, 코인, 지역과 생활 초대가 유지됐습니다. 궁수는 근접 사격 수정 후 처음부터 다시 진행했습니다.
+- **동작 자동 검사**. 네 1차 직업과 13개 2차 직업을 남녀 외형, 좌우 방향, 세 단계 도구, 대상까지 세 가지 거리로 나눴습니다. 3,060개 동작 조합을 각각 11개 시점에서 그려 총 33,660회 확인했습니다. 몸 자세는 최소 4가지, 도구 각도는 최소 9가지였습니다. 실제 게임에서 3,060번 채집한 것은 아닙니다.
+- **실제 게임 화면과 입력**. Chromium에서 위치를 배치한 뒤 네 직업으로 재료 4종과 길돌을 직접 작동시켜 총 20개 장면을 기록했습니다. 960×540에서 재료 획득 알림이 퀘스트 창을 중복으로 덮지 않는지 확인했습니다. 실습 보고, 수리, 도구 구매와 재접속에는 별도 시험 저장을 썼습니다.
+- **수리와 거래**. 원정 거점 6곳에서 수리를 취소하고 다시 확정한 뒤 재접속했습니다. 세 도구 수리비는 각각 0, 8, 15코인으로 합계 23코인이었습니다. 각 직업의 첫 원정지에서는 실습 수락, 포탈 이동, 보고와 명인 도구 세 종류 구매를 거쳐 재접속했습니다. 초급 실습의 보상과 수리 결과를 동시에 저장했습니다. 3초마다 자동 저장도 동작하므로 같은 잔액이 재기록될 수 있으나 보상은 한 번만 증가했습니다.
+- **범위**. 이번 변경에서 성소, 첫 수련, 생활 실습과 도구 관리를 중심으로 점검했습니다. 이전 검수 때의 엔딩과 2차 전직 13개 경로는 [기존 기록](PROMOTION.md)을 참고하세요. 사냥과 좌표를 보조한 구간별 진행, 미리 설정한 저장에 대한 키 입력, 모의 계산을 구분합니다. 이번에 13개 경로를 모두 다시 처음부터 엔딩까지 이어서 플레이하지 않았습니다. 10시간은 목표이며 새 플레이어의 전체 완주 시간을 확정하지 않았습니다.
+
+
 [성소와 귀환 경로](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52711921461) · [생활 기술과 궁수 판정](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52712894783) · [신규 캐릭터](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52709215833) · [궁수 재검사](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52712479847) · [사냥 표본](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52710574392)
 
 ## 마지막 내구도와 실습 보고

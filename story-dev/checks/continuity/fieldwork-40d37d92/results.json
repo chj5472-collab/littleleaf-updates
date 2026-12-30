@@ -1,0 +1,1102 @@
+{
+  "schema": 1,
+  "baseline": "9a7b8c11b0d020634d8065c81314f7c9072537aa",
+  "gameplay": "17364c0a4b3938a71c4a883acb4b9ac035288e4b",
+  "build": "40d37d92",
+  "changedRuntime": [
+    "dist/events/chapter.js",
+    "dist/events/finale.js",
+    "dist/events/first-oath.js",
+    "dist/events/guild.js",
+    "dist/events/job-chapters.js",
+    "dist/events/life.js",
+    "dist/events/quest-log.js",
+    "dist/events/trial.js",
+    "dist/gear/journal.js",
+    "dist/maps/ascent-hunt.js",
+    "dist/maps/barley-hunt.js",
+    "dist/maps/harvest-combat.js",
+    "dist/maps/roads30.js",
+    "rules.json"
+  ],
+  "localBundle": {
+    "total": 363152452,
+    "bad": [],
+    "missing": []
+  },
+  "stagedBrowserTests": {
+    "campRepair": [
+      {
+        "camp": "finale_0_0",
+        "job": "mage",
+        "second": "druid",
+        "starting": 1000,
+        "restored": 977,
+        "tools": {
+          "mine": 1,
+          "gather": 2,
+          "explore": 3
+        },
+        "cost": [
+          0,
+          8,
+          15
+        ],
+        "left": [
+          30,
+          60,
+          100
+        ]
+      },
+      {
+        "camp": "finale_1_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "starting": 1000,
+        "restored": 977,
+        "tools": {
+          "mine": 1,
+          "gather": 2,
+          "explore": 3
+        },
+        "cost": [
+          0,
+          8,
+          15
+        ],
+        "left": [
+          30,
+          60,
+          100
+        ]
+      },
+      {
+        "camp": "finale_2_0",
+        "job": "warrior",
+        "second": "darkKnight",
+        "starting": 1000,
+        "restored": 977,
+        "tools": {
+          "mine": 1,
+          "gather": 2,
+          "explore": 3
+        },
+        "cost": [
+          0,
+          8,
+          15
+        ],
+        "left": [
+          30,
+          60,
+          100
+        ]
+      },
+      {
+        "camp": "finale_3_0",
+        "job": "fighter",
+        "second": "qigong",
+        "starting": 1000,
+        "restored": 977,
+        "tools": {
+          "mine": 1,
+          "gather": 2,
+          "explore": 3
+        },
+        "cost": [
+          0,
+          8,
+          15
+        ],
+        "left": [
+          30,
+          60,
+          100
+        ]
+      },
+      {
+        "camp": "finale_4_0",
+        "job": "mage",
+        "second": "druid",
+        "starting": 1000,
+        "restored": 977,
+        "tools": {
+          "mine": 1,
+          "gather": 2,
+          "explore": 3
+        },
+        "cost": [
+          0,
+          8,
+          15
+        ],
+        "left": [
+          30,
+          60,
+          100
+        ]
+      },
+      {
+        "camp": "finale_5_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "starting": 1000,
+        "restored": 977,
+        "tools": {
+          "mine": 1,
+          "gather": 2,
+          "explore": 3
+        },
+        "cost": [
+          0,
+          8,
+          15
+        ],
+        "left": [
+          30,
+          60,
+          100
+        ]
+      }
+    ],
+    "reportedWear": {
+      "ready": {
+        "complete": "persisted",
+        "after": 2630,
+        "tool": [
+          [
+            30,
+            30
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            30,
+            30
+          ]
+        ],
+        "unknown": 4,
+        "seen": 2,
+        "events": 15,
+        "errors": [],
+        "exhausted": [
+          {
+            "left": 0,
+            "max": 30,
+            "cost": 0
+          },
+          {
+            "left": 0,
+            "max": 30,
+            "cost": 0
+          },
+          {
+            "left": 0,
+            "max": 30,
+            "cost": 0
+          }
+        ],
+        "receipts": [
+          {
+            "tag": "report-mine",
+            "balance": 2230,
+            "durability": [
+              30,
+              0,
+              0
+            ]
+          },
+          {
+            "tag": "report-gather",
+            "balance": 2430,
+            "durability": [
+              30,
+              30,
+              0
+            ]
+          },
+          {
+            "tag": "report-explore",
+            "balance": 2630,
+            "durability": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "tag": "persisted",
+            "balance": 2630,
+            "durability": [
+              30,
+              30,
+              30
+            ]
+          }
+        ],
+        "refused": [
+          "곡괭이 내구도 0 · 마을의 광부에게 수리를 맡기세요.",
+          "채집낫 내구도 0 · 마을의 채집가에게 수리를 맡기세요.",
+          "탐사경 내구도 0 · 마을의 탐험가에게 수리를 맡기세요."
+        ]
+      },
+      "active": {
+        "complete": "persisted",
+        "after": 2030,
+        "tool": [
+          [
+            30,
+            30
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            30,
+            30
+          ]
+        ],
+        "unknown": 4,
+        "seen": 2,
+        "events": 12,
+        "errors": [],
+        "exhausted": [
+          {
+            "left": 0,
+            "max": 30,
+            "cost": 0
+          },
+          {
+            "left": 0,
+            "max": 30,
+            "cost": 0
+          },
+          {
+            "left": 0,
+            "max": 30,
+            "cost": 0
+          }
+        ],
+        "receipts": [
+          {
+            "tag": "repair-mine",
+            "balance": 2030,
+            "durability": [
+              30,
+              0,
+              0
+            ]
+          },
+          {
+            "tag": "repair-gather",
+            "balance": 2030,
+            "durability": [
+              30,
+              30,
+              0
+            ]
+          },
+          {
+            "tag": "repair-explore",
+            "balance": 2030,
+            "durability": [
+              30,
+              30,
+              30
+            ]
+          },
+          {
+            "tag": "persisted",
+            "balance": 2030,
+            "durability": [
+              30,
+              30,
+              30
+            ]
+          }
+        ],
+        "refused": [
+          "곡괭이 내구도 0 · 마을의 광부에게 수리를 맡기세요.",
+          "채집낫 내구도 0 · 마을의 채집가에게 수리를 맡기세요.",
+          "탐사경 내구도 0 · 마을의 탐험가에게 수리를 맡기세요."
+        ]
+      },
+      "advanced": {
+        "complete": "persisted",
+        "after": 1700,
+        "tool": [
+          [
+            60,
+            60
+          ],
+          [
+            60,
+            60
+          ],
+          [
+            60,
+            60
+          ]
+        ],
+        "unknown": 6,
+        "seen": 0,
+        "events": 12,
+        "errors": [],
+        "exhausted": [
+          {
+            "left": 0,
+            "max": 60,
+            "cost": 120
+          },
+          {
+            "left": 0,
+            "max": 60,
+            "cost": 120
+          },
+          {
+            "left": 0,
+            "max": 60,
+            "cost": 120
+          }
+        ],
+        "receipts": [
+          {
+            "tag": "repair-mine",
+            "balance": 1940,
+            "durability": [
+              60,
+              0,
+              0
+            ]
+          },
+          {
+            "tag": "repair-gather",
+            "balance": 1820,
+            "durability": [
+              60,
+              60,
+              0
+            ]
+          },
+          {
+            "tag": "repair-explore",
+            "balance": 1700,
+            "durability": [
+              60,
+              60,
+              60
+            ]
+          },
+          {
+            "tag": "persisted",
+            "balance": 1700,
+            "durability": [
+              60,
+              60,
+              60
+            ]
+          }
+        ],
+        "refused": [
+          "곡괭이 내구도 0 · 마을의 광부에게 수리를 맡기세요.",
+          "채집낫 내구도 0 · 마을의 채집가에게 수리를 맡기세요.",
+          "탐사경 내구도 0 · 마을의 탐험가에게 수리를 맡기세요."
+        ]
+      },
+      "master": {
+        "complete": "persisted",
+        "after": 1200,
+        "tool": [
+          [
+            100,
+            100
+          ],
+          [
+            100,
+            100
+          ],
+          [
+            100,
+            100
+          ]
+        ],
+        "unknown": 4,
+        "seen": 2,
+        "events": 12,
+        "errors": [],
+        "exhausted": [
+          {
+            "left": 0,
+            "max": 100,
+            "cost": 300
+          },
+          {
+            "left": 0,
+            "max": 100,
+            "cost": 300
+          },
+          {
+            "left": 0,
+            "max": 100,
+            "cost": 300
+          }
+        ],
+        "receipts": [
+          {
+            "tag": "repair-mine",
+            "balance": 1800,
+            "durability": [
+              100,
+              0,
+              0
+            ]
+          },
+          {
+            "tag": "repair-gather",
+            "balance": 1500,
+            "durability": [
+              100,
+              100,
+              0
+            ]
+          },
+          {
+            "tag": "repair-explore",
+            "balance": 1200,
+            "durability": [
+              100,
+              100,
+              100
+            ]
+          },
+          {
+            "tag": "persisted",
+            "balance": 1200,
+            "durability": [
+              100,
+              100,
+              100
+            ]
+          }
+        ],
+        "refused": [
+          "곡괭이 내구도 0 · 원정 대장간의 보급품 탭에서 수리하세요.",
+          "채집낫 내구도 0 · 원정 대장간의 보급품 탭에서 수리하세요.",
+          "탐사경 내구도 0 · 원정 대장간의 보급품 탭에서 수리하세요."
+        ]
+      }
+    },
+    "finalUseWrites": [
+      {
+        "k": "mine",
+        "writes": [
+          [
+            2230,
+            0,
+            true
+          ],
+          [
+            2230,
+            0,
+            true
+          ]
+        ]
+      },
+      {
+        "k": "gather",
+        "writes": [
+          [
+            2430,
+            0,
+            true
+          ]
+        ]
+      },
+      {
+        "k": "explore",
+        "writes": [
+          [
+            2630,
+            0,
+            true
+          ]
+        ]
+      }
+    ],
+    "automaticSaveIntervalSeconds": 3,
+    "workingFrames": [
+      {
+        "label": "warrior-windmillHill-4--1-0-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "warrior-windmillHill-1--1-0-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "warrior-windmillHill-0--1-0-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "warrior-windmillHill-2--1-0-true",
+        "frames": 18,
+        "left": 28,
+        "errors": []
+      },
+      {
+        "label": "warrior-windmillHill-3--1-0-true",
+        "frames": 18,
+        "left": 28,
+        "errors": []
+      },
+      {
+        "label": "fighter-tidebreak_1-4-1-52-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "fighter-tidebreak_1-1-1-52-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "fighter-tidebreak_1-0-1-52-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "fighter-tidebreak_1-2-1-52-true",
+        "frames": 18,
+        "left": 28,
+        "errors": []
+      },
+      {
+        "label": "fighter-tidebreak_1-3-1-52-true",
+        "frames": 18,
+        "left": 28,
+        "errors": []
+      },
+      {
+        "label": "mage-wf_orchard-4--1-40-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "mage-wf_orchard-1--1-40-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "mage-wf_orchard-0--1-40-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "mage-wf_orchard-2--1-40-true",
+        "frames": 18,
+        "left": 28,
+        "errors": []
+      },
+      {
+        "label": "mage-wf_orchard-3--1-40-true",
+        "frames": 18,
+        "left": 28,
+        "errors": []
+      },
+      {
+        "label": "archer-reedveil_1-4-1-45-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "archer-reedveil_1-1-1-45-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "archer-reedveil_1-0-1-45-true",
+        "frames": 18,
+        "left": 29,
+        "errors": []
+      },
+      {
+        "label": "archer-reedveil_1-2-1-45-true",
+        "frames": 18,
+        "left": 28,
+        "errors": []
+      },
+      {
+        "label": "archer-reedveil_1-3-1-45-true",
+        "frames": 18,
+        "left": 28,
+        "errors": []
+      }
+    ],
+    "clips": [
+      {
+        "map": "windmillHill",
+        "area": "풍차 언덕",
+        "dir": 1,
+        "job": "warrior",
+        "kind": 1,
+        "n": 1,
+        "x": 1952,
+        "target": 2004,
+        "left": 30,
+        "rec": {
+          "x": 272,
+          "ratio": 1,
+          "audio": "running",
+          "angle": 1
+        },
+        "frames": 165,
+        "after": 29,
+        "bytes": 1691304
+      },
+      {
+        "map": "windmillHill",
+        "area": "풍차 언덕",
+        "dir": -1,
+        "job": "warrior",
+        "kind": 4,
+        "n": 5,
+        "x": 2485,
+        "target": 2433,
+        "left": 30,
+        "rec": {
+          "x": 240,
+          "ratio": 1,
+          "audio": "running",
+          "angle": -1
+        },
+        "frames": 152,
+        "after": 29,
+        "bytes": 1352372
+      },
+      {
+        "map": "st_shore",
+        "area": "등불 나루",
+        "dir": -1,
+        "job": "mage",
+        "kind": 2,
+        "n": 2,
+        "x": 976,
+        "target": 924,
+        "left": 30,
+        "rec": {
+          "x": 240,
+          "ratio": 1,
+          "audio": "running",
+          "angle": -1
+        },
+        "frames": 139,
+        "after": 29,
+        "bytes": 1893876
+      },
+      {
+        "map": "pw_fern",
+        "area": "솔이슬 오솔길",
+        "dir": 1,
+        "job": "archer",
+        "kind": 0,
+        "n": 3,
+        "x": 934,
+        "target": 986,
+        "left": 30,
+        "rec": {
+          "x": 272,
+          "ratio": 1,
+          "audio": "running",
+          "angle": 1
+        },
+        "frames": 108,
+        "after": 29,
+        "bytes": 1688244
+      },
+      {
+        "map": "es_hill",
+        "area": "붉은 흙길",
+        "dir": -1,
+        "job": "fighter",
+        "kind": 3,
+        "n": 4,
+        "x": 1801,
+        "target": 1749,
+        "left": 30,
+        "rec": {
+          "x": 240,
+          "ratio": 1,
+          "audio": "running",
+          "angle": -1
+        },
+        "frames": 128,
+        "after": 29,
+        "bytes": 1435252
+      }
+    ],
+    "expeditions": [
+      "EXPEDITION warrior restored finale_0_0 5460 completed/completed/completed/completed",
+      "EXPEDITION archer restored finale_0_0 5460 completed/completed/completed/completed",
+      "EXPEDITION mage restored finale_0_0 5460 completed/completed/completed/completed",
+      "EXPEDITION fighter restored finale_0_0 5460 completed/completed/completed/completed"
+    ]
+  },
+  "earlierWindowsRuns": {
+    "creationTo15": {
+      "fighter": {
+        "source": 52709215833,
+        "job": 163127031947,
+        "opening": "OPENING fighter 10.12045 skip",
+        "arrival": [
+          "landing_fighter",
+          null,
+          10,
+          "fighter",
+          [
+            0,
+            "해강"
+          ]
+        ],
+        "before": [
+          "해강",
+          0,
+          "fighter",
+          15,
+          27,
+          "tidebreak",
+          [
+            "guild:letter active"
+          ],
+          18
+        ],
+        "after": [
+          "해강",
+          0,
+          "fighter",
+          15,
+          27,
+          "tidebreak",
+          [
+            "guild:letter active"
+          ],
+          18
+        ],
+        "end": "PASS fighter guild"
+      },
+      "mage": {
+        "source": 52709215833,
+        "job": 163127032460,
+        "opening": "OPENING mage 10.116033 skip",
+        "arrival": [
+          "landing_mage",
+          null,
+          10,
+          "mage",
+          [
+            0,
+            "나래"
+          ]
+        ],
+        "before": [
+          "나래",
+          0,
+          "mage",
+          15,
+          24,
+          "wordfall",
+          [
+            "guild:letter active"
+          ],
+          18
+        ],
+        "after": [
+          "나래",
+          0,
+          "mage",
+          15,
+          24,
+          "wordfall",
+          [
+            "guild:letter active"
+          ],
+          18
+        ],
+        "end": "PASS mage guild"
+      },
+      "warrior": {
+        "source": 52709215833,
+        "job": 163127032424,
+        "opening": "OPENING warrior 10.118116 watch",
+        "arrival": [
+          "landing_warrior",
+          null,
+          10,
+          "warrior",
+          [
+            0,
+            "여울"
+          ]
+        ],
+        "before": [
+          "여울",
+          0,
+          "warrior",
+          15,
+          23,
+          "boriyeoul",
+          [
+            "guild:letter active"
+          ],
+          18
+        ],
+        "after": [
+          "여울",
+          0,
+          "warrior",
+          15,
+          23,
+          "boriyeoul",
+          [
+            "guild:letter active"
+          ],
+          18
+        ],
+        "end": "PASS warrior guild"
+      },
+      "archer": {
+        "source": 52712479847,
+        "job": 163137886020,
+        "opening": "OPENING archer 10.11241 watch",
+        "arrival": [
+          "landing_archer",
+          null,
+          10,
+          "archer",
+          [
+            0,
+            "이슬궁"
+          ]
+        ],
+        "before": [
+          "이슬궁",
+          0,
+          "archer",
+          15,
+          25,
+          "reedveil",
+          [
+            "guild:letter active"
+          ],
+          18
+        ],
+        "after": [
+          "이슬궁",
+          0,
+          "archer",
+          15,
+          25,
+          "reedveil",
+          [
+            "guild:letter active"
+          ],
+          18
+        ],
+        "end": "PASS archer guild"
+      }
+    },
+    "preflight": 52712894783,
+    "preflightBuild": "3349b0c3",
+    "inventory": [
+      "warrior",
+      "mage",
+      "archer",
+      "fighter"
+    ],
+    "gates": [
+      "GUIDED warrior 15 boriyeoul barleyWaves boriyeoul",
+      "GUIDED warrior 20 ashgate ag_road ashgate",
+      "GUIDED mage 15 st_shore st_shore stillwater",
+      "GUIDED archer 15 pw_fern pw_fern pinewatch",
+      "GUIDED fighter 15 es_hill es_hill emberstep"
+    ],
+    "poses": [
+      {
+        "sex": "male",
+        "cycles": 1530,
+        "scans": 1224,
+        "frames": 16830,
+        "leastPoses": 4,
+        "leastAngles": 9
+      },
+      {
+        "sex": "female",
+        "cycles": 1530,
+        "scans": 1224,
+        "frames": 16830,
+        "leastPoses": 4,
+        "leastAngles": 9
+      }
+    ],
+    "shots": [
+      "shortbow 1 KeyX",
+      "shortbow 1 KeyA",
+      "shortbow 1 KeyS",
+      "shortbow -1 KeyX",
+      "shortbow -1 KeyA",
+      "shortbow -1 KeyS",
+      "longbow 1 KeyX",
+      "longbow 1 KeyA",
+      "longbow 1 KeyS",
+      "longbow -1 KeyX",
+      "longbow -1 KeyA",
+      "longbow -1 KeyS",
+      "crossbow 1 KeyX",
+      "crossbow 1 KeyA",
+      "crossbow 1 KeyS",
+      "crossbow -1 KeyX",
+      "crossbow -1 KeyA",
+      "crossbow -1 KeyS"
+    ],
+    "sanctuary": [
+      {
+        "slot": 0,
+        "job": null,
+        "level": 11,
+        "xp": 71,
+        "status": "active",
+        "counts": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "slot": 0,
+        "job": null,
+        "level": 11,
+        "xp": 71,
+        "status": "ready",
+        "counts": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "slot": 0,
+        "job": null,
+        "level": 11,
+        "xp": 71,
+        "status": "ready",
+        "counts": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "returnTrips": [
+      "PASS hall resume",
+      "PASS mage 빈 이름표",
+      "PASS archer 두 번째 답신",
+      "PASS fighter 아이의 손"
+    ]
+  },
+  "windows": {
+    "run": 52714825617,
+    "workflowCommit": "316c645e4ebfe225692cb10c7b918259d5452ff1",
+    "artifacts": [
+      {
+        "name": "LittleLeaf-Dev-Tester",
+        "id": 18226531242,
+        "size_in_bytes": 358390179,
+        "digest": "sha256:2a998c02e08e7112caa342d78df7479166190a2c48a75e4d97de684e12cc08fd",
+        "expires_at": "2027-01-13T08:52:56Z"
+      },
+      {
+        "name": "review-log",
+        "id": 18225642824,
+        "size_in_bytes": 77784,
+        "digest": "sha256:040f4519571a3ab5ef03e2165209d24bcf75f8ea15c3d3e514d290ff0282b17e",
+        "expires_at": "2027-01-04T08:53:09Z"
+      },
+      {
+        "name": "LittleLeaf-Windows-Review",
+        "id": 18225478585,
+        "size_in_bytes": 1205051650,
+        "digest": "sha256:6ba91073eb07d231c51783d65c68bf79c3c3f1b3de23b6f22c0f58e755e2b5cc",
+        "expires_at": "2027-01-13T08:53:10Z"
+      },
+      {
+        "name": "LittleLeaf-Review-40d37d92",
+        "id": 18225418636,
+        "size_in_bytes": 536310,
+        "digest": "sha256:1fcfdf27007ac1a5a501ca2dbe0be91637b111fd631afed9e24ff6fd2c7fea06",
+        "expires_at": "2027-01-13T08:52:55Z"
+      }
+    ],
+    "checks": [
+      {
+        "name": "review",
+        "id": 163145705975,
+        "result": "success",
+        "outputs": [
+          "Portable snapshot 40d37d92 997",
+          "ℹ tests 2414",
+          "ℹ pass 2414",
+          "ℹ fail 0",
+          "ℹ skipped 0",
+          "online 40d37d92 997 downloads 0",
+          "verified updater and reopen",
+          "UPGRADE 578708c3 to 40d37d92 downloads 14 bytes 702124 reopen 0",
+          "NATIVE_WINDOW leaf://game/index.html 리틀리프 2.0 · 스토리 개발판 false false",
+          "REJOIN {\"left\":5,\"basic\":0,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_shore 2 {\"left\":4,\"basic\":1,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_shore 1 {\"left\":3,\"basic\":2,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_tower 2 {\"left\":2,\"basic\":3,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_tower 1 {\"left\":1,\"basic\":4,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_lens 2 {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "REJOIN {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "REJOIN {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":9}",
+          "CHAIN_PASS mage 마법 견습생의 지팡이 9 16 17",
+          "PASS hall resume",
+          "{ failed: 0, errors: [] }",
+          "verified tester 40d37d92",
+          "Checked review build 40d37d92",
+          "Checked Tester build 40d37d92"
+        ]
+      },
+      {
+        "name": "Open both downloaded packages",
+        "id": 163149124671,
+        "result": "success",
+        "outputs": [
+          "Verified from download Portable/resources/app 997",
+          "Verified from download Small 997",
+          "LAUNCHED Portable/LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+          "LAUNCHED runtime/LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+        ]
+      }
+    ]
+  }
+}
