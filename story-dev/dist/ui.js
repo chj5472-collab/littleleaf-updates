@@ -169,7 +169,12 @@ function refreshJobPanel(){
  $('jobSpNote').textContent=second?currentJobName(p)+(isPaladin()?' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP':' SP · 전직 시 1 SP · Lv.31–60 매 레벨 3 SP · 총 91 SP'):'Lv.10~29 매 레벨 3 SP · 총 60 SP · 1차 스킬 6종 모두 마스터 가능';
  $('adventurerPane').hidden=skillTab!=='adventurer';$('jobPane').hidden=skillTab==='adventurer';$('tabAdventurer').classList.toggle('active',skillTab==='adventurer');$('tabJob').classList.toggle('active',skillTab==='job');$('tabJob').textContent=p.job?JOBS[p.job].name:'전직';$('jobChoice').hidden=!!p.job;$('jobLearned').hidden=!p.job;
  if(!p.job)return;
- const job=JOBS[p.job];$('jobLevelLabel').textContent=(second?currentJobName(p):job.name)+' · Lv.'+p.level;$('jobSpCount').textContent=second?advancementPoints():jobPoints();$('equipmentInfo').textContent='무기 · '+(equippedWeapon()?.name??'미장착')+' / 방어구 · '+(p.equipment.armor?currentArmor():'미장착');
+ const job=JOBS[p.job];$('jobLevelLabel').textContent=(second?currentJobName(p):job.name)+' · Lv.'+p.level;$('jobSpCount').textContent=second?advancementPoints():jobPoints();
+ // Use the active pieces, not a wardrobe skin or the weapon's base category.
+ const worn=window.LeafFirstJob?.load?.(p)?.items;
+ const weaponName=worn?.weapon?.name??equippedWeapon()?.name??'미장착';
+ const shirtName=worn?.shirt?.name??(p.equipment.armor?currentArmor():'미장착');
+ $('equipmentInfo').textContent='무기 · '+weaponName+' / 상의 · '+shirtName;
 
  const ids=second?jobSkillIds().filter(id=>!job.skills.includes(id)):job.skills,cardsKey=ids.join(',');
  if(jobCardsKey!==cardsKey){$('jobCards').replaceChildren();for(const id of ids){const def=JOB_SKILLS[id],card=document.createElement('article');card.id='jobcard-'+id;card.className='skill-card';card.innerHTML='<img src="'+jobSkillIcon(id)+'" alt=""><div><h3>'+def.name+'<span class="rank-label"></span></h3><div class="skill-meta"></div></div><button class="invest-button" aria-label="'+def.name+' 1포인트 투자"></button>';if(def.type==='active')wireSkillIcon(card,id);card.querySelector('button').onclick=()=>learnJobSkill(id);$('jobCards').append(card);}jobCardsKey=cardsKey;}
@@ -222,7 +227,7 @@ function refreshCharacter(){
  const details=$('characterDetails'),job=JOBS[p.job],weapon=equippedWeapon(),armor=p.equipment?.armor;
  details.replaceChildren();
  if(characterTab==='Stats'){
-  const rows=[['레벨',p.level],['직업',currentJobName(p)],['HP',p.hp+' / '+maxHP()],['MP',Math.floor(p.mp)+' / '+maxMP()],[p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()],['기본 공격 간격',attackInterval().toFixed(2)+'초'],['기본 공격 사거리',isDarkKnight()?(weapon?.range??105)*darkCutScale:weapon?.range??(p.job==='warrior'||p.job==='fighter'||!job?105:670)],['모험가 SP',skillPoints()],['직업 SP',jobPoints()]];
+  const rows=[['레벨',p.level],['직업',currentJobName(p)],['HP',p.hp+' / '+maxHP()],['MP',Math.floor(p.mp)+' / '+maxMP()],[p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()],['기본 공격 간격',attackInterval().toFixed(2)+'초'],['기본 공격 사거리',isDarkKnight()?(weapon?.range??105)*darkCutScale:weapon?.range??(p.job==='warrior'||p.job==='fighter'||!job?105:670)],['모험가 SP',skillPoints()],p.secondJob?['1차 / 2차 SP',jobPoints()+' / '+advancementPoints()]:['직업 SP',jobPoints()]];
   const summary=document.createElement('dl');
   summary.className='character-summary';
   for(const [label,value] of rows){
@@ -525,6 +530,30 @@ function renderKeyboard(){
 }
 function resetQuickbarView(){selectedQuickSkill=null;renderExtraSlots();}
 const quickButtons=[];
+// The cue and tooltip share one label. A pending follow-up outranks the
+// displayed cooldown only while the same skill key has a second action.
+function followUpKey(id){
+ switch(id){
+  case 'shadowLegion':return isShadowArcher()&&projectiles.some(r=>r.kind===id&&r.phase==='hunt')&&'일제';
+  case 'archangel':return isPaladin()&&arch.remaining>0&&'심판';
+  case 'qiVortex':return isQiMaster()&&projectiles.some(r=>r.kind===id&&!r.pulling&&r.life>0)&&'흡입';
+  case 'energyPalm':return isQiMaster()&&energyPalmTime>0&&equippedWeapon()&&
+   (!action||action.kind==='basic'||action.kind===id)&&'방출';
+  case 'moonGlaive':return isBladeDancer()&&activeGlaive&&!activeGlaive.recall&&
+   ['windup','out','spin'].includes(activeGlaive.phase)&&'분열';
+  case 'redline':
+   if(action?.kind===id&&action.firedAt==null&&action.pins>0)
+    return action.elapsed>=redlinePins[2]&&action.elapsed<redlinePins[2]+redlineWindow?'강타':'발사';
+   break;
+  case 'ironGrab':return isBreaker()&&action?.kind===id&&action.phase==='launch'&&
+   action.elapsed>=grabWindup&&!action.selfRequested&&'이동';
+  case 'samgwi':return isYokai()&&samgwiCast&&samgwiCast.t>=4.79&&samgwiCast.burst==null&&'폭발';
+  case 'frostNova':return iceShield&&!action&&cool<=0&&equippedWeapon()&&'파열';
+  case 'siegeMode':return (action?.kind===id||action?.resumeSiege)&&'해제';
+ }
+}
+const followUpNames={일제:'일제 사격',심판:'심판의 빛',흡입:'적 끌어당기기',방출:'연속 기공파 방출',분열:'비검 분열',
+ 발사:'대못 발사',강타:'세 번째 대못 발사',이동:'적에게 이동',폭발:'합격 폭발',파열:'얼음 방패 폭발',해제:'시즈모드 해제'};
 function updateExtraSlots(){
  for(const b of quickButtons){
   const code=b.dataset.code;
@@ -539,17 +568,13 @@ function updateExtraSlots(){
   const orbit=legacy==='cardOrbit'&&projectiles.find(r=>r.kind==='orbitDeck'&&r.life>0);
   const revelationReady=legacy==='holyRevelation'&&['summon','hunt'].includes(holyState.revelation?.phase);
   const titanReady=legacy==='royalTitan'&&isMechanic()&&titanCanFinish();
-  // Both skills start their cooldown on the first press. A second press
-  // is an action only during the hunt or the transformation, not the cut-in.
-  const finish=job&&p.hp>0&&p.jobSkills?.[legacy]&&(
-   legacy==='shadowLegion'&&isShadowArcher()&&projectiles.some(r=>r.kind===legacy&&r.phase==='hunt')?'일제':
-   legacy==='archangel'&&isPaladin()&&arch.remaining>0?'심판':'');
+  const finish=job&&p.hp>0&&p.jobSkills?.[legacy]&&followUpKey(legacy);
   const cd=job?jobCooldowns[legacy]:legacy==='rock'?rockCool:legacy==='punch'?skillCool:legacy==='highJump'?jumpCool:0;
   const locked=(job||SKILLS[legacy])&&!canEquipQuick(legacy);
   b.classList.toggle('locked',Boolean(locked));
   b.querySelector('.slot-state').textContent=finish?finish:titanReady?'총공격':revelationReady?'회수':orbit?'일제 '+orbit.slots.length:cd>0?cd.toFixed(1):locked?'·':'';
   b.querySelector('.slot-rank').textContent=legacy==='spiralDash'?spiralCharges()+'/3':legacy==='potion'?p.potions:'';
-  b.title=(job?JOB_SKILLS[legacy].name:ACTION_NAMES[legacy]||'빈 슬롯')+' · '+keyName(code)+(finish?' · 다시 눌러 '+(finish==='일제'?'일제 사격':'심판의 빛'):'');
+  b.title=(job?JOB_SKILLS[legacy].name:ACTION_NAMES[legacy]||'빈 슬롯')+' · '+keyName(code)+(finish?' · 다시 눌러 '+followUpNames[finish]:'');
   b.setAttribute('aria-label',b.title);
  }
 }

@@ -341,7 +341,7 @@ window.LeafFinale=(()=>{
  }
  function nextStop(map){
   if(!map?.finale||!current())return;
-  const through=window.LeafPassage?.nextStop(map);if(through)return through;
+  const through=window.LeafPassage?.nextStop(map);if(through||now()?.finale?.passage)return through;
   if(now().finale?.grove)return MAPS[Story.ids[now().finale.host]].name;
   if(!now().finale)return toSpring();
   if(map===now())return;
@@ -357,7 +357,8 @@ window.LeafFinale=(()=>{
  // field link. Direct neighbours need a direction in the tracker too.
  function nextGate(via){
   const m=now(),f=m?.finale;
-  if(!via||!f||f.passage||f.grove||f.twins)return;
+  if(!via||!f||f.grove||f.twins)return;
+  if(f.passage)return window.LeafPassage?.nextGate?.(via);
   return m.localLinks?.find(e=>gateName(e)===via);
  }
  const gateHeight=()=>GROUND-(typeof SproutPortal==='undefined'?168:SproutPortal.height);
