@@ -2,7 +2,12 @@
 // Town scenes borrow the final report, never its XP receipt. The keepsake stays
 // in town even if the player asked for help or arrived with an older save.
 window.LeafHearth=(()=>{
- const stories=new Map(),spotX=1784;
+ const stories=new Map();
+ // Final towns reserve the right side for a courier, training board
+ // and promotion. The clear stretch between spring (690 ±100) and
+ // archive (1070 ±150) is narrower than a normal table interaction.
+ const normal={x:1784,r:111,seat:1682},last={x:856,r:60,seat:800};
+ const table=key=>['vowelspring','nightpine','openhand'].includes(key)?last:normal;
  const text=x=>typeof x==='string'&&x.trim().length>0;
  const words=x=>Array.isArray(x)&&x.length>0&&x.every(s=>text(s)&&s!=='@');
  function register(key,pack){
@@ -31,7 +36,7 @@ window.LeafHearth=(()=>{
   const j=journal(),mark=read(entry(j,key),pack);
   const done=j?.pilgrimage?.[key]?.step>=13;
   if(!done&&!mark?.won)return;
-  return {x:spotX,name:pack.token,key,pack,done,mark,ready:!!mark?.won};
+  return {x:table(key).x,name:pack.token,key,pack,done,mark,ready:!!mark?.won};
  }
  // Persist a named seat, never arbitrary world coordinates. A portal, a
  // resurrection or a normal town visit must keep its own spawn position.
@@ -42,7 +47,7 @@ window.LeafHearth=(()=>{
   if(!m)return;
   const step=j?.pilgrimage?.[key]?.step;
   if(step===12&&Math.abs(p.x-map().width/2)<=150)return key+'/host';
-  if(step===13&&Math.abs(p.x-spotX)<=111)return key+'/table';
+  if(step===13&&Math.abs(p.x-table(key).x)<=table(key).r)return key+'/table';
  }
  function rejoin(){
   const value=p.hearthSeat;
@@ -52,7 +57,7 @@ window.LeafHearth=(()=>{
   if(!pack||!home(key)||!read(entry(j,key),pack)||p.hp<=0)return;
   const step=j?.pilgrimage?.[key]?.step;
   if(step===12&&value===key+'/host')p.x=map().width/2-105;
-  else if(step===13&&value===key+'/table')p.x=spotX-102;
+  else if(step===13&&value===key+'/table')p.x=table(key).seat;
   else return;
   p.dir=1;cam=cameraForPlayer();save();hud();
  }
@@ -60,7 +65,11 @@ window.LeafHearth=(()=>{
   const pack=stories.get(q.map);
   if(!pack||q.id!=='vow:'+q.map+':12')return;
   const m=read(entry(journal(),q.map),pack);
-  if(done)return m?.won?{...base,description:base.description+'\n'+pack.token+' · 마을 오른편에 남겨 둔 물건을 살펴보자.'}:base;
+  if(done){
+   const where=table(q.map)===last?'생명의 샘 오른쪽':'마을 오른편';
+   const what=m?.won?'다시 살펴보기':m?pack.scene.title+' 이어 하기':pack.scene.title+' 시작하기';
+   return {...base,description:base.description+'\n'+where+'의 '+pack.token+' · '+what};
+  }
   if(!m)return;
   const title=pack.scene.title,npc=base.npc;
   const label=npc+(m.won?'에게 보고':' · 이어 하기');
@@ -80,8 +89,10 @@ window.LeafHearth=(()=>{
   const dir=p.x<x?1:-1,d=gap-Math.abs(p.x-x);
   return [...(d>2?[{type:'walk',x:x-gap*dir,ms:Math.max(90,Math.round(d*1000/260))}]:[]),{type:'face',dir}];
  }
- function stopAtTable(){
-  const x=spotX-102;
+ function stopAtTable(key){
+  // Stay by the teacher so a second talk can start the level 30 vow.
+  const {x:spotX,seat:x}=table(key);
+  if(table(key)===last)return [];
   if(p.y!==GROUND||p.x>x-8)return [];
   return [{type:'focus',ms:380,x:spotX-155,zoom:1.14,y:GROUND-125},
    {type:'walk',x,ms:Math.round((x-p.x)*1000/260)},{type:'face',dir:1},{type:'wait',ms:500}];
@@ -94,14 +105,14 @@ window.LeafHearth=(()=>{
  }
  async function run(key,name,pack,before,bridge,credit){
   const hero=p,slot=activeCharacterSlot,room=p.map,j=journal(),story=p.story;
-  const page=j.pilgrimage[key],pre=!!credit;
+  const page=j.pilgrimage[key],pre=!!credit,{x:spotX,r}=table(key);
   let raw=entry(j,key),mark=read(raw,pack);
   const valid=()=>started&&p===hero&&p.story===story&&p.map===room&&slot===activeCharacterSlot&&p.hp>0&&
    journal()===j&&j.pilgrimage?.[key]===page&&entry(j,key)===raw&&home(key)&&
    (pre?page.step===12&&LeafJobChapters.active()?.current()?.id==='vow:'+key+':12':page.step>=13);
   const settle=result=>{if(pre&&finished(result)&&valid())credit(result)};
   const tell=async(lines,walk=false)=>{
-   const steps=[...(walk?stopAtTable():[]),speak(name,lines)];
+   const steps=[...(walk?stopAtTable(key):[]),speak(name,lines)];
    if(bridge.length)steps.push(original(bridge));
    const r=await StoryEvents.play(steps);
    if(valid()&&finished(r)){
@@ -114,11 +125,11 @@ window.LeafHearth=(()=>{
   running=true;
   try{
    if(mark?.won){
-    if(!pre&&mark.read){await StoryEvents.play([...approach(spotX,82),speak(name,pack.after)]);return}
+    if(!pre&&mark.read){await StoryEvents.play([...approach(spotX,Math.min(r-4,82)),speak(name,pack.after)]);return}
     await tell(pack.ending,pre);return;
    }
    let choice=-1;
-   const steps=approach(pre?map().width/2:spotX);
+   const steps=approach(pre?map().width/2:spotX,pre?94:Math.min(r-4,94));
    if(!mark){
     if(before.length)steps.push(original(before));
     steps.push(speak(name,pack.intro));
@@ -162,7 +173,7 @@ window.LeafHearth=(()=>{
  }
  function talk(){
   const a=spot();
-  if(!a?.done||Math.abs(p.x-a.x)>111||Math.abs(p.y-GROUND)>18||!window.LeafEpisodes)return false;
+  if(!a?.done||Math.abs(p.x-a.x)>table(a.key).r||Math.abs(p.y-GROUND)>18||!window.LeafEpisodes)return false;
   const name=LeafJobChapters.townSpeaker(a.key);
   if(!name)return false;
   if(!running)void run(a.key,name,a.pack,[],[],null);
@@ -175,7 +186,7 @@ window.LeafHearth=(()=>{
  function draw(g,t,canPrompt,tag){
   const a=spot();
   if(!a||a.x<cam-108||a.x>cam+W+108)return;
-  const {pack,x,ready}=a,near=Math.abs(p.x-x)<=111&&Math.abs(p.y-GROUND)<=18;
+  const {pack,x,ready}=a,near=Math.abs(p.x-x)<=table(a.key).r&&Math.abs(p.y-GROUND)<=18;
   g.save();g.translate(x,GROUND);g.imageSmoothingEnabled=false;
   const over=canPrompt&&near&&Math.abs(p.x-x)<66;
   if(over)g.globalAlpha=.28;

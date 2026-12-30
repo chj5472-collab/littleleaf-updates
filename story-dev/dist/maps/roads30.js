@@ -1039,7 +1039,9 @@ window.LeafRoads=(()=>{
      }
      g.drawImage(item.image,-Math.floor(w/2),2-h,w,h);
     }
-    if(node===near&&window.LeafGuild&&window.LeafWorkMotion){
+    // Warm the pose sheet and the correct tool during the approach.
+    // The interaction itself keeps its original 67-pixel range.
+    if(Math.abs(node.x-p.x)<=245&&Math.abs(node.y-p.y)<=62&&window.LeafGuild&&window.LeafWorkMotion){
      const kind=LeafGuild.profession(node.kind);LeafWorkMotion.prepare?.(p,custom.gender,kind,LeafGuild.tool(kind)||1);
     }
     g.fillStyle='#fff2ae';const glow=Math.sin(t*2+node.x)*4;

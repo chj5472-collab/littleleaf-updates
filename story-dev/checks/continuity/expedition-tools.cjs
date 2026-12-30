@@ -92,9 +92,9 @@ async function check(browser,url,job,out){
   assert(nodes[4],'Missing field stele '+stage);
   for(const i of indices){
    const n=i===4?nodes[4]:nodes.find(v=>v.kind===i),kind=i===4?'explore':i===1||i===2?'mine':'gather';
-   const before=await state();await place(n.x-42);await key();
+   const before=await state();await place(n.x+[-42,0,53,0,stage===1?0:-59][i]);await key();
    await page.waitForFunction(k=>LeafGuild.motion()?.kind===k,kind);
-   await wait(350);await shot('field-'+stage+'-'+i);
+   await wait(i===4?903:410);await shot('field-'+stage+'-'+i);
    await page.waitForFunction(()=>!LeafGuild.motion());await wait(170);
    const after=await record('field-'+stage+'-'+i);
    assert.equal(after.condition[kind].left,before.condition[kind].left-1);
