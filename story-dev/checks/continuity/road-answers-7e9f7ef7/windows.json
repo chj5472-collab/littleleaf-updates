@@ -1,0 +1,81 @@
+{
+  "build": "7e9f7ef7",
+  "source": "d1398a96ea08fa037a32b8776bbe6f2e8d4fc285",
+  "ci": 52791501813,
+  "jobs": [
+    [
+      163405644847,
+      "success"
+    ],
+    [
+      163411644860,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2623",
+    "ℹ pass 2623",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online 7e9f7ef7 1004 downloads 0",
+    "UPGRADE a41a98b8 to 7e9f7ef7 downloads 6 bytes 340805 reopen 0",
+    "UPGRADE aeed761f to 7e9f7ef7 downloads 5 bytes 265549 reopen 0",
+    "PACE_ROUTE {\"job\":\"warrior\",\"career\":\"darkKnight\",\"minutes\":{\"base\":564.745,\"removedHunt\":15.931,\"removedPortals\":2.333,\"lateDelta\":-0.736,\"added\":5.924,\"recovered\":551.669,\"withRegionalQuests\":554.798},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":285.1609925130425,\"late\":181.29409779534103,\"dungeon\":26.809988518691995,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":272.8216595720945,\"late\":180.55761990606476,\"dungeon\":26.809988518691995,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":272.8216595720945,\"late\":183.6866079591156,\"dungeon\":26.809988518691995,\"retry\":0}},\"before30Extra\":[269,0],\"lateKills\":{\"base\":2940,\"recovered\":2931,\"withRegionalQuests\":1489}}",
+    "PACE_ROUTE {\"job\":\"mage\",\"career\":\"druid\",\"minutes\":{\"base\":548.998,\"removedHunt\":59.464,\"removedPortals\":2.333,\"lateDelta\":-1.347,\"added\":22.029,\"recovered\":507.882,\"withRegionalQuests\":503.891},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":252.31171893604514,\"late\":197.02964693733492,\"dungeon\":28.176688249149908,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":212.54342424447202,\"late\":195.68273560285934,\"dungeon\":28.176688249149908,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":212.54342424447202,\"late\":191.691602221196,\"dungeon\":28.176688249149908,\"retry\":0}},\"before30Extra\":[1065,0],\"lateKills\":{\"base\":2940,\"recovered\":2924,\"withRegionalQuests\":1489}}",
+    "PACE_ROUTE {\"job\":\"archer\",\"career\":\"shadowArcher\",\"minutes\":{\"base\":546.608,\"removedHunt\":68.148,\"removedPortals\":2.333,\"lateDelta\":-1.067,\"added\":21.487,\"recovered\":496.547,\"withRegionalQuests\":499.69},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":266.5169199089579,\"late\":181.80997211939618,\"dungeon\":26.801561318993144,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":217.52305933583477,\"late\":180.7427080126171,\"dungeon\":26.801561318993144,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":217.52305933583477,\"late\":183.8859815772038,\"dungeon\":26.801561318993144,\"retry\":0}},\"before30Extra\":[1089,0],\"lateKills\":{\"base\":2940,\"recovered\":2928,\"withRegionalQuests\":1489}}",
+    "PACE_ROUTE {\"job\":\"fighter\",\"career\":\"qigong\",\"minutes\":{\"base\":495.303,\"removedHunt\":64.078,\"removedPortals\":2.333,\"lateDelta\":-1.078,\"added\":20.46,\"recovered\":448.273,\"withRegionalQuests\":467.65},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":250.88961453314852,\"late\":149.12293700676554,\"dungeon\":23.810614385060525,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":204.93825556822455,\"late\":148.04479873070716,\"dungeon\":23.810614385060525,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":204.93825556822455,\"late\":167.4215122964198,\"dungeon\":23.810614385060525,\"retry\":0}},\"before30Extra\":[1082,0],\"lateKills\":{\"base\":2940,\"recovered\":2927,\"withRegionalQuests\":1489}}",
+    "ANSWER_LINE mage home 새잎 작은 신발을 물 밖으로 돌려 놨어요. 그런데 나가자는 아이 손을 제가 꼭 붙들고 있었어요.",
+    "ANSWER_LINE archer home 새잎 흰 깃발로 어깨를 둘렀어요. 네 번째 배가 지나갈 때까지 이로 매듭을 물고 있었죠.",
+    "ANSWER_LINE archer late 종이장이 피오 마중 나올 때 흔들 깃발은 그려 넣어도 되겠지?",
+    "ANSWER_LINE mage late 레온 우리 집에 들어가면 신발은 어떻게 벗어 둘까?",
+    "ANSWER_LINE archer late 새잎 네. 흰 깃발로요. 그때처럼 매듭을 입으로 묶지 않게 끈은 길게 그려 주세요.",
+    "ANSWER_LINE mage late 새잎 코를 바깥으로요. 샘에서 작은 신발을 돌려놓으니 저도 나올 수 있을 것 같았거든요.",
+    "ANSWER_PASS archer nightpine 1 nightpine_6 finale_1_0 shadowArcher 111 50",
+    "ANSWER_PASS mage vowelspring 0 vowelspring_6 finale_4_0 druid 116 53",
+    "ANSWER_LINE warrior home 새잎 빗장에 걸려 있었습니다. 사슬 한 코를 끊자 수레가 구르면서 열쇠에 부딪혔습니다.",
+    "ANSWER_LINE fighter home 새잎 네. 앞줄 방석이 두 장 포개져 있었어요. 아빠 얼굴이 제일 잘 보이는 자리래요.",
+    "ANSWER_LINE warrior late 성문대장 에다 그날도 사슬이 풀리는 소리가 났지. 다들 그 자리에 멈춰 섰다.",
+    "ANSWER_LINE warrior late 새잎 저도 수레를 빼려고 한 코를 끊었어요. 그 쇳소리 사이로 열쇠 소리가 났습니다.",
+    "ANSWER_PASS warrior dawnwall 0 dawnwall_6 finale_3_0 darkKnight 80 36",
+    "ANSWER_LINE fighter late 성문대장 에다 야단이군. 불침번을 서려면 손이 멀쩡해야 하는데.",
+    "ANSWER_LINE fighter late 새잎 그분은 그 손으로 방석 두 장을 포개 두셨대요. 딸이 앞줄에서 아빠 얼굴을 볼 수 있게요.",
+    "ANSWER_PASS fighter cinderpit 1 cinderpit_6 finale_3_0 qigong 113 51",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "LEGACY_PASS heavyArcher siegeMarch {\"job\":\"heavyArcher\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored",
+    "LEGACY_PASS shadowArcher shadowLegion {\"job\":\"shadowArcher\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored",
+    "LEGACY_PASS yokai nightParade {\"job\":\"yokai\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored",
+    "verified tester 7e9f7ef7",
+    "Checked review build 7e9f7ef7",
+    "Checked Tester build 7e9f7ef7"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1004",
+    "Verified from download Small 1004",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18258536436,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1219683759,
+      "digest": "sha256:bfb85223812d8cd1683b7b4a10b0933da2af30d838cac936fea52704057b533f",
+      "expires": "2027-01-13T16:35:43Z"
+    },
+    {
+      "id": 18257867301,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 373013017,
+      "digest": "sha256:c6089eced6383fb85659fe8ab2d0f94445f2f42c74e051dc069ba71ceb884b6b",
+      "expires": "2027-01-13T16:35:30Z"
+    }
+  ]
+}

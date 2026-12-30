@@ -1,0 +1,292 @@
+{
+  "source": "d1398a96ea08fa037a32b8776bbe6f2e8d4fc285",
+  "run": 52792337245,
+  "rows": [
+    {
+      "job": "warrior",
+      "id": "bladeDancer",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "warrior",
+      "id": "darkKnight",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "warrior",
+      "id": "paladin",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "elementalMaster",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "druid",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "scholar",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "yokai",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "archer",
+      "id": "shadowArcher",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "archer",
+      "id": "heavyArcher",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "archer",
+      "id": "mechanic",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "fighter",
+      "id": "qigong",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "fighter",
+      "id": "wildcard",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "fighter",
+      "id": "breaker",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    }
+  ]
+}

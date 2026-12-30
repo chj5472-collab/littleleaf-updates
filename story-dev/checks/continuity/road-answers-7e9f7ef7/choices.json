@@ -1,0 +1,24 @@
+{
+  "source": "d1398a96ea08fa037a32b8776bbe6f2e8d4fc285",
+  "run": 52791501813,
+  "steps": [
+    "ANSWER_PASS archer nightpine 1 nightpine_6 finale_1_0 shadowArcher 111 50",
+    "ANSWER_PASS mage vowelspring 0 vowelspring_6 finale_4_0 druid 116 53",
+    "ANSWER_PASS warrior dawnwall 0 dawnwall_6 finale_3_0 darkKnight 80 36",
+    "ANSWER_PASS fighter cinderpit 1 cinderpit_6 finale_3_0 qigong 113 51"
+  ],
+  "lines": [
+    "ANSWER_LINE mage home 새잎 작은 신발을 물 밖으로 돌려 놨어요. 그런데 나가자는 아이 손을 제가 꼭 붙들고 있었어요.",
+    "ANSWER_LINE archer home 새잎 흰 깃발로 어깨를 둘렀어요. 네 번째 배가 지나갈 때까지 이로 매듭을 물고 있었죠.",
+    "ANSWER_LINE archer late 종이장이 피오 마중 나올 때 흔들 깃발은 그려 넣어도 되겠지?",
+    "ANSWER_LINE mage late 레온 우리 집에 들어가면 신발은 어떻게 벗어 둘까?",
+    "ANSWER_LINE archer late 새잎 네. 흰 깃발로요. 그때처럼 매듭을 입으로 묶지 않게 끈은 길게 그려 주세요.",
+    "ANSWER_LINE mage late 새잎 코를 바깥으로요. 샘에서 작은 신발을 돌려놓으니 저도 나올 수 있을 것 같았거든요.",
+    "ANSWER_LINE warrior home 새잎 빗장에 걸려 있었습니다. 사슬 한 코를 끊자 수레가 구르면서 열쇠에 부딪혔습니다.",
+    "ANSWER_LINE fighter home 새잎 네. 앞줄 방석이 두 장 포개져 있었어요. 아빠 얼굴이 제일 잘 보이는 자리래요.",
+    "ANSWER_LINE warrior late 성문대장 에다 그날도 사슬이 풀리는 소리가 났지. 다들 그 자리에 멈춰 섰다.",
+    "ANSWER_LINE warrior late 새잎 저도 수레를 빼려고 한 코를 끊었어요. 그 쇳소리 사이로 열쇠 소리가 났습니다.",
+    "ANSWER_LINE fighter late 성문대장 에다 야단이군. 불침번을 서려면 손이 멀쩡해야 하는데.",
+    "ANSWER_LINE fighter late 새잎 그분은 그 손으로 방석 두 장을 포개 두셨대요. 딸이 앞줄에서 아빠 얼굴을 볼 수 있게요."
+  ]
+}

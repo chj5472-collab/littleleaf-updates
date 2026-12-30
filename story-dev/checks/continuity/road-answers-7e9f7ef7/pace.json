@@ -1,0 +1,233 @@
+{
+  "build": "7e9f7ef7",
+  "source": "d1398a96ea08fa037a32b8776bbe6f2e8d4fc285",
+  "preflight": 52790553969,
+  "reference": "checks/continuity/pace/last-mile-time.cjs",
+  "sourceSamples": "checks/e1d208ea/evidence.json",
+  "notes": [
+    "A time model. Not elapsed campaign time. A single first-branch reunion per chapter, one 2nd job per path, no level-29 extra grind after the catch-up objectives. No purchase or death surcharge.",
+    "The reported per-minute values summarize the existing samples for Lv.35/40/45/50/55 together, using wall time. No new long hunt. Do not use pooled rates for individual levels. The model uses the stage-specific historical rates."
+  ],
+  "routes": {
+    "warrior": {
+      "secondJobSample": "darkKnight",
+      "before30Extra": [
+        269,
+        0
+      ],
+      "carry": [
+        5.5,
+        259.5
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2931,
+        "withRegionalQuests": 1489
+      },
+      "minutes": {
+        "base": 564.745,
+        "removedHunt": 15.931,
+        "removedPortals": 2.333,
+        "lateDelta": -0.736,
+        "added": 5.924,
+        "recovered": 551.669,
+        "withRegionalQuests": 554.798
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 285.1609925130425,
+          "late": 181.29409779534103,
+          "dungeon": 26.809988518691995,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 272.8216595720945,
+          "late": 180.55761990606476,
+          "dungeon": 26.809988518691995,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 272.8216595720945,
+          "late": 183.6866079591156,
+          "dungeon": 26.809988518691995,
+          "retry": 0
+        }
+      },
+      "totalKills": 86,
+      "totalXP": 2821,
+      "totalSeconds": 147.292,
+      "perMinute": {
+        "kills": 35.03,
+        "xp": 1149.15
+      }
+    },
+    "mage": {
+      "secondJobSample": "druid",
+      "before30Extra": [
+        1065,
+        0
+      ],
+      "carry": [
+        4.5,
+        478.5
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2924,
+        "withRegionalQuests": 1489
+      },
+      "minutes": {
+        "base": 548.998,
+        "removedHunt": 59.464,
+        "removedPortals": 2.333,
+        "lateDelta": -1.347,
+        "added": 22.029,
+        "recovered": 507.882,
+        "withRegionalQuests": 503.891
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 252.31171893604514,
+          "late": 197.02964693733492,
+          "dungeon": 28.176688249149908,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 212.54342424447202,
+          "late": 195.68273560285934,
+          "dungeon": 28.176688249149908,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 212.54342424447202,
+          "late": 191.691602221196,
+          "dungeon": 28.176688249149908,
+          "retry": 0
+        }
+      },
+      "totalKills": 76,
+      "totalXP": 2436,
+      "totalSeconds": 149.017,
+      "perMinute": {
+        "kills": 30.6,
+        "xp": 980.83
+      }
+    },
+    "archer": {
+      "secondJobSample": "shadowArcher",
+      "before30Extra": [
+        1089,
+        0
+      ],
+      "carry": [
+        6.5,
+        357.5
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2928,
+        "withRegionalQuests": 1489
+      },
+      "minutes": {
+        "base": 546.608,
+        "removedHunt": 68.148,
+        "removedPortals": 2.333,
+        "lateDelta": -1.067,
+        "added": 21.487,
+        "recovered": 496.547,
+        "withRegionalQuests": 499.69
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 266.5169199089579,
+          "late": 181.80997211939618,
+          "dungeon": 26.801561318993144,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 217.52305933583477,
+          "late": 180.7427080126171,
+          "dungeon": 26.801561318993144,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 217.52305933583477,
+          "late": 183.8859815772038,
+          "dungeon": 26.801561318993144,
+          "retry": 0
+        }
+      },
+      "totalKills": 93,
+      "totalXP": 3073,
+      "totalSeconds": 167.799,
+      "perMinute": {
+        "kills": 33.25,
+        "xp": 1098.81
+      }
+    },
+    "fighter": {
+      "secondJobSample": "qigong",
+      "before30Extra": [
+        1082,
+        0
+      ],
+      "carry": [
+        7.5,
+        385.5
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2927,
+        "withRegionalQuests": 1489
+      },
+      "minutes": {
+        "base": 495.303,
+        "removedHunt": 64.078,
+        "removedPortals": 2.333,
+        "lateDelta": -1.078,
+        "added": 20.46,
+        "recovered": 448.273,
+        "withRegionalQuests": 467.65
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 250.88961453314852,
+          "late": 149.12293700676554,
+          "dungeon": 23.810614385060525,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 204.93825556822455,
+          "late": 148.04479873070716,
+          "dungeon": 23.810614385060525,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 204.93825556822455,
+          "late": 167.4215122964198,
+          "dungeon": 23.810614385060525,
+          "retry": 0
+        }
+      },
+      "totalKills": 136,
+      "totalXP": 4625,
+      "totalSeconds": 154.658,
+      "perMinute": {
+        "kills": 52.76,
+        "xp": 1794.28
+      }
+    }
+  }
+}
