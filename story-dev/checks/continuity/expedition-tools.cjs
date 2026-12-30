@@ -108,7 +108,7 @@ async function check(browser,url,job,out){
   const before=await state(),row=await read(k=>LeafLife.tools(k).find(t=>t.tier===3),kind);
   await visit(kind,'master-'+kind);await shop.waitFor();
   const card=shop.locator('.lm-tool[data-tier="3"]');await card.waitFor();
-  assert.equal(row.price,2400);assert(row.name.includes('명인'));assert((await card.innerText()).includes(row.name));
+  assert.equal(row.price,kind==='explore'?480:2400);assert(row.name.includes('명인'));assert((await card.innerText()).includes(row.name));
   assert.equal(await card.getAttribute('aria-disabled'),'false');
   assert.equal(Number((await card.locator('.lm-price').innerText()).replace(/\D/g,'')),row.price);
   await card.click();await confirm.waitFor();assert((await confirm.innerText()).includes(row.name));
@@ -153,7 +153,7 @@ async function check(browser,url,job,out){
   }
   assert.deepEqual((await state()).quests,['completed','completed','completed','completed']);
   for(const k of kinds)await buy(k);
-  const paid=await state();assert.equal(paid.coins,5460);assert.deepEqual(paid.tools,{mine:3,gather:3,explore:3});
+  const paid=await state();assert.equal(paid.coins,7380);assert.deepEqual(paid.tools,{mine:3,gather:3,explore:3});
   for(const k of ['job','second','level','slot','bag','xp','arc'])assert.deepEqual(paid[k],initial[k],k);
   assert.deepEqual(await resume('restored'),paid,'Workshop transactions survive without manual save');
   await supplies();await shot('restored-supplies');await forge.getByRole('button',{name:'닫기',exact:true}).click();

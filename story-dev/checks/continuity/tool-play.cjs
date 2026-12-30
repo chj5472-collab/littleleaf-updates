@@ -177,7 +177,7 @@ async function visit(browser,job){
   assert.deepEqual(restored.tools,{mine:3,gather:3,explore:3});
   await capture('restored');assert.deepEqual(errors,[]);
   fs.writeFileSync(path.join(out,job+'.json'),JSON.stringify({job,width,height,initial,trades,restored,errors},null,2));
-  assert.equal(restored.coins,38990);
+  assert.equal(restored.coins,41470);
   console.log('RESTORED',job,restored.area,restored.coins,JSON.stringify(trades.filter(t=>t.repair).map(t=>t.price)));
  }catch(error){
   await capture('blocked').catch(()=>{});

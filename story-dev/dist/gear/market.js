@@ -242,7 +242,8 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
       if(!result?.ok)return update(result?.reason||'구매할 수 없어요. 도구 정보를 다시 확인해 주세요.');
       window.LeafGearFeedback?.trade?.('buy');
       update(name+' 장착 완료 · −'+price.toLocaleString('ko-KR')+' 코인');
-     },{note:rank+'단계 → '+tier+'단계 · 새 도구를 바로 장착해요.'});
+     },{note:rank+'단계 → '+tier+'단계 · 새 도구를 바로 장착해요.'+
+       (kind==='explore'?' 이미 조사한 길돌은 다시 보상을 주지 않아요.':'')});
     },'ll-cell lm-buy lm-tool');
     addProduct(cell,icon(entry),name,price);
     const reason=status();

@@ -278,6 +278,19 @@ window.LeafHarvest=(()=>{
   if(!unlocked())return;
   return journal().harvest??=empty();
  }
+ // Older builds could drop the map id after saving below a hunting
+ // ground's recommended level. The missing field cannot be inferred.
+ // Only offer the active order's home town, and only on the old forest.
+ function returnPoint(){
+  const a=p?.story,book=a?.journal?.harvest;
+  if(!started||!a?.chapter||!book||p.job!=='warrior'||p.secondJob||p.hp<=0||p.map!==0||
+     !MAPS[0]||MAPS[0].storyId||a.place!=null||a.huntTrip||a.raidEnd||scene||
+     window.leafLoading||!unlocked()||!Number.isInteger(book.i)||book.i===22)return;
+  const q=current(book);
+  if(!q||![town,gate].includes(q.base)||!order.includes(book.i)||q.auto)return;
+  const to=index(q.base);
+  if(to>0&&MAPS[to]?.storyId===q.base&&p.level>=(q.base===gate?20:15))return to;
+ }
  function passed(i){
   const at=journal()?.harvest?.i;
   return at===22||order.indexOf(at)>order.indexOf(i);
@@ -819,5 +832,5 @@ window.LeafHarvest=(()=>{
   const s=state();
   return s?.i===19&&connected()&&s.accepted&&!s.kills&&p.level>=25&&location()==='ag_keep';
  }
- return Object.freeze({passed,nextStop,instruction,board,guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,signal,signalHint,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,nameOf:id=>items[id]});
+ return Object.freeze({passed,nextStop,instruction,board,guidance,debugStages,festival:()=>scene?.owner===p&&scene.map===p.map&&!!scene.night,tick,log,talk,draw,signal,signalHint,roll,collect,boss,art,unlocked,connected,owns,link,bag,needed,returnPoint,nameOf:id=>items[id]});
 })();

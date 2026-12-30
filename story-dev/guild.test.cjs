@@ -488,3 +488,29 @@ test('원정 사냥터의 수리 안내는 원정 대장간 보급품으로 연�
   assert(!G.canUse(kind));assert.match(last(),/내구도 0.*원정 대장간.*보급품.*수리/);
  }
 });
+
+for(const [role,node] of [['mine',1],['gather',0],['gather',3],['explore',null]]){
+ test('도구와 복장 로딩 중에는 보상·효과음·내구도 차감 없음 · '+role+' '+node,()=>{
+  let time=0;
+  const {c,give,tick,stone,begin,G,sounds,last}=world();
+  Object.assign(c,{custom:{gender:'female'},AbortController,performance:{now:()=>time},
+   LeafWarriorParts:{loadPack:()=>new Promise(()=>{})},LeafFirstJob:{load:()=>({visible:{}}),starterReady(){}},
+   LeafFieldOutfit:{loadProfiles(){}},LeafSharedArmor:{}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'dist/events/work-motion.js'),'utf8'),c);
+  give(role,3,99);
+  const start=()=>node==null?stone():begin(node);
+  start();const held=copy(c.p),audio=sounds.length;
+  for(let i=0;i<24;i++){tick(1);time+=100}
+  assert.equal(G.motion().progress,0);assert.equal(c.writes,0);assert.equal(sounds.length,audio);
+  assert.equal(G.condition(role).left,1);assert.deepEqual(copy(c.p),held);
+  c.keys.add('ArrowLeft');tick(1);c.keys.clear();assert(!G.motion());
+  start();tick(1);time+=8100;tick(1);
+  assert(!G.motion());assert.match(last(),/다시 시도/);assert.equal(c.writes,0);
+  assert.equal(G.condition(role).left,1);assert.deepEqual(copy(c.p),held);
+ });
+}
+test('길돌 한 곳당 한 번의 수입을 기준으로 산정한 탐사경 가격',()=>{
+ const {G}=world();
+ for(const role of ['mine','gather','explore'])
+  assert.deepEqual(copy(G.tools(role).map(t=>t.price)),role==='explore'?[0,240,480]:[0,800,2400]);
+});

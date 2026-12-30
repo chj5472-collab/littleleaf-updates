@@ -10,6 +10,7 @@ async function check(browser,url,sex){
   await page.goto(url,{waitUntil:'domcontentloaded'});
   const info=await page.evaluate(async({roles,sex})=>{
    const guild=window.LeafGuild;
+   custom.gender=sex;
    const kinds=['gather','mine','mine','gather','explore'];
    const times=[0,.09,.19,.25,.31,.51,.625,.69,.75,.93,1];
    let current,tool,body,zoom,scans=0,cycles=0,frames=0,leastPoses=Infinity,leastAngles=Infinity;
@@ -36,6 +37,12 @@ async function check(browser,url,sex){
      for(const tier of [1,2,3])for(const kind of new Set(kinds)){
       await LeafWorkMotion.prepare(actor,sex,kind,tier);
       const image=new Image();image.src='assets/story/guild/'+kind+tier+'.webp';await image.decode();
+      const task={};let status='loading';
+      for(let j=0;j<120&&status==='loading';j++){
+       status=LeafWorkMotion.fieldStatus(task,actor,kind,tier);
+       if(status==='loading')await new Promise(r=>setTimeout(r,20));
+      }
+      if(status!=='ready')throw Error('not ready '+[job,secondJob,sex,tier,kind,status].join('/'));
      }
      for(const [id,kind] of kinds.entries())for(const tier of [1,2,3])for(const dir of [-1,1])for(const distance of [0,52,67]){
       const poses=new Set(),angles=new Set(),label=[sex,secondJob,id,tier,dir].join('/');

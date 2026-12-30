@@ -312,3 +312,6 @@
 #jrwin .jrnotes{margin-top:12px}
 #jrwin .jrnotes button[aria-current=true]{background:#e5efd4;box-shadow:inset 4px 0 #3a774a}
 #jrwin .jrnotes button:last-child{border-bottom:0}
+
+#jrwin header .jrreturn{background:linear-gradient(#fff6d9,#f1d089);color:#493217;border:1px solid #af8040;border-radius:5px;font-size:14px;font-weight:700;min-height:32px;white-space:nowrap;padding:4px 10px}
+#jrwin header .jrreturn:is(:hover,:focus-visible){background:#ffefb4;outline:2px solid #fac961}

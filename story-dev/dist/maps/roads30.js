@@ -951,7 +951,7 @@ window.LeafRoads=(()=>{
     seconds:node.seconds/(guild?.speed(node)||1)};
   const tip=guild?.tool&&!guild.tool(kind)?' · '+(p.level<15?'Lv.15부터 ':'')+
    (kind==='mine'?'광부에게 곡괭이를 받으면 강화석도 나와요.':'채집가에게 낫을 받으면 더 빨리 모을 수 있어요.'):'';
-  msg(item.name+(kind==='mine'?' 채광 중':' 채집 중')+tip);return true;
+  msg(item.name+(kind==='mine'?' 채광':' 채집')+(tip||' · 이동하면 취소돼요.'));return true;
  }
  function cancelGather(notice=false){
   if(!gathering)return;
@@ -966,6 +966,12 @@ window.LeafRoads=(()=>{
  function stepGather(dt){
   const a=gathering;if(!a)return;
   if(!gatheringValid(a)){cancelGather(a.hero===p&&a.map===current());return}
+  const kind=window.LeafGuild?.profession(a.node.kind);
+  const status=kind&&window.LeafWorkMotion?.fieldStatus?.(a,p,kind,LeafGuild.tool(kind)||1);
+  if(status==='loading')return;
+  if(status==='failed'){
+   cancelGather();msg('도구를 준비하지 못했어요. 잠시 후 다시 시도해 주세요.');return;
+  }
   const before=a.elapsed/a.seconds;
   a.elapsed+=Math.max(0,Math.min(.25,dt));
   // Use the two contact frames of the pick and the closing stroke of the
@@ -1072,7 +1078,8 @@ window.LeafRoads=(()=>{
    if(active){
     const f=Math.min(1,a.elapsed/a.seconds);
     const verb=node.kind===1||node.kind===2?'채광':'채집';
-    fieldPrompt(node,item.name+' · '+verb+' '+Math.floor(f*100)+'%','#d0f7a5',f);
+    const label=a.waitSince!=null&&!a.elapsed?verb+' 준비 중…':verb+' '+Math.floor(f*100)+'%';
+    fieldPrompt(node,item.name+' · '+label,'#d0f7a5',f);
     if(node.kind===2){
      const flash=Math.min(Math.abs(f-.309),Math.abs(f-.742));
      if(flash<.061){

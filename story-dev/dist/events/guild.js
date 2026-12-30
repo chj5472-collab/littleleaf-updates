@@ -33,7 +33,7 @@ window.LeafGuild=(()=>{
   explore:['새 길돌 조사 시 30코인','새 길돌 조사 시 60코인','새 길돌 조사 시 100코인']
  };
  const tools=kind=>kinds.includes(kind)?['초급','숙련','명인'].map((grade,i)=>({
-  name:grade+' '+roster[kind].tool,tier:i+1,level:[15,20,30][i],price:[0,800,2400][i],
+  name:grade+' '+roster[kind].tool,tier:i+1,level:[15,20,30][i],price:(kind==='explore'?[0,240,480]:[0,800,2400])[i],
   max:[30,60,100][i],perWear:[0,2,3][i],detail:effect[kind][i],icon:asset(kind+(i+1))
  })):[];
  const tool=kind=>{const v=guild().tools?.[kind];return kinds.includes(kind)&&[1,2,3].includes(v)?v:0};
@@ -265,7 +265,7 @@ window.LeafGuild=(()=>{
   if(!canUse('explore'))return true;
   if(typeof action!=='undefined'&&action)return false;
   survey={node,m,owner:p,slot:activeCharacterSlot,x:p.x,hp:p.hp,progress:0,dir:p.x<=node.x?1:-1};
-  msg('잎맥의 방향을 살피는 중…');return true;
+  msg('길돌 조사 · 이동하면 취소돼요.');return true;
  }
  function advance(dt){
   const s=survey;if(!s)return;
@@ -273,6 +273,11 @@ window.LeafGuild=(()=>{
    p.hp<s.hp||Math.abs(p.y-GROUND)>3||typeof action!=='undefined'&&action||StoryEvents.active()||StoryDialogue.active()||
    typeof keys!=='undefined'&&[bindings.left,bindings.right,bindings.jump,bindings.basic,...Object.keys(bindings).filter(k=>/^job\d+$/.test(k)).map(k=>bindings[k])].some(k=>k&&keys.has(k))){
    survey=null;return;
+  }
+  const status=window.LeafWorkMotion?.fieldStatus?.(s,p,'explore',tool('explore')||1);
+  if(status==='loading')return;
+  if(status==='failed'){
+   survey=null;msg('탐사경을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.');return;
   }
   const before=s.progress;
   s.progress+=Math.min(.2,Math.max(0,dt))/1.65;
@@ -362,7 +367,7 @@ window.LeafGuild=(()=>{
    if(!read&&near(node.x)){
     const t=condition('explore');
     const hint=t.left?Story.control('talk')+' · 길돌 조사 · 탐사경 '+t.left+'/'+t.max:'탐사경 수리 필요';
-    LeafRoads.fieldPrompt(node,survey?'길돌 조사 '+Math.floor(survey.progress*100)+'%':hint,t.left?'#d0f7a5':'#ffc493',survey?.progress);
+    LeafRoads.fieldPrompt(node,survey?(survey.waitSince!=null&&!survey.progress?'탐사경 준비 중…':'길돌 조사 '+Math.floor(survey.progress*100)+'%'):hint,t.left?'#d0f7a5':'#ffc493',survey?.progress);
    }
   }
   // Kyle walks across the oak and festival square during these scenes.
