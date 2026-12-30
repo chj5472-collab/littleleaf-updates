@@ -41,7 +41,7 @@ jobs:
           node story-dev/patch.cjs $env:GAME $env:GAME
           node story-dev/checks/continuity/ashgate-recall.cjs
           node story-dev/checks/continuity/ashgate-resume.cjs
-      - uses: actions/upload/-artifact@v4
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: check-return-355aa190
