@@ -95,7 +95,7 @@ test('저장 실패와 예외는 구버전 장비 및 재료·채광 누적을 �
 test('제작과 채집 도감에 소모 재료·강화 단계·잔량을 표시하고 재료 소진 시 버튼을 비활성화한다',()=>{
  const {c,p,life}=world(),nodes=[];
  c.document={createElement(tag){
-  const node={tag,dataset:{},isConnected:true,append(){},setAttribute(){},classList:{add(){}}};
+  const node={tag,dataset:{},isConnected:true,children:[],append(...parts){this.children.push(...parts)},setAttribute(){},classList:{add(){}}};
   nodes.push(node);return node;
  }};
  const view={player:p,slot:0,lifeBand:4};
@@ -104,10 +104,19 @@ test('제작과 채집 도감에 소모 재료·강화 단계·잔량을 표시�
   return nodes.map(n=>n.textContent||'').join(' ');
  };
  assert.match(render('gather'),/같은 원정지의 수정 2개와 광석 1개/);
- const button=()=>{const i=nodes.findIndex(n=>n.textContent===name+' × 1');
-  assert(i>0);return nodes.slice(0,i).reverse().find(n=>n.tag==='button')};
+ const actions=()=>{
+  const row=nodes.find(n=>n.tag==='article'&&n.children.some(el=>el.children?.some(t=>t.textContent===name+' × 1')));
+  assert(row,'고급 강화석 제작 카드');
+  return row.children.find(n=>n.tag==='aside').children;
+ };
+ const button=()=>actions().find(n=>n.tag==='button'&&n.textContent==='제작');
  assert.match(render('craft'),/바람 수정 2\/2.*녹휘석 1\/1.*마른 가지 1\/1\n\+9 강화부터 사용 · 보유 0개/);
- assert(!button().disabled);button().onclick();
+ const track=actions().find(n=>n.dataset.track===recipe);
+ assert.equal(track.textContent,'재료 추적');track.onclick();
+ assert.equal(life.blueprint(p).recipe.key,recipe);
+ assert.deepEqual(copy(p.story.materials),needs(4));assert.equal(p.gear.forgeHighShards||0,0);
+ render('craft');assert.equal(actions().find(n=>n.dataset.track===recipe).textContent,'추적 해제');
+ assert(!button().disabled);button().onclick();assert(!life.blueprint(p));
  assert.match(render('craft'),/고급 강화석 제작 완료 · 보유 1개/);assert(button().disabled);
  p.story.materials=needs(4);p.gear.forgeHighShards=999999;
  assert.match(render('craft'),/보관 한도/);assert(button().disabled);
