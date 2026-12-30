@@ -143,7 +143,18 @@
    effects.append(cap);
   }
   const footer=el('div','ls-footer'),actions=el('div','ls-actions');
-  const hint=problem||(def.freeSP?'SP를 소모하지 않아요.':'남은 SP　'+points()+' → '+(points()-1));
+  // Keep the SP button locked for quest skills. Only an existing quest in
+  // this save can open the journal, never start or turn it in remotely.
+  const trainingId='mastery:'+id;
+  const lookup=()=>{
+   const log=window.LeafQuestLog?.snapshot?.();
+   if(log?.slot===state.slot)return log.quests.find(q=>q.id===trainingId&&q.status!=='completed');
+  };
+  const quest=def.questOnly&&!rank&&window.LeafQuestUI?.open&&lookup();
+  const hint=quest?quest.status==='active'?'원정지 토벌 · '+quest.objectives[0].count+' / '+quest.objectives[0].total+'마리':
+   quest.region+' · '+quest.npc+(quest.status==='ready'?'에게 보고':''):
+   def.questOnly&&!rank&&p.level<requirement(row)?'Lv.'+requirement(row)+'부터 원정 마을 교관에게 수련':
+   problem||(def.freeSP?'SP를 소모하지 않아요.':'남은 SP　'+points()+' → '+(points()-1));
   footer.append(el('div','ls-hint',hint));
   const learn=button('ls-learn',problem?(full?'마스터':def.questOnly?'퀘스트 습득':'투자 불가'):
    (def.freeSP?'무료 습득':'1 SP 투자')+'　›　Lv. '+next,event=>{
@@ -157,7 +168,16 @@
    });
   learn.disabled=!!problem;
   learn.setAttribute('aria-label',def.name+' · '+learn.textContent);
-  actions.append(learn);
+  if(quest){
+   const guide=button('ls-learn ls-training',quest.status==='available'?'수련 퀘스트 보기':'수련 진행 보기',event=>{
+    if(event.detail>1||!available(row)||state.selected!==id||!lookup())return;
+    closeMenu();
+    if(window.LeafQuestUI.isOpen())window.LeafQuestUI.close();
+    window.LeafQuestUI.open(trainingId);
+   });
+   guide.setAttribute('aria-label',def.name+' · '+guide.textContent);
+   actions.append(guide);
+  }else actions.append(learn);
   // Older characters may already have spent the entire first-job budget.
   // Let them choose an existing rank to recover. Never unlearn a binding.
   if(skillTab==='job'&&p.level>=22&&['warrior','mage','archer','fighter'].includes(p.job)&&rank>1&&!def.freeSP&&!def.questOnly){
@@ -196,6 +216,12 @@
   }
   showDetail(row);
   if(scroll&&onPhone())jump(state.detail);
+  else if(scroll&&panel.getBoundingClientRect&&state.detail.getBoundingClientRect){
+   // On short windows the last row can push the sticky title above the
+   // scrollport. Move only as far as needed, without jumping to the tabs.
+   const overlap=panel.getBoundingClientRect().top+4-state.detail.getBoundingClientRect().top;
+   if(overlap>0)panel.scrollTop-=Math.ceil(overlap);
+  }
  }
  function setupCard(card,icon,title,node,def){
   const flag=el('small','ls-kind'),bar=el('i','ls-progress');

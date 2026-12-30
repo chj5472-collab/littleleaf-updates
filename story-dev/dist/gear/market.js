@@ -16,6 +16,20 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  const mana=supply&&shop==='mia'&&player.story?.id==='miaMana'&&player.story.status==='active'&&!player.story.count;
  visit.tradeStep=null;
  const cart=supply?(visit.supplyCart??=[]):(visit.cart??=[]);
+ // Service tabs can change, sell or dismantle a staged copy. Reconcile
+ // the visible cart on return, leaving the real checkout guards in place.
+ if(combined&&cart.length){
+  for(let i=cart.length-1;i>=0;i--){
+   const e=cart[i];
+   if(e.kind!=='sell')continue;
+   const row=bag.find(r=>r.uid===e.uid);
+   if(row&&!row.worn&&player.gear.inventory.includes(e.source)&&
+      e.signature===JSON.stringify([e.source.options,e.source.enhance])&&
+      !organizer.protectedItem(player,slot,e.source))continue;
+   cart.splice(i,1);
+   visit.feedback='상태가 바뀐 장비를 판매 목록에서 뺐어요.';
+  }
+ }
  const pending=pants.filter(uid=>!cart.some(e=>e.kind==='sell'&&e.uid===uid));
  const bagTab=supply&&!combined?'소비':visit.bagTab;
  const nav=el('div','lm-heading lm-nav');
@@ -388,6 +402,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   const {uid,itemId,name,kind,row,count}=data;
   const quoted=host.price(kind,shop,itemId),source=row&&player.gear.inventory.find(x=>x.uid===uid);
   const reason=()=>{
+   if(row?.workshopOnly)return '원정 대장간의 장비 관리에서 판매할 수 있어요.';
    if(!active()||!quoted||host.price(kind,shop,itemId)!==quoted)return '판매 불가';
    if(!row)return (kind==='supply'?supply.count(itemId):kind==='potion'?player.potions:window.LeafMaterials?.get(itemId)?player.story?.materials?.[itemId]:player.loot?.[itemId])===count?'':'보유 수량이 바뀌었어요.';
    if(!source||!player.gear.inventory.includes(source)||source.pending||uid===player.story?.forgeBladeUid)return '판매 불가';
@@ -488,7 +503,8 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    cell.dataset.worn=String(row.worn);
    cell.setAttribute('aria-label',name+(row.worn?' · 착용 중':''));
    cell.append(glyph(i));grid.append(cell);
-   info.attach(cell,active,()=>({...info.gear(player,slot,i,uid),help:'우클릭으로 관리 · 판매 탭에서 끌거나 더블 클릭'}));
+   const help=row.workshopOnly?'우클릭으로 관리 · 판매는 원정 대장간의 장비 관리에서 가능해요.':'우클릭으로 관리 · 판매 탭에서 끌거나 더블 클릭';
+   info.attach(cell,active,()=>({...info.gear(player,slot,i,uid),help}));
    controls.decorate(cell,row);
    draggable(cell,{uid,itemId:ids[i],name,kind:'sell',row});
    if(mode==='판매'&&pending.includes(uid)&&!visit.tradeStep){

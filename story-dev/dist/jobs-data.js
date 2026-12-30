@@ -498,7 +498,7 @@ function firstPower(id,rank=p.jobSkills?.[id]||0){
  const old=originalCaps.get(id);
  if(!old||rank<=1)return rank;
  const n=Math.min(10,rank);
- return old===5&&n>=4?n/2:1+(n-1)/3;
+ return old===5&&n>=4?n/2:(n+2)/3;
 }
 function installFirstRanks(){
  for(const job of firstCareers)for(const id of JOBS[job].skills){

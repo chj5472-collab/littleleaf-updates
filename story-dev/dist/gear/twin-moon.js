@@ -2,9 +2,13 @@
 // First job only. The native spin still owns the sword poses, sounds and both damage rolls.
 window.LeafTwinMoon=(()=>{
  const skill=JOB_SKILLS.earthQuake,originalDescription=skill.desc;
- skill.desc=rank=>p?.job==='warrior'&&!p.secondJob
-  ? '푸른 달과 금빛 달의 검기가 회오리쳐 주변을 두 번 벤다 · 타격당 공격력 '+(200+50*rank)+'% · 마지막 타격 '+(1+.25*rank)+'초 기절'
-  : originalDescription(rank);
+ // The shared description already translates 10-rank and legacy skill
+ // levels. Change only the flavor text, keeping damage and stun identical.
+ skill.desc=rank=>{
+  const text=originalDescription(rank);
+  return p?.job==='warrior'&&!p.secondJob?
+   text.replace('주변의 적을 두 번 베기','푸른 달과 금빛 달의 검기가 회오리쳐 주변을 두 번 벤다'):text;
+ };
  const hits=new WeakMap();
  function active(hero,pose){
   return hero?.job==='warrior'&&!hero.secondJob&&pose?.kind==='earthQuake'&&!!pose.spinWeapon;

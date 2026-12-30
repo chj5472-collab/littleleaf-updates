@@ -1,0 +1,365 @@
+{
+  "scope": "XP ledger. Full 20/30 rescue credit, all seals, captain-first slot sweep. Optional dusk skipped. Dialogues advanced, patrol and escort receipts applied by game.",
+  "results": {
+    "warrior": {
+      "carry": 128.5,
+      "rows": [
+        {
+          "target": 35,
+          "first": 71,
+          "study": 40,
+          "third": 79,
+          "level": 35,
+          "xp": 160.5,
+          "escort": [
+            780,
+            780,
+            780
+          ],
+          "reportBeforeGuardian": true
+        },
+        {
+          "target": 40,
+          "first": 79,
+          "study": 40,
+          "third": 94,
+          "level": 40,
+          "xp": 1096.5,
+          "escort": [
+            955,
+            955,
+            955
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 45,
+          "first": 89,
+          "study": 20,
+          "third": 107,
+          "level": 45,
+          "xp": 1279.5,
+          "escort": [
+            1130,
+            1130,
+            1130
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 50,
+          "first": 99,
+          "study": 20,
+          "third": 122,
+          "level": 50,
+          "xp": 1625.5,
+          "escort": [
+            1305,
+            1305,
+            1305
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 55,
+          "first": 107,
+          "study": 20,
+          "third": 135,
+          "level": 55,
+          "xp": 2214.5,
+          "escort": [
+            1480,
+            1480,
+            1480
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 60,
+          "first": 117,
+          "study": 0,
+          "third": 150,
+          "level": 60,
+          "xp": 0,
+          "escort": [
+            1655,
+            1655,
+            1655
+          ],
+          "reportBeforeGuardian": false
+        }
+      ],
+      "ended": true
+    },
+    "mage": {
+      "carry": 6.5,
+      "rows": [
+        {
+          "target": 35,
+          "first": 71,
+          "study": 40,
+          "third": 79,
+          "level": 35,
+          "xp": 38.5,
+          "escort": [
+            780,
+            780,
+            780
+          ],
+          "reportBeforeGuardian": true
+        },
+        {
+          "target": 40,
+          "first": 79,
+          "study": 40,
+          "third": 94,
+          "level": 40,
+          "xp": 974.5,
+          "escort": [
+            955,
+            955,
+            955
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 45,
+          "first": 89,
+          "study": 20,
+          "third": 107,
+          "level": 45,
+          "xp": 1157.5,
+          "escort": [
+            1130,
+            1130,
+            1130
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 50,
+          "first": 99,
+          "study": 20,
+          "third": 122,
+          "level": 50,
+          "xp": 1503.5,
+          "escort": [
+            1305,
+            1305,
+            1305
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 55,
+          "first": 107,
+          "study": 20,
+          "third": 135,
+          "level": 55,
+          "xp": 2092.5,
+          "escort": [
+            1480,
+            1480,
+            1480
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 60,
+          "first": 117,
+          "study": 0,
+          "third": 150,
+          "level": 60,
+          "xp": 0,
+          "escort": [
+            1655,
+            1655,
+            1655
+          ],
+          "reportBeforeGuardian": false
+        }
+      ],
+      "ended": true
+    },
+    "archer": {
+      "carry": 1.5,
+      "rows": [
+        {
+          "target": 35,
+          "first": 71,
+          "study": 40,
+          "third": 79,
+          "level": 35,
+          "xp": 33.5,
+          "escort": [
+            780,
+            780,
+            780
+          ],
+          "reportBeforeGuardian": true
+        },
+        {
+          "target": 40,
+          "first": 79,
+          "study": 40,
+          "third": 94,
+          "level": 40,
+          "xp": 969.5,
+          "escort": [
+            955,
+            955,
+            955
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 45,
+          "first": 89,
+          "study": 20,
+          "third": 107,
+          "level": 45,
+          "xp": 1152.5,
+          "escort": [
+            1130,
+            1130,
+            1130
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 50,
+          "first": 99,
+          "study": 20,
+          "third": 122,
+          "level": 50,
+          "xp": 1498.5,
+          "escort": [
+            1305,
+            1305,
+            1305
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 55,
+          "first": 107,
+          "study": 20,
+          "third": 135,
+          "level": 55,
+          "xp": 2087.5,
+          "escort": [
+            1480,
+            1480,
+            1480
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 60,
+          "first": 117,
+          "study": 0,
+          "third": 150,
+          "level": 60,
+          "xp": 0,
+          "escort": [
+            1655,
+            1655,
+            1655
+          ],
+          "reportBeforeGuardian": false
+        }
+      ],
+      "ended": true
+    },
+    "fighter": {
+      "carry": 6.5,
+      "rows": [
+        {
+          "target": 35,
+          "first": 71,
+          "study": 40,
+          "third": 79,
+          "level": 35,
+          "xp": 38.5,
+          "escort": [
+            780,
+            780,
+            780
+          ],
+          "reportBeforeGuardian": true
+        },
+        {
+          "target": 40,
+          "first": 79,
+          "study": 40,
+          "third": 94,
+          "level": 40,
+          "xp": 974.5,
+          "escort": [
+            955,
+            955,
+            955
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 45,
+          "first": 89,
+          "study": 20,
+          "third": 107,
+          "level": 45,
+          "xp": 1157.5,
+          "escort": [
+            1130,
+            1130,
+            1130
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 50,
+          "first": 99,
+          "study": 20,
+          "third": 122,
+          "level": 50,
+          "xp": 1503.5,
+          "escort": [
+            1305,
+            1305,
+            1305
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 55,
+          "first": 107,
+          "study": 20,
+          "third": 135,
+          "level": 55,
+          "xp": 2092.5,
+          "escort": [
+            1480,
+            1480,
+            1480
+          ],
+          "reportBeforeGuardian": false
+        },
+        {
+          "target": 60,
+          "first": 117,
+          "study": 0,
+          "third": 150,
+          "level": 60,
+          "xp": 0,
+          "escort": [
+            1655,
+            1655,
+            1655
+          ],
+          "reportBeforeGuardian": false
+        }
+      ],
+      "ended": true
+    }
+  }
+}

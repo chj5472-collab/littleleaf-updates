@@ -602,8 +602,14 @@ const LeafHarbor=(()=>{
  const academy='caldeonAcademy',barracks='caldeonBarracks';
  const knight={...placeResident('hagen',academy,388),npcId:'knightCommander',npcName:'기사단장',role:'',
   line:'여기가 기사단 훈련소다. 어서 와라.'};
- const palaceStep=()=>typeof p!=='undefined'&&journal()?.cityIntro&&p.story.springs?.active?.spring_caldeon
-  ?journal().palaceStep||0:-1;
+ function palaceStep(){
+  const w=typeof p!=='undefined'&&journal();
+  if(!w?.cityIntro)return -1;
+  // Imported and F8 warriors may have a completed sword ceremony without
+  // this spring. Match the patrol journal without changing the respawn point.
+  if(p.job==='warrior'&&w.arrivedJob==='warrior'&&w.palaceStep===17)return 17;
+  return p.story.springs?.active?.spring_caldeon?w.palaceStep||0:-1;
+ }
  let meeting=null;
  const heroLine=(line,expression)=>({type:'say',who:'player',line,expression});
 
@@ -1505,9 +1511,9 @@ const LeafHarbor=(()=>{
   return true;
  }
  function capitalFocus(place){
-  if(place===city&&journal()?.cityIntro&&!p.story.springs?.active?.[fountain.id])
-   return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   const step=palaceStep(),map=MAPS[p.map];
+  if(place===city&&step<0&&journal()?.cityIntro)
+   return [fountain.x,fountain.y,'talk','사자 분수 앞에서 생명의 샘 등록'];
   if(step>=9&&Story.ids.caldeonEastGate!=null)return eastFocus(place,step,map);
   if(step===8&&place===academy)return [];
   if(step>=6&&step<=8){

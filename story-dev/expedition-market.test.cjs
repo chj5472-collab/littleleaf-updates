@@ -108,3 +108,45 @@ test('가방이 꽉 찬 경우 판매로 들어오는 대기 장비 역시 함�
   if(success)assert(!JSON.parse(c.saved).gear.inventory.find(r=>r.uid===waiting.uid).pending);
  }
 });
+
+test('원정 대장간과 잡화점에서 일반 판매가 없는 보상 장비도 가방에 보이고 판매 경로를 안내한다',()=>{
+ for(let chapter=0;chapter<6;chapter++){
+  const {p,model,dialog,open,press}=camp(chapter);
+  assert(model.receive('shared_vampire_cape'));assert(model.receive('shared_rage_hat'));
+  for(const x of [400,1530]){
+   open(x);press('장비');
+   const cells=dialog.querySelectorAll('.lm-grid .ll-cell');
+   assert.equal(cells.length,p.gear.inventory.length);
+   press('판매');
+   const cape=dialog.querySelectorAll('.lm-grid .ll-cell').find(b=>b['aria-label']?.startsWith('밤의 흡혈귀 망토'));
+   assert(cape);cape.ondblclick();assert.match(dialog.querySelector('.lm-notice').textContent,/장비 관리/);
+   assert.equal(dialog.querySelectorAll('.lm-staged').length,0);press('닫기');
+  }
+ }
+});
+
+test('장비 관리에서 강화하고 돌아오면 변경된 장비만 판매 목록에서 빼고 나머지 거래를 유지한다',()=>{
+ const {p,dialog,open,press,basket,row}=camp(5);
+ open(400);const sell=basket();
+ press('장비 관리');dialog.querySelector('.lfw-actions button').onclick();press('강화 확정');
+ assert.equal(row.enhance,1);const coins=p.coins;
+ press('상점');assert.equal(dialog.querySelectorAll('.lm-staged').length,2);
+ assert.match(dialog.querySelector('.lm-notice').textContent,/판매 목록/);
+ sell();assert.equal(p.coins,coins+4);assert.equal(p.gear.inventory[0],row);assert.equal(row.enhance,1);
+});
+
+test('상점과 인벤토리를 함께 열고 장비를 바꾸면 착용 표시와 판매 목록이 즉시 바뀐다',()=>{
+ for(const x of [400,1530]){
+  const {c,p,dialog,open,press,basket,row}=camp(3);
+  c.queueMicrotask=callback=>callback();
+  open(x);const sell=basket();
+  const slot=c.LeafFirstJob.get(row.itemId).slot;
+  p.gear.firstEquipped={[slot]:row.uid};c.refreshInventory();
+  assert.equal(dialog.querySelectorAll('.lm-staged').length,2);
+  sell();assert.equal(p.coins,5004);assert.equal(p.gear.inventory[0],row);
+  press('장비');
+  assert.equal(dialog.querySelector('.lm-grid .ll-cell').dataset.worn,'true');
+  delete p.gear.firstEquipped[slot];c.refreshInventory();
+  assert.equal(dialog.querySelector('.lm-grid .ll-cell').dataset.worn,'false');
+ }
+});

@@ -31,7 +31,14 @@ window.LeafCareerLab=(()=>{
    }
   }
   initializeStats();initializeSeasonCrownState();
-  if(p.job)window.LeafFirstJob?.load(p);
+  const gear=window.LeafFirstJob;
+  if(p.job&&gear){
+   const worn=gear.load(p)?.items;
+   // Class changes and level reductions can leave a saved UID marked as
+   // equipped even though the live loadout rejects it. Keep rows and presets.
+   for(const part of Object.keys(p.gear?.firstEquipped||{}))
+    if(worn&&!worn[part])gear.clear(p,part);
+  }
   p.hp=maxHP();p.mp=maxMP();
   restoreCharacterQuickbar();
   if(promotion){
@@ -167,15 +174,7 @@ window.LeafCareerLab=(()=>{
   (p.jobSkills??={})[skill]=1;
   p[q.legacy]=null;
   learnedQuickSkill(skill);
-  // On direct keyboards, use only an unassigned key. Leave custom bindings
-  // and legacy quick bars in the hands of the normal skill UI.
-  if(p.directKeys){
-   const control=keyboardControl(skill),taken=new Set(Object.values(bindings));
-   if(DEFAULT_BINDINGS[control]===null&&!bindings[control]){
-    const free=['KeyH','KeyE','KeyW','KeyC'].find(code=>validKey(code)&&!taken.has(code));
-    if(free)bindings[control]=free;
-   }
-  }
+  LeafJobChapters.bindMastery(skill);
   if(skill==='druidWorldTree'&&typeof worldTreeAssets==='function')worldTreeAssets();
   refreshMenus();
   return true;

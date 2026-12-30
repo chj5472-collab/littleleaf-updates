@@ -261,10 +261,12 @@ window.LeafJobChapters=(()=>{
  }
  function masteryLog(){
   const m=mastery();if(!m||m.target==null)return [];
-  const label=m.status==='active'?'50레벨 이상 원정지 몬스터 토벌':m.who+' 교관에게 '+(m.status==='available'?'수련 요청':'보고');
-  return [{id:'mastery:'+m.id,type:'side',level:50,title:m.name+' 수련',npc:m.who,map:m.target,region:MAPS[m.target]?.name,
-   description:'새벽지기 야영지 또는 마지막 샘 주변에서 몬스터 20마리를 처치하고 교관에게 돌아가 '+m.name+' 스킬을 배운다.',status:m.status,
-   objectives:[m.status==='active'?{kind:'kill',label,count:m.count,total:20}:{kind:'talk',label,count:+m.done,total:1}],claimed:m.done,reward:null}];
+  const teacher=m.who+' 교관';
+  const objective=m.status==='available'?{kind:'talk',label:teacher+'에게 수련 요청',count:0,total:1}:
+   {kind:'kill',label:'원정지 몬스터 토벌',count:m.count,total:20};
+  return [{id:'mastery:'+m.id,type:'side',level:50,title:m.name+' 수련',npc:teacher,map:m.target,region:MAPS[m.target]?.name,
+   description:'새벽지기 야영지와 마지막 샘 중 가까운 마을로 가자. 회복 샘 오른쪽에 있는 '+teacher+'에게 수련을 받고, 두 지역의 사냥터에서 몬스터를 합쳐 20마리 처치한 뒤 보고하면 '+m.name+' 기술을 배운다.',status:m.status,
+   objectives:[objective],claimed:m.done,reward:null}];
  }
  const trained=new WeakSet();
  function masteryKill(mob,settling=false){
@@ -329,6 +331,17 @@ window.LeafJobChapters=(()=>{
   LeafRoads.drawMentor(g,p.job,1190,performance.now()/1000);
   Story.npcName(g,teachers[p.job]+' 교관',1190,GROUND-150,undefined,m?.status==='ready'?'report':m?.status==='available'?'sideOffer':null);
  }
+ // Share only key placement with the development shortcut. Learning and
+ // quest credit still belong to the instructor's completed dialogue.
+ function bindMastery(skill){
+  if(!p.directKeys||!p.jobSkills?.[skill]||lessons[p.secondJob]?.[0]!==skill)return;
+  const control=keyboardControl(skill),taken=new Set(Object.values(bindings));
+  if(DEFAULT_BINDINGS[control]===null&&!bindings[control]){
+   const free=['KeyH','KeyE','KeyW','KeyC'].find(code=>validKey(code)&&!taken.has(code));
+   if(free)bindings[control]=free;
+  }
+  return bindings[control];
+ }
  function training(){
   const m=mastery();if(!m?.here||m.done||Math.abs(p.x-1190)>74||!near(1190))return false;
   if(m.status==='active'){msg(m.name+' 수련 · 원정지 몬스터 '+m.count+' / 20');return true}
@@ -343,13 +356,16 @@ window.LeafJobChapters=(()=>{
    [[m.who,m.line],[m.who,'새벽지기 야영지나 마지막 샘 주변에서 몬스터 스무 마리를 쓰러뜨리고 내게 와. '+m.name+' 기술을 가르쳐 줄게.']],()=>{
     const q=mastery();if(!q?.here||q.id!==m.id||q.status!==m.status)return;
     (p.story.journal.mastery??={})[m.id]=report?20:0;
+    let shortcut='';
     if(report){
      (p.jobSkills??={})[m.id]=1;p[m.legacy]=null;
      learnedQuickSkill(m.id);
+     const key=bindMastery(m.id);
+     if(p.directKeys)shortcut=key?' · 단축키 '+keyName(key):' · 스킬창에서 퀵슬롯 배치';
      if(m.id==='druidWorldTree'&&typeof worldTreeAssets==='function')worldTreeAssets();
      refreshMenus();
     }
-    save();hud();msg(m.name+(report?' 습득 완료':' 수련 시작 · 원정지 몬스터 20마리 토벌'));
+    save();hud();msg(m.name+(report?' 습득 완료'+shortcut:' 수련 시작 · 원정지 몬스터 20마리 토벌'));
    });
   return true;
  }
@@ -980,6 +996,6 @@ window.LeafJobChapters=(()=>{
   const mastery=Object.entries(lessons).map(([secondJob,[skill,name,legacy]])=>({secondJob,skill,name,legacy}));
   return {story,mastery,topics:topics.slice(),archiveX};
  }
- return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,updateDescriptions,promotionReady,pledgeEcho,teachers,paths,tally,
+ return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,bindMastery,updateDescriptions,promotionReady,pledgeEcho,teachers,paths,tally,
   townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();

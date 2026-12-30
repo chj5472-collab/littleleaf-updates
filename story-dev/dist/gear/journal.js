@@ -69,6 +69,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  const reports=new Map([['knightCommander','기사단장'],['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
  const reporter=q=>q.type==='side'?q.npc:window.LeafWindhavenField?.npc(q.reportNpcId)?.npcName||reports.get(q.reportNpcId);
  function reportLine(q){
+  if(q.id?.startsWith('mastery:')&&q.status==='available')return '';
   if(q.id==='guild:letter'||q.id?.startsWith('departure:')||q.id?.startsWith('wayboard:')||q.id?.startsWith('oath:'))return '';
   if(q.id?.startsWith('twins:'))return '<div class="jr-report">'+(q.status==='completed'?ico('check',16)+'현장 보상 수령 완료':ico('flag',16)+'세 장면 복원 시 바로 지급')+'</div>';
   const who=reporter(q);
@@ -465,7 +466,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
-   const late=q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('guild:')&&!!MAPS[q.map]?.finale;
+   const mastery=q.id.startsWith('mastery:');
+   const late=mastery||q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('guild:')&&!!MAPS[q.map]?.finale;
    const tip=late&&!side&&q.surveyTip;
    const plan=q.oathPlan,next=plan?.next??(plan?.suggestion&&!window.LeafQuestLog?.prefersHunt?.(plan.fieldMap)?plan.suggestion:null);
    const offer=plan?(next&&!v?.tracked?.includes(next.id)&&!p.story?.journal?.muted?.includes(next.id)?
@@ -473,21 +475,23 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const localRequest=(q.id.startsWith('guild:')||q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'));
    const oath=q.id.startsWith('oath:');
    const harvest=late||localRequest||oath||q.id.startsWith('side:albert-')||q.id.startsWith('caldeon:')||
-    ['side:milly-bracelet','side:rowen-lunch','side:tomas-letters','side:rose-barley'].includes(q.id)||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
+    ['side:milly-bracelet','side:rowen-lunch','side:tomas-letters','side:rose-barley'].includes(q.id)||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const vow=q.id.startsWith('vow:');
    const academy=academyGoal(q);
    const passage=!side&&window.LeafChapter?.passageHint?.();
    const road=(oath||localRequest||vow||q.id.startsWith('survey:'))&&window.LeafRoads?.routeGate?.(MAPS[q.map]);
    const via=road?MAPS[road.to]?.name:late?window.LeafFinale?.nextStop?.(MAPS[q.map]):harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
-   const gate=road||late&&!side&&window.LeafFinale?.nextGate?.(via);
+   const gate=road||late&&(!side||mastery)&&window.LeafFinale?.nextGate?.(via);
    const interact=late&&(via==='기억의 길'||via==='기억의 길 · 수호자 앞'||via==='중앙 금빛 표식 · 거점 귀환');
    const place=gate?(gate.x<600?'← 왼쪽':gate.x>MAPS[p.map].width-420?'오른쪽 →':'중앙')+' 포탈 · '+via:q.region;
    const localFinish=vow&&ready&&(q.objectives[0].kind!=='talk'||q.id.endsWith(':11'));
-   const report=ready&&!localFinish&&!q.id.startsWith('wayboard:')&&!q.objectives.some(o=>o.label.includes('에게 보고'));
+   const report=ready&&!mastery&&!localFinish&&!q.id.startsWith('wayboard:')&&!q.objectives.some(o=>o.label.includes('에게 보고'));
    const goals=q.objectives.map(o=>{
     const tally=number(o.count)+' / '+number(o.total)+(o.eliteCredit?'점':o.kind==='kill'&&!(late&&!side&&o.total===1)?'마리':'');
     const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
-    return '<span class="jrline"><span>'+escape(o.label)+'</span><b>'+tally+'</b></span>'+
+    // Keep the turn-in and 20/20 on the same line on a 540px screen.
+    const label=mastery&&ready?q.npc+'에게 보고':o.label;
+    return '<span class="jrline"><span>'+escape(label)+'</span><b>'+tally+'</b></span>'+
      '<span class="jrtrack"><i style="width:'+width+'%"></i></span>'+(o.eliteCredit?'<span class="jrturn">일반 1점 · 무리 대장 3점</span>':'');
    }).join('');
    return '<button class="jrsection '+(side?'jrside':'jrmain')+'" data-id="'+escape(q.id)+'">'+
@@ -505,7 +509,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (late&&!side&&q.practice?'<span class="jrguide jrsurvey">첫 실전 · <b>'+escape(q.practice.heading)+'</b><br>'+escape(q.practice.detail)+'<br>선택 보상 · '+escape(q.practice.reward)+'</span>':'')+
     (q.survey&&late&&!side&&q.survey!==tip?.line?'<span class="jrguide">'+escape(q.survey)+'</span>':'')+
     (tip?'<span class="jrguide jrsurvey">선택 · '+escape(tip.area)+' 생태 조사<br>'+
-     number(tip.n)+'/'+number(tip.next)+'마리 · <b>+'+number(tip.xp)+' EXP</b></span>':'')+
+     number(tip.n)+'/'+number(tip.next)+'마리 · <b>+'+number(tip.xp)+' EXP</b>'+(tip.recommend?' · 누적 '+number(tip.recommend)+'마리 추천':'')+'</span>':'')+
     (q.trek&&!gate&&!ready?'<span class="jrturn">'+escape(q.description.split('\n')[0])+'</span>':'')+
     (localFinish?'<span class="jrturn">'+(q.trek?'발판이나 바닥에서 ':'바닥에서 ')+escape(Story.control('talk'))+' · 조사 마무리</span>':
      report?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+'</button>';

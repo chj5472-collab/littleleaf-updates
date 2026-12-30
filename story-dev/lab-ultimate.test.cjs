@@ -18,7 +18,11 @@ function run([job,secondJob,skill,legacy]=cases[0],level=53){
   initializeSeasonCrownState:noop,maxHP:()=>500,maxMP:()=>350,restoreCharacterQuickbar:noop,
   prepareChangedPlayerArt:noop,refreshMenus:noop,learnedQuickSkill:key=>calls.push(key),worldTreeAssets:()=>calls.push('tree'),
   bindings:{job6:'KeyH',job10:null},DEFAULT_BINDINGS:{job10:null},validKey:()=>true,keyboardControl:()=> 'job10'};
- c.window=c;vm.runInNewContext(source,c);
+ c.window=c;
+ const plans=c.LeafJobChapters;
+ vm.runInNewContext(fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8'),c);
+ c.LeafJobChapters={...plans,bindMastery:c.LeafJobChapters.bindMastery};
+ vm.runInNewContext(source,c);
  return {j,p,c,calls,grant:()=>c.LeafCareerLab.grantUltimate(skill)};
 }
 for(const row of cases)test(row[1]+' F8 learns only the active quest ultimate once without moving or paying rewards',()=>{

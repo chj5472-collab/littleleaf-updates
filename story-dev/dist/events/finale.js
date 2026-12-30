@@ -457,8 +457,28 @@ window.LeafFinale=(()=>{
   if(s===4)return p.level<min(c,4)?min(c,4)+'레벨 달성':r.monsters[3]+' 저지';
   return r.speaker[1]+'에게 보고';
  }
- function surveyHint(c,a,gate){
-  if(a.step<1||a.step>4||p.level>=60)return;
+ // The second field has no mandatory hunt. Suggest a survey on the way
+ // out, never a level requirement or a new destination. The last bridge
+ // has its own catch-up story. Leave legacy contracts and return trips alone.
+ function crossingAdvice(c,a){
+  if(c===5||!a.patrols||a.step!==3||a.last||a.trail?.[3]||
+     now()!==MAPS[idx(c,2)])return;
+  // A fresh third patrol pays one field kill per point, two automatic
+  // surveys and a completion bonus. Do not send a player back for EXP
+  // that the next patrol already supplies. No optional escort assumed.
+  const level=min(c,3),bonus=Math.round(xpToNextLevel(level)*.2);
+  const patrol=goal(c,3)*fieldXP(level,c,true)+(a.labPaidStep>3?2:3)*bonus;
+  const gap=missingXP(min(c,4))-patrol;
+  if(gap<=0)return {enough:true};
+  const n=a.trail?.[2]||0,unit=min(c,2),report=Math.round(xpToNextLevel(unit)*.2);
+  const ready=c===0&&!a.posted&&!skipLetter(c)&&a.seals?.length===3;
+  if(ready&&(n>=40||gap<=report))return {report:letters[c][1]+'에게 먼저 보고',xp:report};
+  const first=report+Math.max(0,20-n)*fieldXP(unit,c,true);
+  const count=c<2&&(n>=20||gap>first)?40:20;
+  if(n<count)return {count};
+ }
+ function surveyHint(c,a,gate,advice){
+  if(a.step<1||a.step>4||p.level>=60||advice?.enough||advice?.report)return;
   const field=now()?.finale;
   const local=field?.chapter===c&&field.stage>=1&&field.stage<=3&&!field.grove?field.stage:0;
   const tally=k=>a.trail?.[k]||0;
@@ -469,7 +489,7 @@ window.LeafFinale=(()=>{
   const area=showArea?rows[c].places[k]:'',n=tally(k),next=n<20?20:40;
   const xp=shownXP(Math.round(xpToNextLevel(MAPS[idx(c,k)].min)*.2));
   const line='선택 · '+(area?area+' ':'')+'생태 조사 '+n+'/'+next+'마리 · +'+xp.toLocaleString('ko-KR')+' EXP';
-  return {line,area,n,next,xp};
+  return {line,area,n,next,xp,...(advice?.count?{recommend:advice.count}:{})};
  }
  function missingXP(target){
   let left=-(p.xp||0);
@@ -622,7 +642,7 @@ window.LeafFinale=(()=>{
  // Offer the work while the player is already passing its starting point.
  // This projection never accepts a request, changes a pin or writes a reward.
  const skipLetter=c=>p.story?.journal?.muted?.includes('lastleaf:post:'+c);
- function fieldPlan(c,a,rescue,escort){
+ function fieldPlan(c,a,rescue,escort,advice){
   const step=a.step,f=now()?.finale;
   if(step<1||step>3||p.level>=60||f?.chapter!==c||now()!==MAPS[idx(c,f.stage)]||f.stage>3)return;
   const here=f.stage,r=rows[c],tasks=[],letter='lastleaf:post:'+c;
@@ -637,10 +657,10 @@ window.LeafFinale=(()=>{
     '합계 '+exp(3*Math.round(unit*.15)+Math.round(unit*.2)),letter);
   }else if(resident&&a.seals&&n<3&&(!here||local)){
    add(2,title,'낮은 발판 '+n+'/3 · '+keyLabel('talk','SPACE')+'로 다음 단서 조사',exp(Math.round(unit*.15)),letter);
-  }else if(resident&&n===3&&(!here||c===5&&!(here===3&&step===3&&rescue?.points>0&&escort))){
+  }else if(resident&&n===3&&(!here||advice?.report||c===5&&!(here===3&&step===3&&rescue?.points>0&&escort))){
    // A remote report also has its own quest card. Keep both local
    // activities on the last bridge when only two buttons fit.
-   add(0,title,who+'에게 보고'+(c===5?' · 60레벨부터는 코인만 지급':''),exp(Math.round(unit*.2)),letter);
+   add(0,title,advice?.report||who+'에게 보고'+(c===5?' · 60레벨부터는 코인만 지급':''),exp(Math.round(unit*.2)),letter);
   }
   if(rescue?.points>0&&here===step){
    add(here,rescue.title,rescue.active?rescue.short:'입구에서 '+rescue.npc+'에게 말 걸기 · 토벌 완료 전 출구에서 보고',
@@ -649,9 +669,9 @@ window.LeafFinale=(()=>{
   if(step===3&&escort&&window.LeafEscort?.reward&&(!here||here===3)&&tasks.length<2){
    add(3,'기록 속 아이','입구 쪽 지상 · '+escort,exp(LeafEscort.reward(c)));
   }
-  if(here>=1&&tasks.length<2){
+  if(here>=1&&tasks.length<2&&!advice?.enough&&!advice?.report){
    const done=a.trail?.[here]||0;
-   if(done<40)add(here,'생태 조사',r.monsters[here-1]+' '+done+'/'+(done<20?20:40)+'마리 · 무리 대장도 한 마리로 계산',
+   if(done<40)add(here,'생태 조사',r.monsters[here-1]+' '+done+'/'+(done<20?20:40)+'마리 · '+(advice?.count?'누적 '+advice.count+'마리 추천':'무리 대장도 한 마리로 계산'),
     exp(Math.round(xpToNextLevel(MAPS[idx(c,here)].min)*.2)));
   }
   if(tasks.length)return {tasks};
@@ -680,7 +700,7 @@ window.LeafFinale=(()=>{
    const awayRescues=openRescues(a).filter(i=>!rescue||now()!==MAPS[idx(c,i)]);
    const escort=window.LeafEscort?.tip?.(c,a);
    const walkHere=escort&&now()?.finale?.stage===3&&now().finale.chapter===c&&!now().finale.grove&&!now().finale.passage;
-   const guide=surveyHint(c,a,gate),survey=guide?.line||'';
+   const advice=crossingAdvice(c,a),guide=surveyHint(c,a,gate,advice),survey=guide?.line||'';
    const letter=!done&&step===4&&c===s.chapter&&window.LeafReturnRoad?.info();
    const visitor=letter&&window.LeafReturnRoad.arriving(letter);
    const errand=visitor?(letter.done?'기억의 길로 복귀 · '+letter.aid:letter.title+' '+letter.step+'/3 · '+letter.hint):
@@ -692,7 +712,7 @@ window.LeafFinale=(()=>{
    const light=memory&&atLeaf?'회상 · '+memory.title+' '+(memory.i+1)+'/6 · 오른쪽 검은 잎':
     dusk&&(gate||atLeaf)?'선택 · '+dusk.title+' '+(dusk.i+1)+'/6 · 오른쪽 검은 잎':'';
    const atLetter=errand&&!visitor&&Math.abs(p.x-(now().width-280))<=55&&Math.abs(p.y-GROUND)<=20;
-   const help=nearbyHelp(c,a,gate,escort,dusk);
+   const help=nearbyHelp(c,a,gate,escort,dusk)||(advice?.report?'← '+advice.report+' · '+prize(advice.xp):'');
    const practice=c===0?window.LeafPractice?.hint():undefined;
    const grove=window.LeafGroves?.guide?.(p,MAPS[idx(c,0)]);
    const late=window.LeafAfterword?.pending?.(c+1);
@@ -713,7 +733,7 @@ window.LeafFinale=(()=>{
     (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'')+
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
    const passage=window.LeafPassage?.log(c);
-   const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort):undefined;
+   const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort,advice):undefined;
    return {practice,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],

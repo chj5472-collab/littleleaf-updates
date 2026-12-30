@@ -407,8 +407,15 @@ window.LeafGearUI=(()=>{
  const info=window.LeafItemDetails({items,ids,read,grade,shopName,prices,glyph,el});
  // Include ordinary higher-level pieces in trade and storage only. Keep the
  // 21 adventurer glyph indices and combat comparisons unchanged.
- function tradeView(){
-  const first=window.LeafFirstJob,extra=first?.tradeStock||first?.stock||[];
+ function tradeView(expedition=false){
+  const first=window.LeafFirstJob,stock=first?.tradeStock||first?.stock||[];
+  // Some quest, crafted and boss items have a workshop price only. Show
+  // owned copies in the expedition bag without adding them to NPC stock.
+  const special=new Map();
+  if(expedition&&first)for(const row of first.rows(p)){
+   if(!first.offer(row.itemId))special.set(row.itemId,first.get(row.itemId));
+  }
+  const extra=special.size?stock.concat([...special.values()]):stock;
   const list=ids.concat(extra.map(x=>x.id)),catalog=items.concat(extra);
   const design=i=>extra[i-ids.length];
   function icon(i){
@@ -423,9 +430,10 @@ window.LeafGearUI=(()=>{
    const result=read(player),original=result.bag.length;
    for(const row of player.gear?.inventory||[]){
     const offer=first?.offer?.(row.itemId);
-    if(!offer||row.pending)continue;
-    const item=offer.item,plan=first.plan(item);
-    result.bag.push({i:list.indexOf(item.id),itemId:item.id,part:window.LeafEquipment.slots.indexOf(item.kit?'blade':item.slot),
+    const item=offer?.item||special.get(row.itemId);
+    if(!item||row.pending)continue;
+    const plan=first.plan(item);
+    result.bag.push({i:list.indexOf(item.id),itemId:item.id,workshopOnly:!offer,part:window.LeafEquipment.slots.indexOf(item.kit?'blade':item.slot),
      uid:row.uid,grade:window.LeafEquipment.gradeOf(row),base:{text:plan.statText},option:window.LeafOptions.describe(row.options),
      level:row.enhance||0,worn:first.equipped(player,row),required:plan.level});
    }
@@ -781,8 +789,17 @@ window.LeafGearUI=(()=>{
   side.append(figures,controls,notice());
   box.append(left,side);root.append(box);
  }
+ // Floating panels temporarily change menuOpen. Wait for the panel to
+ // finish rendering before validating and updating its associated counter.
+ function refreshCounter(){
+  const visit=store;
+  if(visit?.syncGear&&!visit.forge)queueMicrotask(()=>{
+   if(store===visit&&!visit.forge)visit.syncGear();
+  });
+ }
  const originalCharacter=refreshCharacter,originalInventory=refreshInventory;
  refreshCharacter=function(...args){
+  refreshCounter();
   characterTab='Equipment';
   hideTip();originalCharacter(...args);
   if(menuOpen==='character')character(document.getElementById('characterDetails'));
@@ -823,6 +840,7 @@ window.LeafGearUI=(()=>{
   return switchWithBook.call(this,type,...args);
  };
  refreshInventory=function(...args){
+  refreshCounter();
   const root=document.getElementById('inventoryDetails');
   hideTip();
   const old=root?.querySelector('.ll-bag');
@@ -985,9 +1003,22 @@ window.LeafGearUI=(()=>{
     return job&&at.scene!=='village'?desk===at:desk?.target===at.target&&desk.scene===at.scene;
    };
    const supplies=window.LeafSupplyUI&&window.LeafConsumables.snapshot().shop;
+   // Inventory and equipment panels can stay open next to the counter.
+   // Compare only the seven equipped UIDs. Never interrupt a confirmation.
+   if(expedition){
+    const parts=Object.keys(window.LeafFirstJobGearData?.slots||{});
+    visit.syncGear=()=>{
+     for(const part of parts){
+      if(visit.worn[part]===ledger.firstEquipped?.[part])continue;
+      if(atCounter()&&!dialog.querySelector('dialog[open]'))redraw();
+      break;
+     }
+    };
+   }
    let supplyMode=only;
    redraw=(message='')=>{
     if(visit!==store||visit.forge)return;
+    if(expedition)visit.worn={...ledger.firstEquipped};
     hideTip();body.replaceChildren();
     if(supplyMode){
      const current=()=>atCounter()&&!visit.forge&&supplyMode;
@@ -997,7 +1028,7 @@ window.LeafGearUI=(()=>{
        price:(kind,...args)=>(kind==='supply'||kind==='buy'?supply.host:host).price(kind,...args),
        perform:supply.host.perform,checkout:host.checkout
       }:supply.host;
-      const stock=expedition?tradeView():{glyph,ids,items,info,read};
+      const stock=expedition?tradeView(true):{glyph,ids,items,info,read};
       window.LeafMarket({root:body,visit,shop:at.target,host:counter,supply,el,btn,...stock,grades,organizer,capacity,pressed,redraw,current});
      }
     }else if(window.LeafMarket&&host){
