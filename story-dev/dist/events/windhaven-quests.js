@@ -210,6 +210,18 @@ window.LeafWindhaven=(()=>{
    }
   }else return false;
   const j=p.story.journal??={version:1,entries:{},pins:[],muted:[]};
+  if(action==='record'&&(id===smithId||id===optionId)){
+   // The workshop has already staged the new rank/option and wallet.
+   // Commit them with Leon's objective. state() gave us a detached journal.
+   const before=j.windhaven,story=p.story,{id:oldId,status,count}=story;
+   j.windhaven=s;
+   let saved=false;
+   try{window.LeafChapter?.changed(action,q,e);saved=save()!==false}catch{}
+   if(!saved){
+    j.windhaven=before;Object.assign(story,{id:oldId,status,count});return false;
+   }
+   hud();return true;
+  }
   j.windhaven=s;window.LeafChapter?.changed(action,q,e);save();hud();return true;
  }
  function readCurrent(){

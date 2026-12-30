@@ -1233,6 +1233,8 @@ test('rare option on normal gear requires two fresh confirmations for a sale',as
 test('explicit ledger opt-in bills on draw only and preserves protected rolls on cancellation',async()=>{
  const {c,run,dialog,click}=setup();run(gear('host'));
  const model=c.LeafEquipment.create({player:c.p,slot:0}),link=c.createStoryEquipmentLink(model),changes=[];
+ // The custom live host below replaces the read-only preview, including its write sink.
+ const writes=[];c.save=()=>{writes.push(JSON.parse(JSON.stringify(c.p)));return true};
  let host;
  const ui={bind:h=>{host=h;return c.LeafGearUI.bind(h)}};
  c.attachLeafGearHost({ui,model,link,optionPolicy:c.LeafOptions,quote:({kind})=>kind==='buy'?12:6,
@@ -1253,6 +1255,8 @@ test('explicit ledger opt-in bills on draw only and preserves protected rolls on
  run('Math.random=()=>.99');await drawOnce(dialog);const stale=dialog.querySelector('.lo-take');
  click(dialog,'닫기');stale.onclick();assert.equal(item.options[0].attackPct,1);
  assert.equal(c.p.coins,103);assert.equal(changes.length,4);
+ assert.deepEqual(writes.map(p=>[p.coins,p.gear.inventory[0].options[0]]),
+  [[107,{walkPct:3}],[107,{attackPct:1}],[103,{attackPct:1}]]);
 });
 
 test('Duncan accepts only one training pair, stages sales and forgets receipts on close',()=>{

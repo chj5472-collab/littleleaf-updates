@@ -164,3 +164,11 @@
 .lfw header:has(.lf-stones)>button:last-child{margin-left:auto}
 .lfw .lfw-list button[data-repair]{display:grid;gap:2px;padding:6px 10px;line-height:1.35;font-variant-numeric:tabular-nums}
 .lfw .lfw-list button[data-repair] small{font-size:13px;white-space:nowrap}
+
+/* Preserve the light caption on the dark newly rolled option. */
+.leaf-parchment .lfw .lo-faces .lo-face small{color:inherit}
+.lfw section>.lfw-result[role=alert]{margin:0 0 6px;font-size:14px;line-height:1.35}
+@media(max-height:600px){
+ .lfw section:has(.lo-faces) .lfw-actions{margin:6px 0 0;grid-template-columns:1fr 1fr}
+ .lfw section:has(.lo-faces) .lo-faces{min-height:90px}
+}

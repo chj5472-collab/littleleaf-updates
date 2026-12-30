@@ -17,15 +17,15 @@ window.LeafFirstWorkshop=(()=>{
   const near=()=>started&&a===p&&slot===activeCharacterSlot&&a.job===job&&a.secondJob===second&&api.eligible(a)&&a.hp>0&&
    MAPS[a.map]===map&&!menuOpen&&!window.leafLoading&&(district?
     smith?.kind==='smith'&&smith.x===x&&smith===Story.shopAt()&&window.LeafEquipment.cityDesk(smith,map,a):
-    (late?x===400:map?.journey?.i===0&&map.journey.job===a.job&&!map.cityDistrict&&x===330)&&
-    Math.abs(a.x-x)<=(late?98:82)&&Math.abs(a.y-GROUND)<20);
+    (map?.storyId==='boriyeoul'?window.LeafHarvestMaps?.atForge?.(x):(late?x===400:map?.journey?.i===0&&map.journey.job===a.job&&!map.cityDistrict&&x===330)&&
+    Math.abs(a.x-x)<=(late?98:82)&&Math.abs(a.y-GROUND)<20));
   if(!near())return null;
   const live=StoryLedger.session(a,slot);
   if(!live)return null;
   let closed=false;
   const current=()=>!closed&&near()&&live.gear===a.gear;
   const config={player:a,slot,current,first:true,random};
-  const forge=F.session({...config,persist:()=>save()}),options=window.LeafOptions.session(config);
+  const forge=F.session({...config,persist:()=>save()}),options=window.LeafOptions.session({...config,persist:()=>save()});
   let offer=null;
   function salvageTerms(row){
    if(!current()||!api.rows(a).includes(row)||a.gear.inventory.filter(r=>r.uid===row.uid).length!==1)
@@ -47,15 +47,45 @@ window.LeafFirstWorkshop=(()=>{
    offer=ticket.reason?null:{row,ticket};
    return ticket;
   }
+  let salvageSaveFailed=false;
+  function settleSalvage(remove,total){
+   // The ledger closes over both arrays. Restore in place, including the
+   // original row references used by workshop selections and outstanding quotes.
+   const g=live.gear,rows=g.inventory.slice(),waiting=rows.filter(r=>r.pending).map(r=>[r,r.pending]);
+   const known=g.collection.length,grades=g.bestGrades,previous={...grades};
+   const hadGrades=Object.hasOwn(g,'bestGrades'),hadShards=Object.hasOwn(g,'forgeShards'),shards=g.forgeShards;
+   if(!remove())return false;
+   let saved=false;
+   try{
+    g.forgeShards=total;
+    live.model.collectPending();
+    saved=save()!==false;
+   }catch{saved=false}
+   if(!saved){
+    g.inventory.length=0;
+    for(const row of rows)g.inventory.push(row);
+    for(const [row,flag] of waiting)row.pending=flag;
+    // collectPending only appends new IDs and promotes existing records.
+    g.collection.length=known;
+    if(grades){
+     for(const id of Object.keys(grades))if(!Object.hasOwn(previous,id))delete grades[id];
+     Object.assign(grades,previous);
+    }
+    if(hadGrades)g.bestGrades=grades;else delete g.bestGrades;
+    if(hadShards)g.forgeShards=shards;else delete g.forgeShards;
+    salvageSaveFailed=true;
+    return false;
+   }
+   hud();return true;
+  }
   function salvage(ticket,confirmed=false){
+   salvageSaveFailed=false;
    if(!offer||ticket!==offer.ticket)return false;
    const {row}=offer;offer=null;
    const now=salvageTerms(row);
    if(now.reason||ticket.extra&&confirmed!==true||Object.keys(ticket).some(k=>ticket[k]!==now[k]))return false;
    // Remove exactly one UID using the ledger's existing removal guards, with no coin payout.
-   if(!live.model.sell(row.uid,0))return false;
-   a.gear.forgeShards=ticket.balance+ticket.count;
-   live.model.collectPending();save();hud();return true;
+   return settleSalvage(()=>live.model.sell(row.uid,0),ticket.balance+ticket.count);
   }
   function candidate(row){
    const t=salvageTerms(row);
@@ -74,6 +104,7 @@ window.LeafFirstWorkshop=(()=>{
    return ticket;
   }
   function dismantle(ticket,confirmed=false){
+   salvageSaveFailed=false;
    if(!batch||batch.ticket!==ticket)return false;
    const {rows,snapshot,duplicatesOnly}=batch;batch=null;
    if(!current())return false;
@@ -82,9 +113,8 @@ window.LeafFirstWorkshop=(()=>{
     if(rows.some(r=>!remaining.has(copyKey(r))))return false;
    }
    const now=rows.map(candidate);
-   if(confirmed!==true||snapshot!==JSON.stringify(now)||!live.model.discardBatch(rows))return false;
-   a.gear.forgeShards=now[0].balance+ticket.count;
-   live.model.collectPending();save();hud();return true;
+   if(confirmed!==true||snapshot!==JSON.stringify(now))return false;
+   return settleSalvage(()=>live.model.discardBatch(rows),now[0].balance+ticket.count);
   }
   // Use the same quote at every counter. Gear outside the market catalog
   // (such as unique rewards) retains its existing workshop-only valuation.
@@ -115,12 +145,12 @@ window.LeafFirstWorkshop=(()=>{
    window.LeafGearFeedback?.trade?.('sell',price);
    live.model.collectPending();api.changed(a);return true;
   }
-  return {current,counter,forge,options,canSell,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,close(){closed=true;forge.close();options.close()}};
+  return {current,counter,forge,options,canSell,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,get salvageSaveFailed(){return salvageSaveFailed},close(){closed=true;forge.close();options.close()}};
  }
  function open(x,kind,name){
   if(Story.paused||window.LeafWindows&&document.querySelector('dialog.lfw[open]'))return false;
   const map=MAPS[p.map],city=map?.cityDistrict==='market';
-  let title='직업 장비 대장간';
+  let title=map?.storyId==='boriyeoul'?'보리여울 대장간':'직업 장비 대장간';
   if(city){
    const desk=Story.shopAt();
    if(!started||window.leafLoading||menuOpen||!window.LeafEquipment.cityDesk(desk,map,p)||
@@ -148,10 +178,10 @@ window.LeafFirstWorkshop=(()=>{
   }
   const dialog=el('dialog','lfw'),wallet=el('strong','lf-stones'),list=el('div','lfw-list'),detail=el('section','');
   dialog.setAttribute('aria-label',services?title:'여행 보급품');
-  let pending=null,selected=null,done=false;
+  let pending=null,selected=null,done=false,ownsPause=false;
   function close(){
    if(done)return;
-   done=true;dialog.querySelector('.lo-confirm')?.close();window.LeafBuyback?.clear?.(customer);v.close();dialog.close();dialog.remove();if(!window.LeafWindows){Story.paused=false;clearHeldInputs()}
+   done=true;dialog.querySelector('.lo-confirm')?.close();window.LeafBuyback?.clear?.(customer);v.close();dialog.close();dialog.remove();if(ownsPause){ownsPause=false;Story.paused=false;clearHeldInputs()}
   }
   let supplies=!services,buyback=false;
   const back=button('재구매',()=>{buyback=!buyback;draw()});
@@ -180,8 +210,8 @@ window.LeafFirstWorkshop=(()=>{
   function supplyList(message){
    const a=window.LeafConsumables,s=a.snapshot(),items=a.catalog();
    if(s.shop!=='road')return close();
-   const expedition=MAPS[p.map]?.finale,guild=expedition?.stage===0&&window.LeafGuild;
-   const visitors=guild?.visit&&guild.visitors?.();
+   const expedition=MAPS[p.map]?.finale,guild=(expedition?.stage===0||window.LeafRoads?.atSmith?.())&&window.LeafGuild;
+   const visitors=expedition?.stage===0&&guild?.visit&&guild.visitors?.();
    const tip=el('p','lfw-tip','인벤토리 소비 탭에서 물약을 퀵슬롯으로 끌어 등록하세요.');
    list.scrollTop=0;
    if(!visitors?.length)list.append(el('strong','','여행 보급품'),el('p','','물약과 주문서 수량을 고르세요.'));
@@ -198,7 +228,7 @@ window.LeafFirstWorkshop=(()=>{
     if(herb)list.append(el('p','lfw-tip','사냥터에서 '+herb.name+'를 모아 도감의 제작 탭을 열어 보세요. '+
      herb.name+' '+heal.cost[0][1]+'개로 '+heal.name+' '+heal.amount+'개를 만들 수 있어요.'));
    }
-   if(guild){
+   if(guild?.condition&&guild?.tools&&guild?.tool&&guild?.repair){
     let showTitle=true;
     for(const kind of ['mine','gather','explore']){
      const tier=guild.tool(kind),row=guild.tools(kind)[tier-1];
@@ -214,7 +244,13 @@ window.LeafFirstWorkshop=(()=>{
        back,button('수리 확정',()=>{
         const now=guild.condition(kind);
         if(guild.tool(kind)!==tier||left!==now.left||max!==now.max||cost!==now.cost||balance!==p.coins)return draw('도구 상태와 잔액을 다시 확인해 주세요.');
-        draw(guild.repair(kind).reason);
+        // The old modal host pauses its own counter. Release just that pause
+        // during this synchronous transaction, never a story/cutscene pause.
+        let outcome;
+        if(ownsPause)Story.paused=false;
+        try{outcome=guild.repair(kind)}
+        finally{if(ownsPause)Story.paused=true}
+        if(!done)draw(outcome.reason);
        }));
      },left===max||cost>p.coins);
      if(showTitle){list.append(el('strong','','도구 수리'));showTitle=false}
@@ -275,6 +311,12 @@ window.LeafFirstWorkshop=(()=>{
   const chosen=new Set();
   let bulk=false,duplicatesOnly=false;
   const multi=button('일괄 분해',()=>{bulk=!bulk;duplicatesOnly=false;chosen.clear();draw()});
+  function finishSalvage(ok,count){
+   if(ok||!v.salvageSaveFailed)return draw(ok?'분해 완료 · 기본 강화석 +'+count:'장비 상태가 바뀌어 분해하지 않았어요.');
+   draw();
+   const alert=el('p','lfw-result','저장하지 못해 분해를 취소했어요. 장비와 강화석은 그대로예요.');
+   alert.setAttribute('role','alert');detail.prepend(alert);detail.scrollTop=0;
+  }
   function bulkPanel(rows,offset){
    const safe=rows.filter(v.candidate),groups=new Map();
    for(const r of chosen)if(!safe.includes(r))chosen.delete(r);
@@ -312,7 +354,7 @@ window.LeafFirstWorkshop=(()=>{
       el('p','lfw-result',(ticket.extra?'영웅 이상 장비 포함 · ':'')+'장비와 옵션이 사라지며 되돌릴 수 없어요.'),
       button('취소',()=>draw()),button('일괄 분해 확정',()=>{
        const ok=v.dismantle(ticket,true);chosen.clear();bulk=false;
-       draw(ok?'분해 완료 · 기본 강화석 +'+ticket.count:'장비 상태가 바뀌어 분해하지 않았어요.');
+       finishSalvage(ok,ticket.count);
       }));
      for(const r of selected)detail.append(el('p','',api.get(r.itemId).name+' · '+window.LeafOptions.describe(r.options).text));
      detail.scrollTop=0;
@@ -391,8 +433,10 @@ window.LeafFirstWorkshop=(()=>{
     for(const accept of [false,true])actions.append(button(accept?'새 옵션 적용':'기존 유지',async()=>{
      if(accept&&result.before.protected&&!await window.LeafOptionScreen.ask(dialog,identity(),null,result))return;
      if(!valid()||pending!==result)return;
-     const ok=v.options.resolve(result,accept);pending=null;
-     if(ok&&accept)api.changed(p);
+     const ok=v.options.resolve(result,accept);
+     if(!ok&&v.options.saveFailed)return draw('저장 실패 · 추가 비용 없이 다시 적용할 수 있어요.');
+     pending=null;
+     if(ok&&accept)api.changed(p,result.persisted);
      if(ok)window.LeafGearFeedback?.option?.(accept?'apply':'keep',accept?result.after.rank:result.before.rank);
      draw(ok?(accept?'새 옵션 적용 완료':'기존 옵션 유지'):'장비가 변경되었습니다.');
     }));
@@ -428,8 +472,8 @@ window.LeafFirstWorkshop=(()=>{
     },!!quote.reason),button('옵션 재설정 · '+option.cost+' 코인',async()=>{
      if(!await window.LeafOptionScreen.ask(dialog,identity(),option)||!valid()||pending)return;
      pending=v.options.draw(option);
-     if(pending){api.changed(p);window.LeafGearFeedback?.option?.('draw',pending.after.rank)}
-     draw();
+     if(pending){api.changed(p,pending.persisted);window.LeafGearFeedback?.option?.('draw',pending.after.rank)}
+     draw(v.options.saveFailed?'저장 실패 · 코인을 돌려드렸어요.':'');
     },!!option.reason),button('판매 · '+price+' 코인',()=>{
      const sell=()=>draw(v.sell(r)?'':'판매할 수 없습니다.');
      if(!window.LeafOptions.describe(r.options).protected)return confirm('이 장비 판매 확정',sell);
@@ -439,7 +483,7 @@ window.LeafFirstWorkshop=(()=>{
     const breakButton=button(scrap.reason?'분해 불가 · '+scrap.reason:'분해 · 기본 강화석 +'+scrap.count,()=>{
      const warn=el('p','lfw-result',d.title+' 1개를 분해하면 장비와 옵션이 사라집니다. 되돌릴 수 없어요.');
      detail.append(warn);warn.scrollIntoView?.({block:'nearest'});
-     const finish=()=>draw(v.salvage(scrap,true)?'분해 완료 · 기본 강화석 +'+scrap.count:'장비 상태가 바뀌어 분해하지 않았어요.');
+     const finish=()=>finishSalvage(v.salvage(scrap,true),scrap.count);
      if(scrap.extra)confirm('분해 주의사항 확인',()=>{
       warn.textContent='보스 고유·고등급·강화·보호 옵션 중 하나에 해당해요. '+d.title+'을 정말 분해할까요?';
       confirm('최종 분해 · 기본 강화석 +'+scrap.count,finish);
@@ -451,7 +495,12 @@ window.LeafFirstWorkshop=(()=>{
     actions.append(el('small','lfw-odds','옵션 재설정 확률 · '+rates.flatMap((rate,i)=>rate?[policy.ranks[i+1]+' '+rate+'%']:[]).join(' · ')+
      '\n공격력 30% · 보행 속도 50% · 치명타 20%'));
    }
-   detail.append(actions,el('p','lfw-result',message));
+   detail.append(actions);
+   if(message){
+    const result=el('p','lfw-result',message);
+    result.setAttribute('role',message.startsWith('저장 실패')?'alert':'status');
+    detail.prepend(result);detail.scrollTop=0;
+   }
   }
   const head=el('header','');
   head.append(el('strong','',services?title:'여행 보급품'),wallet,...(services?(city?[multi,back]:[multi,tab,back]):[]),button('닫기',close));
@@ -460,7 +509,7 @@ window.LeafFirstWorkshop=(()=>{
   try{
    document.body.append(dialog);
    if(window.LeafWindows)window.LeafWindows.show(dialog,close,v.current);
-   else{Story.paused=true;clearHeldInputs();dialog.showModal()}
+   else{ownsPause=true;Story.paused=true;clearHeldInputs();dialog.showModal()}
    draw();return true;
   }catch(e){close();throw e}
  }

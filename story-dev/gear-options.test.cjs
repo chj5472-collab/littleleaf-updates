@@ -413,3 +413,31 @@ test('Boden lesson never repeats the old line or exceeds rare on the lesson knif
   assert(s.resolve(result,false));
  }
 });
+
+for(const mode of ['false','throw'])test('option write '+mode+' refunds a draw and keeps an unpaid retry of the same choice',()=>{
+ const {O,p,model}=setup(),r=model.receive('traveler_boots');r.baseRoll=4.6;r.options=[{attackPct:1}];
+ const old=r.options,coins=p.coins,writes=[];
+ let fail='draw',rolls=0;
+ const desk=O.session({player:p,slot:1,current:()=>true,random:()=>{rolls++;return .75},
+  persist(phase,result){
+   writes.push([phase,result]);
+   if(phase!==fail)return true;
+   if(mode==='throw')throw Error('storage');
+   return false;
+  }});
+ const q=desk.quote(r.uid);
+ assert(!q.reason);assert(q.cost>0);
+ assert.equal(desk.draw(q),null);assert(desk.saveFailed);assert.equal(p.coins,coins);assert.equal(r.options,old);
+ assert.equal(desk.draw(q),null);
+ fail='replace';
+ const paid=desk.draw(desk.quote(r.uid)),total=rolls;
+ assert(paid);assert(!desk.saveFailed);assert.equal(p.coins,coins-q.cost);
+ assert.equal(desk.resolve(paid,true),false);assert(desk.saveFailed);
+ assert.equal(r.options,old);assert.equal(desk.quote(r.uid),null);
+ fail=null;
+ assert(desk.resolve(paid,true));assert(!desk.saveFailed);
+ assert.equal(O.describe(r.options).text,paid.after.text);
+ assert(!desk.resolve(paid,true));assert.equal(p.coins,coins-q.cost);assert.equal(rolls,total);
+ assert.deepEqual(writes.map(w=>w[0]),['draw','draw','replace','replace']);
+ assert(writes.slice(1).every(w=>w[1]===paid));
+});
