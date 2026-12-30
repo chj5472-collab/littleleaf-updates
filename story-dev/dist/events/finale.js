@@ -1085,6 +1085,8 @@ window.LeafFinale=(()=>{
     Story.npcName(ctx,n.npcName,n.x,GROUND-148,undefined,townMark(n,a,c));
    }
    
+   if(c===4&&pending?.guest&&pending.owner===p&&pending.slot===activeCharacterSlot&&pending.map===p.map)
+    pending.guest.draw();
    window.LeafTownDays?.draw(ctx,time,c,a,!pending&&!StoryEvents.active());
    window.LeafAfterword?.draw(ctx,time,pending||StoryEvents.active()?null:mark);
    if(pending||StoryEvents.active())return;
@@ -1155,9 +1157,28 @@ window.LeafFinale=(()=>{
    const el=document.getElementById('lastleaf-credits');if(el)el.style.opacity=String(Math.min(1,t*6,(1-t)*6));
   }},{type:'fade',opacity:0,ms:900}];
  }
- async function play(steps,commit,final=false){
+ // A visitor belongs to this conversation, never to the permanent town roster.
+ function meetLeon(report){
+  const intro=dialogue(report);
+  if(intro.lines.length<2)return;
+  if(typeof StoryMotionArt!=='undefined')StoryMotionArt.prepareActor?.('레온');
+  const dir=p.x<650?-1:1,stop=650-dir*104,distance=dir<0?48:74;
+  let pos=0,leaving=false;
+  const enter={type:'actor',ms:620,update(t){pos=t}};
+  const exit={type:'actor',ms:460,update(t){leaving=true;pos=1-t}};
+  return {
+   steps:[{...intro,lines:intro.lines.slice(0,1)},enter,{...intro,lines:intro.lines.slice(1)}],exit,
+   draw(){
+    if(pos<=0)return;
+    const x=Math.round(stop-dir*distance*(1-pos));
+    StoryActors.sprite('레온',x,leaving?-dir:dir,pos<1?116:0,pos*distance,Math.min(1,pos*3));
+    if(pos===1&&!leaving)Story.npcName(ctx,'레온',x,GROUND-148);
+   }
+  };
+ }
+ async function play(steps,commit,final=false,guest=null){
   if(pending)return;
-  const owner=p,slot=activeCharacterSlot,map=p.map,s=current(),token={};pending=token;
+  const owner=p,slot=activeCharacterSlot,map=p.map,s=current(),token={guest,owner,slot,map};pending=token;
   let card,closeRoom;
   try{
    if(now().finale?.stage===0&&p.y===GROUND&&steps[0]?.type==='dialogue'){
@@ -1424,7 +1445,10 @@ window.LeafFinale=(()=>{
     const memoryOfHome=LastLeaf.memoryOfHome?.(p.job,c,p.story?.journal)??LastLeaf.homecoming[p.job]?.[c];
     const passage=window.LeafPassage?.scene(c,'report');
     const report=final&&passage&&LastLeaf.remembered||r.report;
-    void play([...(passage?.steps||[]),dialogue(report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
+    const guest=c===4&&!now().npcs?.some(n=>n.npcId==='leon')?meetLeon(report):null;
+    void play([...(passage?.steps||[]),...(guest?.steps||[dialogue(report)]),
+     ...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),
+     ...(guest?[guest.exit]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
      // During an F8 replay keep the original report receipt. Returning to
      // an older book never strands a completed save on another closed book.
@@ -1443,7 +1467,7 @@ window.LeafFinale=(()=>{
      if(!replay)gainXP(reward(c));
      else if(!final){msg('완료한 장의 보고를 다시 봤어요. 보상은 이미 받았어요.');return}
      msg(final?'엔딩 · 내일을 고르는 사람  |  레온에게 다시 말을 걸면 거점과 심층 입구로 이동할 수 있어요.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
-    },final).finally(()=>passage?.leave());
+    },final,guest).finally(()=>passage?.leave());
    }else if(a.step===6){
     const visit=LastLeaf.reunion(c,a.response,window.LeafAfterword?.help?.(c+1));
     if(visit)void play([dialogue(visit)],()=>{});

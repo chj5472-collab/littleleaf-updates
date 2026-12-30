@@ -9,7 +9,7 @@ function world(){
  for(const name of ['last-leaf','passage-props','passage-story']){
   const f=path.join(__dirname,'dist/events/'+name+'.js');vm.runInNewContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
  }
- return {story:ctx.LeafPassageStory,rows:ctx.LastLeaf.rows,els,sounds};
+ return {parse:ctx.LastLeaf.lines,story:ctx.LeafPassageStory,rows:ctx.LastLeaf.rows,els,sounds};
 }
 for(let c=0;c<6;c++)test('Passage '+(c+1)+' · lines, original cast, six art sources and interruptible closeup',()=>{
  const {story,rows,els,sounds}=world(),hero={},other={},d=story.chapters[c];
@@ -38,4 +38,22 @@ for(let c=0;c<6;c++)test('Passage '+(c+1)+' · lines, original cast, six art sou
  story.leave(c,'finish',hero);assert.equal(els.size,0);
  const again=story.steps(c,'finish',hero)[1];again.update(0);again.update(1);
  assert.equal(els.size,0);assert.equal(sounds.length,2);assert.deepEqual(hero,{});
+});
+
+test('Each answered room gets its own short exchange, never on a combat-only path',()=>{
+ const {story,parse,rows}=world(),variations=new Set();
+ for(let c=0;c<6;c++){
+  for(const mask of [0,1,2,3,4,5,6,7,8,9,1.5,-1,'7',null,undefined]){
+   for(const [i,name] of ['room2','room3','finish','room1','report','brief'].entries()){
+    const text=story.echo(c,name,mask);
+    assert.equal(!!text,Number.isInteger(mask)&&mask>0&&mask<=7&&i<3&&!!(mask&(1<<i)));
+    if(!text)continue;
+    variations.add(text);
+    const lines=parse(text);assert.equal(lines.length,2);
+    assert.deepEqual(lines.map(v=>v.npcId).sort().join(','),['player',rows[c].speaker[0]].sort().join(','));
+    for(const l of lines)assert(l.line.trim()&&l.line.length<85);
+   }
+  }
+ }
+ assert.equal(variations.size,18);
 });
