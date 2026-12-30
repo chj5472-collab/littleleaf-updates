@@ -424,6 +424,7 @@ window.LeafLateLab=(()=>{
   const focused=list.find(q=>q.id===journal().labLate);
   if(focused&&focused.kind!=='main'&&s.books[focused.c]&&
     (focused.step===6?s.ended:focused.kind==='post'?!s.books[focused.c].posted:
+     focused.kind==='grove'?p.map===at(focused.field):
      focused.kind==='twins'?s.books[focused.c].twins?.n!==3:focused.c===c&&focused.step===a?.step))return focused;
   return s.ended?list.find(q=>q.kind==='routes'):selected(list,c,a?.step);
  }
@@ -972,6 +973,12 @@ window.LeafLifeLab=(()=>{
   if(!full())return;
   const j=p.story?.journal;
   const src=j?.labFather?window.LeafFatherLab:j?.labGuild?window.LeafGuildLab:j?.labFirstId?window.LeafFirstLab:j?.labLate?window.LeafLateLab:null;
+  // Explicitly selected early patrols and side jobs can coexist with a
+  // late-game journey. Keep the actual reports and objective buttons in sync.
+  if(!src&&p.job==='warrior'&&!p.secondJob){
+   const focus=warrior?.current();
+   if(focus?.kind==='side'||focus?.kind==='patrol')return;
+  }
   for(const provider of new Set([src,window.LeafLateLab,window.LeafFirstLab].filter(Boolean))){
    const q=provider.current?.();
    if(q)return {...q,provider};
@@ -1015,7 +1022,14 @@ window.LeafLifeLab=(()=>{
     if((p.secondJob||p.job&&p.job!=='warrior')&&!LeafCareerLab.first('warrior',q.level))return false;
    }else if(p.job&&!LeafCareerLab.adventurer(q.level))return false;
   }
-  const live=selected();if(live)return warrior.start(live,objective);
+  const live=selected();
+  if(live){
+   const h=p.story?.journal?.harvest;
+   // A finished Gate is the native activation condition for Dawnwall.
+   // Replaying an early main order must leave just one main quest active.
+   if(live.kind==='patrol'&&h?.i===22)Object.assign(h,{i:0,kills:0,items:0,sites:[],accepted:false});
+   return warrior.start(live,objective);
+  }
   const route=routes().find(row=>row.id===q.id);
   if(p.job&&!warrior?.adventurer())return;
   if(route)startRoute(route);else s.jump(q.id);

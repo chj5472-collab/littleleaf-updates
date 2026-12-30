@@ -37,7 +37,7 @@ async function run(){
   await key('F8');await idle();
   const sweep=await ev(rows=>{
    const base=JSON.stringify(p),baseCustom=JSON.stringify(custom),backup=loadMap,bad=[],summary={},log=console.error,consoleErr=[];
-   let moving='',n=0;
+   let moving='',n=0;const drift=[];
    const el=k=>document.querySelector('#lab-'+k);
    console.error=(...a)=>consoleErr.push([moving,a[0]?.toString(),a[1]?.toString()]);
    try {
@@ -74,6 +74,10 @@ async function run(){
       else if(section==='father'&&j.labFather!==id)throw Error('father '+j.labFather);
       else if(['barley','patrol','ashgate','side'].includes(section)&&LeafWarriorLab.current()?.id!==id)throw Error('warrior '+LeafWarriorLab.current()?.id);
       else if(!['barley','patrol','ashgate','side','father'].includes(section)&&LeafFirstLab.current()?.id!==id)throw Error('first '+LeafFirstLab.current()?.id);
+      window.dispatchEvent(new KeyboardEvent('keydown',{code:'F8'}));
+      if(!el('box').open)throw Error('reopen');
+      if(el('stage').value!==id)drift.push([id,el('stage').value]);
+      el('close').click();
       summary[job]=(summary[job]||0)+1;n++;
      }catch(e){
       bad.push([id,e.message]);
@@ -82,10 +86,10 @@ async function run(){
      }
     }
    }finally{loadMap=backup;console.error=log}
-   return {n,summary,bad,consoleErr:consoleErr.slice(0,15)};
+   return {n,summary,bad,drift,consoleErr:consoleErr.slice(0,15)};
   },batch);
   console.log(JSON.stringify(sweep));
-  assert.deepEqual(sweep.consoleErr,[]);assert.deepEqual(sweep.bad,[]);assert.equal(sweep.n,505);
+  assert.deepEqual(sweep.consoleErr,[]);assert.deepEqual(sweep.bad,[]);assert.deepEqual(sweep.drift,[]);assert.equal(sweep.n,505);
   assert.deepEqual(errors,[]);console.log('LAB_PASS');
  }catch(e){await shot('failure-sweep').catch(()=>{});console.log('FAIL_STATE',JSON.stringify(await status().catch(()=>null)));throw e}
  finally{await b.close();s.close()}
