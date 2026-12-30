@@ -105,6 +105,32 @@ async function review(b,job){
      assert(!await read(()=>LeafGuild.motion()));assert.equal(await read(()=>LeafLife.condition('mine').left),30);await place(node.x-42);
     }
     const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
+    // This sequence used to finish the job despite the hit. Isolate the
+    // event from enemy AI and trigger the actual consumable and damage code.
+    if(id===a&&[1,0,4].includes(kind)){
+     await read(()=>{p.hp=Math.min(100,maxHP()-55);p.potions=1});
+     const start=await read(()=>({hp:p.hp,wear:LeafGuild.motion(),state:JSON.stringify([p.story.life,p.story.gathering,p.story.materials,p.coins,p.gear.forgeShards])}));
+     await key();await t.waitForFunction(()=>!!LeafGuild.motion());
+     const sequence=await read(()=>{
+      const drank=LeafConsumables.use('mixed_potion',activeCharacterSlot);
+      const healed=p.hp,afterUse=!!LeafGuild.motion();
+      showPlayerDamage(0);const shield=!!LeafGuild.motion();
+      p.hp-=20;showPlayerDamage(20);
+      return {drank:drank.ok,healed,afterUse,shield,hp:p.hp,interrupted:!LeafGuild.motion()};
+     });
+     console.log('RECOVER_HIT',job,role,start.hp,JSON.stringify(sequence));
+     assert(sequence.drank&&sequence.afterUse&&sequence.shield&&sequence.hp>start.hp);
+     if(process.env.OLD_HIT==='1'){
+      assert(!sequence.interrupted);await t.waitForFunction(()=>!LeafGuild.motion());
+      const wear=await read(r=>LeafLife.condition(r).left,role);
+      assert.equal(wear,29);console.log('OLD_HIT_PAID',job,role,wear);return;
+     }
+     assert(sequence.interrupted);
+     await wait(710);
+     const after=await read(()=>JSON.stringify([p.story.life,p.story.gathering,p.story.materials,p.coins,p.gear.forgeShards]));
+     assert.equal(after,start.state);
+     await read(()=>{p.hp=maxHP()});
+    }
     await read(film=>{
      workFrames.length=0;
      if(film){

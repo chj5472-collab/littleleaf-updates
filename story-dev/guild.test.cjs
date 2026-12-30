@@ -209,6 +209,7 @@ test('강화석·재료 보관 한도에서는 용량 초과와 내구도·수�
 });
 for(const mode of ['채광','길돌'])test(mode+' 중단 · 이동·피해·공격·스킬·슬롯·지도 변경 시 작업과 지급을 취소한다',()=>{
  const interrupts={
+  물약후피격:c=>{c.p.hp+=50;c.p.hp-=20;c.LeafGuild.interruptOnHit()},
   이동:c=>c.p.x+=18,피격:c=>c.p.hp--,공격:c=>c.action='attack',기본기:c=>c.keys.add(c.bindings.basic),
   직업기:c=>c.keys.add(c.bindings.job1),이동키:c=>c.keys.add(c.bindings.left),점프:c=>c.keys.add(c.bindings.jump),
   슬롯:c=>c.activeCharacterSlot++,교체:c=>c.p=copy(c.p),맵:c=>c.p.map++,일시정지:c=>c.Story.paused=true,

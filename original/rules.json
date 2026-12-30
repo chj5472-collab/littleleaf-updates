@@ -1,0 +1,822 @@
+[
+  ["audio.js"," function enableCutinAudio(clip){"," function enableCutinAudio(clip){\n  if(/\\/spirit-cutin(?:-female)?\\.mp4(?:\\?|$)/.test(clip.src))play('spiritGather');"],
+  ["game.js","function prepareChangedPlayerArt(){","function prepareChangedPlayerArt(){\n // The base advancement menu calls this after resetting ranks, before its first save.\n if(menuOpen==='secondJob'&&p.secondJob){\n  if(p.secondJob==='druid'&&!p.jobSkills.druidLinkBeam)p.jobSkills.druidLinkBeam=1;\n  for(const id of advancementSkills())if(p.jobSkills[id]>0&&JOB_SKILLS[id]?.type==='active'&&!quickConfig.learned.includes(id))learnedQuickSkill(id);\n }"],
+  ["game.js","if(p.level<MAPS[p.map].min&&!MAPS[p.map].job)p.map=0;","if(p.level<MAPS[p.map].min&&!MAPS[p.map].job&&!MAPS[p.map].rabbit&&!MAPS[p.map].prairie&&MAPS[p.map].storyId!=='boriyeoul')p.map=0;"],
+  ["title-screen.js","     if (!decodedImages.has(image) || !image.complete || !image.naturalWidth) await image.decode();","     // Composited gear sprites are ready canvases with no decode() or URL.\n     if (typeof image.decode === 'function' && (!decodedImages.has(image) || !image.complete || !image.naturalWidth)) {\n      // Chromium can reject a concurrent decode even for a loaded WebP.\n      // Verify actual pixels before allowing the scene to start.\n      try { await image.decode(); }\n      catch (error) {\n       if (!image.complete || !image.naturalWidth || typeof createImageBitmap !== 'function') throw error;\n       const sample = await createImageBitmap(image, 0, 0, 1, 1);\n       sample.close();\n      }\n     }"],
+  ["title-screen.js","    const url = new URL(image.src);","    if (!image.src) continue;\n    const url = new URL(image.src);"],
+  ["title-screen.js","  const art = drawSlotPreview(save);\n  Promise.allSettled(art.map(image => image.decode())).then(() => {\n   if (!slot.hidden && previewButton === button) drawSlotPreview(save);\n  });","  window.LeafSlotPreview.show(slotCanvas, save, drawSlotPreview,\n   () => !slot.hidden && previewButton === button);"],
+  ["title-screen.js","  previewButton = null;","  window.LeafSlotPreview.cancel();\n  previewButton = null;"],
+  ["title-screen.js","  activateCharacterSlot(index);","  window.LeafSlotPreview.cancel();\n  activateCharacterSlot(index);"],
+  ["title-screen.js","     newSlot = index;","     window.LeafSlotPreview.cancel();\n     newSlot = index;"],
+  ["title-screen.js","  titleScreen.hidden = false;\n  titleStart.focus();","  window.LeafSlotPreview.cancel();\n  titleScreen.hidden = false;\n  titleStart.focus();"],
+  ["game.js","Math.floor(p.xp)+' / '+needed","(Math.floor(p.xp*2)/2)+' / '+needed"],
+  ["game.js","m.t=7;m.death=monsterDeathDuration(m);","m.t=14;m.death=m.dust?32/24:monsterDeathDuration(m);"],
+  ["index.html","<script src=\"title-screen.js?v=slot-entry\"></script>","<script src=\"gear/front-view.js\"></script><script src=\"slot-floor.js\"></script><script src=\"title-screen.js?v=slot-entry\"></script>"],
+  ["title-screen.js","   drawCharacterFront(slotContext, 180, 340, 1.8);","   drawCharacterFront(slotContext, 180, 340, 1.8);\n   window.alignSlotFeet(slotCanvas);"],
+  ["index.html","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\">","<link rel=\"stylesheet\" href=\"title-screen.css?v=slot-entry\"><link rel=\"stylesheet\" href=\"slot-layout.css\">"],
+  ["game.js","room:'솔바람 도장'","room:'새벽 산사의 수련당'"],
+  ["game.js","room: '깊은숲 사냥꾼 오두막'","room: '솔바람 관측대'"],
+  ["audio.js","  if(fieldTracks[theme]){playFieldMusic(fieldTracks[theme]);return;}","  if(fieldTracks[theme]&&!(theme==='mageStudy'&&ctx.currentTime<fieldTracks[theme].retryAt)){playFieldMusic(fieldTracks[theme]);return;}"],
+  ["game.js","room: '아스트라 마법도시 전직 연구실'","room: '별빛이 머무는 원형 서고'"],
+  ["audio.js"," const tunes={"," const tunes={\n  mageStudy:[[69,76,81,null,83,79,74,null,72,76,81,84,83,null,79,null,77,81,84,null,86,83,79,null,76,80,83,88,81,null,null,null],[45,43,41,40],.42],\n  windhaven:[[76,null,79,81,83,79,74,null,72,76,79,null,74,null,71,74,76,79,84,null,83,79,74,null,72,76,77,76,74,null,null,null],[48,43,41,43],.38],"],
+  ["audio.js","fieldTheme=fieldTracks[job]?job:index===2||index===4?'night':index>=5?'training':'forest';","fieldTheme=job==='forest'?'sunleafMorning':(Object.hasOwn(fieldTracks,job)||Object.hasOwn(tunes,job))?job:index===2||index===4?'night':index>=5?'training':'sunleafMorning';"],
+  ["audio.js"," let fieldSource,synthBus;"," let fieldSource,synthBus;\n // Keep the playing track and the most recent return trip. Ignore late decodes.\n const recentTracks=new Set();\n function rememberTrack(track){\n  recentTracks.delete(track);\n  recentTracks.add(track);\n  if(recentTracks.size>2){\n   const old=recentTracks.values().next().value;\n   recentTracks.delete(old);\n   old.buffer=null;\n  }\n }"],
+  ["audio.js","then(buffer=>{track.buffer=buffer;})","then(buffer=>{if(fieldTracks[theme]===track)track.buffer=buffer;})"],
+  ["audio.js","  fieldSource=ctx.createBufferSource();","  rememberTrack(track);\n  fieldSource=ctx.createBufferSource();"],
+  ["game.js","return [...images.filter(Boolean),...jobEquipmentImages()];","return [...new Set([...images,...jobEquipmentImages()].filter(Boolean))];"],
+  ["game.js", "loadMap(p.map);msg(fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!')", "window.LeafSprings?.revive()||(loadMap(p.map),msg(Story.here()?'체력과 마나를 회복했어요. 입구에서 다시 출발해요!':fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!'))"],
+  ["game.js", "y:m.y-75-numberOffset,t:1,damage:'monster',txt:String(Math.round(amount))", "y:m.y-75-numberOffset,t:1,critical,damage:'monster',txt:String(Math.round(amount))"],
+  ["game.js", "swapBinding(id,code);clearHeldInputs();save();return true;", "swapBinding(id,code);clearHeldInputs();save();window.LeafDisplay?.refresh?.();return true;"],
+  ["game.js", "for(const f of floats){if(f.damage&&drawDamageDigits(f))continue;", "for(const f of floats){\n if(f.damage&&window.LeafDisplay?.damage===false)continue;\n if(f.critical){\n  text(ctx,'치명타!',f.x+1,f.y-28,17,'#581c0a');\n  text(ctx,'치명타!',f.x,f.y-30,17,'#ffe065');\n }\n if(f.damage&&drawDamageDigits(f))continue;"],
+  ["game.js", "highJump:{name:'하이점프',max:1,min:9,mp:0}", "highJump:{name:'하이점프',max:1,min:5,mp:0}"],
+  ["game.js", "bindings,bindingVersion:4,directKeys:p.directKeys", "bindings,bindingVersion:4,potionKeyVersion:p.potionKeyVersion,directKeys:p.directKeys"],
+  ["index.html", "id=\"openCharacter\" class=\"navbutton\">캐릭터</button>", "id=\"openCharacter\" class=\"navbutton\">장비 <kbd data-bind=\"equipment\"></kbd></button>"],
+  ["game.js", "const y=(event.clientY-rect.top-(rect.height-H*scale)/2)/scale;", "const y=(event.clientY-rect.top-(rect.height-H*scale)/2)/scale-StoryCamera.lift();"],
+  ["game.js","stats:()=>openCharacterTab('Stats')","stats:()=>openCharacterTab('Equipment')"],
+  ["game.js","const starterBackdrop=capital==null&&drawStarterBackdrop();","StoryCamera.tick(currentMap,performance.now()*.001);const starterBackdrop=capital==null&&drawStarterBackdrop();"],
+  ["game.js","spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)","StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action)"],
+  ["index.html", "<button id=\"settingsTab-test\">테스트</button>", "<template id=\"settingsTab-test\"></template>"],
+  ["game.js", "slots:[...firstRowActions]", "slots:!characterCreated||p.story?.hotbar?[]:[...firstRowActions]"],
+  ["game.js", "basic:'KeyX',punch:'KeyC',rock:'KeyZ',highJump:'KeyV',talk:'Space',potion:'KeyH'", "get basic(){return p.story?.hotbar&&!p.story.hotbar.basic?null:'KeyX'},\n punch:null,rock:null,\n get highJump(){return p.skills?.highJump?'KeyV':null},\n talk:'Space',get potion(){return p.story?.hotbar&&!p.story.hotbar.potion?null:'Digit1'}"],
+  ["game.js", "function restoreCharacterQuickbar(){", "function restoreCharacterQuickbar(){\n if(p.directKeys&&p.story&&!p.potionKeyVersion){\n  if(bindings.potion==='KeyH'&&!controlOnKey('Digit1'))swapBinding('potion','Digit1');\n  p.potionKeyVersion=1;\n }\n if(p.directKeys&&!p.job){\n  for(const id of Object.keys(SKILLS))if(!p.skills[id]){\n   bindings[id]=null;\n   if(p.story?.hotbar)delete p.story.hotbar[id];\n  }\n  for(const bar of [p.desktopQuickbar,p.mobileQuickbar]){\n   if(Array.isArray(bar?.slots))bar.slots=bar.slots.map(id=>SKILLS[id]&&!p.skills[id]?null:id);\n  }\n }"],
+  ["game.js", "if(!control)return null;\n if(p.directKeys)", "if(!control||(SKILLS[control]&&!p.skills[control]))return null;\n if(/^job[1-9][0-9]*$/.test(control)&&!activeJobSkills()[Number(control.slice(3))-1])return null;\n if(p.directKeys)"],
+  ["game.js","function addLearnedQuickSkill(id){","function addLearnedQuickSkill(id){if(id==='rock'||id==='punch')return false;"],
+  ["game.js","if(p.skills[id]===1)learnedQuickSkill(id);","if(p.skills[id]===1){learnedQuickSkill(id);window.LeafHotbar?.learn(id);}"],
+  ["game.js","leafSound.play('adventurerSwordSwing')","leafSound.play(Story.here()&&window.LeafFieldPreview?.bareHands()?'adventurerPunch':'adventurerSwordSwing')"],
+  ["game.js","kind==='punch'?'adventurerPunchHit'","(kind==='punch'||(kind==='basic'&&!p.job&&Story.here()&&window.LeafFieldPreview?.bareHands()))?'adventurerPunchHit'"],
+  ["game.js","if(!isSafeMap())platforms.forEach(b=>mobs.push(spawn(b.x+b.w/2,b.y)));","if(!isSafeMap())platforms.forEach(b=>{const n=MAPS[index].mob&&b.w>=620?2:1;for(let i=0;i<n;i++)mobs.push(spawn(b.x+b.w*(i+.5)/n,b.y))});"],
+  ["game.js","collectDrops(dt);cam=","Story.collectField(dt);cam="],
+  ["game.js","...quickDefaults};","...quickDefaults,pickup:'KeyZ'};"],
+  ["game.js","const ACTIONS={jump,","const ACTIONS={pickup:()=>Story.pickup(),jump,"],
+  ["game.js","drawLevelUp();drawDrops();","drawLevelUp();if(!currentMap.rabbit||!StoryEvents.active()){drawDrops();Story.drawField();}"],
+  ["game.js"," loadMap(nextIndex);"," const returning=Story.here()&&Story.portalX()<WORLD/2;loadMap(nextIndex,returning);if(returning)p.dir=-1;"],
+  ["game.js","if(started&&p.map!==index)window.startLeafLoading","const overnight=p.story?.raidEnd==='farewell'&&index===Story.ids.ruins;if(started&&p.map!==index&&!overnight)window.startLeafLoading"],
+  ["game.js","if(started)leafSound.play('portal');platforms=","if(started&&!overnight)leafSound.play('portal');platforms="],
+  ["game.js", "Lv.10 · 별빛 수정숲 오른쪽 출구 너머의 파란 포탈로 가세요!", "Lv.10 · 레온의 안내를 따라 마지막 시험을 마치세요."],
+  [
+    "index.html",
+    "<script src=\"title-screen",
+    "<script src=\"story.js\"></script><script src=\"title-screen"
+  ],
+  [
+    "index.html",
+    "</html>",
+    "<link rel=\"stylesheet\" href=\"dialogue/dialogue.css\"><script src=\"dialogue/dialogue.js\"></script><link rel=\"stylesheet\" href=\"events/story.css\"><script src=\"events/sequence.js\"></script><script src=\"events/tutorial.js\"></script><script src=\"events/raid.js\"></script><script src=\"events/actors.js\"></script><script src=\"events/trial.js\"></script><script src=\"events/lessons.js\"></script><script src=\"lab.js\"></script></html>"
+  ],
+  ["title-screen.js", "  started = false;\n  window.startLeafLoading(game, () => {", "  started = false;\n  window.clearLeafFieldGuides?.();\n  window.startLeafLoading(game, () => {"],
+  ["title-screen.js", " function showSlot() {", " function showSlot() {\n  window.clearLeafFieldGuides?.();"],
+  [
+    "title-screen.js",
+    "     nameInput.value = '';",
+    "     nameInput.value = '모험가'+(index+1);"
+  ],
+  [
+    "title-screen.js",
+    "   nameInput.focus();",
+    "   nameInput.focus(); nameInput.select();"
+  ],
+  [
+    "title-screen.js",
+    "  newSlot = null;\n  characterCreated = true;",
+    "  window.LeafBag?.reset(newSlot);window.LeafAtlas?.reset(newSlot);\n  Story.start();\n  newSlot = null;\n  characterCreated = true;"
+  ],
+  [
+    "title-screen.js",
+    "  if (removed) showSlot();",
+    "  if (removed) { window.LeafBag?.reset(deletionIndex);window.LeafAtlas?.reset(deletionIndex); showSlot(); }"
+  ],
+  [
+    "title-screen.js",
+    " function enterCharacter(surface)",
+    " window.replayOpening = () => {\n  clearHeldInputs();\n  started=false;\n  playNewCharacterOpening(custom.gender);\n };\n function enterCharacter(surface)"
+  ],
+  [
+    "title-screen.js",
+    "   enterCharacter(characterSelect);",
+    "   if(characterSelect.hidden){\n    leafSound.leaveTitle(); started=true; clearHeldInputs(); document.getElementById('world').focus();\n   }else enterCharacter(characterSelect);"
+  ],
+  [
+    "game.js",
+    "SAVE='little-leaf-v1'",
+    "SAVE='little-leaf-story-dev-v2'"
+  ],
+  [
+    "game.js",
+    "'little-leaf-quickbar'",
+    "'leaf-story-dev-quickbar'"
+  ],
+  [
+    "game.js",
+    "custom,p:{level:p.level",
+    "custom,p:{story:p.story,level:p.level"
+  ],
+  [
+    "game.js",
+    "const PORTAL_X=430;",
+    "if(typeof HighlandRoutes!=='undefined')HighlandRoutes.widenLegacy(MAPS,DEFAULT_WORLD_WIDTH);Story.register(MAPS);Story.installPaths(MAPS);StoryPrologue.connect(ElinaYard.site);\nconst PORTAL_X=430;"
+  ],
+  [
+    "game.js",
+    "function initializeCharacterState(){",
+    "function initializeCharacterState(){\n Story.restore();"
+  ],
+  [
+    "game.js",
+    "const isSafeMap=()=>",
+    "const isSafeMap=()=>!!MAPS[p.map]?.leonX||!!MAPS[p.map]?.storyId||"
+  ],
+  [
+    "game.js",
+    "function nextMapIndex(){",
+    "function nextMapIndex(){\n if(MAPS[p.map]?.yard)return Story.ids[MAPS[p.map].yard.door.to];\n if(MAPS[p.map]?.pathHall)return Story.ids.windhaven;if(Story.here())return Story.exit();\n if(MAPS[p.map]?.room&&typeof LeafChapter!=='undefined'&&LeafChapter.on()&&LeafChapter.number()===24)return;"
+  ],
+  [
+    "game.js",
+    "function previousMapIndex(){",
+    "function previousMapIndex(){\n if(MAPS[p.map]?.pathHall&&p.story?.chapter&&(!p.job||StoryTrial.active()))return;\n if(Story.here())return;\n if(MAPS[p.map]?.leonX)return JOB_GATE;if(p.map===JOB_GATE&&Story.finished())return Story.ids.camp;"
+  ],
+  [
+    "game.js",
+    "function starterSceneImages(index){",
+    "function starterSceneImages(index){\n index=MAPS[index]?.skin??index;"
+  ],
+  [
+    "game.js",
+    " let connected=false;for(const m of mobs)if(m.alive&&Math.abs(m.x-p.x)<reach",
+    " if(a.kind==='basic'&&!p.job&&MAPS[p.map].storyId==='training')LeonTraining.strike(p,a.dir,reach,performance.now()*.001);\n let connected=false;for(const m of mobs)if(m.alive&&Math.abs(m.x-p.x)<reach"
+  ],
+  [
+    "game.js",
+    "if(mobArt){",
+    "if(mobArt||MAPS[p.map].leafField){"
+  ],
+  [
+    "game.js",
+    "if(!oni&&mobArt){m.strikeEnd=",
+    "if(!oni&&(mobArt||MAPS[p.map].leafField||StoryField.starter(m))){m.strikeEnd="
+  ],
+  [
+    "game.js",
+    "const y=m.y-(m.alive&&!m.hurt?Math.max(0,Math.sin(time*4+m.seed))*3:0);",
+    "const y=m.y-(StoryField.contactLift(m,time)??(m.alive&&!m.hurt?Math.max(0,Math.sin(time*4+m.seed))*3:0));"
+  ],
+  [
+    "game.js",
+    "const art=STARTER_SLIMES[p.map];",
+    "if(MAPS[p.map].leafField?.slime(ctx,m,time,cam,W))return true;\n const art=STARTER_SLIMES[MAPS[p.map].skin??p.map];"
+  ],
+  [
+    "game.js",
+    "const atlas=STARTER_TERRAIN[p.map];",
+    "const atlas=STARTER_TERRAIN[MAPS[p.map].skin??p.map];"
+  ],
+  [
+    "game.js",
+    "'#222647'][p.map]",
+    "'#222647'][MAPS[p.map].skin??p.map]"
+  ],
+  [
+    "game.js",
+    ":STARTER_BACKDROPS[p.map];",
+    ":STARTER_BACKDROPS[MAPS[p.map].skin??p.map];"
+  ],
+  [
+    "game.js",
+    "cam=cameraForPlayer();refreshKingHUD();save();",
+    "cam=cameraForPlayer();Story.arrive();if(p.story&&!p.job)window.LeafFieldPreview?.sync();refreshKingHUD();save();"
+  ],
+  [
+    "game.js",
+    "function renderQuestBoard(map){",
+    "function renderQuestBoard(map){\n if(Story.here())return Story.board();\n if(typeof StoryTrial!=='undefined'&&StoryTrial.firstBoard())return;\n if(Story.routeBoard(map))return;"
+  ],
+  [
+    "game.js",
+    "p.potions--;p.hp",
+    "p.potions--;Story.healed();p.hp"
+  ],
+  [
+    "game.js",
+    "function talk(){",
+    "function talk(){\n if(MAPS[p.map]?.leonX||MAPS[p.map]?.pathHall)return StoryTrial.interact();if(Story.here())return Story.talk();"
+  ],
+  [
+    "game.js",
+    "function drawMapDecorations(){",
+    "function drawMapDecorations(){\n if(Story.here())return Story.scenery();"
+  ],
+  [
+    "game.js",
+    "const npcX=map.capitalStage",
+    "const npcX=Story.here()?Story.marker():map.capitalStage"
+  ],
+  [
+    "game.js",
+    "function update(dt){if(window.leafLoading)return;",
+    "function update(dt){if(window.leafLoading||Story.paused)return;"
+  ],
+  [
+    "game.js",
+    "function handleKeyDown(e){",
+    "function handleKeyDown(e){\n if(Story.paused)return;"
+  ],
+  [
+    "game.js",
+    "if(touchesPlayer){",
+    "if(touchesPlayer&&!Story.god){"
+  ],
+  [
+    "game.js",
+    "if(m.kingMinion)return;dropRewards(m);",
+    "if(m.kingMinion)return;if(Story.here()){MAPS[p.map].leafField?.burst(m,performance.now()*.001,fieldArtScale.monster);StoryField.fall(m,time);Story.killed(m,kind);return;}dropRewards(m);"
+  ],
+  [
+    "game.js",
+    "if(m.t<=0&&!m.king&&!m.kingMinion)",
+    "if(m.t<=0&&!m.king&&!m.kingMinion&&!m.storyMob)"
+  ],
+  [
+    "game.js",
+    "function characterLevelCap(){return p.job?60:10;}",
+    "function characterLevelCap(){return Story.here()?60:p.job?60:10;}"
+  ],
+  [
+    "game.js",
+    "  draw();\n  if(action?.kind==='zeroImpact')",
+    "  draw(); Story.debug();\n  if(action?.kind==='zeroImpact')"
+  ],
+  [
+    "king-slime.js",
+    "p.hp-=damage;recordAdventurerHit(damage);",
+    "if(!Story.god) {p.hp-=damage;recordAdventurerHit(damage);}"
+  ],
+  [
+    "audio.js",
+    "  if(name==='enbuIgnite'){",
+    "  if(name==='leafText'){tone(77,at,.042,.045,'sine',effects,.003);return;}\n  if(name==='enbuIgnite'){"
+  ],
+  [
+    "game.js",
+    " if(skillPoints()>0)msg('사용 가능한 스킬 포인트 '+skillPoints());",
+    " if(skillPoints()>0)msg('사용 가능한 스킬 포인트 '+skillPoints());\n Story.greet();"
+  ],
+  [
+    "game.js",
+    "drawMapDecorations();drawSteamWalker();",
+    "if(currentMap.storyId==='home'&&StoryDialogue.active())ctx.translate(280,0);\ndrawMapDecorations();drawSteamWalker();"
+  ],
+  [
+    "game.js",
+    "if(action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14",
+    "if(!StoryEvents.art()&&!StoryDialogue.active()&&action?.kind!=='zeroImpact'&&(action?.kind!=='waterRain'||rainFrame(rainPoses,action.elapsed)!==3))text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14)"
+  ],
+  [
+    "index.html",
+    "<script src=\"story.js\"",
+    "<script src=\"maps/story-motion-art.js\"></script><script src=\"maps/story-field.js\"></script><script src=\"maps/elina-yard.js\"></script><script src=\"maps/elina-home.js\"></script><script src=\"story.js\""
+  ],
+  [
+    "game.js",
+    "const images=[...starterSceneImages(index),travelPortalArt,levelUpArt];",
+    "const images=[...starterSceneImages(index),levelUpArt];\n if(map.storyId==='fire')images.push(...(MAPS[Story.ids.ruins].villageArt?.images()??[]));\n if(map.storyId)images.push(...StoryField.images(map),...StoryMotionArt.images(map,custom.gender,p.story));"
+  ],
+  [
+    "game.js",
+    "function starterSceneImages(index){",
+    "function starterSceneImages(index){\n if(MAPS[index]?.yard)return MAPS[index].yard.images();\n if(MAPS[index]?.interior)return MAPS[index].interior.images();"
+  ],
+  [
+    "game.js",
+    "function drawStarterBackdrop(){",
+    "function drawStarterBackdrop(){\n if(MAPS[p.map].yard)return MAPS[p.map].yard.backdrop(ctx,Math.floor(cam/2)*2,performance.now()*.001);\n if(MAPS[p.map].interior)return MAPS[p.map].interior.draw(ctx);"
+  ],
+  [
+    "game.js",
+    "function drawStarterTerrainAtlas(){",
+    "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].interior||MAPS[p.map].yard)return true;"
+  ],
+  [
+    "game.js",
+    "ctx.restore();for(let i=0;i<18;i++){const x=(i*197",
+    "ctx.restore();if(!currentMap.interior&&!currentMap.yard&&currentMap.storyId!=='village'&&currentMap.storyId!=='fire'&&currentMap.storyId!=='ruins'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt&&!currentMap.leafField)for(let i=0;i<18;i++){const x=(i*197"
+  ],
+  [
+    "audio.js",
+    " const fieldTracks={",
+    " const fieldTracks={\n  windhaven:{file:'windhaven-spring.ogg',loopEnd:96},\n  caldeon:{file:'caldeon-march.ogg',loopEnd:96},\n  cloverCaravan:{file:'clover-caravan.ogg',loopEnd:36},\n  elinaHome:{file:'elina-morning.ogg'},\n  starflower:{file:'five-white-stars.ogg'},\n  burningVillage:{file:'embers-at-dusk.ogg',loopEnd:120},\n  villageAftermath:{file:'empty-table.ogg',loopEnd:144},\n  windForest:{file:'after-the-pass.ogg',loopEnd:48},\n  leonTraining:{file:'two-steps.ogg',loopEnd:40},\n  sunMushroom:{file:'sunlit-spores.ogg',loopEnd:48},\n  mistVale:{file:'silver-ripples.ogg'},\n  campfire:{file:'coals-and-stars.ogg'},\n  mapleDusk:{file:'amber-antlers.ogg'},\n  whisperWood:{file:'roots-below.ogg'},\n  darkSanctum:{file:'ashen-vow.ogg'},\n  skyTrial:{file:'four-petals.ogg',loopEnd:64},\n  starCrystal:{file:'fractured-stars.ogg',loopEnd:60},\n  crystalHeart:{file:'blackleaf-siege.ogg'},"
+  ],
+  [
+    "audio.js",
+    "  fieldSource.loop=true;",
+    "  fieldSource.loop=true;\n  if(track.loopEnd)fieldSource.loopEnd=track.loopEnd;"
+  ],
+  [
+    "audio.js",
+    " function tick(){",
+    " function tick(){\n  const morning=theme==='elinaHome'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  ElinaHome.ambience(ctx,effects,morning&&!!MAPS[p.map].interior);\n  ElinaYard.birds(ctx,effects,morning&&!!MAPS[p.map].yard);\n  const inGrove=theme==='starflower'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0;\n  StarflowerGrove.ambience(ctx,effects,inGrove&&p.story?.id==='flower'&&!!MAPS[p.map].groveArt,inGrove?p.x:0);\n  WindForest.ambience(ctx,effects,theme==='windForest'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  LeonTraining.ambience(ctx,effects,theme==='leonTraining'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  SunMushroom.ambience(ctx,effects,theme==='sunMushroom'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  Campfire.ambience(ctx,effects,theme==='campfire'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  SkyTrial.ambience(ctx,effects,theme==='skyTrial'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  StarCrystal.ambience(ctx,effects,theme==='starCrystal'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0);\n  CrystalHeart.sound(ctx,effects,theme==='crystalHeart'&&ctx.state==='running'&&!document.hidden&&prefs.effects>0,tone);\n  if(typeof Windhaven!=='undefined')Windhaven.audio(ctx,effects,ctx.state==='running'&&!document.hidden&&prefs.effects>0&&started);"
+  ],
+  [
+    "game.js",
+    "const flashRemaining=playerHitFlashUntil-time;",
+    "const flashRemaining=Story.paused?0:playerHitFlashUntil-time;\nconst steadyWork=immune>0&&flashRemaining<=0&&(window.LeafGuild?.motion?.()||currentMap.storyId==='camp'&&window.LeafLife?.fishing?.());"
+  ],
+  [
+    "game.js",
+    "if(flashRemaining>0||action||p.vx||p.vy||",
+    "if(Story.paused||((currentMap.interior||currentMap.yard||currentMap.storyId==='village'||currentMap.farmArt||currentMap.hillArt||currentMap.groveArt||currentMap.leafField)&&!mobs.length)||flashRemaining>0||action||p.vx||p.vy||"
+  ],
+  [
+    "game.js",
+    "  draw(); Story.debug();",
+    "  window.LeafHotbar?.show(); LeafChapter.tick(); StoryPrologue.tick(); StoryRaid.tick(); StoryActors.tick(); StoryActors.beginFrame(); draw(); StoryRaid.draw(); Story.debug(); if(StoryTrial.active())StoryTrial.frame();else {StoryTrial.welcome();StoryTutorial.frame();}"
+  ],
+  [
+    "game.js",
+    "p.vx?time*12:0,action",
+    "p.vx?StoryEvents.walkClock():0,action"
+  ],
+  [
+    "game.js",
+    "drawPlayerArt(()=>hero(ctx,p.x,p.y,.85,p.vx?StoryEvents.walkClock():0,action));",
+    "if(!action&&!adventurerHitTime&&!adventurerLandingTime)Story.pickupPose(ctx);if(!StoryMotionArt.player(ctx,p,custom.gender,currentMap,StoryEvents.art()))drawPlayerArt(()=>hero(ctx,p.x,p.y,.85*(currentMap.interior?.actorScale??1),p.vx?StoryEvents.walkClock():0,action));"
+  ],
+  [
+    "game.js",
+    "function loadMap(index,fromRight=false,testVisit=null){",
+    "function loadMap(index,fromRight=false,testVisit=null){\n if(window.leafGuideReady)StoryTutorial.hide();\n index=window.LeafRoads?.redirect?.(index)??index;"
+  ],
+  [
+    "game.js",
+    " const nearRight=Math.abs(p.x-(WORLD-150))<140;",
+    " if(StoryPrologue.enter())return true;\n if(Story.localPortals().length)return Story.useLocalPortal();\n if(typeof LeafChapter!=='undefined'&&LeafChapter.handlesPortal())return LeafChapter.portal();\n const nearRight=map.yard?map.yard.door.contains(p):(!Story.here()||Math.abs(p.y-GROUND)<20)&&Math.abs(p.x-StoryPrologue.doorX())<140;"
+  ],
+  [
+    "game.js",
+    "portals.push(WORLD-150);",
+    "portals.push(...(Story.localPortals().length?[]:[map.yard?.door.x??StoryPrologue.doorX()]));"
+  ],
+  [
+    "game.js",
+    "p.x=fromRight?WORLD-210:220;p.y=GROUND;",
+    "p.x=fromRight?WORLD-210:220;p.y=GROUND;if(MAPS[index].yard)Object.assign(p,MAPS[index].yard.spawn);"
+  ],
+  [
+    "game.js",
+    "text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');",
+    "if(!currentMap.yard&&currentMap.storyId!=='village'&&currentMap.storyId!=='fire'&&currentMap.storyId!=='ruins'&&!currentMap.farmArt&&!currentMap.hillArt&&!currentMap.groveArt&&!currentMap.leafField)text(ctx,MAPS[p.map].name,1850,270,24,'#f3e4ac');"
+  ],
+  [
+    "audio.js",
+    "const sounds={swing1:",
+    "const sounds={questDone:[72,76,79,84,88],swing1:"
+  ],
+  [
+    "audio.js",
+    "duck.connect(master);effects.connect(master);",
+    "storyMusic=ctx.createGain();storyFx=ctx.createGain();duck.connect(storyMusic);storyMusic.connect(master);effects.connect(storyFx);storyFx.connect(master);"
+  ],
+  [
+    "audio.js",
+    " return {enableCutinAudio,start,play,",
+    " let storyMusic,storyFx;\n function storyBus(){if(ctx&&storyMusic)return {ac:ctx,music:storyMusic,fx:storyFx,out:effects}}\n return {storyBus,storyEffectsVolume:()=>prefs.master*prefs.effects/100,sceneVolume:()=>.42*prefs.master*prefs.music/100,enableCutinAudio,start,play,"
+  ],
+  [
+    "audio.js",
+    " function startTitle(){",
+    " function startTitle(){\n  if(storyMusic){storyMusic.gain.setTargetAtTime(1,ctx.currentTime,.05);storyFx.gain.setTargetAtTime(1,ctx.currentTime,.05)}"
+  ],
+  [
+    "game.js",
+    "for(const m of mobs){if(m.alive&&(rainHolds(m)",
+    "for(const m of mobs){if(m.trialTarget){m.x=m.home;m.y=m.base;m.hurt=Math.max(0,m.hurt-dt);m.stun=Math.max(0,m.stun-dt);m.recoil*=Math.exp(-10*dt);m.knock=0;m.walking=false;m.facing=p.x<m.x?-1:1;tickBurn(m,dt);continue}if(m.alive&&(rainHolds(m)"
+  ],
+  [
+    "game.js",
+    "m.hp=Math.max(0,m.hp-amount);if(kind!==",
+    "const critical=!m.trialTarget&&!m.dust&&amount>0&&StoryLedger.criticalHit(p);\nif(m.dust){amount=1;m.dustHit=time;sound=false}else if(critical)amount*=1+StoryLedger.critDamage(p)/100;\nif(m.trialTarget){StoryTrial.contact();m.hp=m.maxHP}else m.hp=Math.max(0,m.hp-amount);if(kind!=="
+  ],
+  ["game.js", "if(!started||window.leafLoading||e.ctrlKey||e.metaKey||e.altKey)return;", "if(!started||window.leafLoading||e.metaKey)return;\n const modifier=/^(Control|Alt|Shift)(Left|Right)$/.test(e.code);\n if((e.ctrlKey||e.altKey)&&!modifier&&!e.code.startsWith('Arrow'))return;\n if(!capturing&&e.code==='Tab'&&(menuOpen||document.querySelector('dialog[open], [data-leaf-panel]:not([hidden])')))return;"],
+  [
+    "game.js",
+    "|Space)$/.test(code)",
+    "|Space|Insert|Home|PageUp|Delete|End|PageDown|(Control|Alt|Shift)(Left|Right)|CapsLock|Tab|Backquote|Numpad[0-9])$/.test(code)"
+  ],
+  [
+    "game.js",
+    "function keyName(code){return code?.",
+    "function keyName(code){return ({Insert:'Ins',Home:'Home',PageUp:'PgUp',Delete:'Del',End:'End',PageDown:'PgDn',ControlLeft:'Ctrl',AltLeft:'Alt',ShiftLeft:'Shift',ControlRight:'RCtrl',AltRight:'RAlt',ShiftRight:'RShift',CapsLock:'Caps',Tab:'Tab',Backquote:'~',Numpad0:'N0',Numpad1:'N1',Numpad2:'N2',Numpad3:'N3',Numpad4:'N4',Numpad5:'N5',Numpad6:'N6',Numpad7:'N7',Numpad8:'N8',Numpad9:'N9'})[code]||code?."
+  ],
+  [
+    "game.js",
+    "const skillBudget=()=>Math.max(0,Math.min(10,p.level)-1);",
+    "const needsRock=()=>p.story?.status==='active'&&p.story.id==='stone'&&!p.skills.rock;\nconst rockReserved=()=>!p.skills.rock&&['grass','fruit','stone'].includes(p.story?.id)&&skillPoints()===1;\nconst skillBudget=()=>{\n const normal=Math.max(0,Math.min(10,p.level)-1);\n // Borrow only the missing first rank. The next level catches up with the usual budget.\n return Math.max(normal,(p.skills?.rock||needsRock())?Math.min(normal,p.skills.punch+p.skills.highJump)+1:0);\n};"
+  ],
+  [
+    "game.js",
+    "function learnSkill(id){const def=SKILLS[id];",
+    "function learnSkill(id){if(rockReserved()&&id!=='rock')return false;const def=SKILLS[id];"
+  ],
+  [
+    "index.html",
+    "<script src=\"lab.js\"></script>",
+    "<link rel=\"stylesheet\" href=\"gear/theme.css\"><script src=\"gear/hat-fit.js\"></script><script src=\"gear/prologue-data.js\"></script><script src=\"gear/prologue.js\"></script><script src=\"gear/story-outfit.js\"></script><script src=\"gear/field-kit.js\"></script><script src=\"gear/job-layers.js\"></script><script src=\"gear/loot-fx.js\"></script><script src=\"gear/weapon-wear.js\"></script><script src=\"gear/weapon-field.js\"></script><script src=\"gear/job-field.js\"></script><script src=\"gear/job-parts.js\"></script><script src=\"gear/warrior.js\"></script><script src=\"gear/mage.js\"></script><script src=\"gear/archer.js\"></script><script src=\"gear/fighter.js\"></script><script src=\"gear/fighter-field.js\"></script><script src=\"gear/archer-field.js\"></script><script src=\"gear/warrior-field.js\"></script><script src=\"gear/entry.js\"></script><script src=\"events/work-motion.js\"></script><script src=\"gear/host.js\"></script><link rel=\"stylesheet\" href=\"gear/forge.css\"><script src=\"gear/forge.js\"></script><script src=\"gear/forge-art.js\"></script><script src=\"gear/gear-feedback.js\"></script><script src=\"gear/forge-ui.js\"></script><link rel=\"stylesheet\" href=\"gear/details.css\"><script src=\"gear/options.js\"></script><script src=\"gear/options-ui.js\"></script><script src=\"gear/details.js\"></script><link rel=\"stylesheet\" href=\"gear/bag.css\"><script src=\"gear/bag.js\"></script><link rel=\"stylesheet\" href=\"gear/options.css\"><script src=\"gear/market.js\"></script><link rel=\"stylesheet\" href=\"gear/swap.css\"><script src=\"gear/swap.js\"></script><link rel=\"stylesheet\" href=\"gear/codex.css\"><link rel=\"stylesheet\" href=\"gear/monster-codex.css\"><script src=\"gear/monster-codex.js\"></script><script src=\"gear/codex.js\"></script><link rel=\"stylesheet\" href=\"gear/job-board.css\"><script src=\"gear/job-board.js\"></script><script src=\"gear/first-workshop.js\"></script><link rel=\"stylesheet\" href=\"gear/first-workshop.css\"><script src=\"gear/live.js\"></script><link rel=\"stylesheet\" href=\"gear/supplies.css\"><script src=\"gear/supplies.js\"></script><script src=\"gear/display.js\"></script><link rel=\"stylesheet\" href=\"gear/skills.css\"><script src=\"gear/skills.js\"></script><link rel=\"stylesheet\" href=\"gear/hud-overlap.css\"><script src=\"gear/hud-overlap.js\"></script><link rel=\"stylesheet\" href=\"gear/combat-hud.css\"><script src=\"gear/combat-hud.js\"></script><link rel=\"stylesheet\" href=\"gear/world-map.css\"><script src=\"gear/world-data.js\"></script><script src=\"gear/world-map.js\"></script><script src=\"lab.js\"></script>"
+  ],
+  [
+    "index.html",
+    "<script src=\"gear/world-map.js\"></script>",
+    "<script src=\"gear/world-map.js\"></script><link rel=\"stylesheet\" href=\"maps/world-illustrations.css\"><script src=\"maps/world-illustrations.js\"></script>"
+  ],
+  [
+    "game.js",
+    "StoryMotionArt.images(map,custom.gender,p.story)",
+    "(window.LeafFieldPreview?.prologue??StoryMotionArt).images(map,custom.gender,p.story)"
+  ],
+  [
+    "game.js",
+    "StoryMotionArt.player(ctx,p,custom.gender,currentMap,StoryEvents.art())",
+    "(window.LeafWorkMotion?.draw(ctx,p,custom.gender,currentMap,fieldArtScale.player)||(window.LeafFieldPreview?.prologue??StoryMotionArt).player(ctx,p,custom.gender,currentMap,StoryEvents.art()))"
+  ],
+  [
+    "game.js",
+    "!npc&&!front&&!p.job&&drawApprovedAdventurer(g,x,y,scale,walk,pose)",
+    "!npc&&!front&&!p.job&&(window.LeafFieldPreview?.draw(g,x,y,scale,walk,pose)||drawApprovedAdventurer(g,x,y,scale,walk,pose))"
+  ],
+  [
+    "index.html",
+    "<script src=\"events/lessons.js\"></script>",
+    "<script src=\"events/lessons.js\"></script><script src=\"events/crystal.js\"></script>"
+  ],
+  [
+    "game.js",
+    "if(touchesPlayer&&!Story.god){",
+    "const crystalHit=m.storyBoss&&StoryCrystal.tick(m,dt);\nif((touchesPlayer||crystalHit)&&!Story.god){"
+  ],
+  [
+    "game.js",
+    "drawWorldTreeFront();",
+    "if(currentMap.storyId==='cave'&&!currentMap.leafField?.effects(ctx,mobs,GROUND,cam,W,performance.now()*.001))StoryCrystal.draw();drawWorldTreeFront();"
+  ],
+  [
+    "index.html",
+    "<script src=\"maps/elina-yard.js\"></script>",
+    "<script src=\"maps/elina-yard.js\"></script><script src=\"maps/sunleaf.js\"></script><script src=\"maps/burning-sunleaf.js\"></script><script src=\"maps/ruined-sunleaf.js\"></script><script src=\"maps/veron-farm.js\"></script><script src=\"maps/little-hill.js\"></script><script src=\"maps/highland-routes.js\"></script><script src=\"maps/starflower-grove.js\"></script><script src=\"maps/wind-forest.js\"></script><script src=\"maps/leon-training.js\"></script><script src=\"maps/sun-mushroom.js\"></script><script src=\"maps/campfire.js\"></script><script src=\"maps/sky-trial.js\"></script><script src=\"maps/star-crystal.js\"></script><script src=\"maps/crystal-heart.js\"></script><script src=\"maps/highlands.js\"></script>"
+  ],
+  [
+    "game.js",
+    "if(drawStarterSlime(m)){drawFireballBurn(m);drawMobHealth(m);return;}",
+    "if(drawStarterSlime(m)){drawFireballBurn(m);if(m.storyBoss&&currentMap.storyId==='cave')drawAtFieldScale(m.x,m.y,currentMap.leafField?.bodyScale||1,()=>drawMobHealth(m,112));else drawMobHealth(m);return;}"
+  ],
+  [
+    "game.js",
+    "function starterSceneImages(index){",
+    "function starterSceneImages(index){\n if(MAPS[index]?.highlands&&MAPS[index].storyId==='cave'&&!MAPS[index].leafField)return [STARTER_SLIMES[MAPS[index].skin]];\n const field=MAPS[index]?.farmArt||MAPS[index]?.hillArt||MAPS[index]?.groveArt||MAPS[index]?.leafField;\n if(field)return field.images(STARTER_SLIMES[MAPS[index].skin]);\n if(MAPS[index]?.villageArt)return MAPS[index].villageArt.images();"
+  ],
+  [
+    "game.js",
+    "function drawStarterBackdrop(){",
+    "function drawStarterBackdrop(){\n if(MAPS[p.map].highlands)return MAPS[p.map].highlands.draw(ctx,StoryCamera.left(),W,performance.now()*.001,p.story,StoryCamera.lift());\n const field=MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt||MAPS[p.map].leafField;\n if(field)return field.draw(ctx,Math.floor(cam/2)*2,W,performance.now()*.001,p.story,StoryCamera.lift());\n if(MAPS[p.map].villageArt)return MAPS[p.map].villageArt.draw(ctx,Math.floor(cam/2)*2,performance.now()*.001,MAPS[p.map].storyId,W,Story.shopAt(),StoryCamera.lift());"
+  ],
+  [
+    "game.js",
+    "function drawStarterTerrainAtlas(){",
+    "function drawStarterTerrainAtlas(){\n if(MAPS[p.map].highlands)return true;\n if(MAPS[p.map].villageArt||MAPS[p.map].farmArt||MAPS[p.map].hillArt||MAPS[p.map].groveArt||MAPS[p.map].leafField)return true;"
+  ],
+  [
+    "index.html",
+    "<script src=\"story.js\"></script>",
+    "<script src=\"gear/model.js\"></script><script src=\"gear/ledger.js\"></script><script src=\"gear/weapon-catalog.js\"></script><script src=\"gear/first-job-data.js\"></script><script src=\"gear/first-job-drops.js\"></script><script src=\"gear/shared-armor.js\"></script><script src=\"gear/first-job.js\"></script><script src=\"story.js\"></script>"
+  ],
+  [
+    "game.js",
+    "custom,p:{story:p.story,level:p.level",
+    "custom,p:{story:p.story,gear:p.gear,critChancePct:p.critChancePct,critDamagePct:p.critDamagePct,level:p.level"
+  ],
+  [
+    "game.js",
+    " Story.restore();",
+    " Story.restore(); StoryLedger.restore(p);"
+  ],
+  [
+    "game.js",
+    "p.vx=d*playerWalkSpeed*",
+    "p.vx=d*playerWalkSpeed*(d&&!action&&Math.abs(p.vy)<.01?1+StoryLedger.bonus(p,activeCharacterSlot).walkPct/100:1)*"
+  ],
+  ["game.js", "p.map!==JOB_GATE||menuOpen!=='portal'", "(!MAPS[p.map]?.leonX||menuOpen!=='leon')"],
+  ["game.js", "if(started&&!menuOpen&&p.map===JOB_GATE&&Math.abs(p.x-PORTAL_X)<240){", "if(started&&!menuOpen&&p.map===JOB_GATE&&!MAPS[p.map].pathHall&&Math.abs(p.x-PORTAL_X)<240){"],
+  ["game.js", "if(p.map===JOB_GATE&&Math.abs(x-1060)", "if(MAPS[p.map].pathHall||MAPS[p.map].leonX){if(y>=GROUND-340&&y<=GROUND&&Math.abs(p.x-x)<122)StoryTrial.interact(x);return;}if(p.map===JOB_GATE&&Math.abs(x-1060)"],
+  ["game.js", "if(p.map===JOB_GATE){\n  if(Math.abs(p.x-1060)", "if(p.map===JOB_GATE&&!map.pathHall){\n  if(Math.abs(p.x-1060)"],
+  ["game.js", "p.map===JOB_GATE?drawCrossroadsTerrain()", "currentMap.pathHall?true:p.map===JOB_GATE?drawCrossroadsTerrain()"],
+  ["game.js", "if(p.map===JOB_GATE){drawBluePortal();drawSakuraGate();}", "if(currentMap.pathHall||currentMap.leonX)StoryTrial.drawPaths();"],
+  ["game.js", "if(p.map===JOB_GATE)portals.push(PORTAL_X,1060);", "if(map.pathHall)for(const x of SkyTrial.hallStones){g.fillStyle='#ffe3a2';g.fillRect(xPos(x)-2,yPos(GROUND)-12,4,6);}"],
+  ["game.js", "const npcX=Story.here()?Story.marker():map.capitalStage", "const npcX=map.leonX?map.leonX:Story.here()?Story.marker():map.capitalStage"],
+  ["game.js", "if(map.room){p.x=PORTAL_X-100;cam=0;}", "if(map.room){p.x=220;cam=0;}"],
+  ["game.js", "cam=cameraForPlayer();Story.arrive();", "cam=cameraForPlayer();StoryField.clearFalls();Story.arrive();if(MAPS[index].leonX)MAPS[index].greet=!fromRight;"],
+  ["game.js", "if(index===JOB_GATE)images.push(...Object.values(CROSSROADS_ART));", "if(map.leonX||map.journey?.i===0&&map.journey.part>0)images.push(STARTER_NPCS[2].image);"],
+  ["game.js", "function acceptFieldQuest(){", "function beginFieldQuest(){\n p.questAccepted[p.map]=true;save();hud();refreshMenus();\n}\nfunction acceptFieldQuest(){"],
+  ["game.js", " p.questAccepted[p.map]=true;\n save();hud();refreshMenus();", " beginFieldQuest();"],
+  ["game.js", " const turnedIn=claimFieldQuest();\n hud();save();", " if(StoryTrial.firstTalk())return;\n const turnedIn=claimFieldQuest();\n hud();save();"],
+  ["game.js", "Story.collectField(dt);cam=cameraForPlayer();", "Story.collectField(dt);cam=StoryCamera.pan(cameraForPlayer(),dt);"],
+  ["game.js", "ctx.translate(-Math.floor(cam/2)*2,StoryCamera.lift()", "ctx.translate(-StoryCamera.left(),StoryCamera.lift()"],
+  ["game.js", "/scale+Math.floor(cam/2)*2;", "/scale+StoryCamera.left();"],
+  ["index.html","<script src=\"maps/sky-trial.js\"></script>","<script src=\"maps/sky-trial.js\"></script><script src=\"maps/windhaven-data.js\"></script><script src=\"maps/windhaven-art.js\"></script><script src=\"maps/windhaven.js\"></script>"],
+  ["game.js", "const JOB_ROOM_ART=Object.fromEntries(['warrior','archer','mage','fighter','water'].map(job=>{", "const JOB_ROOM_ART=Object.fromEntries(['water'].map(job=>{"],
+  ["game.js"," drawKnightHallFloor(roomGround);"," if(!roomArt?.draw)drawKnightHallFloor(roomGround);"],
+  ["game.js", " g.translate(xPos(p.x),yPos(p.y)-4);", " // Gold star with dark outline: fixed quest collection targets.\n for(const [x,y] of Story.minimapCollectibles()){\n  const px=xPos(x),py=yPos(y)-4;\n  g.beginPath();\n  g.moveTo(px,py-3.5);g.lineTo(px+1.5,py-1.3);g.lineTo(px+3.5,py);\n  g.lineTo(px+1.5,py+1.3);g.lineTo(px,py+3.5);\n  g.lineTo(px-1.5,py+1.3);g.lineTo(px-3.5,py);g.lineTo(px-1.5,py-1.3);g.closePath();\n  g.lineWidth=1;g.strokeStyle='#392a19';g.stroke();g.fillStyle='#ffec83';g.fill();\n }\n g.translate(xPos(p.x),yPos(p.y)-4);"],
+  ["index.html", "<script src=\"maps/highlands.js\"></script>", "<script src=\"maps/highlands.js\"></script><script src=\"maps/terrain-traversal.js\"></script><script src=\"maps/ascent.js\"></script>"],
+  ["game.js", "Story.installPaths(MAPS);StoryPrologue.connect(ElinaYard.site);", "Story.installPaths(MAPS);if(typeof TerrainTraversal!=='undefined')TerrainTraversal.install(MAPS[Story.ids.training]);StoryPrologue.connect(ElinaYard.site);"],
+  ["game.js", "platforms=MAPS[index].platforms;mobs=[];", "platforms=typeof TerrainTraversal==='undefined'?MAPS[index].platforms:TerrainTraversal.enter(MAPS[index]);mobs=[];"],
+  ["game.js", "function jump(){\n if(scholarFlight||!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;", "function ropeJumpFX(){fighterHighJump=false;shadowStepReady=false;shadowPad=null;leafSound.play('jump');}\nfunction jump(side=0){\n if(scholarFlight||!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;\n if(!action&&MAPS[p.map]?.traversal&&typeof TerrainTraversal!=='undefined'){\n  const direction=side||Number(keys.has(bindings.right)||touchActions.has('right'))-Number(keys.has(bindings.left)||touchActions.has('left'));\n  if(direction&&TerrainTraversal.jumpOff(MAPS[p.map],p,direction)){diagonalJumpDirection=direction;ropeJumpFX();return true;}\n  if(TerrainTraversal.attach(MAPS[p.map],p,-1,direction))return;\n }"],
+  ["game.js", "function diagonalJump(direction){if(jump())diagonalJumpDirection=direction;}", "function diagonalJump(direction){if(jump(direction))diagonalJumpDirection=direction;}"],
+  ["game.js", " if(!started||menuOpen||kingFight?.sticky||skillLocksMovement()||Math.abs(p.vy)>.01)return;\n if(travelPortal())return;", " if(!started||menuOpen||kingFight?.sticky||skillLocksMovement())return;\n if(!action&&MAPS[p.map]?.traversal&&typeof TerrainTraversal!=='undefined'&&TerrainTraversal.attach(MAPS[p.map],p,1,(keys.has(bindings.left)||keys.has(bindings.right)||touchActions.has('left')||touchActions.has('right')||touchActions.has('jumpLeft')||touchActions.has('jumpRight'))))return;\n if(Math.abs(p.vy)>.01)return;\n if(travelPortal())return;"],
+  ["game.js", "fighterHighJump=p.job==='fighter'||isDarkKnight();p.vy=-1000;", "fighterHighJump=p.job==='fighter'||isDarkKnight();if(typeof TerrainTraversal!=='undefined')TerrainTraversal.detach();p.vy=-1000;"],
+  ["game.js", "const walkStartX=p.x;let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));", "const terrainMap=MAPS[p.map],terrainTraversal=terrainMap.traversal&&typeof TerrainTraversal!=='undefined'?TerrainTraversal:null;\n terrainTraversal?.advance(terrainMap,p,dt,!scholarFlight&&stuckX===null);\n const walkStartX=p.x;let old=p.y;p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));"],
+  ["game.js", "p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));\n if(scholarFlight&&isScholar()){", "p.x=Math.max(35,Math.min(WORLD-35,p.x+p.vx*dt));\n const terrainClimbing=terrainTraversal?.stepClimb(terrainMap,p,dt,{\n  up:keys.has(bindings.jump)||touchActions.has('jump'),\n  down:keys.has(bindings.dropThrough)||touchActions.has('dropThrough'),\n  horizontal:d||Number(touchActions.has('jumpRight'))-Number(touchActions.has('jumpLeft')),\n  onRopeJump:ropeJumpFX,\n  blocked:!!action||movementLocked||stuckX!==null||scholarFlight\n });\n if(terrainClimbing){jumpFX=0;diagonalJumpDirection=0;shadowStepReady=false;shadowPad=null;}\n else if(scholarFlight&&isScholar()){"],
+  ["game.js", "for(const b of platforms)if(p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);", "for(const b of platforms)if(b.movingTerrain?terrainTraversal?.landed(b,p.x,old,p.y,p.vy):p.x>b.x-12&&p.x<b.x+b.w+12&&old<=b.y+1&&p.y>=b.y&&p.vy>=0)floor=Math.min(floor,b.y);"],
+  ["game.js", "drawMapDecorations();drawSteamWalker();", "drawMapDecorations();StoryField.drawFalls(time,cam,W);if(currentMap.traversal&&typeof TerrainTraversal!=='undefined')TerrainTraversal.draw(ctx,currentMap,p,StoryCamera.left(),W,StoryCamera.lift(),keyName(bindings.jump)+' / '+keyName(bindings.dropThrough));drawSteamWalker();"],
+  ["game.js", "for(const b of platforms)g.fillRect(xPos(b.x),yPos(b.y),xPos(b.x+b.w)-xPos(b.x),2);", "for(const b of platforms)if(!b.movingTerrain)g.fillRect(xPos(b.x),yPos(b.y),xPos(b.x+b.w)-xPos(b.x),2);\n if(MAPS[p.map]?.traversal&&typeof TerrainTraversal!=='undefined')TerrainTraversal.minimap(g,MAPS[p.map],xPos,yPos);"],
+  ["index.html","<script src=\"story.js\"></script>","<script src=\"story.js\"></script><script src=\"events/quest-log.js\"></script>"],
+  ["game.js","if(mentor){selectedJob=mentor;openMenu('mentor');return;}","if(mentor){if(StoryTrial.chapterTalk())return;selectedJob=mentor;openMenu('mentor');return;}"],
+  ["index.html", "<script src=\"events/quest-log.js\"></script>", "<script src=\"events/quest-log.js\"></script><script src=\"events/consumables.js\"></script><script src=\"events/springs.js\"></script><script src=\"events/windhaven-quests.js\"></script><script src=\"events/chapter.js\"></script><script src=\"events/job-chapters.js\"></script><script src=\"events/stonewind.js\"></script><script src=\"events/stillwater.js\"></script><script src=\"events/pinewatch.js\"></script><script src=\"events/emberstep.js\"></script><script src=\"events/ashgate.js\"></script><script src=\"events/wordfall.js\"></script><script src=\"events/expeditions.js\"></script><script src=\"events/reedveil.js\"></script><script src=\"events/tidebreak.js\"></script><script src=\"events/frostkeep.js\"></script><script src=\"events/dawnwall.js\"></script><script src=\"events/unbound.js\"></script><script src=\"events/vowelspring.js\"></script><script src=\"events/saltflight.js\"></script><script src=\"events/nightpine.js\"></script><script src=\"events/cinderpit.js\"></script><script src=\"events/openhand.js\"></script>"],
+  ["index.html", "<script src=\"events/tutorial.js\"></script>", "<script src=\"events/tutorial.js\"></script><script src=\"events/quest-key.js\"></script><script src=\"gear/materials.js\"></script>"],
+  ["game.js", "...quickDefaults,pickup:'KeyZ'", "...quickDefaults,pickup:'KeyZ',questLog:'KeyQ',...globalThis.LeafConsumables?.defaultBindings"],
+  ["game.js", "stats:'KeyP'", "stats:null,codex:'KeyP',worldMap:'KeyM',medals:'KeyY'"],
+  ["game.js", "  bindings={...FIXED_BINDINGS};", "  // Older saves listed stats on P even though the codex intercepted it.\n  // Preserve intentional bindings, including supplies registered after startup.\n  if(!Object.hasOwn(p.bindings,'codex')&&p.bindings.stats==='KeyP')p.bindings.stats=null;\n  for(const id of ['codex','worldMap','medals']){\n   if(Object.hasOwn(p.bindings,id))continue;\n   const code=DEFAULT_BINDINGS[id];\n   p.bindings[id]=Object.values(p.bindings).includes(code)?null:code;\n  }\n  bindings={...FIXED_BINDINGS};"],
+  ["game.js", "if(p.directKeys&&p.bindings[id]===null)", "if(p.bindings[id]===null&&(p.directKeys||['codex','worldMap','medals'].includes(id)))"],
+  ["game.js", " const id=controlOnKey(e.code);\n if(!id)return;", " const id=controlOnKey(e.code);\n if(!id)return;\n if((id==='codex'||id==='worldMap'||id==='medals')&&(e.defaultPrevented||e.isComposing||\n    e.target?.closest?.('input,textarea,select,[contenteditable=\"true\"]')))return;"],
+  ["game.js", "new Set(['settings','equipment','inventory','skills','stats'])", "new Set(['settings','equipment','inventory','skills','stats','questLog','codex','worldMap','medals'])"],
+  ["game.js", "const ACTIONS={pickup:()=>Story.pickup(),", "const ACTIONS={pickup:()=>Story.pickup(),codex:()=>window.LeafGearUI?.openBook(),worldMap:()=>window.LeafAtlas?.toggle(),medals:()=>window.LeafMedals?.toggle(),questLog:()=>{\n if(menuOpen&&menuOpen!=='questLog'||typeof StoryTrial!=='undefined'&&StoryTrial.active())return;\n window.dispatchEvent(new CustomEvent('leaf:quest-toggle',{detail:{slot:activeCharacterSlot}}));\n},"],
+  ["game.js", "function potion(){if(!started||menuOpen)return;if(p.hp>=maxHP()&&p.mp>=maxMP())return msg('체력과 마나가 가득해요.');if(p.potions<=0)return msg('물약이 없어요. 맵 입구의 쉼터에서 회복해요.');p.potions--;Story.healed();p.hp=Math.min(maxHP(),p.hp+50);p.mp=Math.min(maxMP(),p.mp+50);msg('HP +50 · MP +50 · 남은 물약 '+p.potions+'개');save();}", "function potion(){\n if(!started||menuOpen)return;\n const result=window.LeafConsumables.use('mixed_potion',activeCharacterSlot);\n if(result.message)msg(result.message);\n}"],
+  ["game.js", " const npcX=map.leonX?map.leonX:Story.here()?Story.marker():map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);\n if(npcX!==null){\n  g.fillStyle='#ffda82';\n  g.fillRect(xPos(npcX)-2,yPos(GROUND)-6,4,4);\n }", " const npcX=map.leonX?map.leonX:Story.here()?null:map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);\n StoryActors.drawMinimap(g,xPos,yPos,npcX);"],
+  ["index.html", "src=\"stats.js?v=qi-growth\"", "src=\"events/chapter-stats.js\""],
+  ["game.js", "if(p.map===JOB_GATE&&Story.finished())return Story.ids.camp;", "if(p.map===JOB_GATE&&Story.finished())return p.story?.chapter?Story.ids.windhaven:Story.ids.camp;"],
+  ["game.js", " const portals=[];", " const portals=Story.here()?Story.localPortals().map(e=>e.x):[];\n if(typeof LeafChapter!=='undefined'&&LeafChapter.travel()&&Story.here())for(const e of Windhaven.linksFrom(map.storyId))if(LeafChapter.open(e)&&e.x!==Story.portalX())portals.push(e.x);"],
+  ["game.js", "room: '철벽성 기사단 접견실'", "room: '비 갠 산성의 무기고'"],
+  ["audio.js", " const fieldTracks={", " const fieldTracks={\n  title:{file:'first-light.ogg'},\n  sunleafMorning:{file:'sunleaf-breeze.ogg'},\n  branArmoury:{file:'bran-armoury.ogg'},\n  mageStudy:{file:'sera-afterglow.ogg'},\n  rianLookout:{file:'rian-pinewatch.ogg'},\n  danTemple:{file:'dan-first-light.ogg'},"],
+  ["index.html", "<script src=\"events/openhand.js\"></script>", "<script src=\"events/openhand.js\"></script><script src=\"maps/city-drills.js\"></script><script src=\"maps/oath-trials.js\"></script><script src=\"events/first-oath.js\"></script><script src=\"maps/capital-wards.js\"></script><script src=\"maps/roads30.js\"></script>"],
+  ["game.js", "Story.installPaths(MAPS);", "Story.installPaths(MAPS);if(typeof LeafRoads!=='undefined')LeafRoads.install();"],
+  ["game.js", "const map=MAPS[p.map],previous=previousMapIndex();", "if(typeof LeafRoads!=='undefined'&&LeafRoads.portal())return true;const map=MAPS[p.map],previous=previousMapIndex();"],
+  ["game.js", "if(Story.here())return Story.board();", "if(typeof LeafRoads!=='undefined'&&LeafRoads.board())return;if(Story.here())return Story.board();"],
+  ["game.js", "if(MAPS[p.map]?.leonX||MAPS[p.map]?.pathHall)return StoryTrial.interact();", "if(MAPS[p.map]?.journey)return LeafRoads.talk();if(MAPS[p.map]?.leonX||MAPS[p.map]?.pathHall)return StoryTrial.interact();"],
+  ["game.js", "if(Story.here()){MAPS[p.map].leafField?.burst", "if(MAPS[p.map].journey)return LeafRoads.killed(m);if(Story.here()){MAPS[p.map].leafField?.burst"],
+  ["game.js", "const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;", "if(MAPS[p.map].journey)LeafRoads.tick(dt);const mobArt=MAPS[p.map].monsterArt,oni=mobArt?.oni;"],
+  ["game.js", "const crystalHit=m.storyBoss&&StoryCrystal.tick(m,dt);", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);"],
+  ["game.js", "drawMapDecorations();StoryField.drawFalls(time,cam,W);", "if(typeof LeafRoads!=='undefined')LeafRoads.sign();drawMapDecorations();StoryField.drawFalls(time,cam,W);"],
+  ["game.js", "if(map.storyId)images.push(...StoryField.images(map)", "if(map.storyId&&!map.journey)images.push(...StoryField.images(map)"],
+  ["game.js", "StoryActors.drawMinimap(g,xPos,yPos,npcX);", "StoryActors.drawMinimap(g,xPos,yPos,npcX);if(typeof LeafRoads!=='undefined')LeafRoads.mini(g,xPos,yPos);"],
+  ["game.js", "else drawMobHealth(m);return;}const u=4,bob=", "else drawMobHealth(m,m.roadBoss?144:82);return;}const u=4,bob="],
+  ["game.js", "goal:6+Math.floor(stage/2),reward:220+stage*60", "goal:stage<6?5:10,reward:220+stage*60+(6+Math.floor(stage/2)-(stage<6?5:10))*(150+stage*27)"],
+  ["game.js", "goal:8,reward:150,platforms:", "goal:5,reward:345,platforms:"],
+  ["game.js", "goal:8,reward:250,platforms:", "goal:5,reward:580,platforms:"],
+  ["game.js", "goal:12,reward:900,platforms:", "goal:10,reward:1600,platforms:"],
+  ["audio.js", " const titleMelody=[", " if(typeof LeafRoads!=='undefined'&&LeafRoads.score)Object.assign(tunes,LeafRoads.score());\n const titleMelody=["],
+  ["game.js", "const maxMP=()=>50+(p.level-1)*10+(p.job==='mage'?40+(p.jobSkills?.wisdom||0)*25:0)+(equippedWeapon()?.mp??0)+statValue('spirit')*3+(isQiMaster()?qiCycleMaxMP(p.jobSkills?.qiCycle||0):0)+seasonCrownMP()+(tailMastered()?500:0)+(isDruid()?druidGardenMP():0)+(yokaiBondMastered()?500:0)+(isTanjiro()&&p.jobSkills?.slayerPride===JOB_SKILLS.slayerPride.max?300:0);", "const baseMaxMP=()=>50+(p.level-1)*10+(p.job==='mage'?40+(p.jobSkills?.wisdom||0)*25:0)+(equippedWeapon()?.mp??0)+statValue('spirit')*3+(isQiMaster()?qiCycleMaxMP(p.jobSkills?.qiCycle||0):0)+seasonCrownMP()+(tailMastered()?500:0)+(isDruid()?druidGardenMP():0)+(yokaiBondMastered()?500:0)+(isTanjiro()&&p.jobSkills?.slayerPride===JOB_SKILLS.slayerPride.max?300:0);\nconst maxMP=()=>Math.round((baseMaxMP()+window.LeafEquipment.equippedBase(p,'hat'))*(1+(window.LeafFirstJob?.stat(p,'mpPct')||0)/100));"],
+  ["game.js", "const critical=!m.trialTarget", "if(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount);\nconst critical=!m.trialTarget"],
+  ["game.js", "if(m.trialTarget){StoryTrial.contact();", "window.LeafFirstJob?.drain(p,m,amount);\nif(m.trialTarget){StoryTrial.contact();"],
+  ["game.js", "p.mp=Math.min(maxMP(),p.mp+5*dt);", "window.LeafFirstJob?.tick(p,dt);p.mp=Math.min(maxMP(),p.mp+5*dt*(1+(window.LeafFirstJob?.stat(p,'regen')||0)/100));"],
+  ["game.js", "function initializeCharacterState(){", "{\n const baseHP=maxHP;\n maxHP=function(){return Math.round((baseHP()+window.LeafEquipment.equippedBase(p,'shirt')+(window.LeafFirstJob?.stat(p,'maxHp')||0))*(1+(window.LeafFirstJob?.stat(p,'hpPct')||0)/100))};\n}\nfunction initializeCharacterState(){"],
+  ["game.js", "p.mapKills[p.map]++;gainXP(m.xp);save();", "p.mapKills[p.map]++;gainXP(window.LeafRoads?.trainingXP(m.xp)??m.xp);save();"],
+  ["game.js", "function damageMob(m,kind,dir,amount=damage(kind),stun=0,sound=true,numberOffset=0)", "function damageMob(m,kind,dir,amount=damage(kind),stun=0,sound=true,numberOffset=0,twin=false)"],
+  ["game.js","twin=false){if(!m.alive)return;","twin=false){if(!m.alive||m.dust&&!LeafChapter.sweep(m,kind))return;"],
+  ["game.js", "damage('rock'),0,!r.staffBolt);r.hits.add(target)", "damage('rock'),0,!r.staffBolt,0,!!r.twin);r.hits.add(target)"],
+  ["game.js", "if(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount);", "const roadBasic=kind==='basic'||kind==='bolt'||kind==='arrow'&&!twin;\nif(m.road)amount=LeafRoads.damage(m,amount,roadBasic,equippedWeapon()?.interval);\nif(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount,roadBasic);"],
+  ["game.js", "if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;", "if(m.dust)MAPS[p.map].leafField.dustMove(m,time,patrolDt);else if(m.road&&!m.roadBoss)LeafRoads.patrol(m,patrolDt);else if(m.kingMinion)m.x+=Math.sign(p.x-m.x)*85*patrolDt;"],
+  ["game.js", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);", "const crystalHit=m.roadBoss?LeafRoads.strike(m,dt):m.road?LeafRoads.boltHit(m,dt):m.storyBoss&&StoryCrystal.tick(m,dt);"],
+  ["game.js", "else drawMobHealth(m,m.roadBoss?144:82);", "else if(!m.roadBoss||m.cardStacks||m.darkMarks)drawMobHealth(m,m.roadBoss?144:82);"],
+  ["game.js", "ctx.restore();if(!currentMap.interior&&!currentMap.yard", "ctx.restore();if(currentMap.storyId==='cave')currentMap.leafField?.bossBar?.(ctx,mobs,W,performance.now()*.001);if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);if(!currentMap.interior&&!currentMap.yard"],
+  ["game.js", "if(typeof LeafRoads!=='undefined')LeafRoads.install();", "if(typeof LeafRoads!=='undefined')LeafRoads.install();if(typeof AscentFields!=='undefined')AscentFields.install(MAPS,Story.ids);"],
+  ["game.js", "m.recoil=strong?17:9;", "m.recoil=strong?17:9;if((m.road||m.storyMob)&&typeof LeafRoads!=='undefined')LeafRoads.react(m,dir,strong,critical);"],
+  ["game.js", "function drawMobHealth(m,height=82){", "function drawMobHealth(m,height=82){\n if(m.storyMob&&!m.road&&typeof LeafRoads!=='undefined')LeafRoads.impact(ctx,m);"],
+  ["audio.js", "  const morning=theme==='elinaHome'", "  if(typeof LeafRoads!=='undefined')LeafRoads.ambience(ctx,effects,theme,ctx.state==='running'&&!document.hidden&&prefs.effects>0&&started);\n  const morning=theme==='elinaHome'"],
+  ["game.js", "  if(map.room)return fields[0];", "  const town=window.LeafRoads?.resumeTown?.();\n  if(map.room)return town??window.LeafRoads?.firstTown?.()??(p.story&&!p.secondJob?undefined:fields[0]);\n  if(p.story&&!p.secondJob&&map.stage!=null&&['warrior','mage','archer','fighter'].includes(p.job))return town??Story.ids.windhaven;\n  if(town!=null&&window.LeafRoads.legacyField(map))return town;"],
+  ["game.js", " if(p.map===KING_LOBBY)return routeEnd(p.job);", " if(p.map===KING_LOBBY)return window.LeafRoads?.resumeTown?.()??routeEnd(p.job);"],
+  ["game.js", "custom,p:{story:p.story,gear:p.gear,", "custom,p:{story:p.story,achievements:p.achievements,helpSeen:p.helpSeen,buyback:p.buyback,gear:p.gear,"],
+  ["game.js", "stats:p.stats}}));}catch{}}", "stats:p.stats}}));globalThis.LeafSaveHealth?.recovered(activeCharacterSlot);return true;}catch{globalThis.LeafSaveHealth?.failed(activeCharacterSlot);return false}}"],
+  ["index.html", "<script src=\"gear/world-map.js\"></script>", "<script src=\"gear/world-map.js\"></script><link rel=\"stylesheet\" href=\"events/medals.css\"><script src=\"events/achievements.js\"></script><script src=\"events/medals.js\"></script>"],
+  ["game.js", "p.hp-=dmg;recordAdventurerHit(dmg);", "window.LeafPerfect?.hit();p.hp-=dmg;recordAdventurerHit(dmg);"],
+  ["game.js", "window.LeafSprings?.revive()||", "window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||"],
+  ["game.js", "if(!started||menuOpen||Math.abs(p.y-GROUND)>20)return false;", "if(!started||menuOpen||Math.abs(p.y-GROUND)>20)return false;\n if(window.LeafPerfect?.retreat())return true;"],
+  ["index.html", "<script src=\"events/achievements.js\"></script>", "<script src=\"events/achievements.js\"></script><script src=\"events/perfect.js\"></script>"],
+  ["game.js", "for(const m of mobs){if(!m.alive&&m.death<=0)continue;if(m.king){", "const roadDrawLeft=StoryCamera.left();for(const m of mobs){if((!m.alive&&m.death<=0)||(m.road&&(m.x<roadDrawLeft-320||m.x>roadDrawLeft+W+320)))continue;if(m.king){"],
+  ["index.html", "<script src=\"events/lessons.js\"></script>", "<link rel=\"stylesheet\" href=\"gear/windows.css\"><script src=\"gear/buyback.js\"></script><script src=\"gear/windows.js\"></script><script src=\"events/lessons.js\"></script>"],
+  ["game.js", "function frame(now){", "function frame(now){\n window.LeafWindows?.tick();"],
+  ["game.js", "drawNpcQuestMark(npcTop);\ntext(ctx,fieldNpcName(),350,npcTop-16,16,'#fff3c8');if(started&&!menuOpen&&Math.abs(p.x-350)<150)text(ctx,keyName(bindings.talk)+' · 대화',350,npcTop-42,16,'#fff5c7');", "Story.npcName(ctx,fieldNpcName(),350,npcTop-16,undefined,p.rewards[p.map]?null:!p.questAccepted[p.map]?'offer':fieldQuestReady()?'report':'active');"],
+  ["game.js", "text(ctx,name,x,GROUND-124*fieldArtScale.npc-13,16,'#fff3c8');\n if(nearbyMentor()===id||(inAdvancementRoom()&&Math.abs(p.x-x)<150))text(ctx,keyName(bindings.talk)+' · 대화',x,GROUND-124*fieldArtScale.npc-37,16,'#fff3c8');", "Story.npcName(ctx,name,x,GROUND-124*fieldArtScale.npc-13);"],
+  ["title-screen.js","  let done = false, timeout, frame;","  let done = false, timeout, frame, openingURL;\n  const openingRequest = new AbortController();"],
+  ["title-screen.js","   film.load();\n   panel.close();","   film.load();\n   openingRequest.abort();\n   if (openingURL) URL.revokeObjectURL(openingURL);\n   panel.close();"],
+  ["title-screen.js","  film.src = 'assets/opening/' + (gender === 'female' ? 'female' : 'male') + '.mp4';\n  film.play().catch(() => {\n   if (done) return;\n   film.muted = true;\n   film.play().catch(finish);\n  });","  // The updater verifies each file. Share the first 35 seconds and load only the selected ending.\n  const female = gender === 'female';\n  const tail = female ? 'girl' : 'boy';\n  const parts = [female ? 'female0' : 'male0','shared0','shared1','shared2','shared3',tail+'0',tail+'1'];\n  Promise.all(parts.map(async part => {\n   const response = await fetch('assets/opening/'+part+'.bin',{signal:openingRequest.signal});\n   if (!response.ok) throw Error('Opening '+part);\n   return response.blob();\n  })).then(blobs => {\n   if (done) return;\n   openingURL = URL.createObjectURL(new Blob(blobs,{type:'video/mp4'}));\n   film.src = openingURL;\n   return film.play().catch(() => {\n    if (done) return;\n    film.muted = true;\n    return film.play();\n   });\n  }).catch(finish);"],
+  ["index.html","<script src=\"maps/story-motion-art.js\"></script>","<script src=\"maps/sprout-portal.js\"></script><script src=\"maps/story-motion-art.js\"></script>"],
+  ["game.js","const travelPortalArt=typeof Image==='undefined'?null:new Image();\nif(travelPortalArt)travelPortalArt.src='assets/travel-portal.webp';\n\nfunction drawTravelPortal(x,label,hint='이동',height=120){\n const pulse=Math.sin(time*2.25+x*.012);\n const width=height*(.66+pulse*.018);\n const y=GROUND-height;\n if(travelPortalArt?.complete&&travelPortalArt.naturalWidth){\n  ctx.drawImage(travelPortalArt,x-width/2,y,width,height);\n }else{\n  ellipse(ctx,x,y+height/2,width/2,height/2,'#78e6ca');\n  ellipse(ctx,x,y+height/2,width*.38,height*.43,'#191b57');\n }\n for(let i=0;i<12;i++){\n  const angle=time*1.55+i*tau/12;\n  const px=x+Math.cos(angle)*width*.42;\n  const py=y+height*.50+Math.sin(angle)*height*.43;\n  const size=i%3===0?4:2;\n  block(ctx,px,py,size,size,i%2?'#b9ffe7':'#64d9da');\n }\n ctx.save();\n ctx.globalAlpha=.55+pulse*.16;\n for(let i=0;i<8;i++){\n  const angle=time*1.8+i*.58;\n  const radius=width*(.06+i*.022);\n  block(ctx,x+Math.cos(angle)*radius,y+height*.51+Math.sin(angle)*radius*1.15,3,3,'#4bc6d9');\n }\n ctx.restore();\n text(ctx,label,x,y-12,16,'#fff3c8');\n if(Math.abs(p.x-x)<140)text(ctx,keyName(bindings.dropThrough)+' · '+hint,x,y-34,16,'#e4fff4');\n}\n","function drawTravelPortal(x,label,hint='이동',height=120,bossGate=false){\n if(x<cam-180||x>cam+W+180)return;\n height=Math.max(height,SproutPortal.height);\n SproutPortal.draw(ctx,x,GROUND,height,undefined,bossGate);\n const y=GROUND-height;\n Story.npcName(ctx,label,x,y-18);\n if(Math.abs(p.x-x)<140)Story.npcName(ctx,keyName(bindings.dropThrough)+' · '+hint,x,y-40,'#e4fff4');\n}\n"]
+,
+  ["game.js","function drawLocalMap(){\n const g=$('localMap').getContext('2d');\n if(!g)return;\n const width=180,height=44;\n const top=Math.min(GROUND-260,...platforms.map(b=>b.y-110));\n const xPos=x=>5+Math.max(0,Math.min(1,x/WORLD))*(width-10);\n const yPos=y=>4+Math.max(0,Math.min(1,(y-top)/(GROUND-top)))*(height-10);\n g.save();\n g.setTransform(2,0,0,2,0,0);\n g.clearRect(0,0,width,height);\n g.fillStyle='#769778';\n g.fillRect(4,yPos(GROUND),width-8,2);\n for(const b of platforms)if(!b.movingTerrain)g.fillRect(xPos(b.x),yPos(b.y),xPos(b.x+b.w)-xPos(b.x),2);\n if(MAPS[p.map]?.traversal&&typeof TerrainTraversal!=='undefined')TerrainTraversal.minimap(g,MAPS[p.map],xPos,yPos);\n g.fillStyle='#ff9989';\n for(const m of mobs)if(m.alive){\n  g.beginPath();g.arc(xPos(m.x),yPos(m.y)-3,1.8,0,Math.PI*2);g.fill();\n }\n if(druidGardenRank())for(const plant of druidGardenPlants){\n  g.fillStyle=plant.state==='flower'?'#ffe16f':'#a7db64';\n  g.beginPath();g.arc(xPos(plant.x),yPos(plant.y)-2,plant.state==='flower'?2.2:1.7,0,Math.PI*2);g.fill();\n }\n const map=MAPS[p.map];\n const portals=Story.here()?Story.localPortals().map(e=>e.x):[];\n if(typeof LeafChapter!=='undefined'&&LeafChapter.travel()&&Story.here())for(const e of Windhaven.linksFrom(map.storyId))if(LeafChapter.open(e)&&e.x!==Story.portalX())portals.push(e.x);\n if(previousMapIndex()!==undefined)portals.push(90);\n if(map.pathHall)for(const x of SkyTrial.hallStones){g.fillStyle='#ffe3a2';g.fillRect(xPos(x)-2,yPos(GROUND)-12,4,6);}\n if(nextMapIndex()!==undefined||p.map===KING_LOBBY||(kingFight&&kingExitUnlocked()))portals.push(...(Story.localPortals().length?[]:[map.yard?.door.x??StoryPrologue.doorX()]));\n for(const x of portals){\n  const px=xPos(x),py=yPos(GROUND)-6;\n  g.beginPath();g.ellipse(px,py,2.5,4,0,0,Math.PI*2);\n  g.fillStyle='#28314f';g.fill();g.strokeStyle='#8ddfff';g.lineWidth=1.4;g.stroke();\n }\n const npcX=map.leonX?map.leonX:Story.here()?null:map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);\n StoryActors.drawMinimap(g,xPos,yPos,npcX);if(typeof LeafRoads!=='undefined')LeafRoads.mini(g,xPos,yPos);\n // Gold star with dark outline: fixed quest collection targets.\n for(const [x,y] of Story.minimapCollectibles()){\n  const px=xPos(x),py=yPos(y)-4;\n  g.beginPath();\n  g.moveTo(px,py-3.5);g.lineTo(px+1.5,py-1.3);g.lineTo(px+3.5,py);\n  g.lineTo(px+1.5,py+1.3);g.lineTo(px,py+3.5);\n  g.lineTo(px-1.5,py+1.3);g.lineTo(px-3.5,py);g.lineTo(px-1.5,py-1.3);g.closePath();\n  g.lineWidth=1;g.strokeStyle='#392a19';g.stroke();g.fillStyle='#ffec83';g.fill();\n }\n g.translate(xPos(p.x),yPos(p.y)-4);\n g.rotate(Math.PI/4);\n g.fillStyle='#172e28';g.fillRect(-3,-3,6,6);\n g.fillStyle='#abf6da';g.fillRect(-2,-2,4,4);\n g.restore();\n}\n","function drawLocalMap(){\n const map=MAPS[p.map];\n const portals=[],add=(x,to)=>{if(Number.isFinite(x)&&MAPS[to])portals.push({x,name:MAPS[to].name})};\n const local=Story.here()?Story.localPortals():[];\n for(const e of local)add(e.x,Story.ids[e.to]);\n if(typeof LeafChapter!=='undefined'&&LeafChapter.travel()&&Story.here())for(const e of Windhaven.linksFrom(map.storyId))if(e.kind!=='sanctuary'&&(e.kind==='cityGate'||LeafChapter.open(e)))add(e.x,Windhaven.indexOf(e.to));\n const prev=previousMapIndex(),next=nextMapIndex();\n if(prev!==undefined)add(90,prev);\n if(!local.length){\n  const to=kingFight&&kingExitUnlocked()?advancementRoom(p.job):p.map===KING_LOBBY?KING_COURT:next;\n  if(to!==undefined&&!(map.storyId==='windhaven'&&to===JOB_GATE))add(map.yard?.door.x??StoryPrologue.doorX(),to);\n }\n const npcX=map.leonX?map.leonX:Story.here()?null:map.capitalStage!=null?null:inAdvancementRoom()?WELCOME_MENTOR_X:map.room?MENTORS[map.job].x:(!isSafeMap()||p.map===KING_LOBBY?350:null);\n const npcName=npcX==null?null:map.leonX?'레온':inAdvancementRoom()?MENTORS[p.job]?.name:map.room?MENTORS[map.job]?.name:fieldNpcName();\n const expedition=map.finale&&globalThis.LeafFinale?.miniMarkers?.(map);\n const returnDoor=!map.finale&&globalThis.LeafFinale?.travelMarker?.();\n if(returnDoor)portals.push(returnDoor);\n LeafMinimap.render({canvas:$('localMap'),map,world:WORLD,ground:GROUND,platforms,mobs,player:p,\n  portals:expedition?[]:portals,npcs:StoryActors.minimapEntries(npcX,npcName),questNpcX:Story.here()?Story.marker():null,\n  roadMarkers:[...(expedition||(typeof LeafRoads!=='undefined'?LeafRoads.miniMarkers():[])),...(globalThis.LeafGuild?.markers()||[])],\n  plants:druidGardenRank()?druidGardenPlants:[],collectibles:Story.minimapCollectibles(),\n  hallStones:map.pathHall?SkyTrial.hallStones:[]});\n}\n"],
+  ["index.html","<script src=\"events/actors.js\"></script>","<script src=\"events/actors.js\"></script><script src=\"maps/minimap.js\"></script>"],
+  ["index.html","<link rel=\"stylesheet\" href=\"maps/world-illustrations.css\">","<link rel=\"stylesheet\" href=\"maps/world-illustrations.css\"><link rel=\"stylesheet\" href=\"maps/minimap.css\">"],
+  ["index.html","<script src=\"maps/ascent.js\"></script>","<script src=\"maps/ascent.js\"></script><script src=\"maps/ascent-hunt.js\"></script>"],
+  ["game.js","if(MAPS[p.map].journey)LeafRoads.tick(dt);","if(MAPS[p.map].ascent!=null)AscentHunt.respawn();else LeafChapter.respawn(dt);if(MAPS[p.map].journey)LeafRoads.tick(dt);"],
+  ["game.js", "const touchesPlayer=oni?updateOniStrike(m,oni,dt):m.hurt<=0&&m.stun<=0&&immune<=0&&Math.abs(m.x-p.x)<32&&Math.abs(m.y-p.y)<42;", "const attackHit=oni&&updateOniStrike(m,oni,dt);\nconst touchesPlayer=!m.dust&&(m.site?AscentHunt.strike(m,dt):attackHit||(\n m.hurt<=0&&m.stun<=0&&immune<=0&&Math.abs(m.x-p.x)<(m.mossback?108:32)&&\n (m.mossback?p.y>m.y-142&&p.y<m.y+42:Math.abs(m.y-p.y)<42)));"],
+  ["game.js","if(drawStarterSlime(m)){drawFireballBurn(m);","if(m.site){AscentHunt.draw(ctx,m,time);if(m.alive){drawFireballBurn(m);drawMobHealth(m,[85,127,104,122,84,83,94,97,98][m.site.k]);}return;}if(drawStarterSlime(m)){drawFireballBurn(m);"],
+  ["game.js","kind==='rock'?.4:attackInterval()*.81","kind==='rock'?.4:attackInterval()*.81/(1+window.LeafEquipment.equippedBase(p,'gloves')/100)"],
+  ["game.js","kind==='basic'?attackInterval():kind==='punch'","kind==='basic'?attackInterval()/(1+window.LeafEquipment.equippedBase(p,'gloves')/100):kind==='punch'"],
+  ["game.js","incomingDamage(m.touch)","incomingDamage(m.mossback&&crystalHit?StoryCrystal.damage(m):m.touch)"],
+  ["game.js","Math.abs(m.x-p.x)<reach&&Math.abs(m.y-p.y)<65*scale","Math.abs(m.x-p.x)<reach+(m.mossback?82:0)&&Math.abs(m.y-p.y)<65*scale"],
+  ["game.js","if(m.site){AscentHunt.draw(ctx,m,time);","if(m.mossback){if(m.alive&&drawStarterSlime(m)){drawFireballBurn(m);if(m.cardStacks||m.darkMarks)drawMobHealth(m,260);}return;}if(m.site){AscentHunt.draw(ctx,m,time);"],
+  ["index.html", "<script src=\"maps/ascent-hunt.js\"></script>", "<script src=\"maps/ascent-sound.js\"></script><script src=\"maps/barley-hunt.js\"></script><script src=\"maps/ascent-hunt.js\"></script>"],
+  ["game.js", "p.map=index;leafSound.setTheme", "p.map=index;window.AscentSound?.enter(MAPS[index]);leafSound.setTheme"],
+  ["game.js", "m.hp=Math.max(0,m.hp-amount);if(kind!==", "m.hp=Math.max(0,m.hp-amount);if((m.site||m.mossback||m.storyMob)&&amount>0&&(m.hp<=0||kind!=='burn'))window.AscentSound?.play(m,m.hp<=0?2:1);if(kind!=="],
+  ["game.js", "if((touchesPlayer||crystalHit)&&!Story.god){", "if((touchesPlayer||crystalHit)&&!Story.god){if(touchesPlayer&&m.storyMob&&!m.site&&!m.storyBoss)window.AscentSound?.play(m,0);"],
+  ["game.js", "if(a.kind==='basic'&&!p.job)leafSound.play(Story.here()&&window.LeafFieldPreview?.bareHands()?'adventurerPunch':'adventurerSwordSwing');", "if(a.kind==='basic'){\n  if(!p.job){\n   const gear=Story.here()&&window.LeafFieldPreview;\n   leafSound.play(gear?.hoe?.()?'hoeSwing':gear?.bareHands?.()?'adventurerPunch':'adventurerSwordSwing');\n  }else if(['archer','mage','warrior'].includes(p.job)&&!equippedWeapon()&&!a.swingPlayed&&!a.swordShieldBasic&&!a.dualBladeAttack){\n   leafSound.play('adventurerPunch');\n  }\n }"],
+  ["game.js", "kind==='rock'?'adventurerRockHit':'hit'", "kind==='rock'?'adventurerRockHit':kind==='basic'&&!p.job&&Story.here()?((m.dust||window.LeafFieldPreview?.hoe?.())?'hoeContact':'knifeContact'):'hit'"],
+  ["game.js", "window.LeafPerfect?.hit();p.hp-=dmg;recordAdventurerHit(dmg);", "window.LeafPerfect?.hit();p.hp-=dmg;recordAdventurerHit(dmg);if(dmg===0&&action?.kind!=='waterFlux')leafSound.play('heroWard');"],
+  ["audio.js", " let impactNoise;", " let impactNoise,lastToolContact=-Infinity;"],
+  ["audio.js", "  case 'playerHurt':", "  case 'hoeSwing':\n   noiseBurst(at,.17,440,.22,'bandpass',.042,1180,310);\n   lowImpact(at+.036,.089,216,101,.105);\n   return;\n  case 'hoeContact':\n  case 'knifeContact':{\n   if(at-lastToolContact<.065)return;\n   lastToolContact=at;\n   if(name==='hoeContact'){\n    lowImpact(at,.148,162,59,.24);\n    noiseBurst(at,.09,700,.23,'lowpass');\n    tone(68,at+.014,.112,.053,'triangle',effects,.003);\n   }else{\n    noiseBurst(at,.072,2860,.19,'bandpass',.003,3650,1200);\n    lowImpact(at,.085,340,104,.14);\n    tone(94,at+.006,.105,.036,'sine',effects,.002);\n    tone(101,at+.009,.086,.019,'sine',effects,.002);\n   }\n   return;\n  }\n  case 'heroWard':\n   noiseBurst(at,.15,960,.16,'bandpass',.005,2200,560);\n   tone(79,at,.21,.082,'sine',effects,.004);\n   tone(86,at+.023,.29,.049,'sine',effects,.006);\n   return;\n  case 'playerHurt':\n   // recordAdventurerHit runs after subtraction, before a spring restores HP.\n   if(p.hp<=0){\n    lowImpact(at,.39,158,40,.33);\n    noiseBurst(at,.32,820,.28,'lowpass',.013,1300,165);\n    noiseBurst(at+.135,.41,2400,.09,'bandpass',.071,1630,350);\n    for(const [delay,key,level] of [[.045,74,.09],[.21,69,.084],[.41,65,.075],[.64,62,.072]]){\n     tone(key,at+delay,.84,level,'sine',effects,.016);\n     tone(key+12,at+delay+.009,.43,level*.28,'sine',effects,.008);\n    }\n    return;\n   }"],
+  ["index.html", "<script src=\"maps/terrain-traversal.js\"></script>", "<script src=\"maps/terrain-traversal.js\"></script><script src=\"maps/footsteps.js\"></script>"],
+  ["audio.js", " function play(name){", " function play(name,motion){"],
+  ["audio.js", "  if(name==='leafText'){", "  if(name==='fieldMovement'){window.LeafFootsteps.render(motion,at,noiseBurst,lowImpact,tone,effects);return;}\n  if(name==='leafText'){"],
+  ["game.js", "p.map=index;window.AscentSound?.enter", "p.map=index;window.LeafFootsteps.reset();window.AscentSound?.enter"],
+  ["game.js", "shadowPad=null;leafSound.play('jump');", "shadowPad=null;window.LeafFootsteps.launch('rope');"],
+  ["game.js", "fighterHighJump=false;p.vy=-650;leafSound.play('jump');", "fighterHighJump=false;p.vy=-650;window.LeafFootsteps.launch('jump');"],
+  ["game.js", "p.vy=-1000;leafSound.play('adventurerHighJump');", "p.vy=-1000;window.LeafFootsteps.launch('high');"],
+  ["game.js", "   leafSound.play('adventurerHighJump');", "   window.LeafFootsteps.launch('high');"],
+  ["game.js", "const walkStartX=p.x;let old=p.y;", "const walkStartX=p.x;let old=p.y;let footGround=false,footImpact=0;"],
+  ["game.js", "if(p.y>=floor){if(p.vy>170&&old<floor-.01)adventurerLandingTime=.10;", "if(p.y>=floor){footGround=true;if(p.vy>170&&old<floor-.01){footImpact=p.vy;adventurerLandingTime=.10;}"],
+  ["game.js", "if(ranActive()){\n const walked=Math.abs(p.x-walkStartX);", "window.LeafFootsteps.tick(terrainMap,dt,movementLocked||!d?0:Math.abs(p.x-walkStartX),footGround,footImpact);\nif(ranActive()){\n const walked=Math.abs(p.x-walkStartX);"],
+  ["index.html", "<script src=\"maps/ascent.js\"></script>", "<script src=\"maps/ascent.js\"></script><script src=\"maps/voyage.js\"></script><script src=\"maps/harbor.js?v=caldeon-neighbors-2\"></script><script src=\"maps/east-road.js\"></script>"],
+  ["game.js", "AscentFields.install(MAPS,Story.ids);", "AscentFields.install(MAPS,Story.ids);if(typeof LeafHarbor!=='undefined')LeafHarbor.install(MAPS,Story.ids);if(typeof EastRoad!=='undefined')EastRoad.install(MAPS,Story.ids);"],
+  ["game.js", "if(Story.here())return Story.talk();", "if(MAPS[p.map]?.storyId==='leafHarbor')return LeafHarbor.talk();if(Story.here())return Story.talk();"],
+  ["game.js", "npcs:StoryActors.minimapEntries(npcX,npcName)", "npcs:map.storyId==='leafHarbor'||map.caldeon||map.landingJob==='warrior'?map.npcs.map(n=>({x:n.x,y:n.y,name:n.npcName+(n.role?' · '+n.role:'')})):StoryActors.minimapEntries(npcX,npcName)"],
+  ["game.js", "const terrainClimbing=terrainTraversal?.stepClimb", "terrainMap.harborWalk?.(p,dt);const terrainClimbing=terrainTraversal?.stepClimb"],
+  ["game.js", "let floor=GROUND;for(const b of platforms)", "let floor=terrainMap.harborFloor?.(p.x,performance.now()*.001)??GROUND;for(const b of platforms)"],
+  ["game.js", " if(!m.alive||(m.hp>=m.maxHP&&!m.cardStacks&&!m.darkMarks))return;", " if(!m.alive)return;\n const showBar=m.hp<m.maxHP||m.cardStacks||m.darkMarks;\n if(!m.mossback)StoryField.drawMonsterName(ctx,m,height,showBar);\n if(!showBar)return;"],
+  ["game.js"," block(ctx,m.x-24,m.y-height,48,6,'#344c43');"," if(m.mossback)return;\n block(ctx,m.x-24,m.y-height,48,6,'#344c43');"],
+  ["game.js","GROUND-124*fieldArtScale.npc-13","GROUND-120-16"],
+  ["game.js","expeditionArt['welcome-floor'],MENTOR_ART[p.job]?.image","expeditionArt['welcome-floor'],globalThis.LeafRoads?.mentorImage?.(p.job)??MENTOR_ART[p.job]?.image"],
+  ["game.js","room?.ground,MENTOR_ART[map.job]?.image","room?.ground,globalThis.LeafRoads?.mentorImage?.(map.job)??MENTOR_ART[map.job]?.image"],
+  ["game.js","drawAtFieldScale(x,GROUND,fieldArtScale.npc,()=>drawJobMentor(id,x,GROUND));","if(!globalThis.LeafRoads?.drawMentor?.(ctx,id,x,time))drawAtFieldScale(x,GROUND,120/124,()=>drawJobMentor(id,x,GROUND));"],
+  ["game.js","const npcTop=GROUND-(scenery?.npcHeight??122)*fieldArtScale.npc;","const npcScale=scenery?.npcHeight?fieldArtScale.npc:120/122,npcTop=GROUND-(scenery?.npcHeight??122)*npcScale;"],
+  ["game.js","drawAtFieldScale(350,GROUND,fieldArtScale.npc,()=>drawFieldNpc(350,GROUND));","drawAtFieldScale(350,GROUND,npcScale,()=>drawFieldNpc(350,GROUND));"],
+  ["game.js", "showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||(loadMap(p.map),msg(Story.here()?'체력과 마나를 회복했어요. 입구에서 다시 출발해요!':fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!'));}break;}", "showPlayerDamage(dmg);if(p.hp<=0){window.LeafFieldReaction.begin(()=>{p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||(loadMap(p.map),msg(Story.here()?'체력과 마나를 회복했어요. 입구에서 다시 출발해요!':fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!'));}});return;}"],
+  ["game.js", " update(dt);\n leafSound.syncZero", " if(window.LeafFieldReaction.tick(dt)){draw();return;}\n update(dt);\n if(window.LeafFieldReaction.active()){draw();return;}\n leafSound.syncZero"],
+  ["game.js", "if(Story.paused||((currentMap.interior", "if(window.LeafFieldReaction.active()||Story.paused||((currentMap.interior"],
+  ["game.js", "||immune<=0||Math.floor(time*12)%2===0){", "||immune<=0||steadyWork||!p.secondJob||Math.floor(time*12)%2===0){"],
+  ["game.js", "if(flashRemaining>0&&Math.floor((.48-flashRemaining+.00001)/.08)%2===0)ctx.globalAlpha=.32;", "if(flashRemaining>0&&Math.floor((.48-flashRemaining+.00001)/.08)%2===0)ctx.globalAlpha=p.secondJob ? .32 : .48;else if(!Story.paused&&!steadyWork&&!p.secondJob&&immune>0&&flashRemaining<=0&&!window.LeafFieldReaction.active()&&Math.floor(time*12)%2)ctx.globalAlpha*=.68;"],
+  ["game.js", "drawPlayerArt(()=>hero(ctx,p.x,p.y,.85*(currentMap.interior?.actorScale??1),p.vx?StoryEvents.walkClock():0,action));", "drawPlayerArt(()=>window.LeafFieldReaction.paint(ctx,currentMap.interior?.actorScale??1,flashRemaining,()=>hero(ctx,p.x,p.y,.85*(currentMap.interior?.actorScale??1),p.vx?StoryEvents.walkClock():0,action)));"],
+  ["game.js", "function save(){if(activeCharacterSlot===null)return;", "function save(){if(activeCharacterSlot===null||window.LeafFieldReaction?.active())return;"],
+  ["game.js", "function loadMap(index,fromRight=false,testVisit=null){", "function loadMap(index,fromRight=false,testVisit=null){\n if(window.LeafFieldReaction?.active()){window.LeafFieldReaction.finish();return;}"],
+  ["index.html","<script src=\"maps/harbor.js?v=caldeon-neighbors-2\"></script>","<script src=\"maps/lion-oath.js\"></script><script src=\"maps/harbor.js?v=caldeon-neighbors-2\"></script>"],
+  ["game.js","levelUpPending=false;levelUpStarted=null;advancementStarted=null;","levelUpPending=false;levelUpStarted=null;advancementStarted=null;window.LionOath?.stop();"],
+  ["game.js"," if(elapsed>=1.65){advancementStarted=null;return;}"," if(p.job==='warrior'&&!p.secondJob&&window.LionOath){\n  window.LionOath.draw(ctx,advancementStarted,elapsed);\n  if(elapsed>=3.8)advancementStarted=null;\n  return;\n }\n if(elapsed>=1.65){advancementStarted=null;return;}"],
+  ["game.js", "return fields[fields.indexOf(p.map)-1]??ROUTES[map.job];", "return fields[fields.indexOf(p.map)-1]??ROUTES[map.job]??Story.ids.windhaven;"],
+  ["index.html", "<script src=\"jobs-data.js?v=yokai-478\"></script>", "<script src=\"jobs-data.js?v=yokai-478\"></script><script src=\"gear/rush-slash.js\"></script>"],
+  ["game.js", " if(action.kind==='siegeMarch')advanceMarch(action,previousElapsed);", " if(action.kind==='siegeMarch')advanceMarch(action,previousElapsed);\n if(action.kind==='megaSlash'&&p.job==='warrior'){const swing=action;window.LeafRushSlash.advance(swing,previousElapsed,stuckX!==null);if(action!==swing)return;}"],
+  ["game.js", "drawPlayerArt(()=>window.LeafFieldReaction.paint(ctx,currentMap.interior?.actorScale??1,flashRemaining,()=>hero(ctx,p.x,p.y,.85*(currentMap.interior?.actorScale??1),p.vx?StoryEvents.walkClock():0,action)));", "{if(action?.rush)window.LeafRushSlash.paint(ctx,action,false);\n drawPlayerArt(()=>window.LeafFieldReaction.paint(ctx,currentMap.interior?.actorScale??1,flashRemaining,()=>hero(ctx,p.x,p.y,.85*(currentMap.interior?.actorScale??1),p.vx?StoryEvents.walkClock():0,action?.rush?.pose??action)));\n if(action?.rush)window.LeafRushSlash.paint(ctx,action,true);}"],
+  ["index.html","<script src=\"gear/warrior-field.js\"></script>","<script src=\"gear/warrior-field.js\"></script><script src=\"gear/golden-cross.js\"></script>"],
+  ["game.js","if(group.effects)images.push","if(p.job==='warrior'&&!p.secondJob&&window.LeafGoldenCross)images.push(window.LeafGoldenCross.image());\n  if(group.effects)images.push"],
+  ["game.js","updateJobCombat(dt);if(typeof updateGlaive","updateJobCombat(dt);window.LeafGoldenCross?.tick(dt);if(typeof updateGlaive"],
+  ["game.js","moveFighterAttack(action);if(!action.hit","moveFighterAttack(action);if(action.kind==='doubleAttack')window.LeafGoldenCross?.step(action);if(!action.hit"],
+  ["game.js","else drawFieldWarrior(g,x,y,scale,walk,pose);","else if(!window.LeafGoldenCross?.pose(g,x,y,scale,pose))drawFieldWarrior(g,x,y,scale,walk,pose);"],
+  ["game.js","function drawAdventureObjects(){drawJobCombat();","function drawAdventureObjects(){drawJobCombat();window.LeafGoldenCross?.draw(ctx);"],
+  ["game.js", "if(group.effects)images.push", "if(p.job==='warrior'&&window.LeafRushSlash)images.push(window.LeafRushSlash.image());\n  if(group.effects)images.push"],
+  ["index.html","<script src=\"warrior-fx.js?v=shield-blue-spin\"></script>","<script src=\"warrior-fx.js?v=shield-blue-spin\"></script><script src=\"gear/twin-moon.js\"></script>"],
+  ["game.js","if(group.effects)images.push(...group.effects.split(' ').map(id=>portraitLayer(id,p.job)));","if(group.effects){\n   const moons=p.job==='warrior'&&!p.secondJob&&window.LeafTwinMoon;\n   if(moons)images.push(moons.prepare());\n   images.push(...group.effects.split(' ').filter(id=>!moons||!id.startsWith('twin-moon-gale')).map(id=>portraitLayer(id,p.job)));\n  }"],
+  ["game.js","window.LeafFirstJob?.drain(p,m,amount);","window.LeafFirstJob?.drain(p,m,amount);\nif(kind==='earthQuake'&&amount>0&&window.LeafTwinMoon?.active(p,action)){\n const firstContact=window.LeafTwinMoon.contact(action,stun>=1,m.x,m.y-(monsterHitHeight(m)||68)*.5);\n sound=sound&&firstContact;\n}"],
+  ["game.js","if(action?.spinWeapon)drawTwinMoonGale(action,true);","if(action?.spinWeapon){\n if(window.LeafTwinMoon?.active(p,action))window.LeafTwinMoon.draw(ctx,p,action,true,twinMoonFrames,twinMoonReach,StoryCamera.left(),-StoryCamera.lift(),W,H);\n else drawTwinMoonGale(action,true);\n}"],
+  ["game.js","if(action?.spinWeapon)drawTwinMoonGale(action,false);","if(action?.spinWeapon){\n if(window.LeafTwinMoon?.active(p,action))window.LeafTwinMoon.draw(ctx,p,action,false,twinMoonFrames,twinMoonReach,StoryCamera.left(),-StoryCamera.lift(),W,H);\n else drawTwinMoonGale(action,false);\n}"],
+  ["index.html","<script src=\"gear/rush-slash.js\"></script>","<script src=\"gear/rush-slash.js\"></script><script src=\"gear/crescent.js\"></script>"],
+  ["audio.js","    effects=ctx.createGain();","    effects=ctx.createGain();\n    window.LeafCrescent?.prepareSound(ctx);"],
+  ["audio.js","  const at=ctx.currentTime;","  const at=ctx.currentTime;\n  if(name==='crescentCast'||name==='crescentHit'){window.LeafCrescent?.sound(ctx,effects,name==='crescentHit');return;}"],
+  ["game.js","images.push(window.LeafGoldenCross.image());","images.push(window.LeafGoldenCross.image());\n  if(p.job==='warrior'&&window.LeafCrescent)images.push(...window.LeafCrescent.preload());"],
+  ["game.js","window.LeafGoldenCross?.tick(dt);","window.LeafGoldenCross?.tick(dt);window.LeafCrescent?.tick(dt);"],
+  ["game.js","window.LeafGoldenCross?.step(action);","window.LeafGoldenCross?.step(action);if(action.kind==='crescentSlash')window.LeafCrescent?.step(action);"],
+  ["game.js","else if(!window.LeafGoldenCross?.pose(g,x,y,scale,pose))","else if(!window.LeafCrescent?.pose(g,x,y,scale,pose)&&!window.LeafGoldenCross?.pose(g,x,y,scale,pose))"],
+  ["game.js","window.LeafGoldenCross?.draw(ctx);","window.LeafGoldenCross?.draw(ctx);window.LeafCrescent?.draw(ctx);"],
+  ["game.js","shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;","shadowEnchantTime=0;shadowStepReady=false;shadowPad=null;window.LeafCrescent?.reset();"],
+  ["index.html", "<script src=\"events/chapter.js\"></script>", "<script src=\"events/chapter.js\"></script><script src=\"maps/gate-cast.js\"></script><script src=\"maps/black-cloak.js\"></script><script src=\"maps/kyle-act.js\"></script><script src=\"maps/harvest-props.js\"></script><script src=\"events/warrior-harvest.js\"></script><script src=\"assets/story/albert/albert.js\"></script><script src=\"events/albert-story.js\"></script><script src=\"events/harvest-errands.js\"></script>"],
+  ["game.js", "LeafChapter.tick(); StoryPrologue.tick();", "LeafChapter.tick(); window.LeafHarvest?.tick(); StoryPrologue.tick();"],
+  ["game.js", "if(MAPS[p.map]?.journey)return LeafRoads.talk();", "if(window.LeafHarvest?.talk()||window.LeafHarvestErrands?.talk())return true;if(MAPS[p.map]?.journey)return LeafRoads.talk();"],
+  ["game.js", "LeafRoads.sign();drawMapDecorations();", "LeafRoads.sign();window.LeafHarvest?.draw(ctx);window.LeafHarvestErrands?.draw(ctx);drawMapDecorations();"],
+  ["game.js","EastRoad.install(MAPS,Story.ids);","EastRoad.install(MAPS,Story.ids);window.LeafHarvest?.link();"],
+  ["game.js","const images=[...starterSceneImages(index),levelUpArt];","const images=[...starterSceneImages(index),levelUpArt];\n if(map.harvest)images.push(...map.leafField.images());"],
+  ["game.js","const local=Story.here()?Story.localPortals():[];","const local=Story.here()&&!map.journey?Story.localPortals():[];"],
+  ["game.js","drawMobHealth(m,m.roadBoss?144:82)","drawMobHealth(m,m.harvest?m.harvest.def.height+19:m.roadBoss?144:82)"],
+  ["index.html","<script src=\"maps/east-road.js\"></script>","<script src=\"maps/east-road.js\"></script><script src=\"maps/harvest-combat.js\"></script><script src=\"maps/harvest.js\"></script>"],
+  ["game.js","EastRoad.install(MAPS,Story.ids);","EastRoad.install(MAPS,Story.ids);if(typeof LeafHarvestMaps!=='undefined')LeafHarvestMaps.install(MAPS,Story.ids);"],
+  ["game.js","function monsterHitHeight(m){","function monsterHitHeight(m){\n if(m.harvest)return m.harvest.def.height;\n if(m.roadBoss)return 128;"],
+  ["game.js","function monsterHitHalfWidth(m,height){","function monsterHitHalfWidth(m,height){\n if(m.harvest)return m.harvest.def.half;\n if(m.roadBoss)return 59;"],
+  ["game.js","const touchesPlayer=!m.dust&&","const touchesPlayer=m.harvest?LeafHarvestCombat.contact(m):!m.dust&&"],
+  ["index.html","<script src=\"maps/harvest-combat.js\"></script>","<script src=\"maps/harvest-attacks.js\"></script><script src=\"maps/harvest-combat.js\"></script>"],
+  ["game.js","window.AscentSound?.enter(MAPS[index]);","window.AscentSound?.enter(MAPS[index]);window.LeafHarvestAttacks?.enter(MAPS[index]);"],
+  ["index.html","<script src=\"maps/harvest-combat.js\"></script>","<script src=\"maps/arden-fx.js\"></script><script src=\"maps/harvest-combat.js\"></script>"],
+  ["game.js","window.LeafHarvestAttacks?.enter(MAPS[index]);","window.LeafHarvestAttacks?.enter(MAPS[index]);window.LeafArdenFX?.enter(MAPS[index]);"],
+  ["index.html","<script src=\"lab.js\"></script>","<script src=\"events/warrior-lab.js\"></script><script src=\"lab.js\"></script>"],
+  ["index.html", "<script src=\"lab.js\"></script>", "<script src=\"events/low-health.js\"></script><script src=\"lab.js\"></script>"],
+  ["game.js", "draw(); StoryRaid.draw();", "draw(); window.LeafLowHealth?.draw(ctx,now); StoryRaid.draw();"],
+  ["audio.js", "  if(name==='leafText'){", "  if(name==='leafHeart'||name==='leafHeartEcho'){\n   const echo=name==='leafHeartEcho',v=echo?.105:.155;\n   lowImpact(at,echo?.123:.175,echo?126:104,echo?63:46,v*motion);\n   lowImpact(at+.008,.082,echo?186:158,92,v*motion*.24);\n   return;\n  }\n  if(name==='leafText'){"],
+  ["game.js", "ctx.save();ctx.translate(-StoryCamera.left(),StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action));", "const questViewX=StoryCamera.left(),questViewY=StoryCamera.lift()+spiritCameraShift(action)+elementalVortexCameraShift(action)+upperCameraShift(action);\nwindow.LeafQuestOverlap?.(p.x-questViewX,p.y+questViewY,fieldArtScale.player);\nctx.save();ctx.translate(-questViewX,questViewY);"],
+  ["game.js", "map:kingFight?.returnMap??p.map", "map:kingFight?.returnMap??MAPS[p.map]?.albertHome??p.map"],
+  ["game.js", " WORLD=MAPS[index].width??DEFAULT_WORLD_WIDTH;", " if(MAPS[p.map]?.albertArena&&index!==p.map)window.LeafFather?.combat.release();\n WORLD=MAPS[index].width??DEFAULT_WORLD_WIDTH;"],
+  ["game.js", "if(!m.alive||m.dust&&!LeafChapter.sweep(m,kind))return;", "if(!m.alive||m.albert&&LeafFather.combat.protectedPhase(m)||m.dust&&!LeafChapter.sweep(m,kind))return;"],
+  ["game.js", "window.LeafFirstJob?.drain(p,m,amount);", "if(m.albert)amount=LeafFather.combat.limitHit(m,amount);\nwindow.LeafFirstJob?.drain(p,m,amount);"],
+  ["game.js", "function monsterHitHeight(m){", "function monsterHitHeight(m){\n if(m.albert)return 171;"],
+  ["game.js", "function monsterHitHalfWidth(m,height){", "function monsterHitHalfWidth(m,height){\n if(m.albert)return 47;"],
+  ["game.js", "for(const m of mobs){if(m.trialTarget){m.x=m.home;", "for(const m of mobs){\nif(m.albert){\n m.knock=m.stun=0;m.hurt=Math.max(0,m.hurt-dt);m.recoil=0;tickBurn(m,dt);\n}else{\nif(m.trialTarget){m.x=m.home;"],
+  ["game.js", "const attackHit=oni&&updateOniStrike(m,oni,dt);", "}\nconst attackHit=oni&&updateOniStrike(m,oni,dt);"],
+  ["game.js", "const touchesPlayer=m.harvest?", "const touchesPlayer=m.albert?false:m.harvest?"],
+  ["game.js", "const crystalHit=m.roadBoss?", "const crystalHit=m.albert?LeafFather.combat.strike(m,dt):m.roadBoss?"],
+  ["game.js", "if((touchesPlayer||crystalHit)&&!Story.god)", "if(m.albert&&Story.paused)return;\nif((touchesPlayer||crystalHit)&&!Story.god)"],
+  ["game.js", "immune=1.2;showPlayerDamage(dmg);", "if(m.albert&&m.action==='drain')m.hp=Math.min(m.maxHP,m.hp+2*dmg);\nimmune=m.albert ? .28 : 1.2;showPlayerDamage(dmg);"],
+  ["game.js", "p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패", "p.hp=maxHP();p.mp=maxMP();if(m.albert&&MAPS[p.map]?.albertArena){loadMap(p.map);return}if(kingFight)leaveKingCourt('토벌 실패"],
+  ["game.js", "if(m.king){drawKingSlime(m);", "if(m.albert){LeafFather.combat.drawBoss(ctx,m);continue}if(m.king){drawKingSlime(m);"],
+  ["game.js", "if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);", "if(currentMap.albertArena)LeafFather.combat.bar(ctx);if(currentMap.journey?.i===6)LeafRoads.bossBar(ctx);"],
+  ["index.html", "<script src=\"dialogue/dialogue.js\"></script>", "<script src=\"events/feast-art.js\"></script><script src=\"events/feast-stage.js\"></script><script src=\"events/feast.js\"></script><script src=\"dialogue/dialogue.js\"></script>"],
+  ["index.html","<script src=\"game.js?v=yokai-478\"></script>","<script src=\"gear/expedition-shop.js\"></script><script src=\"events/last-leaf.js\"></script><script src=\"events/memory-groves.js\"></script><script src=\"events/finale.js\"></script><script src=\"game.js?v=yokai-478\"></script>"],
+  ["index.html","<script src=\"gear/materials.js\"></script>","<script src=\"gear/materials.js\"></script><link rel=\"stylesheet\" href=\"events/life.css\"><script src=\"events/guild.js\"></script><script src=\"events/life.js\"></script>"],
+  ["game.js","function welcomeSelectionReady(){return inAdvancementRoom()&&kingExitUnlocked();}","function welcomeSelectionReady(){return window.LeafJobChapters?.promotionReady?.()||(inAdvancementRoom()&&kingExitUnlocked());}"],
+  ["game.js","if(p.level<MAPS[p.map].min&&!MAPS[p.map].job","if(p.level<MAPS[p.map].min&&!MAPS[p.map].finale&&!MAPS[p.map].job&&!(MAPS[p.map].journey?.job===p.job&&MAPS[p.map].journey&&window.LeafJobChapters?.eligible?.(MAPS[p.map].journey.key))"],
+  ["game.js","isQiMaster()?70:characterLevelCap()","characterLevelCap()"],
+  ["game.js","StoryPrologue.connect(ElinaYard.site);","StoryPrologue.connect(ElinaYard.site);window.LeafFinale?.install(MAPS,Story.ids);window.LeafRoads?.installCities?.();"],
+  ["game.js","Story.restore();","Story.restore();window.LeafFinale?.restore();"],
+  ["game.js","if(window.LeafHarvest?.talk()","if(window.LeafGuild?.talk())return true;if(window.LeafFinale?.talk()||window.LeafJobChapters?.speak?.())return true;if((MAPS[p.map].rabbit||MAPS[p.map].prairie||MAPS[p.map].finale)&&LeafRoads.beginGather())return true;if(window.LeafHarvest?.talk()"],
+  ["game.js","if(typeof LeafRoads!=='undefined'&&LeafRoads.portal())","if(window.LeafFinale?.portal())return true;if(typeof LeafRoads!=='undefined'&&LeafRoads.portal())"],
+  ["game.js","if(typeof LeafRoads!=='undefined'&&LeafRoads.board())","if(window.LeafFinale?.board())return;if(typeof LeafRoads!=='undefined'&&LeafRoads.board())"],
+  ["game.js","if(typeof LeafRoads!=='undefined')LeafRoads.sign();","window.LeafFinale?.draw();if(typeof LeafRoads!=='undefined')LeafRoads.sign();"],
+  ["game.js","drawMapDecorations();StoryField.drawFalls(time,cam,W);","drawMapDecorations();StoryField.drawFalls(time,cam,W);window.LeafGuild?.draw(ctx);"],
+  ["game.js","if(MAPS[p.map].journey)LeafRoads.tick(dt);","if(MAPS[p.map].journey||MAPS[p.map].finale||MAPS[p.map].rabbit||MAPS[p.map].prairie)LeafRoads.tick(dt);window.LeafFinale?.tick(dt);"],
+  ["game.js","if(MAPS[p.map].journey)return LeafRoads.killed(m);","if(m.finale)return LeafFinale.killed(m);if(MAPS[p.map].journey)return LeafRoads.killed(m);"],
+  ["game.js","if(m.t<=0&&!m.king&&!m.kingMinion&&!m.storyMob)","if(m.t<=0&&!m.finale&&!m.king&&!m.kingMinion&&!m.storyMob)"],
+  ["game.js","if(m.albert)return 171;","if(m.finale)return m.finaleBoss?180:90;if(m.albert)return 171;"],
+  ["game.js","const crystalHit=m.albert?","const crystalHit=m.finale?LeafFinale.strike(m,dt):m.albert?"],
+  ["game.js","if(m.albert){LeafFather.combat.drawBoss(ctx,m);","if(m.finale){LeafFinale.drawEnemy(m);continue}if(m.albert){LeafFather.combat.drawBoss(ctx,m);"],
+  ["game.js","function update(dt){if(window.leafLoading||Story.paused)return;","function update(dt){if(window.leafLoading||Story.paused)return;window.LeafGuild?.tick();window.LeafGuild?.advance(dt);if(window.LeafFinale?.begin())return;"],
+  ["game.js","if(m.albert)return 47;","if(m.finaleBoss)return 66;if(m.albert)return 47;"],
+  ["audio.js","kingCourt:{file:'crown-in-motion.mp3'},","memory0:{file:'memory-0.ogg'},memory1:{file:'memory-1.ogg'},memory2:{file:'memory-2.ogg'},memory3:{file:'memory-3.ogg'},memory4:{file:'memory-4.ogg'},memory5:{file:'memory-5.ogg'},memory6:{file:'memory-6.ogg'},rest0:{file:'rest-0.ogg'},rest1:{file:'rest-1.ogg'},rest2:{file:'rest-2.ogg'},rest3:{file:'rest-3.ogg'},rest4:{file:'rest-4.ogg'},rest5:{file:'rest-5.ogg'},tomorrow:{file:'tomorrow.ogg'},kingCourt:{file:'crown-in-motion.mp3'},"],
+  ["game.js","window.LeafFirstJob?.drain(p,m,amount);","if(m.finale&&amount>0)amount=LeafFinale.absorb(m,amount);window.LeafFirstJob?.drain(p,m,amount);"],
+  ["game.js","function travelPortal(){","function travelPortal(){if(started&&!menuOpen&&MAPS[p.map]?.finale?.trail&&window.LeafFinale?.portal())return true;"],
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","{window.LeafAchievements?.display?.(ctx,p,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14));text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');}"],
+  ["index.html","<script src=\"events/last-leaf.js\"></script>","<script src=\"events/save-health.js\"></script><script src=\"events/last-leaf.js\"></script>"],
+  ["game.js","localStorage.removeItem(characterSlotKey(index));","localStorage.removeItem(characterSlotKey(index));globalThis.LeafSaveHealth?.recovered(index);"],
+  ["game.js","function heavyProjectileDamage(r,target){","function leafMuzzleTarget(r,oldX){\n if(p.secondJob||r.trail.length!==1||r.rainColumn||r.lockRay||r.dir!==1&&r.dir!==-1)return null;\n if(!(p.job==='mage'&&(r.staffBolt||r.kind==='lightning'||r.kind==='fireball')||p.job==='archer'&&(r.kind==='arrow'||r.kind==='piercing')))return null;\n const origin=r.forwardOrigin??p.x,reach=(oldX-origin)*r.dir;\n if(reach<0||reach>120)return null;\n let found=null,nearest=Infinity;\n for(const m of mobs){\n  const dx=(m.x-origin)*r.dir;\n  if(m.alive&&!r.hits?.has(m)&&dx>=0&&dx<=reach&&dx<nearest&&Math.abs(m.y-30-r.y)<=38){\n   nearest=dx;found=m;\n  }\n }\n return found;\n}\nfunction heavyProjectileDamage(r,target){"],
+  ["game.js","r.trail.length=Math.min(r.trail.length,4);if(r.target)","r.trail.length=Math.min(r.trail.length,4);const atHand=leafMuzzleTarget(r,r.x);if(atHand)r.target=null;if(r.target)"],
+  ["game.js","r.hits??=new Set();const targets=mobs.filter","r.hits??=new Set();const targets=atHand&&r.pierce===1?[atHand]:mobs.filter"],
+  ["game.js","m=>m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null","m=>m===atHand||m.alive&&!r.hits.has(m)&&(r.forwardOrigin==null"],
+  ["game.js","function showPlayerDamage(amount){","function showPlayerDamage(amount){\n if(!(Math.round(amount)>0))return;"],
+  ["index.html", "<script src=\"events/finale.js\"></script>", "<script src=\"events/road-voices.js\"></script><script src=\"events/road-cases.js\"></script><script src=\"events/mage-puzzle.js\"></script><script src=\"events/archer-puzzle.js\"></script><script src=\"events/fighter-puzzle.js\"></script><script src=\"events/warrior-puzzle.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["index.html","<script src=\"events/finale.js\"></script>","<link rel=\"stylesheet\" href=\"events/episodes.css\"><script src=\"events/episodes.js\"></script><script src=\"events/episode-crossing.js\"></script><script src=\"events/episode-signals.js\"></script><script src=\"events/episode-tomorrow.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["index.html","<script src=\"events/finale.js\"></script>","<script src=\"events/rescue-skills.js\"></script><script src=\"events/rescue-voices.js\"></script><script src=\"events/field-rescue.js\"></script><script src=\"events/escort-art.js\"></script><script src=\"events/escort.js\"></script><script src=\"events/dusk.js\"></script><script src=\"events/afterword.js\"></script><script src=\"events/return-road.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["index.html", "<script src=\"events/road-voices.js\"></script>", "<script src=\"events/witnesses.js\"></script><script src=\"events/field-stories.js\"></script><script src=\"events/road-voices.js\"></script>"],
+  ["game.js", "r.hits??=new Set();const targets=atHand", "if(MAPS[p.map]?.journey&&window.LeafFieldStories?.projectile(r,oldX,oldY)){r.life=0;continue;}\n r.hits??=new Set();const targets=atHand"],
+  ["game.js", "if(a.kind==='basic'&&!p.job&&MAPS[p.map].storyId==='training')LeonTraining.strike", "if((a.kind==='basic'||a.kind==='punch')&&p.job==='fighter'&&MAPS[p.map]?.journey)window.LeafFieldStories?.hand(a.dir,reach);\n if(a.kind==='basic'&&!p.job&&MAPS[p.map].storyId==='training')LeonTraining.strike"],
+  ["index.html","<script src=\"gear/host.js\"></script>","<script src=\"gear/host.js\"></script><script src=\"events/practice.js\"></script>"],
+  ["index.html","<script src=\"events/road-cases.js\"></script>","<script src=\"events/road-cases.js\"></script><script src=\"events/dispatch.js\"></script><script src=\"events/wayboard.js\"></script><script src=\"events/dispatch-mage.js\"></script><script src=\"events/dispatch-archer.js\"></script><script src=\"events/dispatch-fighter.js\"></script>"],
+  ["index.html","<script src=\"events/finale.js\"></script>","<script src=\"events/keepers.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["index.html","<script src=\"events/dispatch.js\"></script>","<script src=\"events/dispatch.js\"></script><script src=\"events/reunion.js\"></script><script src=\"events/voices-near.js\"></script><script src=\"events/voices-far.js\"></script><script src=\"events/reunion-art.js\"></script>"],
+  ["game.js","window.LeafFieldStories?.projectile(r,oldX,oldY)","(window.LeafReunion?.projectile(r,oldX,oldY)||window.LeafFieldStories?.projectile(r,oldX,oldY))"],
+  ["game.js","if((a.kind==='basic'||a.kind==='punch')&&p.job==='fighter'&&MAPS[p.map]?.journey)window.LeafFieldStories?.hand(a.dir,reach);","if((a.kind==='basic'||a.kind==='punch')&&MAPS[p.map]?.journey){\n  if(p.job==='fighter'||!p.equipment?.weapon)window.LeafFieldStories?.hand(a.dir,reach);\n  if(MAPS[p.map].journey.i===6)window.LeafReunion?.hand(a.dir,reach);\n }"],
+  ["index.html","<script src=\"events/reunion-art.js\"></script>","<script src=\"events/reunion-art.js\"></script><script src=\"events/trek.js\"></script><script src=\"events/trek-mage.js\"></script><script src=\"events/trek-archer.js\"></script><script src=\"events/trek-fighter.js\"></script><script src=\"events/trek-art.js\"></script><script src=\"events/first-trails.js\"></script>"],
+  ["game.js","window.LeafReunion?.projectile(r,oldX,oldY)||window.LeafFieldStories?.projectile(r,oldX,oldY)","window.LeafReunion?.projectile(r,oldX,oldY)||window.LeafTrek?.projectile(r,oldX,oldY)||window.LeafFieldStories?.projectile(r,oldX,oldY)"],
+  ["game.js","if(MAPS[p.map].journey.i===6)window.LeafReunion?.hand(a.dir,reach);","if(MAPS[p.map].journey.i===6)window.LeafReunion?.hand(a.dir,reach);\n  else if(MAPS[p.map].journey.hunt)window.LeafTrek?.hand(a.dir,reach);"],
+  ["index.html","<script src=\"gear/crescent.js\"></script>","<script src=\"gear/crescent.js\"></script><script src=\"gear/volley-art.js\"></script><script src=\"gear/volley.js\"></script><script src=\"gear/volley-bindings.js\"></script>"],
+  ["game.js","initJobState();initializeSeasonCrownState();","window.LeafVolleyBindings?.restore(p,DEFAULT_BINDINGS);initJobState();initializeSeasonCrownState();"],
+  ["game.js","window.LeafCrescent?.tick(dt);","window.LeafCrescent?.tick(dt);window.LeafVolley?.tick(dt);"],
+  ["game.js","if(action.kind==='arrowRain')updateRainReleases(action,previousElapsed);","if(action.kind==='lightningChain'||action.kind==='fanShot')window.LeafVolley?.step(action);\n if(action.kind==='arrowRain')updateRainReleases(action,previousElapsed);"],
+  ["game.js","window.LeafCrescent?.draw(ctx);","window.LeafCrescent?.draw(ctx);window.LeafVolley?.draw(ctx);"],
+  ["game.js","window.LeafCrescent?.reset();","window.LeafCrescent?.reset();window.LeafVolley?.reset();"],
+  ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){\n if(!npc&&(pose?.kind==='lightningChain'||pose?.kind==='fanShot'))pose=window.LeafVolley.pose(pose);"],
+  ["index.html","<script src=\"events/finale.js\"></script>","<script src=\"events/passage-props.js\"></script><script src=\"events/passage-story.js\"></script><script src=\"events/passage.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["index.html","<script src=\"events/finale.js\"></script>","<script src=\"events/twin-roads.js\"></script><script src=\"events/twin-voices.js\"></script><script src=\"events/letter-art.js\"></script><script src=\"events/field-letters.js\"></script><script src=\"events/twin-ink.js\"></script><script src=\"events/twins.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["index.html","<script src=\"events/passage.js\"></script>","<script src=\"events/passage.js\"></script><script src=\"events/gallery.js\"></script>"],
+  ["game.js","function hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){","if(typeof drawPierceCharge==='function'&&window.LeafVolley?.bowCharge)drawPierceCharge=window.LeafVolley.bowCharge(drawPierceCharge);\nfunction hero(g,x,y,scale,walk=0,pose=null,npc=false,front=false){"],
+  ["index.html","<script src=\"events/episodes.js\"></script>","<script src=\"events/episodes.js\"></script><script src=\"events/hearth.js\"></script><script src=\"events/hearth-mage.js\"></script><script src=\"events/hearth-archer.js\"></script><script src=\"events/hearth-fighter.js\"></script><script src=\"events/hearth-vowelspring.js\"></script><script src=\"events/hearth-nightpine.js\"></script><script src=\"events/hearth-openhand.js\"></script>"],
+  ["game.js"," skillTab='adventurer';\n loadMap(p.map);"," skillTab='adventurer';\n loadMap(p.map);\n globalThis.LeafHearth?.rejoin?.();"],
+  ["game.js","custom,p:{story:p.story,achievements:p.achievements,","custom,p:{story:p.story,achievements:p.achievements,hearthSeat:typeof p.hearthSeat==='string'?p.hearthSeat:globalThis.LeafHearth?.seat?.(),"],
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14,16,'#fff8dc');","Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player-14-6,'#fff8dc');"],
+  ["game.js","text(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14),16,'#fff8dc');","if(!globalThis.LeafOathTrials?.nameOnDisplay?.(p,currentMap))Story.npcName(ctx,custom.name,p.x,p.y-124*fieldArtScale.player*(currentMap.interior?.actorScale??1)-(currentMap.interior?22:14)-6,'#fff8dc');"],
+  ["game.js","+' · '+percent.toFixed(1)+'%';","+' · '+(p.xp<needed?Math.min(99.9,percent):percent).toFixed(1)+'%';"],
+  ["game.js","if(r.bombPower){\n const power=r.bombPower;r.bombPower=0;\n const x=target.x,y=target.y-monsterHitHeight(target)/2;\n fx('bombBurst',x,y,r.dir,.48);leafSound.play('bombBurst');\n for(const mob of mobs){\n  if(!mob.alive)continue;\n  const h=monsterHitHeight(mob);\n  const dx=Math.max(0,Math.abs(mob.x-x)-monsterHitHalfWidth(mob,h));\n  const dy=Math.max(0,y-mob.y,mob.y-h-y);\n  if(Math.hypot(dx,dy)<=124)damageMob(mob,'bombArrow',r.dir,power,0,false);\n }\n}","if(r.bombPower)burstHeavyBomb(r,target);"],
+  ["game.js","function segmentCrossesMonster(m,x0,y0,x1,y1,xPadding,yPadding,below=yPadding){","function burstHeavyBomb(r,target){\n const power=r.bombPower;r.bombPower=0;\n const x=target.x,y=target.y-monsterHitHeight(target)/2;\n fx('bombBurst',x,y,r.dir,.48);leafSound.play('bombBurst');\n for(const mob of mobs){\n  if(!mob.alive)continue;\n  const h=monsterHitHeight(mob);\n  const dx=Math.max(0,Math.abs(mob.x-x)-monsterHitHalfWidth(mob,h));\n  const dy=Math.max(0,y-mob.y,mob.y-h-y);\n  if(Math.hypot(dx,dy)<=124)damageMob(mob,'bombArrow',r.dir,power,0,false);\n }\n}\nfunction segmentCrossesMonster(m,x0,y0,x1,y1,xPadding,yPadding,below=yPadding){"],
+  ["index.html","<script src=\"events/finale.js\"></script>","<script src=\"events/town-days.js\"></script><script src=\"events/town-river.js\"></script><script src=\"events/town-pass.js\"></script><script src=\"events/town-hearth.js\"></script><script src=\"events/finale.js\"></script>"],
+  ["game.js","function launchRock(dir,reach,height,amount){","// The base game reuses 'basic' for summoned hits. Tag their synchronous\n// callbacks for gear only. The player's orb projectiles update separately.\nlet yokaiSkillOwner=null;\nfunction runYokaiSkill(fn,a,b){\n const previous=yokaiSkillOwner;\n yokaiSkillOwner=p;\n try{return fn(a,b)}finally{yokaiSkillOwner=previous}\n}\nfunction launchRock(dir,reach,height,amount){"],
+  ["game.js","if(typeof updateYokaiEffects==='function')updateYokaiEffects(dt);","if(typeof updateYokaiEffects==='function')runYokaiSkill(updateYokaiEffects,dt);"],
+  ["game.js","if(action.kind==='nightParade')advanceNightParade(action,previousElapsed);","if(action.kind==='nightParade')runYokaiSkill(advanceNightParade,action,previousElapsed);"],
+  ["game.js","if(window.LeafFirstJob)amount=window.LeafFirstJob.hit(p,m,kind,amount,roadBasic);","if(window.LeafFirstJob){\n const summon=kind==='basic'&&p.secondJob==='yokai'&&typeof yokaiSkillOwner!=='undefined'&&yokaiSkillOwner===p;\n amount=window.LeafFirstJob.hit(p,m,kind,amount,roadBasic&&!summon);\n}"],
+  ["game.js","function launchRock(dir,reach,height,amount){","// Several shadow attacks use the shared arrow/piercing damage kinds. Keep\n// their origin local to a synchronous update, including nested hits and early exits.\nlet rescueArrow=null;\nfunction scopedArrow(id,fn,a,b){\n const before=rescueArrow;\n rescueArrow=id;\n try{return fn(a,b)}finally{rescueArrow=before}\n}\nfunction launchRock(dir,reach,height,amount){"],
+  ["game.js","advanceHunt(action);","scopedArrow('moonHunt',advanceHunt,action);"],
+  ["game.js","advanceLegion(r,dt);","scopedArrow('shadowLegion',advanceLegion,r,dt);"],
+  ["game.js","advanceCrowFlock(r,dt);","scopedArrow('crowStrike',advanceCrowFlock,r,dt);"],
+  ["game.js","advanceGreatArrow(r,dt);","scopedArrow('abyssPiercer',advanceGreatArrow,r,dt);"],
+  ["game.js","advanceShadeSeeker(r,dt);","scopedArrow(r.kind,advanceShadeSeeker,r,dt);"],
+  ["game.js","numberOffset=0,twin=false){if(!m.alive","numberOffset=0,twin=false,rescueSkill=null){if(!m.alive"],
+  ["game.js","chargeStage:stage,upper:","rescueSkill:'chargeShot',chargeStage:stage,upper:"],
+  ["game.js","lockRay:true,lockBossAmount:","rescueSkill:'lockOn',lockRay:true,lockBossAmount:"],
+  ["game.js","heavyArt:'heavy-arrow',fieldOrigin:true,x,y:launchY","rescueSkill:'fiveVolley',heavyArt:'heavy-arrow',fieldOrigin:true,x,y:launchY"],
+  ["game.js","heavyArt:'siege-arrow',fieldOrigin:true","rescueSkill:'siegeMode',heavyArt:'siege-arrow',fieldOrigin:true"],
+  ["game.js","0,!r.staffBolt,0,!!r.twin);r.hits.add(target)","0,!r.staffBolt,0,!!r.twin,r.rescueSkill);r.hits.add(target)"],
+  ["game.js","else m.hp=Math.max(0,m.hp-amount);if((m.site","else{\n const priorHP=m.hp;\n m.hp=Math.max(0,priorHP-amount);\n if(m.finale&&!m.boss&&m.hp<priorHP&&window.LeafFieldRescue?.contact){\n  const origin=rescueSkill||((kind==='piercing'||kind==='arrow')&&rescueArrow)||kind;\n  const summon=kind==='basic'&&p.secondJob==='yokai'&&typeof yokaiSkillOwner!=='undefined'&&yokaiSkillOwner===p;\n  window.LeafFieldRescue.contact(m,origin,twin,summon);\n }\n}\nif((m.site"],
+  ["game.js","drawAdventureObjects();for(const f of floats)","drawAdventureObjects();if(currentMap.finale)window.LeafFieldRescue?.focus?.(ctx);for(const f of floats)"],
+  ["game.js","if(m.trialTarget){StoryTrial.contact();","if(m.trialTarget){if(m.cityTarget)window.LeafCityDrills?.hit(m,kind,amount);else StoryTrial.contact();"],
+  ["game.js","window.LeafFirstJob?.drain(p,m,amount);","if(!m.cityTarget)window.LeafFirstJob?.drain(p,m,amount);"],
+  ["index.html","<section id=\"titleScreen\" aria-labelledby=\"gameTitle\">","<section id=\"titleScreen\" aria-labelledby=\"gameTitle\" inert>"],
+  ["index.html","<button id=\"titleStart\" type=\"button\">","<button id=\"titleStart\" type=\"button\" disabled>"],
+  ["index.html","    게임 시작\n   </button>","    <span id=\"titleStartLabel\">준비 중…</span>\n   </button>"],
+  ["title-screen.js"," document.addEventListener('DOMContentLoaded', playDefaultTitleMusic, {once: true});"," // The title is painted while later scripts and game state may still be loading.\n document.addEventListener('DOMContentLoaded', () => {\n  if (typeof started !== 'boolean' || typeof leafSound === 'undefined') {\n   loading.hidden = false;\n   loadingMessage.textContent = '게임을 시작하지 못했어요. 다시 불러와 주세요.';\n   retryLoading.hidden = false;\n   retryLoading.onclick = () => window.location.reload();\n   retryLoading.focus();\n   return;\n  }\n  document.getElementById('titleStartLabel').textContent = '게임 시작';\n  titleStart.disabled = false;\n  titleScreen.inert = false;\n  playDefaultTitleMusic();\n }, {once: true});"],
+  ["audio.js","  if(!event.isTrusted||!started||window.leafLoading||ctx?.state==='running')return;","  if(!event.isTrusted||typeof started==='undefined'||!started||window.leafLoading||ctx?.state==='running')return;"],
+  ["audio.js"," function tick(){"," function tick(){\n  if(typeof started==='undefined')return;"]
+]
