@@ -21,6 +21,7 @@ function fixture({job,answer}){
  else journal.firstOath={job,stage:7};
  // Deliberately choose the opposite previous route. Old saves may have no trail at all.
  if(answer!==null)journal.firstTrails={[key]:{pick:1-answer,direct:true}};
+ if(answer!==null&&job!=='warrior')journal.witnesses={['vow:'+key+':6']:{pick:answer,hits:3}};
  p.story={id:'patrol',items:[],history:{},status:'done',count:30,hotbar:{basic:true,potion:true},chapter:1,journal};
  p.level=30;p.xp=0;setFirstJob(job);p.directKeys=true;
  p.equipment={weapon:({mage:'staff',archer:'shortbow',fighter:'handWrap',warrior:'greatsword'})[job],armor:false};
@@ -33,7 +34,7 @@ function state(){
  const j=p.story.journal,key=LeafJobChapters.paths[p.job].at(-1);
  return {slot:activeCharacterSlot,job:p.job,level:p.level,xp:p.xp,map:MAPS[p.map].storyId,
   second:p.secondJob||null,weapon:p.equipment.weapon,skills:advancementSkills().filter(k=>p.jobSkills[k]>0),
-  trail:j.firstTrails?.[key]?.pick??null,step:j.pilgrimage[key].step,
+  memory:j.witnesses?.['vow:'+key+':6']??null,trail:j.firstTrails?.[key]?.pick??null,step:j.pilgrimage[key].step,
   oath:Object.hasOwn(j.secondOath||{},p.job)?j.secondOath[p.job]:'absent'};
 }
 async function check(browser,url,c){
@@ -74,6 +75,7 @@ async function check(browser,url,c){
    const row=await page.evaluate(()=>[document.querySelector('#ld-name').innerText,document.querySelector('#ld-line').innerText]);
    assert(row[1]&&!/undefined|\[object Object\]/.test(row[1]),JSON.stringify(row));
    target.push(row);
+   if(target===log.opening&&target.length===3&&!skip&&job!=='warrior')await snap('memory');
    if(target===log.reply&&target.length===1)await snap('reply');
    await press('Space');
   }
@@ -89,7 +91,15 @@ async function check(browser,url,c){
    await page.waitForFunction(()=>StoryDialogue.active());await press('Escape');
   }else{
    assert.equal(await lines(log.opening),'prompt');
-   assert(log.opening.length);
+   const extra=!skip&&job!=='warrior';
+   assert.equal(log.opening.length,extra?5:3);
+   assert.deepEqual(log.before.memory,extra?{pick:answer,hits:3}:null);
+   if(extra){
+    const motif={mage:['손바닥','씨앗'],archer:['그릇','주먹밥'],fighter:['얼굴','출석부']}[job][answer];
+    assert(log.opening[2][1].includes(motif),JSON.stringify(log.opening));
+    assert.equal(log.opening[2][0],log.opening[0][0]);assert.equal(log.opening[3][0],log.opening[1][0]);
+    console.log('OATH_MEMORY',job,answer,id,log.opening[2][1]);
+   }
    const panel=page.locator('#leaf-scene .ls-crossroads'),buttons=panel.locator('button');
    log.question=await panel.locator('p').innerText();log.options=await buttons.allInnerTexts();
    assert(log.question&&log.options.length===2&&log.options.every(Boolean)&&log.options[0]!==log.options[1]);

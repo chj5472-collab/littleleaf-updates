@@ -131,6 +131,15 @@ async function segment(job){
   browser:receipt?{second:receipt.second,assists:receipt.assists,extraKills:receipt.extraKills}:null};
 }
 const kills=rows=>sum(rows.map(r=>sum(r.kills)));
+// Keep raw field totals alongside the historical model. Later comparisons
+// can replace just the observed fights, without touching training or rooms.
+function fieldLedger(rows,model){
+ return rows.filter((_,i)=>i%2).map(row=>{
+  const index=(row.level-30)/5;
+  return {level:row.level,hp:row.hp,kills:row.kills,extra:row.extra,baseHP:row.baseHP,
+   kpm:model.rates[index],carryIn:rows[index-1].carry};
+ });
+}
 async function estimate(job){
  const added=await segment(job),carry=added.stages.at(-1).xp,n=expected[job];
  const e=await primary.early(job),text=primary.atJob(job,e.keys);
@@ -147,6 +156,7 @@ async function estimate(job){
  const minutes=changed.minutes+added.minutes;
  const mixed=minutes-changed.byZone.late-changed.byZone.dungeon+hybrid.byZone.late+hybrid.byZone.dungeon;
  return {secondJobSample:primary.careers[job],before30Extra:[n,added.stages.at(-1).remaining],carry:[e.carry,carry],
+  fields:{main:fieldLedger(after,changed),regional:fieldLedger(opt,hybrid)},
   lateKills:{base:kills(old),recovered:kills(after),withRegionalQuests:kills(opt)},
   minutes:{base:rounded(base.minutes),removedHunt:rounded(n/coeff.earlyKillsPerMinute[job]),
    removedPortals:rounded(10*coeff.portalSeconds/60),lateDelta:rounded(changed.byPart.lateFight-base.byPart.lateFight),

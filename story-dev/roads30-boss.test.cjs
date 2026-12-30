@@ -93,3 +93,14 @@ test('basic-movement dodge replays at both walls and mid-arena',()=>{
  }
  assert.equal(failures.length,0,JSON.stringify(failures));
 });
+
+test('combat UI mirrors road boss cast footprints, including the clear center of split strikes',()=>{
+ for(let i=0;i<16;i++){
+  const {c,m}=arena(i);m.y=574;
+  const rows=[];const get=()=>{rows.length=0;c.LeafRoads.combatCues((...v)=>rows.push(v))};
+  m.duel={t:1.25,events:[{at:1,lead:.9,duration:1,travel:200,center:700,r:120,kind:'gap'}]};
+  get();assert.deepEqual(rows,[[315,574,315,56],[1425,574,555,56],[800,574,98,182]]);
+  m.duel.events[0].kind='sky';get();assert.deepEqual(rows[0],[750,518,120,56]);
+  m.duel.t=4;get();assert.equal(rows.length,1);m.alive=false;get();assert.equal(rows.length,0);
+ }
+});

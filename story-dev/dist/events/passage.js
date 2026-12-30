@@ -745,7 +745,7 @@ window.LeafPassage=(()=>{
   else if(r.phase==='clear')b=goGround;
   else if(r.phase==='finish'||r.phase==='intro')b=still()?'잠시 후 이야기가 이어져요':goGround;
   else if(r.phase==='done')b=ctrl()+(r.back?' · 거점 귀환  |  업적에서 다시 보기':' · '+datum(c).places[2]+'으로 이동');
-  const w=Math.min(420,Math.max(290,W-614)),x=Math.round((W-w)/2),y=82;
+  const w=Math.min(420,Math.max(290,W-614)),x=Math.round((W-w)/2),y=window.LeafQuestOverlap?.passageY??82;
   block(g,x-2,y+3,w+4,53,dark);block(g,x+2,y-1,w-4,61,dark);
   block(g,x,y+3,w,52,hue);block(g,x+3,y+1,w-6,56,hue);
   block(g,x+2,y+5,w-4,48,'#182535');block(g,x+5,y+3,w-10,52,'#182535');
@@ -844,8 +844,30 @@ window.LeafPassage=(()=>{
   }
   g.restore();
   if(!r.locked&&!StoryEvents.active()){
-   g.save();g.translate(StoryCamera.left(),0);heading(g,r);g.restore();
+   g.save();g.translate(StoryCamera.left(),-(window.LeafQuestOverlap?.passageViewY||0));heading(g,r);g.restore();
   }
+ }
+ // Report only painted shapes. The overlay uses world coordinates and never
+ // owns a reference to mobs, a saved room, or the player's slot layout.
+ function combatCues(emit){
+  const r=room;
+  if(!active(r)||r.locked)return;
+  if(r.phase==='guide'){
+   const q=guideSpot(r);
+   emit(q.x,q.y,78,131);
+   if(r.c===2||r.c===3)emit(q.x+q.dir*(r.c===2?128:94),q.y,53,70);
+   return;
+  }
+  if(r.phase!=='battle'||!r.chief?.alive)return;
+  for(const m of mobs)if(m.alive&&m.warn)
+   for(const z of m.warn.zones)emit(z.x,z.y,z.r,Math.min(60,z.h));
+  for(const shot of r.shots)for(const z of shot.zones)emit(z.x,z.y,z.r,Math.min(60,z.h));
+  if(fork(r))emit(marker(r),GROUND,at(marker(r),82)?97:54,132);
+  if(r.pad&&!r.exposed){
+   emit(r.pad.x,r.pad.y,62,46);
+   if(r.pad.other)emit(r.pad.other.x,r.pad.other.y,62,46);
+  }
+  for(const m of mobs)if(m.alive&&m.passage)emit(m.x,m.y,m.chief?65:49,m.chief?146:105);
  }
  function state(){
   const r=room;if(!active(r))return;
@@ -856,5 +878,5 @@ window.LeafPassage=(()=>{
    guide:r.phase==='guide'?{...guideSpot(r),echo:!!r.echo}:null,
    surge:r.surge,locked:r.locked};
  }
- return Object.freeze({recover,install,enter,portal,gateName,talk,beforeClue,scene,fresh,nextStop,canResume,hint,log,tick,killed,absorb,strike,draw,state});
+ return Object.freeze({recover,install,enter,portal,gateName,talk,beforeClue,scene,fresh,nextStop,canResume,hint,log,tick,killed,absorb,strike,draw,state,combatCues});
 })();

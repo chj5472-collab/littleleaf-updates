@@ -64,3 +64,16 @@
   mask-image:radial-gradient(var(--leaf-cutout),transparent 0 63%,#0005 78%,black 100%)
  }
 }
+
+/* Multiple soft openings for floor warnings and support. Leave all slot
+   hit areas, keyboard focus, buff display and configured alpha unchanged. */
+@supports (mask-composite:intersect) and (mask-image:radial-gradient(black,transparent)){
+ #game #quickRack[data-leaf-combat]:not(:active):not(:has(:focus-visible)):not([data-combat-hover]:hover){
+  mask-image:var(--leaf-cues);
+  mask-repeat:no-repeat;
+  mask-composite:intersect
+ }
+ #game #quickRack[data-leaf-combat][data-leaf-mask="player"]:not(:active):not(:has(:focus-visible)):not([data-combat-hover]:hover){
+  mask-image:radial-gradient(var(--leaf-cutout),#0002 0 61%,black 100%),var(--leaf-cues)
+ }
+}

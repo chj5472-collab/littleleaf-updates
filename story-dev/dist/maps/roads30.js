@@ -2413,6 +2413,26 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
+ const castPosition=(e,u)=>e.center+(e.duration?e.travel*Math.min(1,Math.max(0,u/e.duration)):0);
+ function combatCues(emit){
+  if(current()?.journey?.i!==6)return;
+  for(const m of mobs)if(m.roadBoss&&m.alive){
+   const c=m.duel;
+   if(c)for(const e of c.events){
+    const u=c.t-e.at;
+    if(u < -e.lead||u-e.duration>.2)continue;
+    const x=castPosition(e,u),y=e.kind==='sky'?GROUND-56:GROUND;
+    if(e.kind==='gap'){
+     const l=x-e.r,r=x+e.r,w=current().width;
+     if(l>0)emit(l/2,y,l/2,56);
+     if(r<w)emit((w+r)/2,y,(w-r)/2,56);
+    }else emit(x,y,e.r,56);
+   }
+   const zones=m.zones||(m.last&&c&&c.t<.2?m.last:[]);
+   for(const x of zones)emit(x,574,m.radius,56);
+   emit(m.x,m.y,98,182);
+  }
+ }
  function drawCast(g,c){
   const hue=bossColors[c.id],world=current().width;
   g.save();
@@ -2423,7 +2443,7 @@ window.LeafRoads=(()=>{
    if(u < -e.lead||after>.2)continue;
    const active=u>=0,lock=t<e.lock;
    const progress=Math.max(0,Math.min(1,1+u/e.lead));
-   const x=e.center+(e.duration?e.travel*Math.min(1,Math.max(0,u/e.duration)):0);
+   const x=castPosition(e,u);
    const sky=e.kind==='sky',low=e.kind==='ground'||e.kind==='wave';
    const y=sky?GROUND-56:GROUND,top=low?GROUND-56:0;
    const ink=active?hue:lock?'#ffbe49':'#ff564f';
@@ -3203,5 +3223,5 @@ window.LeafRoads=(()=>{
   const a=gathering;
   if(a&&p===a.hero&&current()===a.map&&activeCharacterSlot===a.slot)return {node:a.node,dir:a.dir,progress:Math.min(1,a.elapsed/a.seconds)};
  }
- return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,academyHunt,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt});
+ return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,academyHunt,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt,combatCues});
 })();

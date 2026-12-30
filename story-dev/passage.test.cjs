@@ -357,3 +357,21 @@ test('Leon enters opposite the hero for the dawn camp report only and leaves on 
   finish('cancel');await flush();f.draw();assert.equal(visits.length,2);assert.equal(book().step,5);
  }
 });
+
+test('Actual passage fields expose support, choice, active objectives and warnings only while relevant',async()=>{
+ for(let c=0;c<6;c++){
+  const {g,api,f,tick,win,enter}=world(c);
+  const seen=()=>{const list=[];f.combatCues((...a)=>list.push(a));return list};
+  assert.deepEqual(seen(),[]);await enter();
+  const pad=api.state().pad;
+  assert(seen().some(z=>z[0]===pad.x&&z[1]===pad.y&&z[2]===62));
+  Object.assign(g.p,pad);await tick(.16);assert(!seen().some(z=>z[2]===62));
+  g.p.y=574;await win();g.p.x=1060;
+  const enemy=g.mobs[0];enemy.warn={zones:[{x:1280,y:574,r:73,h:85}]};
+  const danger=seen();assert.deepEqual(danger[0],[1280,574,73,60]);
+  assert(danger.some(t=>t[0]===1060&&t[3]===132));
+  assert(f.talk());const guide=api.state().guide;
+  assert.deepEqual(seen()[0],[guide.x,guide.y,78,131]);assert(!seen().some(t=>t[2]===73));
+  g.activeCharacterSlot++;assert.deepEqual(seen(),[]);
+ }
+});
