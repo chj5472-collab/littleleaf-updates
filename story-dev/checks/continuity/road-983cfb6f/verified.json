@@ -1,0 +1,101 @@
+{
+  "build": "983cfb6f",
+  "source": "78eda8d24f7861338fd38566bdc6d5007b9a6c66",
+  "ci": 52858369567,
+  "jobs": [
+    [
+      163633320898,
+      "success"
+    ],
+    [
+      163633321379,
+      "success"
+    ],
+    [
+      163638693678,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2700",
+    "ℹ suites 0",
+    "ℹ pass 2700",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 111117.1265",
+    "ℹ pass 2700",
+    "ℹ fail 0",
+    "ℹ skipped 0",
+    "online 983cfb6f 1007 downloads 0",
+    "UPGRADE d274f144 to 983cfb6f downloads 6 bytes 495681 reopen 0",
+    "UPGRADE c15967dd to 983cfb6f downloads 21 bytes 1176965 reopen 0",
+    "HUNT_RANGE {\"itemMeanP50P90P95\":[[53.702110529225195,47,78,89],[50,47,78,89],[50.00000702465652,50,50,50]],\"main\":{\"gates\":[112,44],\"regularPlusBoss\":[566.03,761.34],\"additional\":[212.47,460.49],\"fixed50\":832,\"additional10to25\":[828.96,789,832,860],\"all10to25\":[1798.37,1792,1798,1807]},\"withRequests\":{\"gates\":[112,13],\"regularPlusBoss\":[447.56,436.78],\"additional\":[94,135.93],\"fixed50\":358,\"additional10to25\":[354.93,314,358,386],\"all10to25\":[1324.34,1318,1324,1333]},\"combatOnlyMinutes\":28.07311}",
+    "ROAD mage before stillwater 12 14 talk 마법도시 아르카나",
+    "ROAD mage retry stillwater 12 14 talk 마법도시 아르카나",
+    "ROAD mage posted stillwater 13 15 right 오른쪽 → 포탈 · 별활자 마을",
+    "ROAD mage rejoined stillwater 13 15 right 오른쪽 → 포탈 · 별활자 마을",
+    "ROAD mage portal stillwater 13 15 dropThrough ↓ 포탈 · 별활자 마을",
+    "ROAD mage arrival wordfall 13 15 talk 별활자 마을",
+    "ROAD mage accepted wordfall 13 15 left ← 왼쪽 포탈 · 그림자 과수원",
+    "ROAD mage resume wordfall 13 15 left ← 왼쪽 포탈 · 그림자 과수원",
+    "HANDOFF_PASS mage {\"from\":\"stillwater\",\"to\":\"wordfall\",\"paid\":230,\"target\":\"그림자 과수원 이동\"}",
+    "ROAD archer before pinewatch 12 14 talk 솔바람 초소",
+    "ROAD archer retry pinewatch 12 14 talk 솔바람 초소",
+    "ROAD archer posted pinewatch 13 15 right 오른쪽 → 포탈 · 갈대나루",
+    "ROAD archer rejoined pinewatch 13 15 right 오른쪽 → 포탈 · 갈대나루",
+    "ROAD archer portal pinewatch 13 15 dropThrough ↓ 포탈 · 갈대나루",
+    "ROAD archer arrival reedveil 13 15 talk 갈대나루",
+    "ROAD archer accepted reedveil 13 15 left ← 왼쪽 포탈 · 버들 물길",
+    "ROAD archer resume reedveil 13 15 left ← 왼쪽 포탈 · 버들 물길",
+    "HANDOFF_PASS archer {\"from\":\"pinewatch\",\"to\":\"reedveil\",\"paid\":230,\"target\":\"버들 물길 이동\"}",
+    "ROAD fighter before emberstep 12 14 talk 청운도",
+    "ROAD fighter retry emberstep 12 14 talk 청운도",
+    "ROAD fighter posted emberstep 13 15 right 오른쪽 → 포탈 · 물굽이 도장",
+    "ROAD fighter rejoined emberstep 13 15 right 오른쪽 → 포탈 · 물굽이 도장",
+    "ROAD fighter portal emberstep 13 15 dropThrough ↓ 포탈 · 물굽이 도장",
+    "ROAD fighter arrival tidebreak 13 15 talk 물굽이 도장",
+    "ROAD fighter accepted tidebreak 13 15 left ← 왼쪽 포탈 · 갯돌 훈련장",
+    "ROAD fighter resume tidebreak 13 15 left ← 왼쪽 포탈 · 갯돌 훈련장",
+    "HANDOFF_PASS fighter {\"from\":\"emberstep\",\"to\":\"tidebreak\",\"paid\":230,\"target\":\"갯돌 훈련장 이동\"}",
+    "DESK scholar {\"visible\":true,\"width\":true,\"selected\":\"5\"}",
+    "CRAFT_PASS scholar {\"powerBefore\":62.96,\"x\":520,\"map\":\"finale_1_0\",\"stage\":5,\"recipe\":\"gear/trail_mage_35_hat\",\"materials\":{\"gather_5_ore\":0,\"gather_5_crystal\":0,\"gather_wood\":0},\"bag\":[\"trail_mage_35_broom\"],\"power\":87.96000000000001,\"kit\":\"broom\",\"paid\":{\"gear/trail_mage_35_broom\":1},\"first\":0,\"panel\":\"진행 중인 퀘스트\\nQ\\n메인 퀘스트\\n빈칸의 우체국\\n오른쪽 → 포탈 · 넘치는 잉크 골목\\n먹물항아리 토벌\\n0 / 105점\\n일반 1점 · 무리 대장 3점\\n일반 퀘스트\\n세 사람의 초대\\n유리등 거리\\n대장간 보급품 · 전갈 읽기\\n0 / 1\",\"layout\":{\"visible\":true,\"width\":true,\"selected\":\"5\"}}",
+    "DESK qigong {\"visible\":true,\"width\":true,\"selected\":\"5\"}",
+    "CRAFT_PASS qigong {\"powerBefore\":62.96,\"x\":520,\"map\":\"finale_1_0\",\"stage\":5,\"recipe\":\"gear/trail_fighter_35_hat\",\"materials\":{\"gather_5_ore\":0,\"gather_5_crystal\":0,\"gather_wood\":0},\"bag\":[\"trail_fighter_35_handWrap\"],\"power\":88.8396,\"kit\":\"handWrap\",\"paid\":{\"gear/trail_fighter_35_handWrap\":1},\"first\":0,\"panel\":\"진행 중인 퀘스트\\nQ\\n메인 퀘스트\\n빈칸의 우체국\\n오른쪽 → 포탈 · 넘치는 잉크 골목\\n먹물항아리 토벌\\n0 / 105점\\n일반 1점 · 무리 대장 3점\\n일반 퀘스트\\n세 사람의 초대\\n유리등 거리\\n대장간 보급품 · 전갈 읽기\\n0 / 1\",\"layout\":{\"visible\":true,\"width\":true,\"selected\":\"5\"}}",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "REWARD_PASS heavyArcher 20 공성 행진",
+    "REWARD_PASS shadowArcher 7 그림자 군단",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "verified tester 983cfb6f",
+    "Checked review build 983cfb6f",
+    "Checked Tester build 983cfb6f"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1007",
+    "Verified from download Small 1007",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18286755102,
+      "name": "LittleLeaf-Dev-Tester",
+      "size": 390471732,
+      "digest": "sha256:261aec51ff91244e90a572be693a920cb8578ae203ae7fdd6382b0b29897774f",
+      "expires": "2027-01-13T23:12:44Z"
+    },
+    {
+      "id": 18286157174,
+      "name": "LittleLeaf-Windows-Review",
+      "size": 1237146548,
+      "digest": "sha256:d7be3d8fe7a191b7aab9a2753c466c420bccf595d1d5dff148a0636ae6b43bd4",
+      "expires": "2027-01-13T23:13:01Z"
+    }
+  ]
+}

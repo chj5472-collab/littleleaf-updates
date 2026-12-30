@@ -1,0 +1,93 @@
+{
+  "build": "983cfb6f",
+  "commit": "78eda8d24f7861338fd38566bdc6d5007b9a6c66",
+  "run": 52858369567,
+  "summary": {
+    "mage": {
+      "reloads": 6,
+      "route": {
+        "portals": 31,
+        "rejoins": 6,
+        "quests": 52,
+        "actualAttacks": 20,
+        "bosses": 4,
+        "hidden": 0,
+        "simulated": 1184,
+        "boost": 6417
+      },
+      "level": 30,
+      "lastMap": "finale_0_0",
+      "job": "mage",
+      "second": "druid",
+      "distinctTraceIdsIncludingTransition": 54
+    },
+    "archer": {
+      "reloads": 6,
+      "route": {
+        "portals": 31,
+        "rejoins": 6,
+        "quests": 52,
+        "actualAttacks": 20,
+        "bosses": 4,
+        "hidden": 0,
+        "simulated": 1184,
+        "boost": 5922
+      },
+      "level": 30,
+      "lastMap": "finale_0_0",
+      "job": "archer",
+      "second": "shadowArcher",
+      "distinctTraceIdsIncludingTransition": 54
+    },
+    "fighter": {
+      "reloads": 6,
+      "route": {
+        "portals": 31,
+        "rejoins": 6,
+        "quests": 52,
+        "actualAttacks": 20,
+        "bosses": 4,
+        "hidden": 0,
+        "simulated": 1184,
+        "boost": 6670
+      },
+      "level": 30,
+      "lastMap": "finale_0_0",
+      "job": "fighter",
+      "second": "qigong",
+      "distinctTraceIdsIncludingTransition": 54
+    }
+  },
+  "warrior": [
+    "REACHED 13 {\"status\":\"ready\",\"map\":\"caldeonAcademy\",\"kind\":\"talk\",\"level\":13,\"last\":\"spring_windhaven\"}",
+    "REACHED 15 {\"status\":\"ready\",\"map\":\"caldeonAcademy\",\"kind\":\"talk\",\"level\":15,\"last\":\"spring_windhaven\"}",
+    "REACHED 20 {\"status\":\"active\",\"map\":\"boriyeoul\",\"kind\":\"talk\",\"level\":20,\"last\":\"spring_windhaven\"}",
+    "REACHED 25 {\"status\":\"active\",\"map\":\"ashgate\",\"kind\":\"talk\",\"level\":25,\"last\":\"spring_windhaven\"}"
+  ],
+  "guide": [
+    "HUD 메인 퀘스트 다음 임무를 위한 수련 민들레 바람길 13레벨 달성 12 / 13 932.5 EXP 남음 · Q 수련 안내 선택 · 밀리 · 수락 ›",
+    "HUD 메인 퀘스트 파견 전 마지막 수련 황금보리 들녘 15레벨 달성 후 기사단장에게 보고 14 / 15 1,132.5 EXP 남음 · Q 수련 안내 선택 · 로제 · 수락 ›",
+    "HUD 메인 퀘스트 돌아오지 않는 마차 여울목 숲길 다음 포탈 · 황금물결 보리밭 20레벨 달성 19 / 20 1,712.5 EXP 남음 · Q 수련 안내 선택 · 농장주 브루노 · 수락 › 일반 퀘스트 세 사람의 초대 보리여울 마을 채집가 플로라에게 전갈 받기 0 / 1",
+    "HUD 메인 퀘스트 타락한 수호자 아르덴 마지막 구름다리 다음 포탈 · 수레바퀴 고개 25레벨 달성 24 / 25 2,392.5 EXP 남음 · Q 수련 안내 선택 · 등불 6곳 · +2,556 EXP 다음 · 수레바퀴 고개 +370 EXP 일반 퀘스트 세 사람의 초대 잿빛 관문 채집가 베나에게 전갈 받기 0 / 1"
+  ],
+  "shop": [
+    "CAPACITY lv30 {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":30,\"used\":50,\"pending\":2,\"materials\":{\"gather_4_ore\":1,\"gather_4_crystal\":1,\"gather_wood\":1,\"gather_4_herb\":1},\"potions\":30,\"coins\":0,\"weapons\":[]}",
+    "CAPACITY lv31 {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":50,\"pending\":2,\"materials\":{\"gather_4_ore\":1,\"gather_4_crystal\":1,\"gather_wood\":1,\"gather_4_herb\":1},\"pick\":\"gear/trail_mage_31_broom\",\"potions\":30,\"coins\":0,\"weapons\":[]}",
+    "CAPACITY track {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":50,\"pending\":2,\"materials\":{\"gather_4_ore\":1,\"gather_4_crystal\":1,\"gather_wood\":1,\"gather_4_herb\":1},\"pin\":\"gear/trail_mage_31_broom\",\"pick\":\"gear/trail_mage_31_broom\",\"made\":{},\"potions\":30,\"coins\":0,\"weapons\":[]}",
+    "CAPACITY heal {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":50,\"pending\":2,\"materials\":{\"gather_4_ore\":1,\"gather_4_crystal\":1,\"gather_wood\":1,\"gather_4_herb\":0},\"pin\":\"gear/trail_mage_31_broom\",\"pick\":\"gear/trail_mage_31_broom\",\"made\":{\"heal\":1},\"potions\":34,\"coins\":0,\"weapons\":[]}",
+    "CAPACITY sale-1 {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":50,\"pending\":1,\"materials\":{\"gather_4_ore\":1,\"gather_4_crystal\":1,\"gather_wood\":1,\"gather_4_herb\":0},\"pin\":\"gear/trail_mage_31_broom\",\"pick\":\"gear/trail_mage_31_broom\",\"made\":{\"heal\":1},\"potions\":34,\"coins\":225,\"weapons\":[]}",
+    "CAPACITY sale-2 {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":50,\"pending\":0,\"materials\":{\"gather_4_ore\":1,\"gather_4_crystal\":1,\"gather_wood\":1,\"gather_4_herb\":0},\"pin\":\"gear/trail_mage_31_broom\",\"pick\":\"gear/trail_mage_31_broom\",\"made\":{\"heal\":1},\"potions\":34,\"coins\":450,\"weapons\":[]}",
+    "CAPACITY sale-3 {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":49,\"pending\":0,\"materials\":{\"gather_4_ore\":1,\"gather_4_crystal\":1,\"gather_wood\":1,\"gather_4_herb\":0},\"pin\":\"gear/trail_mage_31_broom\",\"pick\":\"gear/trail_mage_31_broom\",\"made\":{\"heal\":1},\"potions\":34,\"coins\":675,\"weapons\":[]}",
+    "CAPACITY made {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":50,\"pending\":0,\"materials\":{\"gather_4_ore\":0,\"gather_4_crystal\":0,\"gather_wood\":0,\"gather_4_herb\":0},\"made\":{\"heal\":1,\"gear/trail_mage_31_broom\":1},\"potions\":34,\"coins\":675,\"weapons\":[[\"trail_mage_31_broom\",\"g53\"]]}",
+    "CAPACITY reloaded {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":50,\"pending\":0,\"materials\":{\"gather_4_ore\":0,\"gather_4_crystal\":0,\"gather_wood\":0,\"gather_4_herb\":0},\"made\":{\"heal\":1,\"gear/trail_mage_31_broom\":1},\"potions\":34,\"coins\":675,\"weapons\":[[\"trail_mage_31_broom\",\"g53\"]]}"
+  ],
+  "end": [
+    "CAPACITY_PASS {\"map\":\"finale_0_0\",\"job\":\"scholar\",\"level\":31,\"used\":50,\"pending\":0,\"materials\":{\"gather_4_ore\":0,\"gather_4_crystal\":0,\"gather_wood\":0,\"gather_4_herb\":0},\"made\":{\"heal\":1,\"gear/trail_mage_31_broom\":1},\"potions\":34,\"coins\":675,\"weapons\":[[\"trail_mage_31_broom\",\"g53\"]]}"
+  ],
+  "trainingDetails": [
+    "DETAIL 메인 퀘스트 진행 중 다음 임무를 위한 수련 권장 Lv. 12 민들레 바람길 수련 · Lv. 13 932.5 EXP 남음 민들레 바람길 · 솜털토끼 사냥만 하면 약 148마리 기사단장 의뢰인  13레벨을 달성하고 기사단장에게 돌아가자.  퀘스트 목표 13레벨 달성 12 / 13 함께 할 수 있는 일반 퀘스트 아빠를 위한 클로버솜털 팔찌 · 칼데온 시가지 · 밀리 (수락) › 위치 확인 추적 해제",
+    "DETAIL 메인 퀘스트 진행 중 파견 전 마지막 수련 권장 Lv. 14 황금보리 들녘 수련 · Lv. 15 1,132.5 EXP 남음 황금보리 들녘 · 보리깃꿩 사냥만 하면 약 148마리 기사단장 의뢰인  15레벨을 달성한 뒤 칼데온 기사단 훈련소에서 기사단장에게 보고하자.  퀘스트 목표 15레벨 달성 후 기사단장에게 보고 14 / 15 함께 할 수 있는 일반 퀘스트 남편을 위한 보리죽 · 칼데온 시가지 · 로제 (수락) · +65 EXP › 개구리가 훔친 점심 · 교역마차 야영지 · 로웬 (수락) · +70 EXP › 바람에 날린 편지 · 칼데온 시가지 ·",
+    "DETAIL 메인 퀘스트 진행 중 돌아오지 않는 마차 권장 Lv. 20 여울목 숲길 수련 · Lv. 20 1,712.5 EXP 남음 여울목 숲길 · 밤송이고슴도치 사냥만 하면 약 228마리 촌장 하워드 의뢰인  20레벨 달성 후 촌장 하워드에게 돌아가기  퀘스트 목표 20레벨 달성 19 / 20 완료 보상 경험치 370 함께 할 수 있는 일반 퀘스트 또 부서진 울타리 · 보리여울 마을 · 농장주 브루노 (수락) · +81 EXP › 도망친 양들을 찾아서 · 보리여울 마을 · 목동 베티 (수락) · +188 EXP › 밀가루 도둑의 정체 · 보리여울 마을 · 풍",
+    "DETAIL 메인 퀘스트 진행 중 타락한 수호자 아르덴 권장 Lv. 25 마지막 구름다리 수련 · Lv. 25 2,392.5 EXP 남음 마지막 구름다리 · 사슬기병 사냥만 하면 약 308마리 남은 등불을 모두 밝히면 추가 사냥 없이 달성 선택 · 구조대의 등불 0/6 눌러서 지도 보기 남은 등불 2,556 EXP · 금빛 밧줄을 찾아보세요. 예비 밧줄 집기 · 수레바퀴 고개 쇠머리산양 처치 후 금빛 밧줄 오르기 +370 EXP 망루에서 신호 보내기 · 까마귀 망루 투구까마귀 처치 후 금빛 밧줄 오르기 +398 EXP 성벽 쪽으로 등불 비추기 · 비탈 성벽 녹"
+  ]
+}
