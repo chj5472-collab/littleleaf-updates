@@ -46,6 +46,15 @@ async function visit(browser,url,job,cs){
    assert.equal(initial.length,(await state())[1].length);assert.equal(await cell(hat.name).getAttribute('data-worn'),'true');assert.equal(await cell(weaponItem.name).getAttribute('data-worn'),'true');
    await click('판매');await cell(hat.name).dblclick();assert.equal(await frame.locator('.lm-staged').count(),0);
    await cell(cape.name).dblclick();assert.equal(await frame.locator('.lm-staged').count(),0);assert.match(await frame.locator('.lm-notice').innerText(),/장비 관리/);
+   const selling=cell(pants.name);
+   await selling.click({button:'right'});await frame.locator('.lb-lock').click();
+   assert.equal(await selling.locator('.lb-padlock').count(),1);
+   await selling.dblclick();assert.equal(await frame.locator('.lm-staged').count(),0);
+   assert.match(await frame.locator('.lm-notice').innerText(),/판매 잠금/);
+   if(chapter===0)await shot('protected');
+   await selling.click({button:'right'});await frame.locator('.lb-lock').click();
+   assert.equal(await selling.locator('.lb-padlock').count(),0);
+   console.log('LOCK',job,chapter);
    if(chapter===cs[0]){
     await cell(boots.name).dblclick(); assert.equal(await frame.locator('.lm-staged').count(),1);
     await click('장비 관리');await managed.locator('.lfw-list button').filter({hasText:boots.name}).first().click();

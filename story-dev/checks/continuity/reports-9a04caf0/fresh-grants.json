@@ -1,0 +1,817 @@
+{
+  "build": "9a04caf0",
+  "samples": {
+    "darkKnight": {
+      "grant": [
+        50,
+        "warrior",
+        "darkKnight",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "cast": [
+        50,
+        "warrior",
+        "darkKnight",
+        1,
+        true,
+        "KeyH",
+        340,
+        59.9334,
+        9950
+      ],
+      "score": 6,
+      "undo": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "shops": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "observation": {
+        "arrive": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 30,
+          "second": "darkKnight",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "learned": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 50,
+          "second": "darkKnight",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "rejoin": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 50,
+          "second": "darkKnight",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "speak": {
+          "name": "finale_0_0",
+          "x": 610.8440000000008,
+          "y": 574,
+          "level": 50,
+          "second": "darkKnight",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "talk",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\nSPACE\n신호수 린 만나기",
+          "key": "SPACE"
+        },
+        "accept": {
+          "name": "finale_0_0",
+          "x": 556,
+          "y": 574,
+          "level": 50,
+          "second": "darkKnight",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "right",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n→\n물잠긴 이정표 이동",
+          "key": "→"
+        },
+        "portal": {
+          "name": "finale_0_0",
+          "x": 2028.041999999988,
+          "y": 574,
+          "level": 50,
+          "second": "darkKnight",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "dropThrough",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n↓\n물잠긴 이정표 이동",
+          "key": "↓"
+        },
+        "hunt": {
+          "name": "finale_0_1",
+          "x": 310,
+          "y": 574,
+          "level": 50,
+          "second": "darkKnight",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · R · 흑염십자참\n줄지은 적을 검기로 꿰뚫어요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최대 20점)",
+          "hint": [],
+          "card": "",
+          "key": null
+        },
+        "return": {
+          "name": "finale_0_0",
+          "x": 1890,
+          "y": 574,
+          "level": 50,
+          "second": "darkKnight",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n6 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "right",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n→\n물잠긴 이정표 이동",
+          "key": "→"
+        }
+      }
+    },
+    "druid": {
+      "grant": [
+        50,
+        "mage",
+        "druid",
+        1,
+        true,
+        "KeyH",
+        580,
+        0,
+        0
+      ],
+      "cast": [
+        50,
+        "mage",
+        "druid",
+        1,
+        true,
+        "KeyH",
+        330,
+        74.9167,
+        9950
+      ],
+      "score": 5,
+      "undo": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "shops": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "observation": {
+        "arrive": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 30,
+          "second": "druid",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "learned": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 50,
+          "second": "druid",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "rejoin": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 50,
+          "second": "druid",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "speak": {
+          "name": "finale_0_0",
+          "x": 610.2980000000008,
+          "y": 574,
+          "level": 50,
+          "second": "druid",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "talk",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\nSPACE\n신호수 린 만나기",
+          "key": "SPACE"
+        },
+        "accept": {
+          "name": "finale_0_0",
+          "x": 556,
+          "y": 574,
+          "level": 50,
+          "second": "druid",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "right",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n→\n물잠긴 이정표 이동",
+          "key": "→"
+        },
+        "portal": {
+          "name": "finale_0_0",
+          "x": 2024.0899999999951,
+          "y": 574,
+          "level": 50,
+          "second": "druid",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "dropThrough",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n↓\n물잠긴 이정표 이동",
+          "key": "↓"
+        },
+        "hunt": {
+          "name": "finale_0_1",
+          "x": 310,
+          "y": 574,
+          "level": 50,
+          "second": "druid",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · R · 태양꽃 광선\n지상에서 두 적을 광선으로 이어요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최대 20점)",
+          "hint": [],
+          "card": "",
+          "key": null
+        },
+        "return": {
+          "name": "finale_0_0",
+          "x": 1890,
+          "y": 574,
+          "level": 50,
+          "second": "druid",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n5 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "right",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n→\n물잠긴 이정표 이동",
+          "key": "→"
+        }
+      }
+    },
+    "heavyArcher": {
+      "grant": [
+        50,
+        "archer",
+        "heavyArcher",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "cast": [
+        50,
+        "archer",
+        "heavyArcher",
+        1,
+        true,
+        "KeyH",
+        480,
+        74.9006,
+        9950
+      ],
+      "score": 11,
+      "undo": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "shops": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "observation": {
+        "arrive": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 30,
+          "second": "heavyArcher",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "learned": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 50,
+          "second": "heavyArcher",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "rejoin": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 50,
+          "second": "heavyArcher",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "speak": {
+          "name": "finale_0_0",
+          "x": 610.5060000000003,
+          "y": 574,
+          "level": 50,
+          "second": "heavyArcher",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "talk",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\nSPACE\n신호수 린 만나기",
+          "key": "SPACE"
+        },
+        "accept": {
+          "name": "finale_0_0",
+          "x": 556,
+          "y": 574,
+          "level": 50,
+          "second": "heavyArcher",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "right",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n→\n물잠긴 이정표 이동",
+          "key": "→"
+        },
+        "portal": {
+          "name": "finale_0_0",
+          "x": 2025.545999999992,
+          "y": 574,
+          "level": 50,
+          "second": "heavyArcher",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "dropThrough",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n↓\n물잠긴 이정표 이동",
+          "key": "↓"
+        },
+        "hunt": {
+          "name": "finale_0_1",
+          "x": 310,
+          "y": 574,
+          "level": 50,
+          "second": "heavyArcher",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · E · 시즈모드\n안전한 땅에 활을 고정해 피해를 높여요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최대 20점)",
+          "hint": [],
+          "card": "",
+          "key": null
+        },
+        "return": {
+          "name": "finale_0_0",
+          "x": 1890,
+          "y": 574,
+          "level": 50,
+          "second": "heavyArcher",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n11 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "right",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n→\n물잠긴 이정표 이동",
+          "key": "→"
+        }
+      }
+    },
+    "shadowArcher": {
+      "grant": [
+        50,
+        "archer",
+        "shadowArcher",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "cast": [
+        50,
+        "archer",
+        "shadowArcher",
+        1,
+        true,
+        "KeyH",
+        290,
+        74.9171,
+        9950
+      ],
+      "score": 6,
+      "undo": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "shops": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "observation": {
+        "arrive": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 30,
+          "second": "shadowArcher",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "learned": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 50,
+          "second": "shadowArcher",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "rejoin": {
+          "name": "finale_0_0",
+          "x": 520,
+          "y": 574,
+          "level": 50,
+          "second": "shadowArcher",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "right",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\n→\n신호수 린 만나기",
+          "key": "→"
+        },
+        "speak": {
+          "name": "finale_0_0",
+          "x": 610.506000000001,
+          "y": 574,
+          "level": 50,
+          "second": "shadowArcher",
+          "step": 0,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+          "hint": [
+            "talk",
+            "신호수 린 만나기",
+            650,
+            326,
+            "",
+            true
+          ],
+          "card": "✦\nSPACE\n신호수 린 만나기",
+          "key": "SPACE"
+        },
+        "accept": {
+          "name": "finale_0_0",
+          "x": 556,
+          "y": 574,
+          "level": 50,
+          "second": "shadowArcher",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "right",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n→\n물잠긴 이정표 이동",
+          "key": "→"
+        },
+        "portal": {
+          "name": "finale_0_0",
+          "x": 2027.6259999999882,
+          "y": 574,
+          "level": 50,
+          "second": "shadowArcher",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "dropThrough",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n↓\n물잠긴 이정표 이동",
+          "key": "↓"
+        },
+        "hunt": {
+          "name": "finale_0_1",
+          "x": 310,
+          "y": 574,
+          "level": 50,
+          "second": "shadowArcher",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · E · 그림자 화살\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최대 20점)",
+          "hint": [],
+          "card": "",
+          "key": null
+        },
+        "return": {
+          "name": "finale_0_0",
+          "x": 1890,
+          "y": 574,
+          "level": 50,
+          "second": "shadowArcher",
+          "step": 1,
+          "pinned": "lastleaf:0",
+          "panel": true,
+          "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n6 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+          "hint": [
+            "right",
+            "물잠긴 이정표 이동",
+            2070,
+            308,
+            "",
+            true
+          ],
+          "card": "✦\n→\n물잠긴 이정표 이동",
+          "key": "→"
+        }
+      }
+    }
+  }
+}

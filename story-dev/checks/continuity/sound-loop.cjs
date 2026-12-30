@@ -2,7 +2,8 @@
 // Probe only track names, source lifetimes and peak levels. No PCM or clip
 // is written. Map placement is staged. Use isolated Chromium profiles.
 const {plans,prep}=require('./journal-play.cjs'),{chromium}=require('playwright'),assert=require('node:assert/strict');
-const url=require('node:url').pathToFileURL(require('node:path').resolve(process.env.GAME,'index.html')).href;
+// file:// rejects local fetch in some Chromium builds. Use the same assets over loopback.
+const serve=require('./serve-game.cjs');
 function monitor(){
  const loops=[],taps=[],contexts=new Set();
  const begin=AudioBufferSourceNode.prototype.start;
@@ -35,7 +36,7 @@ function monitor(){
    count:loops.length,active:loops.filter(a=>!a.ended).map(a=>a.seconds)};
  };
 }
-async function check(browser){
+async function check(browser,url){
  const job='mage',[second,weapon,skills]=plans[job];
  const page=await browser.newPage({viewport:{width:1280,height:720}});
  const errors=[],music=[];
@@ -78,6 +79,7 @@ async function check(browser){
  console.log('MUSICCHECK',JSON.stringify({errors,bad}));assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);
 }
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--allow-file-access-from-files','--no-sandbox','--disable-gpu']});
- try{await check(browser)}finally{await browser.close()}
+ const server=await serve();
+ const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--disable-accelerated-2d-canvas','--disable-dev-shm-usage','--no-sandbox','--disable-gpu']});
+ try{await check(browser,server.url)}finally{await browser.close();server.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

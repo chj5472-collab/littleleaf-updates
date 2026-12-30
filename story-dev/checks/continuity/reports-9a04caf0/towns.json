@@ -1,0 +1,197 @@
+{
+  "log": [
+    {
+      "job": "warrior",
+      "second": "darkKnight",
+      "before": {
+        "map": "finale_0_3",
+        "id": "lastleaf:0",
+        "status": "ready",
+        "to": "finale_0_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 2,
+          "return_boriyeoul": 2
+        },
+        "tip": "소비 · 가까운 마을 귀환 주문서"
+      },
+      "after": {
+        "map": "finale_0_0",
+        "id": "lastleaf:0",
+        "status": "ready",
+        "to": "finale_0_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 1,
+          "return_boriyeoul": 2
+        },
+        "tip": null
+      }
+    },
+    {
+      "job": "mage",
+      "second": "druid",
+      "before": {
+        "map": "finale_1_3",
+        "id": "lastleaf:1",
+        "status": "ready",
+        "to": "finale_1_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 2,
+          "return_boriyeoul": 2
+        },
+        "tip": "소비 · 가까운 마을 귀환 주문서"
+      },
+      "after": {
+        "map": "finale_1_0",
+        "id": "lastleaf:1",
+        "status": "ready",
+        "to": "finale_1_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 1,
+          "return_boriyeoul": 2
+        },
+        "tip": null
+      }
+    },
+    {
+      "job": "archer",
+      "second": "shadowArcher",
+      "before": {
+        "map": "finale_2_3",
+        "id": "lastleaf:2",
+        "status": "ready",
+        "to": "finale_2_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 2,
+          "return_boriyeoul": 2
+        },
+        "tip": "소비 · 가까운 마을 귀환 주문서"
+      },
+      "after": {
+        "map": "finale_2_0",
+        "id": "lastleaf:2",
+        "status": "ready",
+        "to": "finale_2_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 1,
+          "return_boriyeoul": 2
+        },
+        "tip": null
+      }
+    },
+    {
+      "job": "fighter",
+      "second": "qigong",
+      "before": {
+        "map": "finale_3_3",
+        "id": "lastleaf:3",
+        "status": "ready",
+        "to": "finale_3_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 2,
+          "return_boriyeoul": 2
+        },
+        "tip": "소비 · 가까운 마을 귀환 주문서"
+      },
+      "after": {
+        "map": "finale_3_0",
+        "id": "lastleaf:3",
+        "status": "ready",
+        "to": "finale_3_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 1,
+          "return_boriyeoul": 2
+        },
+        "tip": null
+      }
+    },
+    {
+      "job": "mage",
+      "second": "druid",
+      "before": {
+        "map": "finale_4_3",
+        "id": "lastleaf:4",
+        "status": "ready",
+        "to": "finale_4_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 2,
+          "return_boriyeoul": 2
+        },
+        "tip": "소비 · 가까운 마을 귀환 주문서"
+      },
+      "after": {
+        "map": "finale_4_0",
+        "id": "lastleaf:4",
+        "status": "ready",
+        "to": "finale_4_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 1,
+          "return_boriyeoul": 2
+        },
+        "tip": null
+      }
+    },
+    {
+      "job": "archer",
+      "second": "shadowArcher",
+      "before": {
+        "map": "finale_5_3",
+        "id": "lastleaf:5",
+        "status": "ready",
+        "to": "finale_5_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 2,
+          "return_boriyeoul": 2
+        },
+        "tip": "소비 · 가까운 마을 귀환 주문서"
+      },
+      "after": {
+        "map": "finale_5_0",
+        "id": "lastleaf:5",
+        "status": "ready",
+        "to": "finale_5_0",
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 30,
+          "mp_potion": 30,
+          "return_nearest": 1,
+          "return_boriyeoul": 2
+        },
+        "tip": null
+      }
+    }
+  ],
+  "errors": []
+}

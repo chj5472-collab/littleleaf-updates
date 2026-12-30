@@ -1,0 +1,51 @@
+{
+  "build": "9a04caf0",
+  "source": "b1bba998ca0b28da4a49fe64d364ebe4b66197b3",
+  "ci": 52769075806,
+  "jobs": [
+    [
+      163328901557,
+      "success"
+    ],
+    [
+      163333213004,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2555",
+    "ℹ pass 2555",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online 9a04caf0 1003 downloads 0",
+    "UPGRADE be2a78e9 to 9a04caf0 downloads 3 bytes 92835 reopen 0",
+    "UPGRADE a11121b3 to 9a04caf0 downloads 6 bytes 216855 reopen 0",
+    "verified tester 9a04caf0",
+    "Checked review build 9a04caf0",
+    "Checked Tester build 9a04caf0"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1003",
+    "Verified from download Small 1003",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18249575489,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1213344998,
+      "digest": "sha256:220001cafe99ff586912257b4af468fc3de6617647be6ac30ff715c7475b9210",
+      "expires": "2027-01-13T14:29:06Z"
+    },
+    {
+      "id": 18247904249,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 366676683,
+      "digest": "sha256:a17a47a1c04a5269bca9bd64dd066a9dc8d97be01b66c55692c0f117889d2e85",
+      "expires": "2027-01-13T14:28:53Z"
+    }
+  ]
+}
