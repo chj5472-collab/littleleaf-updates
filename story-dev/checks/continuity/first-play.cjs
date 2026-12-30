@@ -18,6 +18,10 @@ async function start(){
  const hold=async(k,ms)=>{await down(k);try{await wait(ms)}finally{await up(k)}};
  const shot=(name='current')=>page.screenshot({path:path.join(output,name+'.png')});
  page.on('pageerror',err=>{errors.push(err.message);console.log(err.stack.slice(0,420));save('errors.jsonl',{at:now(),error:err.stack})});
+ if(process.env.LEAF_HTTP==='1'){
+  const game=await require('./serve-game.cjs')();process.env.LEAF_TEST_URL=game.url;
+  page.on('response',r=>{if(r.status()>=400)console.log('HTTPERR',r.status(),r.url().split('/').slice(3).join('/'))});
+ }
  await page.goto(process.env.LEAF_TEST_URL||pathToFileURL(path.resolve(process.env.GAME||'.','index.html')).href);
  await wait(1000);await click('#titleStart');const begin=now();
  await page.waitForSelector('.save-slot');
@@ -31,9 +35,13 @@ async function start(){
  if(process.env.RESUME)throw Error('Missing previous profile');
  await click('text=새로 만들기');
  await click('#newCharacterName');await key('Control+a');await page.keyboard.insertText({mage:'나래',archer:'이슬궁',fighter:'해강',warrior:'여울'}[role]);await click(process.env.LEAF_MALE?'text=남성 모험가':'text=여성 모험가');await click('#createCharacter');
- await page.waitForFunction(()=>started||Array.from(document.querySelectorAll('dialog[open] video')).some(v=>v.currentTime>=.4),null,{timeout:60000});
- if(!await read(()=>started))await key('Enter');
- await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:60000});
+ await page.waitForFunction(()=>started||Array.from(document.querySelectorAll('dialog[open] video')).some(v=>v.currentTime>=10.1),null,{timeout:90000});
+ if(!await read(()=>started)){
+   const seconds=await read(()=>document.querySelector('dialog[open] video')?.currentTime);
+   console.log('OPENING',role,seconds,process.env.WATCH_FULL?'watch':'skip');
+   if(!process.env.WATCH_FULL)await key('Enter');
+ }
+ await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:95000});
  console.log('CREATED',role,await read(()=>[custom.name,activeCharacterSlot,p.level,MAPS[p.map].storyId]));
  }
  await page.evaluate(()=>{Story.god=true});
@@ -98,11 +106,23 @@ async function start(){
    console.log('LANDED',JSON.stringify([s.map,s.job,s.level,role,await read(()=>[activeCharacterSlot,custom.name])]));
    await shot(role+'-arrival');
    if(process.env.LEAF_LIMIT==='dock')return 'done';
-   const full=process.env.LEAF_FULL==='1';
+   const full=process.env.LEAF_FULL==='1',guild=!full&&process.env.LEAF_LIMIT==='guild';
    if(!s.job&&role!=='warrior')await require('./second-play.cjs').continueJob(page,role);
    if(!await read(()=>p.secondJob)){
-     if(role==='warrior')await require('./warrior-play.cjs').continueWarrior(page,{until:full?30:10});
-     else if(full)await require('./road-play.cjs').continueRoad(page,role);
+     if(role==='warrior')await require('./warrior-play.cjs').continueWarrior(page,{until:full?30:guild?15:10});
+     else if(full||guild)await require('./road-play.cjs').continueRoad(page,role,{untilGuild:guild});
+   }
+   if(guild){
+     await wait(340);
+     const snapshot=()=>read(()=>[custom.name,activeCharacterSlot,p.job,p.level,p.coins,MAPS[p.map].storyId,LeafGuild.log().map(q=>q.id+' '+q.status),p.story.journal.windhaven.history?.length]);
+     const at=await snapshot();console.log('INVITE',JSON.stringify(at));await shot(role+'-invite');
+     if(at[3]<15||at[6][0]!=='guild:letter active')throw Error('No instructor letter');
+     await page.reload({waitUntil:'domcontentloaded'});await click('#titleStart');await click('.save-slot:not(.empty-slot)');await click('#enterSlot');
+     await page.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:50000});await wait(800);
+     const back=await snapshot();console.log('RESTORED15',JSON.stringify(back));
+     if(back[0]!==at[0]||back[1]!==at[1]||back[2]!==at[2]||back[3]!==at[3]||back[6][0]!==at[6][0])throw Error('Unexpected reload');
+     await key('KeyQ');await wait(650);await shot(role+'-journal');
+     await key('Escape');
    }
    const end=await state();
    if(end.job!==role)throw Error('Expected '+role+' promotion');

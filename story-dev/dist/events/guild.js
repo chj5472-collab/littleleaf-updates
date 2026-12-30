@@ -336,7 +336,11 @@ window.LeafGuild=(()=>{
    g.restore();
    if(!read&&survey?.node===node)illuminate(g,node,survey.progress);
    if(!read&&near(node.x,GROUND,245))window.LeafWorkMotion?.prepare?.(p,custom.gender,'explore',tool('explore'));
-   if(!read&&near(node.x))Story.npcName(g,survey?'길돌 조사 '+Math.floor(survey.progress*100)+'%':Story.control('talk')+' · 잎맥 길돌 조사',node.x,GROUND-163);
+   if(!read&&near(node.x)){
+    const t=condition('explore');
+    const hint=t.left?Story.control('talk')+' · 길돌 조사 · 탐사경 '+t.left+'/'+t.max:'탐사경 수리 필요';
+    Story.npcName(g,survey?'길돌 조사 '+Math.floor(survey.progress*100)+'%':hint,node.x,GROUND-163);
+   }
   }
   // Kyle walks across the oak and festival square during these scenes.
   if(m?.storyId==='boriyeoul'&&StoryEvents.active())return;
@@ -355,6 +359,32 @@ window.LeafGuild=(()=>{
    Story.npcName(g,n.who,x,n.y-144,undefined,!state?'sideOffer':ready(n.kind)?'report':null);
   }
  }
+ // Follow the actual local connections. The harvest fields share a chapter
+ // ID despite belonging to two towns, and their map indices are not in order.
+ function linkedArea(here,accept){
+  const seen=new Set([here]),queue=[here];
+  for(const m of queue){
+   const links=m?.harvest?.links?.length?m.harvest.links:m?.localLinks?.length?m.localLinks:m?.fieldLinks;
+   if(!links)continue;
+   // Prefer the road out of town on a tie. A spent stone is never chosen.
+   for(const edge of [...links].sort((a,b)=>a.x-b.x)){
+    const next=MAPS[Story.ids[edge.to]];
+    if(!next||seen.has(next))continue;
+    seen.add(next);
+    if(accept(next))return Story.ids[next.storyId];
+    if(next.harvest||next.prairie||next.rabbit)queue.push(next);
+   }
+  }
+ }
+ function deskFor(here,market){
+  if(centers[here?.storyId])return p.map;
+  if(here?.harvest){
+   const near=linkedArea(here,m=>centers[m.storyId]);
+   if(near!=null)return near;
+  }
+  if(here?.journey?.job===p.job&&centers[here.journey.key])return Story.ids[here.journey.key];
+  if(here?.journey&&here.journey.key===window.LeafJobChapters?.paths?.[p.job]?.[0])return Story.ids[market];
+ }
  // Choose an accessible field for the map pin, including a fresh second
  // inscription. Returning a town for an unfinished harvest sends players back
  // to its vendor. Prefer the current field and the same leg of the journey.
@@ -363,6 +393,10 @@ window.LeafGuild=(()=>{
   const valid=m=>m&&!m.retiredFirstJob&&LeafRoads.fieldEligible?.(m)&&
    (kind==='explore'?!readStone(m)&&!!monument(m):LeafRoads.gatherNodes(m).some(n=>profession(n.kind)===kind));
   if(valid(here))return p.map;
+  if(!p.secondJob&&(here?.harvest||here?.prairie||here?.rabbit)){
+   const local=linkedArea(here,valid);
+   if(local!=null)return local;
+  }
   const j=here?.journey?.key||homeMap?.journey?.key||window.LeafJobChapters?.paths?.[p.job]?.[0];
   const chapter=here?.finale?.chapter??p.story?.journal?.finale?.chapter??0;
   const near=m=>p.secondJob?m?.finale?.chapter===chapter:
@@ -384,21 +418,31 @@ window.LeafGuild=(()=>{
    map:camp,region:MAPS[camp].name,requestMap:m,targetNpcId:'otto',
    description:name+'의 전갈을 원정 대장간에서 읽을 수 있습니다. 보급품 탭에서 광부, 채집가, 탐험가 중 한 사람에게 말을 거세요.',
    objectives:[{label:'대장간 보급품 · 전갈 읽기',count:0,total:1}]});
+  const localDesk=camp??deskFor(areaMap,market);
+  if(!intro&&camp===null&&localDesk!=null&&centers[MAPS[localDesk]?.storyId]&&
+     ![market,'caldeonCity'].includes(MAPS[localDesk].storyId)&&areaMap?.storyId!==where){
+   // A player who has passed the first town can read the same letter locally.
+   const reader=people(MAPS[localDesk]).find(n=>n.kind==='gather');
+   if(reader)Object.assign(rows[0],{map:localDesk,requestMap:m,region:MAPS[localDesk].name,npc:reader.who,
+    npcId:'guild_'+reader.id,guildArt:reader.id,objectives:[{label:reader.who+'에게 전갈 읽기',count:0,total:1}]});
+  }
   if(intro)for(const kind of kinds){
    const a=roster[kind],r=data(kind),finished=r?.paid,back=ready(kind);
    const from=Story.ids[r?.from];
-   const desk=camp??(centers[areaMap?.storyId]?p.map:centers[r?.from]?from:Story.ids[market]);
+   const desk=localDesk??(centers[r?.from]?from:Story.ids[market]);
    const person=visiting(MAPS[desk],kind)||people(MAPS[desk]).find(n=>n.kind===kind);
    if(!person)continue;
    const doing=r&&!back&&!finished;
-   const area=doing?fieldFor(kind,desk):desk;
+   const repairFirst=doing&&worn(kind);
+   const area=doing&&!repairFirst?fieldFor(kind,desk):desk;
    const label=kind==='mine'?['광석 채광','수정 채광']:['약초 채집','마른 가지 채집'];
    const objectives=kind==='explore'?[{label:'다른 사냥터의 길돌 조사',count:counts(kind),total:2}]:
     label.map((key,i)=>({label:key,count:Number(!!r?.[i?'b':'a']),total:1}));
    rows.push({id:'guild:'+kind,type:'side',title:a.title,level:15,npc:person.who,npcId:'guild_'+person.id,guildArt:person.id,
-    map:area,requestMap:desk,region:doing&&area===desk?'가까운 사냥터':MAPS[area].name,
+    map:area,requestMap:desk,region:doing&&!repairFirst&&area===desk?'가까운 사냥터':MAPS[area].name,
+    ...(repairFirst?{fieldNote:(camp!==null?'원정 대장간 보급품 · ':person.who+' · ')+a.tool+' 무료 수리'}:{}),
     ...(camp!==null&&!doing?{targetNpcId:'otto',fieldNote:'원정 대장간 → 보급품 → '+a.name}:{}),
-    description:(person.y<GROUND?'보리여울 광부는 큰 참나무의 밧줄을 타고 올라가면 만날 수 있어요. ':'')+(r?'초급 '+a.tool+' 지급 완료. ':'수락 즉시 초급 '+a.tool+' 장착. ')+a.hint+'. 사냥터에서 대상 옆에 서서 '+Story.control('talk')+' 키를 누르세요. '+(camp!==null?'원정 대장간의 보급품 탭에서 '+a.name+'에게 실습을 신청하거나 보고할 수 있어요.':'실습 후 '+marketName+' 또는 가까운 마을의 '+a.name+'에게 보고하세요.'),
+    description:(person.y<GROUND?'보리여울 광부는 큰 참나무의 밧줄을 타고 올라가면 만날 수 있어요. ':'')+(r?'초급 '+a.tool+' 지급 완료. ':'수락 즉시 초급 '+a.tool+' 장착. ')+a.hint+'. 사냥터에서 대상 옆에 서서 '+Story.control('talk')+' 키를 누르세요. '+(repairFirst?'지금은 '+a.tool+' 내구도가 0이에요. '+person.who+'에게 말을 걸어 무료로 수리하세요. ':'')+(camp!==null?'원정 대장간의 보급품 탭에서 '+a.name+'에게 실습을 신청하거나 보고할 수 있어요.':'실습 후 '+(MAPS[desk].name||marketName)+' 또는 가까운 마을의 '+a.name+'에게 보고하세요.'),
     status:finished?'completed':back?'ready':r?'active':'available',objectives,claimed:!!finished,reward:{coins:200,xp:0,items:[]}});
   }
   return rows;

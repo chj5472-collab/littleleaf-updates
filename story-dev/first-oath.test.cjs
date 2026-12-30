@@ -133,3 +133,29 @@ test('unconfirmed, replay and conflicting crossing records cannot establish a ne
  delete w.passageJob;w.arrivedJob='archer';
  assert.equal(reload().passageJob,undefined);
 });
+
+for(const job of ['mage','archer','fighter'])test(job+' keeps the oath in Q on a mainland detour',()=>{
+ const {c,p,o,port,place,reload,cross}=arrival(job);
+ const fs=require('node:fs'),vm=require('node:vm');
+ for(const file of ['consumables','quest-log'])vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+file+'.js','utf8'),c);
+ Object.assign(c.Story,{current:()=>null,stages:[]});
+ Object.assign(c.Windhaven,{npc:()=>null,indexOf:key=>place(key)??0});
+ Object.assign(c.LeafSprings,{dry:()=>false,land:()=>false});
+ const town=c.LeafJobChapters.paths[job][0],id='oath:'+job;
+ cross(town);cross(town+'_hall');
+ Object.assign(p.story.journal,{firstOath:{job,stage:4},pins:[],muted:[],entries:{}});
+ p.story.consumables={version:1,counts:{return_windhaven:1},visited:{windhaven:true},until:{}};
+ function row(){
+  const view=c.LeafQuestLog.snapshot(),q=view.quests.find(v=>v.id===id);
+  assert(view.split&&view.tracked.includes(id));assert.equal(q.status,'active');
+  assert.equal(q.objectives[0].count,4);return q;
+ }
+ const previous=row().objectives[0].label;
+ assert(c.LeafConsumables.use('return_windhaven',0).ok);reload();
+ assert.equal(p.map,place('windhaven'));assert(!o.plan());
+ assert.equal(row().map,place('leafHarbor'));assert.match(row().objectives[0].label,/항구/);
+ c.loadMap(place('leafHarbor'));assert(!o.plan());assert.match(row().objectives[0].label,/미라/);
+ assert(port.land(job));assert.equal(o.plan().stage,4);
+ assert.equal(row().objectives[0].label,previous);assert(!p.job);
+ assert(!p.story.journal.windhaven.items['pass_'+job]);
+});
