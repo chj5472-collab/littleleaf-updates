@@ -1,0 +1,45 @@
+{
+  "build": "a41a98b8",
+  "source": "ddf05b6a36b1e93c360087e5ae38abfebc6f4f15",
+  "run": 52782169246,
+  "id": 163373565206,
+  "result": "success",
+  "ultimate": [
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}"
+  ],
+  "shops": [
+    "SHOP 5 400 [ 9000, [ 'g1' ], 1, 1 ] [ 8884, [ 'g1' ], 1, 6 ]",
+    "SHOP 5 1530 [ 8884, [ 'g1' ], 1, 6 ] [ 8859, [ 'g1' ], 1, 11 ]",
+    "SHOP 4 400 [ 8859, [ 'g1' ], 1, 11 ] [ 8834, [ 'g1' ], 1, 16 ]",
+    "SHOP 4 1530 [ 8834, [ 'g1' ], 1, 16 ] [ 8809, [ 'g1' ], 1, 21 ]",
+    "SHOP 3 400 [ 8809, [ 'g1' ], 1, 21 ] [ 8784, [ 'g1' ], 1, 26 ]",
+    "SHOP 3 1530 [ 8784, [ 'g1' ], 1, 26 ] [ 8759, [ 'g1' ], 1, 31 ]",
+    "SHOP 2 400 [ 8759, [ 'g1' ], 1, 31 ] [ 8734, [ 'g1' ], 1, 36 ]",
+    "SHOP 2 1530 [ 8734, [ 'g1' ], 1, 36 ] [ 8709, [ 'g1' ], 1, 41 ]",
+    "SHOP 1 400 [ 8709, [ 'g1' ], 1, 41 ] [ 8684, [ 'g1' ], 1, 46 ]",
+    "SHOP 1 1530 [ 8684, [ 'g1' ], 1, 46 ] [ 8659, [ 'g1' ], 1, 51 ]",
+    "SHOP 0 400 [ 8659, [ 'g1' ], 1, 51 ] [ 8634, [ 'g1' ], 1, 56 ]",
+    "SHOP 0 1530 [ 8634, [ 'g1' ], 1, 56 ] [ 8609, [ 'g1' ], 1, 61 ]",
+    "RELOAD_OK [ 8609, [ 'g1' ], 1, 61 ]"
+  ],
+  "field": [
+    "warrior before dawnwall_1 1 89 0 \"메인 퀘스트\\n닫지 못한 동문 · 묻힌 수레길\\n묻힌 수레길\\n바위멧돼지 · 철발두더지 토벌\\n89 / 90마리\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [] 기사단장의 전갈 · 동문 아랫마을의 채집가 베나에게 전갈을 받으세요.",
+    "warrior action dawnwall_1 1 90 1 \"메인 퀘스트\\n닫지 못한 동문 · 묻힌 수레길\\n묻힌 수레길\\n바위멧돼지 · 철발두더지 토벌\\n90 / 90마리\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\\n바닥에서 SPACE · 바퀴 자국 찾기\" [] 목표 달성 · 바닥에서 SPACE · 바퀴 자국 찾기",
+    "warrior clue dawnwall_1 2 0 1 \"메인 퀘스트\\n닫지 못한 동문 · 묻힌 수레길\\n묻힌 수레길\\n바퀴 자국 살펴보기\\n0 / 1\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [\"right\",\"바퀴 자국 조사\",2065] 닫지 못한 동문 · 묻힌 수레길 · 510 EXP",
+    "warrior next dawnwall_1 3 0 1 \"메인 퀘스트\\n닫지 못한 동문 · 바위 등성이\\n← 왼쪽 포탈 · 바위 등성이\\n벼랑박쥐 · 부식갑옷 · 돌격석병 토벌\\n0 / 90마리\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [\"left\",\"바위 등성이 이동\",150] 닫지 못한 동문 · 묻힌 수레길 · 510 EXP",
+    "warrior arrived dawnwall_2 3 0 1 \"메인 퀘스트\\n닫지 못한 동문 · 바위 등성이\\n바위 등성이\\n벼랑박쥐 · 부식갑옷 · 돌격석병 토벌\\n0 / 90마리\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [] 바위 등성이",
+    "mage before st_lens 7 59 0 \"메인 퀘스트\\n기억을 적시는 물 · 유리 온실\\n유리 온실\\n종이여우 · 유리날개 토벌\\n59 / 60마리\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [] 남은 SP 20 · 모험가 9 / 1차 11",
+    "mage action st_lens 7 60 1 \"메인 퀘스트\\n기억을 적시는 물 · 유리 온실\\n유리 온실\\n종이여우 · 유리날개 토벌\\n60 / 60마리\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\\n바닥에서 SPACE · 금 간 유리 찾기\" [] 목표 달성 · 바닥에서 SPACE · 금 간 유리 찾기",
+    "mage clue st_lens 8 0 1 \"메인 퀘스트\\n기억을 적시는 물 · 유리 온실\\n유리 온실\\n금 간 유리 살펴보기\\n0 / 1\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [\"right\",\"금 간 유리 살펴보기\",2525] 기억을 적시는 물 · 유리 온실 · 210 EXP",
+    "mage witness st_lens 8 1 1 \"메인 퀘스트\\n안으로 내리는 비\\n유리 온실\\n유리 방울 · 기본 공격\\n0 / 2\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [\"right\",\"유리 방울 쪽으로 이동\",3717] 유리 방울 · 지팡이로 빛을 맞히기 X",
+    "mage report st_lens 8 1 1 \"메인 퀘스트\\n안으로 내리는 비\\n유리 온실\\n유리공 윤에게 보고\\n0 / 1\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [\"right\",\"유리공 윤에게 보고\",2525] 유리공 윤에게 보고하세요.",
+    "mage next st_lens 9 0 1 \"메인 퀘스트\\n기억을 적시는 물 · 거꾸로 뜬 호수\\n← 왼쪽 포탈 · 거꾸로 뜬 호수\\n물결망령 · 유리날개 토벌\\n0 / 60마리\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [\"left\",\"거꾸로 뜬 호수 이동\",150] 기억을 적시는 물 · 유리 온실 · 210 EXP",
+    "mage arrived st_lake 9 0 1 \"메인 퀘스트\\n기억을 적시는 물 · 거꾸로 뜬 호수\\n거꾸로 뜬 호수\\n물결망령 · 유리날개 토벌\\n0 / 60마리\\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\" [] 거꾸로 뜬 호수"
+  ]
+}

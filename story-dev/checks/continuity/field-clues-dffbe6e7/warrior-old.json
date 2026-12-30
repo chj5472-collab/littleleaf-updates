@@ -1,0 +1,195 @@
+{
+  "job": "warrior",
+  "trace": [
+    {
+      "name": "before",
+      "slot": 0,
+      "field": "dawnwall_1",
+      "id": "vow:dawnwall:1",
+      "step": 1,
+      "count": 89,
+      "total": 90,
+      "kills": 0,
+      "xp": 0,
+      "x": 288,
+      "y": 574,
+      "dir": 1,
+      "guide": [],
+      "hud": "메인 퀘스트\n닫지 못한 동문 · 묻힌 수레길\n묻힌 수레길\n바위멧돼지 · 철발두더지 토벌\n89 / 90마리\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "기사단장의 전갈 · 동문 아랫마을의 채집가 베나에게 전갈을 받으세요.",
+      "tags": [
+        "바위 등성이  ↓",
+        "Lv.26~28",
+        "새잎",
+        "◆ Lv.25 바위멧돼지"
+      ],
+      "tracked": [
+        "vow:dawnwall:1",
+        "guild:letter"
+      ],
+      "description": "바위멧돼지 · 철발두더지 토벌",
+      "status": "active",
+      "reward": 510,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "action",
+      "slot": 0,
+      "field": "dawnwall_1",
+      "id": "vow:dawnwall:1",
+      "step": 1,
+      "count": 90,
+      "total": 90,
+      "kills": 1,
+      "xp": 6,
+      "x": 906,
+      "y": 574,
+      "dir": 1,
+      "guide": [],
+      "hud": "메인 퀘스트\n닫지 못한 동문 · 묻힌 수레길\n묻힌 수레길\n바위멧돼지 · 철발두더지 토벌\n90 / 90마리\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\n바닥에서 SPACE · 조사 마무리",
+      "toast": "목표 달성 · SPACE 키로 대화하세요.",
+      "tags": [
+        "새잎",
+        "◆ Lv.25 바위멧돼지",
+        "금빛 광석 · SPACE 채광 · 원재료만",
+        "◆ Lv.26 철발두더지",
+        "대화로 마무리  SPACE"
+      ],
+      "tracked": [
+        "vow:dawnwall:1",
+        "guild:letter"
+      ],
+      "description": "바위멧돼지 · 철발두더지 토벌",
+      "status": "ready",
+      "reward": 510,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "clue",
+      "slot": 0,
+      "field": "dawnwall_1",
+      "id": "vow:dawnwall:2",
+      "step": 2,
+      "count": 0,
+      "total": 1,
+      "kills": 1,
+      "xp": 516,
+      "x": 906,
+      "y": 574,
+      "dir": 1,
+      "guide": [
+        "right",
+        "바퀴 자국 조사",
+        2065
+      ],
+      "hud": "메인 퀘스트\n닫지 못한 동문 · 묻힌 수레길\n묻힌 수레길\n바퀴 자국 살펴보기\n0 / 1\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "닫지 못한 동문 · 묻힌 수레길 · 510 EXP",
+      "tags": [
+        "새잎",
+        "금빛 광석 · SPACE 채광 · 원재료만",
+        "바퀴 자국  SPACE"
+      ],
+      "tracked": [
+        "vow:dawnwall:2",
+        "guild:letter"
+      ],
+      "description": "바퀴 자국 살펴보기",
+      "status": "active",
+      "reward": 510,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "next",
+      "slot": 0,
+      "field": "dawnwall_1",
+      "id": "vow:dawnwall:3",
+      "step": 3,
+      "count": 0,
+      "total": 90,
+      "kills": 1,
+      "xp": 1026,
+      "x": 2065,
+      "y": 574,
+      "dir": 1,
+      "guide": [
+        "left",
+        "바위 등성이 이동",
+        150
+      ],
+      "hud": "메인 퀘스트\n닫지 못한 동문 · 바위 등성이\n← 왼쪽 포탈 · 바위 등성이\n벼랑박쥐 · 부식갑옷 · 돌격석병 토벌\n0 / 90마리\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "닫지 못한 동문 · 묻힌 수레길 · 510 EXP",
+      "tags": [
+        "새잎",
+        "여명 수정 · SPACE 채광 · 원재료만",
+        "Lv.26 철발두더지"
+      ],
+      "tracked": [
+        "vow:dawnwall:3",
+        "guild:letter"
+      ],
+      "description": "벼랑박쥐 · 부식갑옷 · 돌격석병 토벌",
+      "status": "active",
+      "reward": 542,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "arrived",
+      "slot": 0,
+      "field": "dawnwall_2",
+      "id": "vow:dawnwall:3",
+      "step": 3,
+      "count": 0,
+      "total": 90,
+      "kills": 1,
+      "xp": 1026,
+      "x": 4720,
+      "y": 574,
+      "dir": -1,
+      "guide": [],
+      "hud": "메인 퀘스트\n닫지 못한 동문 · 바위 등성이\n바위 등성이\n벼랑박쥐 · 부식갑옷 · 돌격석병 토벌\n0 / 90마리\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "바위 등성이",
+      "tags": [
+        "새잎",
+        "묻힌 수레길  ↓",
+        "Lv.25~26"
+      ],
+      "tracked": [
+        "vow:dawnwall:3",
+        "guild:letter"
+      ],
+      "description": "벼랑박쥐 · 부식갑옷 · 돌격석병 토벌",
+      "status": "active",
+      "reward": 542,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    }
+  ],
+  "inputs": [
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyQ",
+    "Escape",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "ArrowDown"
+  ],
+  "lines": [
+    "마차 자국이 병영 쪽으로 이어진다.",
+    "짐을 가득 실었는데도 성 밖으로 나간 흔적이 없다. 성문 앞에서 돌렸어."
+  ],
+  "errors": []
+}

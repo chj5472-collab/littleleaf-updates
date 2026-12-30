@@ -1,0 +1,305 @@
+{
+  "job": "mage",
+  "trace": [
+    {
+      "name": "before",
+      "slot": 0,
+      "field": "st_lens",
+      "id": "vow:stillwater:7",
+      "step": 7,
+      "count": 59,
+      "total": 60,
+      "kills": 0,
+      "xp": 0,
+      "x": 288,
+      "y": 574,
+      "dir": 1,
+      "guide": [],
+      "hud": "메인 퀘스트\n기억을 적시는 물 · 유리 온실\n유리 온실\n종이여우 · 유리날개 토벌\n59 / 60마리\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "남은 SP 20 · 모험가 9 / 1차 11",
+      "tags": [
+        "거꾸로 뜬 호수  ↓",
+        "Lv.14~15",
+        "새잎",
+        "◆ Lv.12 종이여우"
+      ],
+      "tracked": [
+        "vow:stillwater:7"
+      ],
+      "description": "종이여우 · 유리날개 토벌",
+      "status": "active",
+      "reward": 210,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "action",
+      "slot": 0,
+      "field": "st_lens",
+      "id": "vow:stillwater:7",
+      "step": 7,
+      "count": 60,
+      "total": 60,
+      "kills": 1,
+      "xp": 6,
+      "x": 844,
+      "y": 574,
+      "dir": 1,
+      "guide": [],
+      "hud": "메인 퀘스트\n기억을 적시는 물 · 유리 온실\n유리 온실\n종이여우 · 유리날개 토벌\n60 / 60마리\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›\n바닥에서 SPACE · 조사 마무리",
+      "toast": "목표 달성 · SPACE 키로 대화하세요.",
+      "tags": [
+        "새잎",
+        "◆ Lv.12 종이여우",
+        "대화로 마무리  SPACE"
+      ],
+      "tracked": [
+        "vow:stillwater:7"
+      ],
+      "description": "종이여우 · 유리날개 토벌",
+      "status": "ready",
+      "reward": 210,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "clue",
+      "slot": 0,
+      "field": "st_lens",
+      "id": "vow:stillwater:8",
+      "step": 8,
+      "count": 0,
+      "total": 1,
+      "kills": 1,
+      "xp": 216,
+      "x": 844,
+      "y": 574,
+      "dir": 1,
+      "guide": [
+        "right",
+        "금 간 유리 살펴보기",
+        2525
+      ],
+      "hud": "메인 퀘스트\n기억을 적시는 물 · 유리 온실\n유리 온실\n금 간 유리 살펴보기\n0 / 1\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "기억을 적시는 물 · 유리 온실 · 210 EXP",
+      "tags": [
+        "새잎",
+        "금 간 유리  SPACE",
+        "!"
+      ],
+      "tracked": [
+        "vow:stillwater:8"
+      ],
+      "description": "금 간 유리 살펴보기",
+      "status": "active",
+      "reward": 210,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "witness",
+      "slot": 0,
+      "field": "st_lens",
+      "id": "vow:stillwater:8",
+      "step": 8,
+      "count": 1,
+      "total": 1,
+      "kills": 1,
+      "xp": 216,
+      "x": 2415,
+      "y": 574,
+      "dir": 1,
+      "guide": [
+        "right",
+        "유리 방울 쪽으로 이동",
+        3717
+      ],
+      "hud": "메인 퀘스트\n안으로 내리는 비\n유리 온실\n유리 방울 · 기본 공격\n0 / 2\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "유리 방울 · 지팡이로 빛을 맞히기 X",
+      "tags": [
+        "새잎",
+        "!",
+        "유리공 윤",
+        "도움 요청 · SPACE"
+      ],
+      "tracked": [
+        "vow:stillwater:8"
+      ],
+      "description": "입김으로 부풀린다 · 유리 방울에 표시된 빛을 기본 공격으로 맞히자. 어렵다면 유리공 윤에게 도움을 요청할 수 있다.",
+      "status": "active",
+      "site": {
+        "x": 3717,
+        "y": 457,
+        "k": 0,
+        "n": 2,
+        "cx": 3717,
+        "cy": 381,
+        "turn": 0,
+        "rhythm": false,
+        "open": true,
+        "drift": 0.6441490537860179,
+        "moving": false
+      },
+      "reward": 210,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "report",
+      "slot": 0,
+      "field": "st_lens",
+      "id": "vow:stillwater:8",
+      "step": 8,
+      "count": 1,
+      "total": 1,
+      "kills": 1,
+      "xp": 216,
+      "x": 1199,
+      "y": 574,
+      "dir": 1,
+      "guide": [
+        "right",
+        "유리공 윤에게 보고",
+        2525
+      ],
+      "hud": "메인 퀘스트\n안으로 내리는 비\n유리 온실\n유리공 윤에게 보고\n0 / 1\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "유리공 윤에게 보고하세요.",
+      "tags": [
+        "새잎",
+        "!"
+      ],
+      "tracked": [
+        "vow:stillwater:8"
+      ],
+      "description": "입김으로 부풀린다 · 처음 만난 곳으로 돌아가 유리공 윤에게 소식을 전하자.",
+      "status": "ready",
+      "reward": 210,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "next",
+      "slot": 0,
+      "field": "st_lens",
+      "id": "vow:stillwater:9",
+      "step": 9,
+      "count": 0,
+      "total": 60,
+      "kills": 1,
+      "xp": 426,
+      "x": 2415,
+      "y": 574,
+      "dir": 1,
+      "guide": [
+        "left",
+        "거꾸로 뜬 호수 이동",
+        150
+      ],
+      "hud": "메인 퀘스트\n기억을 적시는 물 · 거꾸로 뜬 호수\n← 왼쪽 포탈 · 거꾸로 뜬 호수\n물결망령 · 유리날개 토벌\n0 / 60마리\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "기억을 적시는 물 · 유리 온실 · 210 EXP",
+      "tags": [
+        "새잎",
+        "새잎 약초 · SPACE 채집 · 기본 속도"
+      ],
+      "tracked": [
+        "vow:stillwater:9"
+      ],
+      "description": "물결망령 · 유리날개 토벌",
+      "status": "active",
+      "reward": 230,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    },
+    {
+      "name": "arrived",
+      "slot": 0,
+      "field": "st_lake",
+      "id": "vow:stillwater:9",
+      "step": 9,
+      "count": 0,
+      "total": 60,
+      "kills": 1,
+      "xp": 426,
+      "x": 4230,
+      "y": 574,
+      "dir": -1,
+      "guide": [],
+      "hud": "메인 퀘스트\n기억을 적시는 물 · 거꾸로 뜬 호수\n거꾸로 뜬 호수\n물결망령 · 유리날개 토벌\n0 / 60마리\n선택 · 채집하기 · 서로 다른 사냥터 0/2곳 ›",
+      "toast": "거꾸로 뜬 호수",
+      "tags": [
+        "새잎",
+        "유리 온실  ↓",
+        "Lv.12~13"
+      ],
+      "tracked": [
+        "vow:stillwater:9"
+      ],
+      "description": "물결망령 · 유리날개 토벌",
+      "status": "active",
+      "reward": 230,
+      "talk": "SPACE",
+      "portal": "ArrowDown"
+    }
+  ],
+  "inputs": [
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyX",
+    "KeyQ",
+    "Escape",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "KeyX",
+    "KeyX",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "Space",
+    "ArrowDown"
+  ],
+  "lines": [
+    "유리 안쪽에 빗방울이 맺혔다.",
+    "빗방울을 한데 모으자 호수 바닥으로 가는 길이 비쳤다.",
+    "그 길로 내려갈 생각이라면 잠깐만요. 온실 천장이 온통 호수 바닥이에요.",
+    "물고기가 헤엄치는 건 봤는데, 저게 진짜 호수였어요?",
+    "어제까진 하늘이었죠. 수리하다 유리에 손을 댔더니 손목까지 쑥 들어갔어요.",
+    "소매 끝이 얼었네요. 호수에 들어가면 손발이 굳겠어요.",
+    "손이 시린 건 괜찮아요. 손을 빼고 나니 유리 부는 법이 생각 안 나는 게 문제죠.",
+    "유리에 남은 첫 작업을 찾아봐요. 손이 먼저 알아볼지도 몰라요.",
+    "둥근 걸 처음 만들었을 때 너무 좋아서 바람을 계속 불다가 터뜨렸어요.",
+    "그 직전까지만 돌려 놓을게요. 멈출 때가 되면 손짓해 주세요.",
+    "지금! 여기서 대롱을 돌려야 해요. 가만두면 한쪽만 두꺼워지거든요.",
+    "벌써 돌리고 계세요. 방울 안쪽으로 물도 다 밀려났어요.",
+    "이걸 챙겨 가요. 물속에서 입김을 잊을 것 같으면 한 번 불어 봐요.",
+    "돌리면서 천천히. 기억할게요. 나머지는 윤 씨가 직접 완성해 주세요."
+  ],
+  "errors": []
+}

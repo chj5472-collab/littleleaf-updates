@@ -1,0 +1,58 @@
+{
+  "build": "dffbe6e7",
+  "source": "f04b93fc523529a532c56545c21d66a4558a2cd6",
+  "ci": 52780122518,
+  "jobs": [
+    [
+      163366588031,
+      "success"
+    ],
+    [
+      163372209128,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2617",
+    "ℹ pass 2617",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online dffbe6e7 1004 downloads 0",
+    "UPGRADE f2cabd19 to dffbe6e7 downloads 5 bytes 357000 reopen 0",
+    "UPGRADE f9c4b103 to dffbe6e7 downloads 10 bytes 548714 reopen 0",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "verified tester dffbe6e7",
+    "Checked review build dffbe6e7",
+    "Checked Tester build dffbe6e7"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1004",
+    "Verified from download Small 1004",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18253568967,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1213388223,
+      "digest": "sha256:aef19cefbedc127e3ac81c33838cd4eb0e567be4c281967e227d4237048d2534",
+      "expires": "2027-01-13T15:32:20Z"
+    },
+    {
+      "id": 18253112447,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 366718392,
+      "digest": "sha256:494840960cbc1cb8d0c80cb6a9829c5c8db6c5af3fc8c607fc6a47408dd14d5a",
+      "expires": "2027-01-13T15:32:04Z"
+    }
+  ]
+}

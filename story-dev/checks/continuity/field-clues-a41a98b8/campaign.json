@@ -1,0 +1,1555 @@
+{
+  "build": "f2cabd19",
+  "source": "285684e5a2493db060891b5b718c6b7bb27611f2",
+  "workflow": "97ff82257cf9022d7024c5b4571f792099bdf577",
+  "mode": "accelerated",
+  "paths": [
+    {
+      "role": "mage",
+      "second": "druid",
+      "card": "Druid",
+      "gender": "male",
+      "run": 52778368724,
+      "id": 163360614802,
+      "status": "success",
+      "opening": "OPENING mage 10.117141 skip",
+      "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_mage",
+        null,
+        10,
+        "mage",
+        [
+          0,
+          "나래"
+        ]
+      ],
+      "promotion": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "druid",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "druid",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 106304
+      },
+      "returned": {
+        "role": "mage",
+        "card": "Druid",
+        "second": "druid",
+        "slot": 0,
+        "name": "나래",
+        "weapon": "staff",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10523,
+        "skill": "druidLinkBeam",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "archer",
+      "second": "heavyArcher",
+      "card": "HeavyArcher",
+      "gender": "female",
+      "run": 52778368724,
+      "id": 163360615257,
+      "status": "success",
+      "opening": "OPENING archer 10.112201 watch",
+      "created": "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_archer",
+        null,
+        10,
+        "archer",
+        [
+          0,
+          "이슬궁"
+        ]
+      ],
+      "promotion": [
+        0,
+        "이슬궁",
+        30,
+        "archer",
+        "heavyArcher",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "이슬궁",
+        60,
+        "archer",
+        "heavyArcher",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "archer",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 106667
+      },
+      "returned": {
+        "role": "archer",
+        "card": "HeavyArcher",
+        "second": "heavyArcher",
+        "slot": 0,
+        "name": "이슬궁",
+        "weapon": "longbow",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10525,
+        "skill": "fiveVolley",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "fighter",
+      "second": "qigong",
+      "card": "Qi",
+      "gender": "male",
+      "run": 52778368724,
+      "id": 163360615258,
+      "status": "success",
+      "opening": "OPENING fighter 10.105646 skip",
+      "created": "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_fighter",
+        null,
+        10,
+        "fighter",
+        [
+          0,
+          "해강"
+        ]
+      ],
+      "promotion": [
+        0,
+        "해강",
+        30,
+        "fighter",
+        "qigong",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "해강",
+        60,
+        "fighter",
+        "qigong",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "fighter",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 105822
+      },
+      "returned": {
+        "role": "fighter",
+        "card": "Qi",
+        "second": "qigong",
+        "slot": 0,
+        "name": "해강",
+        "weapon": "handWrap",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10521,
+        "skill": "qiWave",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "archer",
+      "second": "mechanic",
+      "card": "Mechanic",
+      "gender": "female",
+      "run": 52778368724,
+      "id": 163360615259,
+      "status": "success",
+      "opening": "OPENING archer 10.10801 skip",
+      "created": "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_archer",
+        null,
+        10,
+        "archer",
+        [
+          0,
+          "이슬궁"
+        ]
+      ],
+      "promotion": [
+        0,
+        "이슬궁",
+        30,
+        "archer",
+        "mechanic",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "이슬궁",
+        60,
+        "archer",
+        "mechanic",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "archer",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 112101
+      },
+      "returned": {
+        "role": "archer",
+        "card": "Mechanic",
+        "second": "mechanic",
+        "slot": 0,
+        "name": "이슬궁",
+        "weapon": "crossbow",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10523,
+        "skill": "laserArm",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "warrior",
+      "second": "bladeDancer",
+      "card": "BladeDancer",
+      "gender": "male",
+      "run": 52778368724,
+      "id": 163360615362,
+      "status": "success",
+      "opening": "OPENING warrior 10.112173 watch",
+      "created": "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_warrior",
+        null,
+        10,
+        "warrior",
+        [
+          0,
+          "여울"
+        ]
+      ],
+      "promotion": [
+        0,
+        "여울",
+        30,
+        "warrior",
+        "bladeDancer",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "여울",
+        60,
+        "warrior",
+        "bladeDancer",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "warrior",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 102697
+      },
+      "returned": {
+        "role": "warrior",
+        "card": "BladeDancer",
+        "second": "bladeDancer",
+        "slot": 0,
+        "name": "여울",
+        "weapon": "dualBlades",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10524,
+        "skill": "bladeFlurry",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "mage",
+      "second": "yokai",
+      "card": "Yokai",
+      "gender": "female",
+      "run": 52778368724,
+      "id": 163360615416,
+      "status": "success",
+      "opening": "OPENING mage 10.107108 watch",
+      "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_mage",
+        null,
+        10,
+        "mage",
+        [
+          0,
+          "나래"
+        ]
+      ],
+      "promotion": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "yokai",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "yokai",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 105903
+      },
+      "returned": {
+        "role": "mage",
+        "card": "Yokai",
+        "second": "yokai",
+        "slot": 0,
+        "name": "나래",
+        "weapon": "orb",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10523,
+        "skill": "foxSummon",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "warrior",
+      "second": "paladin",
+      "card": "Paladin",
+      "gender": "female",
+      "run": 52778368724,
+      "id": 163360615417,
+      "status": "success",
+      "opening": "OPENING warrior 10.112796 skip",
+      "created": "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_warrior",
+        null,
+        10,
+        "warrior",
+        [
+          0,
+          "여울"
+        ]
+      ],
+      "promotion": [
+        0,
+        "여울",
+        30,
+        "warrior",
+        "paladin",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "여울",
+        60,
+        "warrior",
+        "paladin",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "warrior",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 104942
+      },
+      "returned": {
+        "role": "warrior",
+        "card": "Paladin",
+        "second": "paladin",
+        "slot": 0,
+        "name": "여울",
+        "weapon": "swordShield",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10523,
+        "skill": "holySword",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "fighter",
+      "second": "wildcard",
+      "card": "Wildcard",
+      "gender": "female",
+      "run": 52778368724,
+      "id": 163360615441,
+      "status": "success",
+      "opening": "OPENING fighter 10.112072 skip",
+      "created": "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_fighter",
+        null,
+        10,
+        "fighter",
+        [
+          0,
+          "해강"
+        ]
+      ],
+      "promotion": [
+        0,
+        "해강",
+        30,
+        "fighter",
+        "wildcard",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "해강",
+        60,
+        "fighter",
+        "wildcard",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "fighter",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 112915
+      },
+      "returned": {
+        "role": "fighter",
+        "card": "Wildcard",
+        "second": "wildcard",
+        "slot": 0,
+        "name": "해강",
+        "weapon": "leatherFist",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10526,
+        "skill": "cardSnap",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "fighter",
+      "second": "breaker",
+      "card": "Breaker",
+      "gender": "male",
+      "run": 52778368724,
+      "id": 163360615527,
+      "status": "success",
+      "opening": "OPENING fighter 10.107105 watch",
+      "created": "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_fighter",
+        null,
+        10,
+        "fighter",
+        [
+          0,
+          "해강"
+        ]
+      ],
+      "promotion": [
+        0,
+        "해강",
+        30,
+        "fighter",
+        "breaker",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "해강",
+        60,
+        "fighter",
+        "breaker",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "fighter",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 107048
+      },
+      "returned": {
+        "role": "fighter",
+        "card": "Breaker",
+        "second": "breaker",
+        "slot": 0,
+        "name": "해강",
+        "weapon": "ironFist",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10527,
+        "skill": "deadBolt",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "archer",
+      "second": "shadowArcher",
+      "card": "ShadowArcher",
+      "gender": "male",
+      "run": 52778368724,
+      "id": 163360615532,
+      "status": "success",
+      "opening": "OPENING archer 10.113362 skip",
+      "created": "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_archer",
+        null,
+        10,
+        "archer",
+        [
+          0,
+          "이슬궁"
+        ]
+      ],
+      "promotion": [
+        0,
+        "이슬궁",
+        30,
+        "archer",
+        "shadowArcher",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "이슬궁",
+        60,
+        "archer",
+        "shadowArcher",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "archer",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 113145
+      },
+      "returned": {
+        "role": "archer",
+        "card": "ShadowArcher",
+        "second": "shadowArcher",
+        "slot": 0,
+        "name": "이슬궁",
+        "weapon": "shortbow",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10524,
+        "skill": "shadowEnchant",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "warrior",
+      "second": "darkKnight",
+      "card": "DarkKnight",
+      "gender": "female",
+      "run": 52778368724,
+      "id": 163360615565,
+      "status": "success",
+      "opening": "OPENING warrior 10.111347 skip",
+      "created": "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_warrior",
+        null,
+        10,
+        "warrior",
+        [
+          0,
+          "여울"
+        ]
+      ],
+      "promotion": [
+        0,
+        "여울",
+        30,
+        "warrior",
+        "darkKnight",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "여울",
+        60,
+        "warrior",
+        "darkKnight",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "warrior",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 107479
+      },
+      "returned": {
+        "role": "warrior",
+        "card": "DarkKnight",
+        "second": "darkKnight",
+        "slot": 0,
+        "name": "여울",
+        "weapon": "greatsword",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10523,
+        "skill": "crossfire",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "mage",
+      "second": "elementalMaster",
+      "card": "Elemental",
+      "gender": "female",
+      "run": 52778368724,
+      "id": 163360615578,
+      "status": "success",
+      "opening": "OPENING mage 10.118972 skip",
+      "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_mage",
+        null,
+        10,
+        "mage",
+        [
+          0,
+          "나래"
+        ]
+      ],
+      "promotion": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "elementalMaster",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "elementalMaster",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 105801
+      },
+      "returned": {
+        "role": "mage",
+        "card": "Elemental",
+        "second": "elementalMaster",
+        "slot": 0,
+        "name": "나래",
+        "weapon": "distanceStaff",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10524,
+        "skill": "emberBloom",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    },
+    {
+      "role": "mage",
+      "second": "scholar",
+      "card": "Scholar",
+      "gender": "male",
+      "run": 52778368724,
+      "id": 163360615661,
+      "status": "success",
+      "opening": "OPENING mage 10.106587 skip",
+      "created": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_mage",
+        null,
+        10,
+        "mage",
+        [
+          0,
+          "나래"
+        ]
+      ],
+      "promotion": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "scholar",
+        "finale_0_0",
+        18
+      ],
+      "end": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "scholar",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 105529
+      },
+      "returned": {
+        "role": "mage",
+        "card": "Scholar",
+        "second": "scholar",
+        "slot": 0,
+        "name": "나래",
+        "weapon": "broom",
+        "level": 60,
+        "books": [
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ],
+          [
+            6,
+            1,
+            true,
+            0
+          ],
+          [
+            6,
+            1,
+            true,
+            1
+          ]
+        ],
+        "coins": 10525,
+        "skill": "constellation",
+        "ranks": [
+          1,
+          2
+        ],
+        "sp": [
+          91,
+          90
+        ],
+        "buttons": {
+          "거점 이동": 6,
+          "심층 입구 이동": 6,
+          "놓친 기억": 6
+        },
+        "map": "finale_0_0",
+        "reloaded": true
+      },
+      "ok": true
+    }
+  ]
+}
