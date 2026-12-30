@@ -1,0 +1,21 @@
+{
+  "build": "a11121b3",
+  "logs": [
+    "druid-full HUD 일반 퀘스트 세계수 강림 수련 오른쪽 → 포탈 · 기울어진 과수원 원정지 몬스터 토벌 0 / 20마리",
+    "darkKnight HUD 일반 퀘스트 심연의 심판 수련 오른쪽 → 포탈 · 기울어진 과수원 원정지 몬스터 토벌 0 / 20마리",
+    "druid-full HUD 일반 퀘스트 세계수 강림 수련 기울어진 과수원 원정지 몬스터 토벌 7 / 20마리",
+    "darkKnight HUD 일반 퀘스트 심연의 심판 수련 기울어진 과수원 원정지 몬스터 토벌 7 / 20마리",
+    "druid-full HUD 일반 퀘스트 세계수 강림 수련 ← 왼쪽 포탈 · 새벽지기 야영지 세라 교관에게 보고 20 / 20마리",
+    "darkKnight HUD 일반 퀘스트 심연의 심판 수련 ← 왼쪽 포탈 · 새벽지기 야영지 브란 교관에게 보고 20 / 20마리",
+    "darkKnight PASS KeyH 20 finale_4_0",
+    "druid-full PASS null 20 finale_4_0",
+    "shadowArcher HUD 일반 퀘스트 그림자 군단 수련 오른쪽 → 포탈 · 이름 없는 정원 원정지 몬스터 토벌 0 / 20마리",
+    "heavyArcher-custom HUD 일반 퀘스트 공성 행진 수련 오른쪽 → 포탈 · 이름 없는 정원 원정지 몬스터 토벌 0 / 20마리",
+    "shadowArcher HUD 일반 퀘스트 그림자 군단 수련 이름 없는 정원 원정지 몬스터 토벌 7 / 20마리",
+    "heavyArcher-custom HUD 일반 퀘스트 공성 행진 수련 이름 없는 정원 원정지 몬스터 토벌 7 / 20마리",
+    "shadowArcher HUD 일반 퀘스트 그림자 군단 수련 ← 왼쪽 포탈 · 마지막 샘 리안 교관에게 보고 20 / 20마리",
+    "heavyArcher-custom HUD 일반 퀘스트 공성 행진 수련 ← 왼쪽 포탈 · 마지막 샘 리안 교관에게 보고 20 / 20마리",
+    "shadowArcher PASS KeyH 20 finale_5_0",
+    "heavyArcher-custom PASS KeyJ 20 finale_5_0"
+  ]
+}

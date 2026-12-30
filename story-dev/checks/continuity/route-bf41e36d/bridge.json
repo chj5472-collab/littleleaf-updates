@@ -1,0 +1,1980 @@
+[
+  {
+    "job": "archer",
+    "data": [
+      {
+        "tag": "arrival",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 507,
+        "level": 58,
+        "xp": 5175.5,
+        "area": "finale_5_3",
+        "x": 220,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 0,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "남은 SP 53 · 모험가 9 / 1차 20 / 2차 24",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n58 / 60\n11,549.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 6장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · → 기록 속 아이 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid1",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 453,
+        "level": 58,
+        "xp": 6830.5,
+        "area": "finale_5_3",
+        "x": 817.5580000000011,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 0,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "두 길, 한 걸음 1/3  +1655 EXP · 다시 말을 걸어 이어가기",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n58 / 60\n9,894.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 6장면 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 기록 속 아이 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid2",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 511,
+        "level": 59,
+        "xp": 210.5,
+        "area": "finale_5_3",
+        "x": 2527.941999999984,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 1,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 1/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n8,239.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 5장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid3",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 511,
+        "level": 59,
+        "xp": 1865.5,
+        "area": "finale_5_3",
+        "x": 2527.941999999984,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 2,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 2/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n6,584.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 4장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid4",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 511,
+        "level": 59,
+        "xp": 3520.5,
+        "area": "finale_5_3",
+        "x": 2527.941999999984,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 3,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 3/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n4,929.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 3장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid5",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 511,
+        "level": 59,
+        "xp": 5175.5,
+        "area": "finale_5_3",
+        "x": 2527.941999999984,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 4,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 4/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n3,274.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 2장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid6",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 511,
+        "level": 59,
+        "xp": 6830.5,
+        "area": "finale_5_3",
+        "x": 2527.941999999984,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 5,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 5/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n1,619.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 1장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,619.5 EXP"
+      },
+      {
+        "tag": "paid7",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 515,
+        "level": 60,
+        "xp": 0,
+        "area": "finale_5_3",
+        "x": 2527.941999999984,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 6/6  +1,619.5 EXP · 저녁빛이 돌아왔어요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n오른쪽 → 포탈 · 세계수의 심장\n기록관 이안 저지\n0 / 1\n선택 · 기록 속 아이 1/3"
+      },
+      {
+        "tag": "rejoined",
+        "slot": 0,
+        "job": "archer",
+        "second": "shadowArcher",
+        "hp": 515,
+        "level": 60,
+        "xp": 0,
+        "area": "finale_5_3",
+        "x": 220,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "남은 SP 59 · 모험가 9 / 1차 20 / 2차 30",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n오른쪽 → 포탈 · 세계수의 심장\n기록관 이안 저지\n0 / 1\n선택 · 기록 속 아이 1/3"
+      }
+    ],
+    "hints": [
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↓ · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↓ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 아이만 움직여요."
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "왼쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "오른쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "왼쪽 1칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "job": "mage",
+    "data": [
+      {
+        "tag": "arrival",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 939,
+        "level": 58,
+        "xp": 5175.5,
+        "area": "finale_5_3",
+        "x": 220,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 0,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "남은 SP 53 · 모험가 9 / 1차 20 / 2차 24",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n58 / 60\n11,549.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 6장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · → 기록 속 아이 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid1",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 884,
+        "level": 58,
+        "xp": 6830.5,
+        "area": "finale_5_3",
+        "x": 817.5319999999998,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 0,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "두 길, 한 걸음 1/3  +1655 EXP · 다시 말을 걸어 이어가기",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n58 / 60\n9,894.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 6장면 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 기록 속 아이 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid2",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 942,
+        "level": 59,
+        "xp": 210.5,
+        "area": "finale_5_3",
+        "x": 2525.653999999982,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 1,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 1/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n8,239.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 5장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid3",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 942,
+        "level": 59,
+        "xp": 1865.5,
+        "area": "finale_5_3",
+        "x": 2525.653999999982,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 2,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 2/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n6,584.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 4장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid4",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 942,
+        "level": 59,
+        "xp": 3520.5,
+        "area": "finale_5_3",
+        "x": 2525.653999999982,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 3,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 3/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n4,929.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 3장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid5",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 942,
+        "level": 59,
+        "xp": 5175.5,
+        "area": "finale_5_3",
+        "x": 2525.653999999982,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 4,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 4/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n3,274.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 2장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid6",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 942,
+        "level": 59,
+        "xp": 6830.5,
+        "area": "finale_5_3",
+        "x": 2525.653999999982,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 5,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 5/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n1,619.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · 1장면이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,619.5 EXP"
+      },
+      {
+        "tag": "paid7",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 945,
+        "level": 60,
+        "xp": 0,
+        "area": "finale_5_3",
+        "x": 2525.653999999982,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 6/6  +1,619.5 EXP · 저녁빛이 돌아왔어요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n오른쪽 → 포탈 · 세계수의 심장\n기록관 이안 저지\n0 / 1\n선택 · 기록 속 아이 1/3"
+      },
+      {
+        "tag": "rejoined",
+        "slot": 0,
+        "job": "mage",
+        "second": "druid",
+        "hp": 945,
+        "level": 60,
+        "xp": 0,
+        "area": "finale_5_3",
+        "x": 220,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "남은 SP 59 · 모험가 9 / 1차 20 / 2차 30",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n오른쪽 → 포탈 · 세계수의 심장\n기록관 이안 저지\n0 / 1\n선택 · 기록 속 아이 1/3"
+      }
+    ],
+    "hints": [
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↓ · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↓ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 아이만 움직여요."
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "왼쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "오른쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "왼쪽 1칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf6",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      }
+    ],
+    "errors": []
+  },
+  {
+    "job": "fighter",
+    "data": [
+      {
+        "tag": "arrival",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 875,
+        "level": 58,
+        "xp": 5175.5,
+        "area": "finale_5_3",
+        "x": 220,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 0,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "남은 SP 58 · 모험가 9 / 1차 30 / 2차 19",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n58 / 60\n11,549.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 6장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · → 기록 속 아이 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid1",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 551,
+        "level": 58,
+        "xp": 6830.5,
+        "area": "finale_5_3",
+        "x": 2528.097999999989,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 1,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 1/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n58 / 60\n9,894.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 5장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid2",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 880,
+        "level": 59,
+        "xp": 210.5,
+        "area": "finale_5_3",
+        "x": 2528.097999999989,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 2,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 2/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n8,239.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 4장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid3",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 880,
+        "level": 59,
+        "xp": 1865.5,
+        "area": "finale_5_3",
+        "x": 2528.097999999989,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 3,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 3/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n6,584.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 3장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid4",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 880,
+        "level": 59,
+        "xp": 3520.5,
+        "area": "finale_5_3",
+        "x": 2528.097999999989,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 4,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 4/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n4,929.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 기록 속 아이 3구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid5",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 880,
+        "level": 59,
+        "xp": 5175.5,
+        "area": "finale_5_3",
+        "x": 2528.097999999989,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 5,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 5/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n3,274.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 기록 속 아이 2구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid6",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 880,
+        "level": 59,
+        "xp": 6830.5,
+        "area": "finale_5_3",
+        "x": 2528.097999999989,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 6/6  +1,655 EXP · 저녁빛이 돌아왔어요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n1,619.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · ← 기록 속 아이 · 1구간이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,619.5 EXP"
+      },
+      {
+        "tag": "paid7",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 885,
+        "level": 60,
+        "xp": 0,
+        "area": "finale_5_3",
+        "x": 885.2359999999837,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "두 길, 한 걸음 1/3  +1619.5 EXP · 다시 말을 걸어 이어가기",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n오른쪽 → 포탈 · 세계수의 심장\n기록관 이안 저지\n0 / 1\n선택 · 기록 속 아이 1/3"
+      },
+      {
+        "tag": "rejoined",
+        "slot": 0,
+        "job": "fighter",
+        "second": "qigong",
+        "hp": 885,
+        "level": 60,
+        "xp": 0,
+        "area": "finale_5_3",
+        "x": 220,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "남은 SP 64 · 모험가 9 / 1차 30 / 2차 25",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n오른쪽 → 포탈 · 세계수의 심장\n기록관 이안 저지\n0 / 1\n선택 · 기록 속 아이 1/3"
+      }
+    ],
+    "hints": [
+      {
+        "tag": "leaf0",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf0",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf0",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf0",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "오른쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "왼쪽 1칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↓ · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↓ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 아이만 움직여요."
+      }
+    ],
+    "errors": []
+  },
+  {
+    "job": "warrior",
+    "data": [
+      {
+        "tag": "arrival",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 715,
+        "level": 58,
+        "xp": 5175.5,
+        "area": "finale_5_3",
+        "x": 220,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 0,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "남은 SP 53 · 모험가 9 / 1차 20 / 2차 24",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n58 / 60\n11,549.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 6장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · → 기록 속 아이 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid1",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 397,
+        "level": 58,
+        "xp": 6830.5,
+        "area": "finale_5_3",
+        "x": 2527.9939999999874,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 1,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 1/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n58 / 60\n9,894.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 5장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid2",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 720,
+        "level": 59,
+        "xp": 210.5,
+        "area": "finale_5_3",
+        "x": 2527.9939999999874,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 2,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 2/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n8,239.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 4장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid3",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 720,
+        "level": 59,
+        "xp": 1865.5,
+        "area": "finale_5_3",
+        "x": 2527.9939999999874,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 3,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 3/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n6,584.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 검은 잎 3장면 + 기록 속 아이 1구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid4",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 720,
+        "level": 59,
+        "xp": 3520.5,
+        "area": "finale_5_3",
+        "x": 2527.9939999999874,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 4,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 4/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n4,929.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 기록 속 아이 3구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid5",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 720,
+        "level": 59,
+        "xp": 5175.5,
+        "area": "finale_5_3",
+        "x": 2527.9939999999874,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 5,
+        "escortX": 850,
+        "leafX": 2560,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 5/6  +1,655 EXP · 잎을 다시 살펴보세요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n3,274.5 EXP 남음 · Q 수호자 준비\n첫 잎의 다리 · 기록 속 아이 2구간 → Lv.60\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · SPACE 검은 잎 · +1,655 EXP\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,620 EXP"
+      },
+      {
+        "tag": "paid6",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 720,
+        "level": 59,
+        "xp": 6830.5,
+        "area": "finale_5_3",
+        "x": 2527.9939999999874,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 0,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "해가 지는 쪽 6/6  +1,655 EXP · 저녁빛이 돌아왔어요",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n1,619.5 EXP 남음 · Q 수호자 준비\n선택 · 마지막 샘 · 퇴역병 가람에게 부탁 받기 ›\n선택 · ← 기록 속 아이 · 1구간이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n0/20마리 · +1,619.5 EXP"
+      },
+      {
+        "tag": "paid7",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 725,
+        "level": 60,
+        "xp": 0,
+        "area": "finale_5_3",
+        "x": 884.1439999999909,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "두 길, 한 걸음 1/3  +1619.5 EXP · 다시 말을 걸어 이어가기",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n오른쪽 → 포탈 · 세계수의 심장\n기록관 이안 저지\n0 / 1\n선택 · 기록 속 아이 1/3"
+      },
+      {
+        "tag": "rejoined",
+        "slot": 0,
+        "job": "warrior",
+        "second": "darkKnight",
+        "hp": 725,
+        "level": 60,
+        "xp": 0,
+        "area": "finale_5_3",
+        "x": 220,
+        "y": 574,
+        "ground": 574,
+        "step": 4,
+        "trail": [
+          0,
+          113,
+          0,
+          176
+        ],
+        "esc": 1,
+        "dusk": 6,
+        "escortX": 850,
+        "guard": false,
+        "paused": false,
+        "msg": "남은 SP 59 · 모험가 9 / 1차 20 / 2차 30",
+        "dialog": false,
+        "busy": false,
+        "panel": false,
+        "menu": null,
+        "alive": true,
+        "guide": "메인 퀘스트\n내일을 고르는 사람\n오른쪽 → 포탈 · 세계수의 심장\n기록관 이안 저지\n0 / 1\n선택 · 기록 속 아이 1/3"
+      }
+    ],
+    "hints": [
+      {
+        "tag": "leaf0",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf0",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf0",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf0",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf1",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf2",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf3",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "오른쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf4",
+        "text": "왼쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 2칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 1칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "오른쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "왼쪽 1칸 · 뛰기 · ↑ 누르고 SPACE로 확정"
+      },
+      {
+        "tag": "leaf5",
+        "text": "왼쪽 2칸 · 걷기 · SPACE로 확정"
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↓ · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ← · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↓ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 같이 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 나만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 아이만 움직여요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 → · 서로 반대 방향으로 가요."
+      },
+      {
+        "tag": "child",
+        "text": "다음 한 걸음 ↑ · 아이만 움직여요."
+      }
+    ],
+    "errors": []
+  }
+]

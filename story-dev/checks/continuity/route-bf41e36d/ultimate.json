@@ -1,0 +1,439 @@
+{
+  "fresh": [
+    {
+      "build": "bf41e36d",
+      "name": "darkKnight",
+      "grant": [
+        50,
+        "warrior",
+        "darkKnight",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "shop": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "cast": [
+        50,
+        "warrior",
+        "darkKnight",
+        1,
+        true,
+        "KeyH",
+        340,
+        59.8839,
+        9950
+      ],
+      "score": 7,
+      "restored": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "journey": [
+        "arrive",
+        "learned",
+        "rejoin",
+        "speak",
+        "accept",
+        "portal",
+        "hunt",
+        "return"
+      ]
+    },
+    {
+      "build": "bf41e36d",
+      "name": "druid",
+      "grant": [
+        50,
+        "mage",
+        "druid",
+        1,
+        true,
+        "KeyH",
+        580,
+        0,
+        0
+      ],
+      "shop": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "cast": [
+        50,
+        "mage",
+        "druid",
+        1,
+        true,
+        "KeyH",
+        330,
+        74.9167,
+        9950
+      ],
+      "score": 5,
+      "restored": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "journey": [
+        "arrive",
+        "learned",
+        "rejoin",
+        "speak",
+        "accept",
+        "portal",
+        "hunt",
+        "return"
+      ]
+    },
+    {
+      "build": "bf41e36d",
+      "name": "heavyArcher",
+      "grant": [
+        50,
+        "archer",
+        "heavyArcher",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "shop": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "cast": [
+        50,
+        "archer",
+        "heavyArcher",
+        1,
+        true,
+        "KeyH",
+        480,
+        74.8511,
+        9950
+      ],
+      "score": 10,
+      "restored": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "journey": [
+        "arrive",
+        "learned",
+        "rejoin",
+        "speak",
+        "accept",
+        "portal",
+        "hunt",
+        "return"
+      ]
+    },
+    {
+      "build": "bf41e36d",
+      "name": "shadowArcher",
+      "grant": [
+        50,
+        "archer",
+        "shadowArcher",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "shop": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "cast": [
+        50,
+        "archer",
+        "shadowArcher",
+        1,
+        true,
+        "KeyH",
+        290,
+        74.8839,
+        9950
+      ],
+      "score": 7,
+      "restored": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "journey": [
+        "arrive",
+        "learned",
+        "rejoin",
+        "speak",
+        "accept",
+        "portal",
+        "hunt",
+        "return"
+      ]
+    },
+    {
+      "build": "a11121b3",
+      "name": "darkKnight",
+      "grant": [
+        50,
+        "warrior",
+        "darkKnight",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "shop": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "cast": [
+        50,
+        "warrior",
+        "darkKnight",
+        1,
+        true,
+        "KeyH",
+        340,
+        59.9169,
+        9950
+      ],
+      "score": 7,
+      "restored": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "journey": [
+        "arrive",
+        "learned",
+        "rejoin",
+        "speak",
+        "accept",
+        "portal",
+        "hunt",
+        "return"
+      ]
+    },
+    {
+      "build": "a11121b3",
+      "name": "druid",
+      "grant": [
+        50,
+        "mage",
+        "druid",
+        1,
+        true,
+        "KeyH",
+        580,
+        0,
+        0
+      ],
+      "shop": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "cast": [
+        50,
+        "mage",
+        "druid",
+        1,
+        true,
+        "KeyH",
+        330,
+        74.9333,
+        9950
+      ],
+      "score": 7,
+      "restored": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "journey": [
+        "arrive",
+        "learned",
+        "rejoin",
+        "speak",
+        "accept",
+        "portal",
+        "hunt",
+        "return"
+      ]
+    },
+    {
+      "build": "a11121b3",
+      "name": "heavyArcher",
+      "grant": [
+        50,
+        "archer",
+        "heavyArcher",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "shop": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "cast": [
+        50,
+        "archer",
+        "heavyArcher",
+        1,
+        true,
+        "KeyH",
+        480,
+        74.9007,
+        9950
+      ],
+      "score": 10,
+      "restored": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "journey": [
+        "arrive",
+        "learned",
+        "rejoin",
+        "speak",
+        "accept",
+        "portal",
+        "hunt",
+        "return"
+      ]
+    },
+    {
+      "build": "a11121b3",
+      "name": "shadowArcher",
+      "grant": [
+        50,
+        "archer",
+        "shadowArcher",
+        1,
+        true,
+        "KeyH",
+        540,
+        0,
+        0
+      ],
+      "shop": [
+        "SHOP blacksmith 9975",
+        "SHOP vendor 9950"
+      ],
+      "cast": [
+        50,
+        "archer",
+        "shadowArcher",
+        1,
+        true,
+        "KeyH",
+        290,
+        74.9007,
+        9950
+      ],
+      "score": 7,
+      "restored": [
+        1,
+        null,
+        null,
+        0,
+        true,
+        null,
+        50,
+        0,
+        0
+      ],
+      "journey": [
+        "arrive",
+        "learned",
+        "rejoin",
+        "speak",
+        "accept",
+        "portal",
+        "hunt",
+        "return"
+      ]
+    }
+  ],
+  "boss": [
+    "WIN shadowArcher-60 {\"seconds\":75,\"usedHP\":7,\"usedMP\":10,\"price\":170,\"mp\":231.29600000000167,\"hp\":520,\"abilities\":{\"shadowLegion\":1,\"fanShot\":12,\"shadowEnchant\":5,\"spiralVolley\":8,\"crowStrike\":4,\"moonHunt\":4,\"piercingShot\":15,\"keenEye\":4,\"twinShot\":14,\"basic\":19},\"signals\":[3,5,6,4,1,2]}",
+    "PASS shadowArcher-60 finale_5_0",
+    "WIN darkKnight-60 {\"seconds\":102,\"usedHP\":12,\"usedMP\":16,\"price\":280,\"mp\":242.75500000000366,\"hp\":658,\"abilities\":{\"abyssJudgment\":2,\"crossfire\":24,\"shadowBlade\":10,\"deathRoar\":4,\"abyssGrasp\":10,\"ironGuard\":6,\"doubleAttack\":29},\"signals\":[3,5,6,4,1,2]}",
+    "PASS darkKnight-60 finale_5_0",
+    "WIN heavyArcher-60 {\"seconds\":75,\"usedHP\":11,\"usedMP\":20,\"price\":310,\"mp\":372.51499999998566,\"hp\":520,\"abilities\":{\"siegeMarch\":1,\"fanShot\":13,\"fiveVolley\":14,\"lockOn\":7,\"skyBomb\":3,\"fragmentBloom\":6,\"chargeShot\":8,\"piercingShot\":13,\"keenEye\":4,\"twinShot\":10,\"basic\":6},\"signals\":[3,5,6,4,1,2]}",
+    "PASS heavyArcher-60 finale_5_0",
+    "WIN druid-60 {\"seconds\":70,\"usedHP\":0,\"usedMP\":9,\"price\":90,\"mp\":360.04750000000456,\"hp\":1100,\"abilities\":{\"druidWorldTree\":1,\"lightningChain\":10,\"druidLinkBeam\":10,\"druidThorn\":8,\"druidSun\":3,\"druidRain\":4,\"fireball\":5,\"magicBolt\":3,\"basic\":1},\"signals\":[3,5,6,4,1,2]}",
+    "PASS druid-60 finale_5_0"
+  ],
+  "cases": [
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}"
+  ]
+}

@@ -1,0 +1,1723 @@
+{
+  "market": [
+    "Fixture [ 'g1', '마지막 잎새의 투구', 885 ]",
+    "SHOP 5 400 [ 9000, [ 'g1' ], 1, 1 ] [ 8884, [ 'g1' ], 1, 6 ]",
+    "SHOP 5 1530 [ 8884, [ 'g1' ], 1, 6 ] [ 8859, [ 'g1' ], 1, 11 ]",
+    "SHOP 4 400 [ 8859, [ 'g1' ], 1, 11 ] [ 8834, [ 'g1' ], 1, 16 ]",
+    "SHOP 4 1530 [ 8834, [ 'g1' ], 1, 16 ] [ 8809, [ 'g1' ], 1, 21 ]",
+    "SHOP 3 400 [ 8809, [ 'g1' ], 1, 21 ] [ 8784, [ 'g1' ], 1, 26 ]",
+    "SHOP 3 1530 [ 8784, [ 'g1' ], 1, 26 ] [ 8759, [ 'g1' ], 1, 31 ]",
+    "SHOP 2 400 [ 8759, [ 'g1' ], 1, 31 ] [ 8734, [ 'g1' ], 1, 36 ]",
+    "SHOP 2 1530 [ 8734, [ 'g1' ], 1, 36 ] [ 8709, [ 'g1' ], 1, 41 ]",
+    "SHOP 1 400 [ 8709, [ 'g1' ], 1, 41 ] [ 8684, [ 'g1' ], 1, 46 ]",
+    "SHOP 1 1530 [ 8684, [ 'g1' ], 1, 46 ] [ 8659, [ 'g1' ], 1, 51 ]",
+    "SHOP 0 400 [ 8659, [ 'g1' ], 1, 51 ] [ 8634, [ 'g1' ], 1, 56 ]",
+    "SHOP 0 1530 [ 8634, [ 'g1' ], 1, 56 ] [ 8609, [ 'g1' ], 1, 61 ]",
+    "RELOAD_OK [ 8609, [ 'g1' ], 1, 61 ]"
+  ],
+  "tools": {
+    "history": [
+      {
+        "tag": "start",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 0,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": false,
+        "tools": {},
+        "wear": {},
+        "jobs": {},
+        "condition": {
+          "mine": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          },
+          "gather": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          },
+          "explore": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "active"
+        ],
+        "destinations": [
+          "finale_0_0"
+        ],
+        "targets": [
+          "otto"
+        ]
+      },
+      {
+        "tag": "invited",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 0,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {},
+        "wear": {},
+        "jobs": {},
+        "condition": {
+          "mine": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          },
+          "gather": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          },
+          "explore": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "available",
+          "available",
+          "available"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "learn-mine",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 0,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1
+        },
+        "wear": {
+          "mine": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          },
+          "explore": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "active",
+          "available",
+          "available"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_1",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          null,
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "learn-gather",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 0,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1
+        },
+        "wear": {
+          "mine": 0,
+          "gather": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 0,
+            "max": 0,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "active",
+          "active",
+          "available"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_1",
+          "finale_0_1",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          null,
+          null,
+          "otto"
+        ]
+      },
+      {
+        "tag": "learn-explore",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 0,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 0,
+          "gather": 0,
+          "explore": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "active",
+          "active",
+          "active"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_1",
+          "finale_0_1",
+          "finale_0_1"
+        ],
+        "targets": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "tag": "reload-learned",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 0,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 0,
+          "gather": 0,
+          "explore": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "active",
+          "active",
+          "active"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_1",
+          "finale_0_1",
+          "finale_0_1"
+        ],
+        "targets": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "tag": "field-1-1",
+        "map": "finale_0_1",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 1,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 1,
+          "gather": 0,
+          "explore": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 29,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "active",
+          "active",
+          "active"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_1",
+          "finale_0_1",
+          "finale_0_1"
+        ],
+        "targets": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "tag": "field-1-2",
+        "map": "finale_0_1",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 0,
+          "explore": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "ready",
+          "active",
+          "active"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_1",
+          "finale_0_1"
+        ],
+        "targets": [
+          null,
+          "otto",
+          null,
+          null
+        ]
+      },
+      {
+        "tag": "field-1-0",
+        "map": "finale_0_1",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 1,
+          "explore": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 29,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "ready",
+          "active",
+          "active"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_1",
+          "finale_0_1"
+        ],
+        "targets": [
+          null,
+          "otto",
+          null,
+          null
+        ]
+      },
+      {
+        "tag": "field-1-3",
+        "map": "finale_0_1",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12000,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 30,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "ready",
+          "ready",
+          "active"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_1"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          null
+        ]
+      },
+      {
+        "tag": "field-1-4",
+        "map": "finale_0_1",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12030,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false,
+            "sites": {
+              "finale_0_1": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 29,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "ready",
+          "ready",
+          "active"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_2"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          null
+        ]
+      },
+      {
+        "tag": "field-2-4",
+        "map": "finale_0_2",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12060,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 2
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "ready",
+          "ready",
+          "ready"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "ready",
+        "map": "finale_0_2",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12060,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 2
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "ready",
+          "ready",
+          "ready"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "reported-mine",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12260,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 2
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": false,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "completed",
+          "ready",
+          "ready"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "reported-gather",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12460,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 2
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": false,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "ready"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "reported-explore",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 12660,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 2
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": true,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "gather": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "bought-mine",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 10260,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 3,
+          "gather": 1,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 0,
+          "gather": 2,
+          "explore": 2
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": true,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          },
+          "gather": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          },
+          "explore": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "bought-gather",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 7860,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 3,
+          "gather": 3,
+          "explore": 1
+        },
+        "wear": {
+          "mine": 0,
+          "gather": 0,
+          "explore": 2
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": true,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          },
+          "gather": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          },
+          "explore": {
+            "left": 28,
+            "max": 30,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "bought-explore",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 7380,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 3,
+          "gather": 3,
+          "explore": 3
+        },
+        "wear": {
+          "mine": 0,
+          "gather": 0,
+          "explore": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": true,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          },
+          "gather": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          },
+          "explore": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      },
+      {
+        "tag": "restored",
+        "map": "finale_0_0",
+        "job": "archer",
+        "second": "shadowArcher",
+        "slot": 0,
+        "coins": 7380,
+        "level": 35,
+        "xp": 0,
+        "shards": 2,
+        "bag": [],
+        "arc": {
+          "chapter": 0,
+          "step": 4,
+          "boss": 0,
+          "first": 0,
+          "last": 0,
+          "clues": [
+            0,
+            1,
+            2
+          ]
+        },
+        "introduced": true,
+        "tools": {
+          "mine": 3,
+          "gather": 3,
+          "explore": 3
+        },
+        "wear": {
+          "mine": 0,
+          "gather": 0,
+          "explore": 0
+        },
+        "jobs": {
+          "mine": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "gather": {
+            "from": "finale_0_0",
+            "paid": true,
+            "a": true,
+            "b": true
+          },
+          "explore": {
+            "from": "finale_0_0",
+            "paid": true,
+            "sites": {
+              "finale_0_1": true,
+              "finale_0_2": true
+            }
+          }
+        },
+        "condition": {
+          "mine": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          },
+          "gather": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          },
+          "explore": {
+            "left": 100,
+            "max": 100,
+            "cost": 0
+          }
+        },
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "destinations": [
+          "pinewatch_hall",
+          "finale_0_0",
+          "finale_0_0",
+          "finale_0_0"
+        ],
+        "targets": [
+          null,
+          "otto",
+          "otto",
+          "otto"
+        ]
+      }
+    ],
+    "errors": []
+  }
+}

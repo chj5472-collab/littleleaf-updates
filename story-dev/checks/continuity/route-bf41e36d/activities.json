@@ -1,0 +1,1358 @@
+[
+  {
+    "job": "mage",
+    "mode": "main",
+    "extra": 1065,
+    "final": [
+      30,
+      4.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "stillwater",
+        32503.5,
+        32503.5
+      ],
+      [
+        "wordfall",
+        26696.5,
+        26696.5
+      ],
+      [
+        "unbound",
+        18737.5,
+        18737.5
+      ],
+      [
+        "vowelspring",
+        8244.5,
+        8244.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "pair",
+    "extra": 676,
+    "final": [
+      30,
+      1.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "stillwater",
+        32123.5,
+        32123.5
+      ],
+      [
+        "wordfall",
+        25691.5,
+        25691.5
+      ],
+      [
+        "unbound",
+        16892.5,
+        16892.5
+      ],
+      [
+        "vowelspring",
+        5336.5,
+        5336.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "c",
+    "extra": 490,
+    "final": [
+      30,
+      5.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "stillwater",
+        31933.5,
+        31933.5
+      ],
+      [
+        "wordfall",
+        25202.5,
+        25202.5
+      ],
+      [
+        "unbound",
+        16019.5,
+        16019.5
+      ],
+      [
+        "vowelspring",
+        3885.5,
+        3885.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "g",
+    "extra": 505,
+    "final": [
+      30,
+      4.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "stillwater",
+        31953.5,
+        31953.5
+      ],
+      [
+        "wordfall",
+        25247.5,
+        25247.5
+      ],
+      [
+        "unbound",
+        16095.5,
+        16095.5
+      ],
+      [
+        "vowelspring",
+        4002.5,
+        4002.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "cg",
+    "extra": 315,
+    "final": [
+      30,
+      5.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "stillwater",
+        31763.5,
+        31763.5
+      ],
+      [
+        "wordfall",
+        24740.5,
+        24740.5
+      ],
+      [
+        "unbound",
+        15135.5,
+        15135.5
+      ],
+      [
+        "vowelspring",
+        2507.5,
+        2507.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "cgd",
+    "extra": 31,
+    "final": [
+      30,
+      6.5
+    ],
+    "inputs": 189,
+    "reports": [
+      [
+        "stillwater",
+        31763.5,
+        31763.5
+      ],
+      [
+        "wordfall",
+        24740.5,
+        24740.5
+      ],
+      [
+        "unbound",
+        15135.5,
+        15135.5
+      ],
+      [
+        "vowelspring",
+        2507.5,
+        241.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "cgdb",
+    "extra": 0,
+    "final": [
+      30,
+      300.5
+    ],
+    "inputs": 204,
+    "reports": [
+      [
+        "stillwater",
+        31763.5,
+        31763.5
+      ],
+      [
+        "wordfall",
+        24740.5,
+        24740.5
+      ],
+      [
+        "unbound",
+        15135.5,
+        15135.5
+      ],
+      [
+        "vowelspring",
+        2507.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "b",
+    "extra": 373,
+    "final": [
+      30,
+      1.5
+    ],
+    "inputs": 111,
+    "reports": [
+      [
+        "stillwater",
+        32123.5,
+        32123.5
+      ],
+      [
+        "wordfall",
+        25691.5,
+        25691.5
+      ],
+      [
+        "unbound",
+        16892.5,
+        16892.5
+      ],
+      [
+        "vowelspring",
+        5336.5,
+        2973.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "cgb",
+    "extra": 19,
+    "final": [
+      30,
+      7.5
+    ],
+    "inputs": 111,
+    "reports": [
+      [
+        "stillwater",
+        31763.5,
+        31763.5
+      ],
+      [
+        "wordfall",
+        24740.5,
+        24740.5
+      ],
+      [
+        "unbound",
+        15135.5,
+        15135.5
+      ],
+      [
+        "vowelspring",
+        2507.5,
+        144.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "db",
+    "extra": 89,
+    "final": [
+      30,
+      2.5
+    ],
+    "inputs": 300,
+    "reports": [
+      [
+        "stillwater",
+        32123.5,
+        32123.5
+      ],
+      [
+        "wordfall",
+        25691.5,
+        25691.5
+      ],
+      [
+        "unbound",
+        16892.5,
+        16892.5
+      ],
+      [
+        "vowelspring",
+        5336.5,
+        707.5
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "cdb",
+    "extra": 0,
+    "final": [
+      30,
+      103.5
+    ],
+    "inputs": 267,
+    "reports": [
+      [
+        "stillwater",
+        31933.5,
+        31933.5
+      ],
+      [
+        "wordfall",
+        25202.5,
+        25202.5
+      ],
+      [
+        "unbound",
+        16019.5,
+        16019.5
+      ],
+      [
+        "vowelspring",
+        3885.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "mage",
+    "mode": "gdb",
+    "extra": 0,
+    "final": [
+      30,
+      626.5
+    ],
+    "inputs": 300,
+    "reports": [
+      [
+        "stillwater",
+        31953.5,
+        31953.5
+      ],
+      [
+        "wordfall",
+        25247.5,
+        25247.5
+      ],
+      [
+        "unbound",
+        16095.5,
+        16095.5
+      ],
+      [
+        "vowelspring",
+        4002.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "main",
+    "extra": 1089,
+    "final": [
+      30,
+      6.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "pinewatch",
+        32533.5,
+        32533.5
+      ],
+      [
+        "reedveil",
+        26788.5,
+        26788.5
+      ],
+      [
+        "saltflight",
+        18821.5,
+        18821.5
+      ],
+      [
+        "nightpine",
+        8398.5,
+        8398.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "pair",
+    "extra": 682,
+    "final": [
+      30,
+      0.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "pinewatch",
+        32153.5,
+        32153.5
+      ],
+      [
+        "reedveil",
+        25742.5,
+        25742.5
+      ],
+      [
+        "saltflight",
+        16963.5,
+        16963.5
+      ],
+      [
+        "nightpine",
+        5361.5,
+        5361.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "c",
+    "extra": 500,
+    "final": [
+      30,
+      2.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "pinewatch",
+        31963.5,
+        31963.5
+      ],
+      [
+        "reedveil",
+        25235.5,
+        25235.5
+      ],
+      [
+        "saltflight",
+        16093.5,
+        16093.5
+      ],
+      [
+        "nightpine",
+        3943.5,
+        3943.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "g",
+    "extra": 515,
+    "final": [
+      30,
+      5.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "pinewatch",
+        31983.5,
+        31983.5
+      ],
+      [
+        "reedveil",
+        25281.5,
+        25281.5
+      ],
+      [
+        "saltflight",
+        16170.5,
+        16170.5
+      ],
+      [
+        "nightpine",
+        4057.5,
+        4057.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "cg",
+    "extra": 323,
+    "final": [
+      30,
+      6.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "pinewatch",
+        31793.5,
+        31793.5
+      ],
+      [
+        "reedveil",
+        24787.5,
+        24787.5
+      ],
+      [
+        "saltflight",
+        15188.5,
+        15188.5
+      ],
+      [
+        "nightpine",
+        2551.5,
+        2551.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "cgd",
+    "extra": 32,
+    "final": [
+      30,
+      1.5
+    ],
+    "inputs": 128,
+    "reports": [
+      [
+        "pinewatch",
+        31793.5,
+        31793.5
+      ],
+      [
+        "reedveil",
+        24787.5,
+        24787.5
+      ],
+      [
+        "saltflight",
+        15188.5,
+        15188.5
+      ],
+      [
+        "nightpine",
+        2551.5,
+        252.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "cgdb",
+    "extra": 0,
+    "final": [
+      30,
+      289.5
+    ],
+    "inputs": 139,
+    "reports": [
+      [
+        "pinewatch",
+        31793.5,
+        31793.5
+      ],
+      [
+        "reedveil",
+        24787.5,
+        24787.5
+      ],
+      [
+        "saltflight",
+        15188.5,
+        15188.5
+      ],
+      [
+        "nightpine",
+        2551.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "b",
+    "extra": 379,
+    "final": [
+      30,
+      2.5
+    ],
+    "inputs": 87,
+    "reports": [
+      [
+        "pinewatch",
+        32153.5,
+        32153.5
+      ],
+      [
+        "reedveil",
+        25742.5,
+        25742.5
+      ],
+      [
+        "saltflight",
+        16963.5,
+        16963.5
+      ],
+      [
+        "nightpine",
+        5361.5,
+        2998.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "cgb",
+    "extra": 24,
+    "final": [
+      30,
+      2.5
+    ],
+    "inputs": 87,
+    "reports": [
+      [
+        "pinewatch",
+        31793.5,
+        31793.5
+      ],
+      [
+        "reedveil",
+        24787.5,
+        24787.5
+      ],
+      [
+        "saltflight",
+        15188.5,
+        15188.5
+      ],
+      [
+        "nightpine",
+        2551.5,
+        188.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "db",
+    "extra": 89,
+    "final": [
+      30,
+      5.5
+    ],
+    "inputs": 215,
+    "reports": [
+      [
+        "pinewatch",
+        32153.5,
+        32153.5
+      ],
+      [
+        "reedveil",
+        25742.5,
+        25742.5
+      ],
+      [
+        "saltflight",
+        16963.5,
+        16963.5
+      ],
+      [
+        "nightpine",
+        5361.5,
+        699.5
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "cdb",
+    "extra": 0,
+    "final": [
+      30,
+      78.5
+    ],
+    "inputs": 188,
+    "reports": [
+      [
+        "pinewatch",
+        31963.5,
+        31963.5
+      ],
+      [
+        "reedveil",
+        25235.5,
+        25235.5
+      ],
+      [
+        "saltflight",
+        16093.5,
+        16093.5
+      ],
+      [
+        "nightpine",
+        3943.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "archer",
+    "mode": "gdb",
+    "extra": 0,
+    "final": [
+      30,
+      604.5
+    ],
+    "inputs": 215,
+    "reports": [
+      [
+        "pinewatch",
+        31983.5,
+        31983.5
+      ],
+      [
+        "reedveil",
+        25281.5,
+        25281.5
+      ],
+      [
+        "saltflight",
+        16170.5,
+        16170.5
+      ],
+      [
+        "nightpine",
+        4057.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "main",
+    "extra": 1082,
+    "final": [
+      30,
+      7.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "emberstep",
+        32500.5,
+        32500.5
+      ],
+      [
+        "tidebreak",
+        26749.5,
+        26749.5
+      ],
+      [
+        "cinderpit",
+        18795.5,
+        18795.5
+      ],
+      [
+        "openhand",
+        8370.5,
+        8370.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "pair",
+    "extra": 673,
+    "final": [
+      30,
+      7.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "emberstep",
+        32120.5,
+        32120.5
+      ],
+      [
+        "tidebreak",
+        25704.5,
+        25704.5
+      ],
+      [
+        "cinderpit",
+        16904.5,
+        16904.5
+      ],
+      [
+        "openhand",
+        5309.5,
+        5309.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "c",
+    "extra": 487,
+    "final": [
+      30,
+      7.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "emberstep",
+        31930.5,
+        31930.5
+      ],
+      [
+        "tidebreak",
+        25200.5,
+        25200.5
+      ],
+      [
+        "cinderpit",
+        16017.5,
+        16017.5
+      ],
+      [
+        "openhand",
+        3863.5,
+        3863.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "g",
+    "extra": 501,
+    "final": [
+      30,
+      2.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "emberstep",
+        31950.5,
+        31950.5
+      ],
+      [
+        "tidebreak",
+        25245.5,
+        25245.5
+      ],
+      [
+        "cinderpit",
+        16093.5,
+        16093.5
+      ],
+      [
+        "openhand",
+        3975.5,
+        3975.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "cg",
+    "extra": 316,
+    "final": [
+      30,
+      5.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "emberstep",
+        31760.5,
+        31760.5
+      ],
+      [
+        "tidebreak",
+        24751.5,
+        24751.5
+      ],
+      [
+        "cinderpit",
+        15147.5,
+        15147.5
+      ],
+      [
+        "openhand",
+        2517.5,
+        2517.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "cgd",
+    "extra": 28,
+    "final": [
+      30,
+      6.5
+    ],
+    "inputs": 199,
+    "reports": [
+      [
+        "emberstep",
+        31760.5,
+        31760.5
+      ],
+      [
+        "tidebreak",
+        24751.5,
+        24751.5
+      ],
+      [
+        "cinderpit",
+        15147.5,
+        15147.5
+      ],
+      [
+        "openhand",
+        2517.5,
+        218.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "cgdb",
+    "extra": 0,
+    "final": [
+      30,
+      323.5
+    ],
+    "inputs": 215,
+    "reports": [
+      [
+        "emberstep",
+        31760.5,
+        31760.5
+      ],
+      [
+        "tidebreak",
+        24751.5,
+        24751.5
+      ],
+      [
+        "cinderpit",
+        15147.5,
+        15147.5
+      ],
+      [
+        "openhand",
+        2517.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "b",
+    "extra": 370,
+    "final": [
+      30,
+      6.5
+    ],
+    "inputs": 115,
+    "reports": [
+      [
+        "emberstep",
+        32120.5,
+        32120.5
+      ],
+      [
+        "tidebreak",
+        25704.5,
+        25704.5
+      ],
+      [
+        "cinderpit",
+        16904.5,
+        16904.5
+      ],
+      [
+        "openhand",
+        5309.5,
+        2946.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "cgb",
+    "extra": 20,
+    "final": [
+      30,
+      5.5
+    ],
+    "inputs": 115,
+    "reports": [
+      [
+        "emberstep",
+        31760.5,
+        31760.5
+      ],
+      [
+        "tidebreak",
+        24751.5,
+        24751.5
+      ],
+      [
+        "cinderpit",
+        15147.5,
+        15147.5
+      ],
+      [
+        "openhand",
+        2517.5,
+        154.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "db",
+    "extra": 82,
+    "final": [
+      30,
+      6.5
+    ],
+    "inputs": 314,
+    "reports": [
+      [
+        "emberstep",
+        32120.5,
+        32120.5
+      ],
+      [
+        "tidebreak",
+        25704.5,
+        25704.5
+      ],
+      [
+        "cinderpit",
+        16904.5,
+        16904.5
+      ],
+      [
+        "openhand",
+        5309.5,
+        647.5
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "cdb",
+    "extra": 0,
+    "final": [
+      30,
+      158.5
+    ],
+    "inputs": 280,
+    "reports": [
+      [
+        "emberstep",
+        31930.5,
+        31930.5
+      ],
+      [
+        "tidebreak",
+        25200.5,
+        25200.5
+      ],
+      [
+        "cinderpit",
+        16017.5,
+        16017.5
+      ],
+      [
+        "openhand",
+        3863.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "fighter",
+    "mode": "gdb",
+    "extra": 0,
+    "final": [
+      30,
+      46.5
+    ],
+    "inputs": 280,
+    "reports": [
+      [
+        "emberstep",
+        31950.5,
+        31950.5
+      ],
+      [
+        "tidebreak",
+        25245.5,
+        25245.5
+      ],
+      [
+        "cinderpit",
+        16093.5,
+        16093.5
+      ],
+      [
+        "openhand",
+        3975.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "main",
+    "extra": 269,
+    "final": [
+      30,
+      5.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "dawnwall",
+        2137.5,
+        2137.5
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "pair",
+    "extra": 125,
+    "final": [
+      30,
+      7.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "dawnwall",
+        987.5,
+        987.5
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "c",
+    "extra": 52,
+    "final": [
+      30,
+      1.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "dawnwall",
+        413.5,
+        413.5
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "g",
+    "extra": 56,
+    "final": [
+      30,
+      1.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "dawnwall",
+        445.5,
+        445.5
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "cg",
+    "extra": 0,
+    "final": [
+      30,
+      128.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "dawnwall",
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "cgd",
+    "extra": 0,
+    "final": [
+      30,
+      128.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "dawnwall",
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "cgdb",
+    "extra": 0,
+    "final": [
+      30,
+      128.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "dawnwall",
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "b",
+    "extra": 0,
+    "final": [
+      30,
+      259.5
+    ],
+    "inputs": 77,
+    "reports": [
+      [
+        "dawnwall",
+        987.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "cgb",
+    "extra": 0,
+    "final": [
+      30,
+      128.5
+    ],
+    "inputs": 0,
+    "reports": [
+      [
+        "dawnwall",
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "db",
+    "extra": 0,
+    "final": [
+      30,
+      259.5
+    ],
+    "inputs": 77,
+    "reports": [
+      [
+        "dawnwall",
+        987.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "cdb",
+    "extra": 0,
+    "final": [
+      30,
+      193.5
+    ],
+    "inputs": 43,
+    "reports": [
+      [
+        "dawnwall",
+        413.5,
+        0
+      ]
+    ]
+  },
+  {
+    "job": "warrior",
+    "mode": "gdb",
+    "extra": 0,
+    "final": [
+      30,
+      161.5
+    ],
+    "inputs": 43,
+    "reports": [
+      [
+        "dawnwall",
+        445.5,
+        0
+      ]
+    ]
+  }
+]

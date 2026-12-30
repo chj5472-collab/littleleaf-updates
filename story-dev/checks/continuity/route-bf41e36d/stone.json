@@ -1,0 +1,716 @@
+[
+  {
+    "logs": [
+      {
+        "tag": "first",
+        "job": "mage",
+        "level": 31,
+        "map": "finale_0_1",
+        "coins": 700,
+        "xp": 0,
+        "next": "finale_0_2",
+        "name": "세 갈래 둑",
+        "need": 32,
+        "note": "Lv. 32부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "home",
+        "job": "mage",
+        "level": 31,
+        "map": "finale_0_0",
+        "coins": 700,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "questNpc",
+          "name": "원정 대장간 · 보고"
+        },
+        "next": "finale_0_2",
+        "name": "세 갈래 둑",
+        "need": 32,
+        "note": "Lv. 32부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "paid",
+        "job": "mage",
+        "level": 31,
+        "map": "finale_0_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_0_2",
+        "name": "세 갈래 둑",
+        "need": 32,
+        "note": "Lv. 32부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "reloaded",
+        "job": "mage",
+        "level": 31,
+        "map": "finale_0_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_0_2",
+        "name": "세 갈래 둑",
+        "need": 32,
+        "note": "Lv. 32부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "logs": [
+      {
+        "tag": "first",
+        "job": "fighter",
+        "level": 36,
+        "map": "finale_1_1",
+        "coins": 700,
+        "xp": 0,
+        "next": "finale_1_2",
+        "name": "수정 배수로",
+        "need": 37,
+        "note": "Lv. 37부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "home",
+        "job": "fighter",
+        "level": 36,
+        "map": "finale_1_0",
+        "coins": 700,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "questNpc",
+          "name": "원정 대장간 · 보고"
+        },
+        "next": "finale_1_2",
+        "name": "수정 배수로",
+        "need": 37,
+        "note": "Lv. 37부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "paid",
+        "job": "fighter",
+        "level": 36,
+        "map": "finale_1_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_1_2",
+        "name": "수정 배수로",
+        "need": 37,
+        "note": "Lv. 37부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "reloaded",
+        "job": "fighter",
+        "level": 36,
+        "map": "finale_1_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_1_2",
+        "name": "수정 배수로",
+        "need": 37,
+        "note": "Lv. 37부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "logs": [
+      {
+        "tag": "first",
+        "job": "fighter",
+        "level": 41,
+        "map": "finale_2_1",
+        "coins": 700,
+        "xp": 0,
+        "next": "finale_2_2",
+        "name": "구름 계단",
+        "need": 42,
+        "note": "Lv. 42부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "home",
+        "job": "fighter",
+        "level": 41,
+        "map": "finale_2_0",
+        "coins": 700,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "questNpc",
+          "name": "원정 대장간 · 보고"
+        },
+        "next": "finale_2_2",
+        "name": "구름 계단",
+        "need": 42,
+        "note": "Lv. 42부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "paid",
+        "job": "fighter",
+        "level": 41,
+        "map": "finale_2_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_2_2",
+        "name": "구름 계단",
+        "need": 42,
+        "note": "Lv. 42부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "reloaded",
+        "job": "fighter",
+        "level": 41,
+        "map": "finale_2_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_2_2",
+        "name": "구름 계단",
+        "need": 42,
+        "note": "Lv. 42부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "logs": [
+      {
+        "tag": "first",
+        "job": "fighter",
+        "level": 46,
+        "map": "finale_3_1",
+        "coins": 700,
+        "xp": 0,
+        "next": "finale_3_2",
+        "name": "무구의 강",
+        "need": 47,
+        "note": "Lv. 47부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "home",
+        "job": "fighter",
+        "level": 46,
+        "map": "finale_3_0",
+        "coins": 700,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "questNpc",
+          "name": "원정 대장간 · 보고"
+        },
+        "next": "finale_3_2",
+        "name": "무구의 강",
+        "need": 47,
+        "note": "Lv. 47부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "paid",
+        "job": "fighter",
+        "level": 46,
+        "map": "finale_3_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_3_2",
+        "name": "무구의 강",
+        "need": 47,
+        "note": "Lv. 47부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "reloaded",
+        "job": "fighter",
+        "level": 46,
+        "map": "finale_3_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_3_2",
+        "name": "무구의 강",
+        "need": 47,
+        "note": "Lv. 47부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "logs": [
+      {
+        "tag": "first",
+        "job": "fighter",
+        "level": 51,
+        "map": "finale_4_1",
+        "coins": 700,
+        "xp": 0,
+        "next": "finale_4_2",
+        "name": "마른 별 우물",
+        "need": 52,
+        "note": "Lv. 52부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "home",
+        "job": "fighter",
+        "level": 51,
+        "map": "finale_4_0",
+        "coins": 700,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "questNpc",
+          "name": "원정 대장간 · 보고"
+        },
+        "next": "finale_4_2",
+        "name": "마른 별 우물",
+        "need": 52,
+        "note": "Lv. 52부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "paid",
+        "job": "fighter",
+        "level": 51,
+        "map": "finale_4_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_4_2",
+        "name": "마른 별 우물",
+        "need": 52,
+        "note": "Lv. 52부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "reloaded",
+        "job": "fighter",
+        "level": 51,
+        "map": "finale_4_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_4_2",
+        "name": "마른 별 우물",
+        "need": 52,
+        "note": "Lv. 52부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      }
+    ],
+    "errors": []
+  },
+  {
+    "logs": [
+      {
+        "tag": "first",
+        "job": "fighter",
+        "level": 56,
+        "map": "finale_5_1",
+        "coins": 700,
+        "xp": 0,
+        "next": "finale_5_2",
+        "name": "거꾸로 흐르는 밤",
+        "need": 57,
+        "note": "Lv. 57부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "home",
+        "job": "fighter",
+        "level": 56,
+        "map": "finale_5_0",
+        "coins": 700,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "questNpc",
+          "name": "원정 대장간 · 보고"
+        },
+        "next": "finale_5_2",
+        "name": "거꾸로 흐르는 밤",
+        "need": 57,
+        "note": "Lv. 57부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "ready",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "paid",
+        "job": "fighter",
+        "level": 56,
+        "map": "finale_5_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_5_2",
+        "name": "거꾸로 흐르는 밤",
+        "need": 57,
+        "note": "Lv. 57부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      },
+      {
+        "tag": "reloaded",
+        "job": "fighter",
+        "level": 56,
+        "map": "finale_5_0",
+        "coins": 900,
+        "xp": 0,
+        "marker": {
+          "x": 400,
+          "y": 574,
+          "kind": "npc",
+          "name": "원정 대장간"
+        },
+        "next": "finale_5_2",
+        "name": "거꾸로 흐르는 밤",
+        "need": 57,
+        "note": "Lv. 57부터 길돌 조사 가능",
+        "allowed": false,
+        "status": [
+          "completed",
+          "completed",
+          "completed",
+          "active"
+        ],
+        "wear": {
+          "mine": 2,
+          "gather": 2,
+          "explore": 1
+        }
+      }
+    ],
+    "errors": []
+  }
+]

@@ -1,0 +1,296 @@
+[
+  {
+    "job": "mage",
+    "part": "field",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "available",
+    "level": 23,
+    "town": "첫숨의 샘",
+    "spot": null,
+    "npc": "인형사 토리",
+    "title": "날개에 맺힌 이슬",
+    "status": "available",
+    "main": "vowelspring_1",
+    "label": "선택 · 첫숨의 샘 · 토리에게 부탁 받기 ›",
+    "tracked": [
+      "vow:vowelspring:1",
+      "guild:letter"
+    ]
+  },
+  {
+    "job": "mage",
+    "part": "field",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "accepted",
+    "level": 23,
+    "town": "첫숨의 샘",
+    "spot": "서리 깃털",
+    "npc": "인형사 토리",
+    "title": "날개에 맺힌 이슬",
+    "status": "active",
+    "main": "vowelspring_1",
+    "label": "선택 · 오른쪽 · 서리 깃털 조사 ›",
+    "tracked": [
+      "vow:vowelspring:1",
+      "survey:vowelspring:3"
+    ]
+  },
+  {
+    "job": "mage",
+    "part": "field",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "pass"
+  },
+  {
+    "job": "mage",
+    "part": "maren",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "notebook",
+    "old": "stillwater",
+    "town": "wordfall",
+    "first": 230,
+    "later": 298,
+    "header": "마렌의 조사 수첩\n먼저 보고 +230 EXP",
+    "description": "마렌에게 1건 보고 후 수락 → 다시 1건 보고 (+298 EXP)"
+  },
+  {
+    "job": "mage",
+    "part": "maren",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "payments",
+    "deltas": [
+      230,
+      0,
+      298,
+      0
+    ],
+    "receipts": [
+      {
+        "3": 230
+      },
+      {
+        "2": 298
+      }
+    ]
+  },
+  {
+    "job": "mage",
+    "part": "maren",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "pass"
+  },
+  {
+    "job": "archer",
+    "part": "field",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "available",
+    "level": 25,
+    "town": "밤솔섬",
+    "spot": null,
+    "npc": "전령 해솔",
+    "title": "굴뚝 속의 바람통",
+    "status": "available",
+    "main": "nightpine_2",
+    "label": "선택 · 밤솔섬 · 해솔에게 부탁 받기 ›",
+    "tracked": [
+      "vow:nightpine:3",
+      "guild:letter"
+    ]
+  },
+  {
+    "job": "archer",
+    "part": "field",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "accepted",
+    "level": 25,
+    "town": "밤솔섬",
+    "spot": "묶인 건조대",
+    "npc": "전령 해솔",
+    "title": "굴뚝 속의 바람통",
+    "status": "active",
+    "main": "nightpine_2",
+    "label": "선택 · 오른쪽 · 묶인 건조대 조사 ›",
+    "tracked": [
+      "vow:nightpine:3",
+      "survey:nightpine:3"
+    ]
+  },
+  {
+    "job": "archer",
+    "part": "field",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "pass"
+  },
+  {
+    "job": "archer",
+    "part": "maren",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "notebook",
+    "old": "pinewatch",
+    "town": "reedveil",
+    "first": 230,
+    "later": 298,
+    "header": "마렌의 조사 수첩\n먼저 보고 +230 EXP",
+    "description": "마렌에게 1건 보고 후 수락 → 다시 1건 보고 (+298 EXP)"
+  },
+  {
+    "job": "archer",
+    "part": "maren",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "payments",
+    "deltas": [
+      230,
+      0,
+      298,
+      0
+    ],
+    "receipts": [
+      {
+        "3": 230
+      },
+      {
+        "2": 298
+      }
+    ]
+  },
+  {
+    "job": "archer",
+    "part": "maren",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "pass"
+  },
+  {
+    "job": "fighter",
+    "part": "field",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "available",
+    "level": 26,
+    "town": "흙꽃 수련원",
+    "spot": null,
+    "npc": "수련생 아루",
+    "title": "네 손에 맞는 찻잔",
+    "status": "available",
+    "main": "openhand_4",
+    "label": "선택 · 흙꽃 수련원 · 아루에게 부탁 받기 ›",
+    "tracked": [
+      "vow:openhand:7",
+      "guild:letter"
+    ]
+  },
+  {
+    "job": "fighter",
+    "part": "field",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "accepted",
+    "level": 26,
+    "town": "흙꽃 수련원",
+    "spot": "찻잔 가마",
+    "npc": "수련생 아루",
+    "title": "네 손에 맞는 찻잔",
+    "status": "active",
+    "main": "openhand_4",
+    "label": "선택 · 오른쪽 · 찻잔 가마 조사 ›",
+    "tracked": [
+      "vow:openhand:7",
+      "survey:openhand:3"
+    ]
+  },
+  {
+    "job": "fighter",
+    "part": "field",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "event": "pass"
+  },
+  {
+    "job": "fighter",
+    "part": "maren",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "notebook",
+    "old": "emberstep",
+    "town": "tidebreak",
+    "first": 230,
+    "later": 298,
+    "header": "마렌의 조사 수첩\n먼저 보고 +230 EXP",
+    "description": "마렌에게 1건 보고 후 수락 → 다시 1건 보고 (+298 EXP)"
+  },
+  {
+    "job": "fighter",
+    "part": "maren",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "payments",
+    "deltas": [
+      230,
+      0,
+      298,
+      0
+    ],
+    "receipts": [
+      {
+        "3": 230
+      },
+      {
+        "2": 298
+      }
+    ]
+  },
+  {
+    "job": "fighter",
+    "part": "maren",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "event": "pass"
+  }
+]

@@ -1,0 +1,938 @@
+[
+  {
+    "route": "main",
+    "job": "warrior",
+    "oath": {
+      "chars": 0,
+      "lines": 0,
+      "shots": 0,
+      "pause": 0,
+      "actions": 0,
+      "approach": 0,
+      "stages": [],
+      "minutes": 0
+    },
+    "minutes": 539.25,
+    "fast": 396.51,
+    "slow": 796.91,
+    "zones": {
+      "dock": 71.48,
+      "early": 284.78,
+      "late": 179.69,
+      "dungeon": 3.31,
+      "retry": 0
+    },
+    "field30": 269,
+    "before30": {
+      "kills": 269,
+      "remaining": 2137.5
+    },
+    "beforeEachBoss": [
+      238,
+      199,
+      222,
+      238,
+      250,
+      267
+    ],
+    "elites": [
+      36,
+      35,
+      35,
+      36,
+      43,
+      35
+    ],
+    "sample": {
+      "rate": 142.8,
+      "previous29": 15.93,
+      "field29": 14.97,
+      "revised": 538.29
+    }
+  },
+  {
+    "route": "main",
+    "job": "mage",
+    "oath": {
+      "chars": 809,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 4,
+      "approach": 2090,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.88
+    },
+    "minutes": 521.92,
+    "fast": 398.88,
+    "slow": 742.08,
+    "zones": {
+      "dock": 71.48,
+      "early": 252.28,
+      "late": 194.85,
+      "dungeon": 3.31,
+      "retry": 0
+    },
+    "field30": 1065,
+    "before30": {
+      "kills": 401,
+      "remaining": 3193.5
+    },
+    "beforeEachBoss": [
+      238,
+      199,
+      223,
+      237,
+      250,
+      267
+    ],
+    "elites": [
+      36,
+      35,
+      35,
+      36,
+      43,
+      35
+    ],
+    "sample": {
+      "rate": 256.76,
+      "previous29": 22.39,
+      "field29": 12.44,
+      "revised": 511.97
+    }
+  },
+  {
+    "route": "main",
+    "job": "archer",
+    "oath": {
+      "chars": 737,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 3,
+      "approach": 1970,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.68
+    },
+    "minutes": 520.93,
+    "fast": 398.81,
+    "slow": 738.78,
+    "zones": {
+      "dock": 71.48,
+      "early": 266.51,
+      "late": 179.63,
+      "dungeon": 3.31,
+      "retry": 0
+    },
+    "field30": 1089,
+    "before30": {
+      "kills": 405,
+      "remaining": 3199.5
+    },
+    "beforeEachBoss": [
+      238,
+      199,
+      222,
+      238,
+      250,
+      267
+    ],
+    "elites": [
+      36,
+      35,
+      35,
+      36,
+      43,
+      35
+    ],
+    "sample": {
+      "rate": 200.77,
+      "previous29": 25.34,
+      "field29": 15.94,
+      "revised": 511.52
+    }
+  },
+  {
+    "route": "main",
+    "job": "fighter",
+    "oath": {
+      "chars": 789,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 6,
+      "approach": 2210,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.89
+    },
+    "minutes": 472.44,
+    "fast": 362.56,
+    "slow": 667.74,
+    "zones": {
+      "dock": 71.48,
+      "early": 250.59,
+      "late": 147.07,
+      "dungeon": 3.31,
+      "retry": 0
+    },
+    "field30": 1082,
+    "before30": {
+      "kills": 401,
+      "remaining": 3193.5
+    },
+    "beforeEachBoss": [
+      238,
+      199,
+      222,
+      238,
+      250,
+      267
+    ],
+    "elites": [
+      36,
+      35,
+      35,
+      36,
+      43,
+      35
+    ],
+    "sample": {
+      "rate": 130.2,
+      "previous29": 23.75,
+      "field29": 24.53,
+      "revised": 473.22
+    }
+  },
+  {
+    "route": "reports",
+    "job": "warrior",
+    "oath": {
+      "chars": 0,
+      "lines": 0,
+      "shots": 0,
+      "pause": 0,
+      "actions": 0,
+      "approach": 0,
+      "stages": [],
+      "minutes": 0
+    },
+    "minutes": 517.73,
+    "fast": 372.95,
+    "slow": 769.71,
+    "zones": {
+      "dock": 71.48,
+      "early": 250.86,
+      "late": 168.58,
+      "dungeon": 26.81,
+      "retry": 0
+    },
+    "field30": 0,
+    "before30": {
+      "kills": 0,
+      "remaining": 0
+    },
+    "beforeEachBoss": [
+      97,
+      32,
+      37,
+      36,
+      39,
+      37
+    ],
+    "elites": [
+      22,
+      19,
+      20,
+      22,
+      24,
+      23
+    ],
+    "sample": {
+      "rate": 142.8,
+      "previous29": 0,
+      "field29": 0,
+      "revised": 517.73
+    }
+  },
+  {
+    "route": "reports",
+    "job": "mage",
+    "oath": {
+      "chars": 809,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 4,
+      "approach": 2090,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.88
+    },
+    "minutes": 485.95,
+    "fast": 360.95,
+    "slow": 700.85,
+    "zones": {
+      "dock": 71.48,
+      "early": 208.98,
+      "late": 177.31,
+      "dungeon": 28.18,
+      "retry": 0
+    },
+    "field30": 31,
+    "before30": {
+      "kills": 31,
+      "remaining": 240.5
+    },
+    "beforeEachBoss": [
+      99,
+      33,
+      38,
+      36,
+      39,
+      37
+    ],
+    "elites": [
+      22,
+      19,
+      20,
+      22,
+      24,
+      23
+    ],
+    "sample": {
+      "rate": 256.76,
+      "previous29": 1.73,
+      "field29": 0.94,
+      "revised": 485.15
+    }
+  },
+  {
+    "route": "reports",
+    "job": "archer",
+    "oath": {
+      "chars": 737,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 3,
+      "approach": 1970,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.68
+    },
+    "minutes": 481.31,
+    "fast": 357.79,
+    "slow": 693.38,
+    "zones": {
+      "dock": 71.48,
+      "early": 214.51,
+      "late": 168.52,
+      "dungeon": 26.8,
+      "retry": 0
+    },
+    "field30": 32,
+    "before30": {
+      "kills": 32,
+      "remaining": 252.5
+    },
+    "beforeEachBoss": [
+      100,
+      32,
+      38,
+      37,
+      39,
+      37
+    ],
+    "elites": [
+      22,
+      19,
+      20,
+      22,
+      24,
+      23
+    ],
+    "sample": {
+      "rate": 200.77,
+      "previous29": 2,
+      "field29": 1.26,
+      "revised": 480.57
+    }
+  },
+  {
+    "route": "reports",
+    "job": "fighter",
+    "oath": {
+      "chars": 789,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 6,
+      "approach": 2210,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.89
+    },
+    "minutes": 445.79,
+    "fast": 331.53,
+    "slow": 641,
+    "zones": {
+      "dock": 71.48,
+      "early": 200.86,
+      "late": 149.63,
+      "dungeon": 23.81,
+      "retry": 0
+    },
+    "field30": 28,
+    "before30": {
+      "kills": 28,
+      "remaining": 218.5
+    },
+    "beforeEachBoss": [
+      99,
+      33,
+      38,
+      36,
+      39,
+      37
+    ],
+    "elites": [
+      22,
+      19,
+      20,
+      22,
+      24,
+      23
+    ],
+    "sample": {
+      "rate": 130.2,
+      "previous29": 1.66,
+      "field29": 1.68,
+      "revised": 445.81
+    }
+  },
+  {
+    "route": "escorts",
+    "job": "warrior",
+    "oath": {
+      "chars": 0,
+      "lines": 0,
+      "shots": 0,
+      "pause": 0,
+      "actions": 0,
+      "approach": 0,
+      "stages": [],
+      "minutes": 0
+    },
+    "minutes": 532.63,
+    "fast": 378.1,
+    "slow": 798.65,
+    "zones": {
+      "dock": 71.48,
+      "early": 250.86,
+      "late": 183.48,
+      "dungeon": 26.81,
+      "retry": 0
+    },
+    "field30": 0,
+    "before30": {
+      "kills": 0,
+      "remaining": 0
+    },
+    "beforeEachBoss": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elites": [
+      13,
+      16,
+      18,
+      18,
+      21,
+      20
+    ],
+    "sample": {
+      "rate": 142.8,
+      "previous29": 0,
+      "field29": 0,
+      "revised": 532.63
+    }
+  },
+  {
+    "route": "escorts",
+    "job": "mage",
+    "oath": {
+      "chars": 809,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 4,
+      "approach": 2090,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.88
+    },
+    "minutes": 499.55,
+    "fast": 365.12,
+    "slow": 727.84,
+    "zones": {
+      "dock": 71.48,
+      "early": 208.98,
+      "late": 190.91,
+      "dungeon": 28.18,
+      "retry": 0
+    },
+    "field30": 31,
+    "before30": {
+      "kills": 31,
+      "remaining": 240.5
+    },
+    "beforeEachBoss": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elites": [
+      13,
+      16,
+      18,
+      18,
+      21,
+      20
+    ],
+    "sample": {
+      "rate": 256.76,
+      "previous29": 1.73,
+      "field29": 0.94,
+      "revised": 498.76
+    }
+  },
+  {
+    "route": "escorts",
+    "job": "archer",
+    "oath": {
+      "chars": 737,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 3,
+      "approach": 1970,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.68
+    },
+    "minutes": 495.9,
+    "fast": 362.71,
+    "slow": 721.85,
+    "zones": {
+      "dock": 71.48,
+      "early": 214.51,
+      "late": 183.11,
+      "dungeon": 26.8,
+      "retry": 0
+    },
+    "field30": 32,
+    "before30": {
+      "kills": 32,
+      "remaining": 252.5
+    },
+    "beforeEachBoss": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elites": [
+      13,
+      16,
+      18,
+      18,
+      21,
+      20
+    ],
+    "sample": {
+      "rate": 200.77,
+      "previous29": 2,
+      "field29": 1.26,
+      "revised": 495.16
+    }
+  },
+  {
+    "route": "escorts",
+    "job": "fighter",
+    "oath": {
+      "chars": 789,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 6,
+      "approach": 2210,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.89
+    },
+    "minutes": 462.92,
+    "fast": 338.35,
+    "slow": 673.28,
+    "zones": {
+      "dock": 71.48,
+      "early": 200.86,
+      "late": 166.77,
+      "dungeon": 23.81,
+      "retry": 0
+    },
+    "field30": 28,
+    "before30": {
+      "kills": 28,
+      "remaining": 218.5
+    },
+    "beforeEachBoss": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elites": [
+      13,
+      16,
+      18,
+      18,
+      21,
+      20
+    ],
+    "sample": {
+      "rate": 130.2,
+      "previous29": 1.66,
+      "field29": 1.68,
+      "revised": 462.94
+    }
+  },
+  {
+    "route": "practice",
+    "job": "warrior",
+    "oath": {
+      "chars": 0,
+      "lines": 0,
+      "shots": 0,
+      "pause": 0,
+      "actions": 0,
+      "approach": 0,
+      "stages": [],
+      "minutes": 0
+    },
+    "minutes": 532.63,
+    "fast": 378.1,
+    "slow": 798.65,
+    "zones": {
+      "dock": 71.48,
+      "early": 250.86,
+      "late": 183.48,
+      "dungeon": 26.81,
+      "retry": 0
+    },
+    "board": [],
+    "practiceTime": 0,
+    "carry": 128.5,
+    "field30": 0,
+    "before30": {
+      "kills": 0,
+      "remaining": 0
+    },
+    "beforeEachBoss": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elites": [
+      13,
+      16,
+      18,
+      18,
+      21,
+      20
+    ],
+    "sample": {
+      "rate": 142.8,
+      "previous29": 0,
+      "field29": 0,
+      "revised": 532.63
+    }
+  },
+  {
+    "route": "practice",
+    "job": "mage",
+    "oath": {
+      "chars": 809,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 4,
+      "approach": 2090,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.88
+    },
+    "minutes": 496.69,
+    "fast": 363.01,
+    "slow": 723.64,
+    "zones": {
+      "dock": 71.48,
+      "early": 206.12,
+      "late": 190.91,
+      "dungeon": 28.18,
+      "retry": 0
+    },
+    "board": [
+      {
+        "title": "젖지 않는 이름",
+        "moves": 15,
+        "chars": 109,
+        "lines": 3,
+        "xp": 542,
+        "before": [
+          29,
+          2959.5
+        ],
+        "after": [
+          30,
+          301.5
+        ]
+      }
+    ],
+    "practiceTime": 1.2,
+    "carry": 301.5,
+    "field30": 0,
+    "before30": {
+      "kills": 0,
+      "remaining": 0
+    },
+    "beforeEachBoss": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elites": [
+      13,
+      16,
+      18,
+      18,
+      21,
+      20
+    ],
+    "sample": {
+      "rate": 256.76,
+      "previous29": 0,
+      "field29": 0,
+      "revised": 496.69
+    }
+  },
+  {
+    "route": "practice",
+    "job": "archer",
+    "oath": {
+      "chars": 737,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 3,
+      "approach": 1970,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.68
+    },
+    "minutes": 492.62,
+    "fast": 360.32,
+    "slow": 716.98,
+    "zones": {
+      "dock": 71.48,
+      "early": 211.23,
+      "late": 183.11,
+      "dungeon": 26.8,
+      "retry": 0
+    },
+    "board": [
+      {
+        "title": "네 번째 새소리",
+        "moves": 11,
+        "chars": 116,
+        "lines": 3,
+        "xp": 542,
+        "before": [
+          29,
+          2947.5
+        ],
+        "after": [
+          30,
+          289.5
+        ]
+      }
+    ],
+    "practiceTime": 1.05,
+    "carry": 289.5,
+    "field30": 0,
+    "before30": {
+      "kills": 0,
+      "remaining": 0
+    },
+    "beforeEachBoss": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elites": [
+      13,
+      16,
+      18,
+      18,
+      21,
+      20
+    ],
+    "sample": {
+      "rate": 200.77,
+      "previous29": 0,
+      "field29": 0,
+      "revised": 492.62
+    }
+  },
+  {
+    "route": "practice",
+    "job": "fighter",
+    "oath": {
+      "chars": 789,
+      "lines": 20,
+      "shots": 9,
+      "pause": 4270,
+      "actions": 6,
+      "approach": 2210,
+      "stages": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "minutes": 2.89
+    },
+    "minutes": 460.19,
+    "fast": 336.32,
+    "slow": 669.28,
+    "zones": {
+      "dock": 71.48,
+      "early": 198.13,
+      "late": 166.77,
+      "dungeon": 23.81,
+      "retry": 0
+    },
+    "board": [
+      {
+        "title": "두 손의 온기",
+        "moves": 16,
+        "chars": 114,
+        "lines": 3,
+        "xp": 542,
+        "before": [
+          29,
+          2981.5
+        ],
+        "after": [
+          30,
+          323.5
+        ]
+      }
+    ],
+    "practiceTime": 1.26,
+    "carry": 323.5,
+    "field30": 0,
+    "before30": {
+      "kills": 0,
+      "remaining": 0
+    },
+    "beforeEachBoss": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "elites": [
+      13,
+      16,
+      18,
+      18,
+      21,
+      20
+    ],
+    "sample": {
+      "rate": 130.2,
+      "previous29": 0,
+      "field29": 0,
+      "revised": 460.19
+    }
+  }
+]

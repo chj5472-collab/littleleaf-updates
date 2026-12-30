@@ -1,0 +1,81 @@
+{
+  "build": "bf41e36d",
+  "source": "cd9c0237531a0730cea613594a51d7ce74c2b445",
+  "ci": 52761153604,
+  "jobs": [
+    [
+      163301932792,
+      "success"
+    ],
+    [
+      163301933247,
+      "success"
+    ],
+    [
+      163301933255,
+      "success"
+    ],
+    [
+      163301933389,
+      "success"
+    ],
+    [
+      163301933628,
+      "success"
+    ],
+    [
+      163307636163,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2540",
+    "ℹ pass 2540",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online bf41e36d 1003 downloads 0",
+    "UPGRADE 1b5a21b3 to bf41e36d downloads 6 bytes 328132 reopen 0",
+    "UPGRADE ac52920c to bf41e36d downloads 12 bytes 631474 reopen 0",
+    "CREATED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+    "LEVEL_OK [0,\"전직가\",60,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",30,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",29,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",10,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",9,null,null,\"patrol\",\"windhaven\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",5,null,null,\"patrol\",\"windhaven\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",4,null,null,\"patrol\",\"wind\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",1,null,null,\"patrol\",\"wind\",18,0,0]",
+    "RESTORED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+    "FRESH_PASS",
+    "SLOT [25,\"warrior\",null,\"greatsword\",\"dawnwall\",700,0,null]",
+    "{\"n\":505,\"summary\":{\"common\":32,\"warrior\":94,\"mage\":90,\"archer\":91,\"fighter\":89,\"guild\":4,\"finale\":105},\"bad\":[],\"drift\":[],\"consoleErr\":[]}",
+    "LAB_PASS",
+    "verified tester bf41e36d",
+    "Checked review build bf41e36d",
+    "Checked Tester build bf41e36d"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1003",
+    "Verified from download Small 1003",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18244319575,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1205385557,
+      "digest": "sha256:9ba95968ad762d15dc0f45fd8ec5c46ad4e7456fbaa20375953ffec85c592b6f",
+      "expires": "2027-01-13T13:45:27Z"
+    },
+    {
+      "id": 18244119934,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 358718345,
+      "digest": "sha256:bb2e110bfb1df8fa2034da58eb39f87dd8ffdae32af7c0d82a4c15767ea4f191",
+      "expires": "2027-01-13T13:45:14Z"
+    }
+  ]
+}

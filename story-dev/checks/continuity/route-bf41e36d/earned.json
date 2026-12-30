@@ -1,0 +1,1617 @@
+{
+  "launchXP": 602.5,
+  "city": {
+    "promotion": [
+      11,
+      47.5
+    ],
+    "counts": [
+      [
+        60,
+        170
+      ],
+      [
+        60,
+        190
+      ],
+      [
+        50,
+        210
+      ],
+      [
+        55,
+        230
+      ],
+      [
+        60,
+        230
+      ]
+    ],
+    "gates": [
+      112,
+      44
+    ],
+    "kills": 471,
+    "left": 4.5
+  },
+  "grain": {
+    "side": false,
+    "same": false,
+    "spawnXP": 4.5,
+    "flour": 50,
+    "cogs": 50,
+    "kills": [
+      620,
+      761
+    ],
+    "extra": [
+      270,
+      460
+    ],
+    "rewards": [
+      3576,
+      6502
+    ],
+    "coins": [
+      2480,
+      3815
+    ],
+    "rewardCoins": 0,
+    "hp": 25,
+    "xp": 1786.5
+  },
+  "res": [
+    {
+      "job": "warrior",
+      "mode": "main",
+      "zones": [
+        {
+          "key": "dawnwall",
+          "title": "동문 아랫마을",
+          "main": [
+            29,
+            1062.5,
+            3200
+          ],
+          "recorded": [
+            [
+              "survey:dawnwall:0",
+              510
+            ],
+            [
+              "survey:dawnwall:3",
+              640
+            ]
+          ],
+          "missingBefore": 2137.5,
+          "post": [
+            29,
+            1062.5,
+            3200
+          ],
+          "left": 2137.5
+        }
+      ],
+      "extra": [
+        269
+      ],
+      "stage": {
+        "29": {
+          "start": [
+            29,
+            1062.5,
+            3200
+          ],
+          "kills": 269,
+          "sum": 2137.5
+        }
+      },
+      "kills": 630,
+      "final": [
+        30,
+        5.5
+      ]
+    },
+    {
+      "job": "mage",
+      "mode": "main",
+      "zones": [
+        {
+          "key": "stillwater",
+          "title": "마법도시 아르카나",
+          "main": [
+            14,
+            1111.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:stillwater:0",
+              150
+            ],
+            [
+              "survey:stillwater:3",
+              230
+            ]
+          ],
+          "missingBefore": 32503.5,
+          "post": [
+            14,
+            1111.5,
+            1150
+          ],
+          "left": 32503.5
+        },
+        {
+          "key": "wordfall",
+          "title": "별활자 마을",
+          "main": [
+            19,
+            48.5,
+            1730
+          ],
+          "recorded": [
+            [
+              "survey:wordfall:0",
+              250
+            ],
+            [
+              "survey:wordfall:3",
+              346
+            ]
+          ],
+          "missingBefore": 26696.5,
+          "post": [
+            19,
+            48.5,
+            1730
+          ],
+          "left": 26696.5
+        },
+        {
+          "key": "unbound",
+          "title": "무명성 제본소",
+          "main": [
+            23,
+            307.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:unbound:0",
+              370
+            ],
+            [
+              "survey:unbound:3",
+              482
+            ]
+          ],
+          "missingBefore": 18737.5,
+          "post": [
+            23,
+            307.5,
+            2270
+          ],
+          "left": 18737.5
+        },
+        {
+          "key": "vowelspring",
+          "title": "첫숨의 샘",
+          "main": [
+            27,
+            860.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:vowelspring:0",
+              510
+            ],
+            [
+              "survey:vowelspring:3",
+              640
+            ]
+          ],
+          "missingBefore": 8244.5,
+          "post": [
+            27,
+            860.5,
+            2870
+          ],
+          "left": 8244.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        1065
+      ],
+      "stage": {
+        "27": {
+          "start": [
+            27,
+            860.5,
+            2870
+          ],
+          "kills": 274,
+          "sum": 2016
+        },
+        "28": {
+          "start": [
+            28,
+            6.5,
+            3035
+          ],
+          "kills": 390,
+          "sum": 3035
+        },
+        "29": {
+          "start": [
+            29,
+            6.5,
+            3200
+          ],
+          "kills": 401,
+          "sum": 3193.5
+        }
+      },
+      "kills": 2269,
+      "final": [
+        30,
+        4.5
+      ]
+    },
+    {
+      "job": "archer",
+      "mode": "main",
+      "zones": [
+        {
+          "key": "pinewatch",
+          "title": "솔바람 초소",
+          "main": [
+            14,
+            1081.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:pinewatch:0",
+              150
+            ],
+            [
+              "survey:pinewatch:3",
+              230
+            ]
+          ],
+          "missingBefore": 32533.5,
+          "post": [
+            14,
+            1081.5,
+            1150
+          ],
+          "left": 32533.5
+        },
+        {
+          "key": "reedveil",
+          "title": "갈대나루",
+          "main": [
+            18,
+            1566.5,
+            1610
+          ],
+          "recorded": [
+            [
+              "survey:reedveil:0",
+              250
+            ],
+            [
+              "survey:reedveil:3",
+              346
+            ]
+          ],
+          "missingBefore": 26788.5,
+          "post": [
+            18,
+            1566.5,
+            1610
+          ],
+          "left": 26788.5
+        },
+        {
+          "key": "saltflight",
+          "title": "흰벌 염전",
+          "main": [
+            23,
+            223.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:saltflight:0",
+              370
+            ],
+            [
+              "survey:saltflight:3",
+              482
+            ]
+          ],
+          "missingBefore": 18821.5,
+          "post": [
+            23,
+            223.5,
+            2270
+          ],
+          "left": 18821.5
+        },
+        {
+          "key": "nightpine",
+          "title": "밤솔섬",
+          "main": [
+            27,
+            706.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:nightpine:0",
+              510
+            ],
+            [
+              "survey:nightpine:3",
+              640
+            ]
+          ],
+          "missingBefore": 8398.5,
+          "post": [
+            27,
+            706.5,
+            2870
+          ],
+          "left": 8398.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        1089
+      ],
+      "stage": {
+        "27": {
+          "start": [
+            27,
+            706.5,
+            2870
+          ],
+          "kills": 294,
+          "sum": 2164
+        },
+        "28": {
+          "start": [
+            28,
+            0.5,
+            3035
+          ],
+          "kills": 390,
+          "sum": 3035
+        },
+        "29": {
+          "start": [
+            29,
+            0.5,
+            3200
+          ],
+          "kills": 405,
+          "sum": 3199.5
+        }
+      },
+      "kills": 2293,
+      "final": [
+        30,
+        6.5
+      ]
+    },
+    {
+      "job": "fighter",
+      "mode": "main",
+      "zones": [
+        {
+          "key": "emberstep",
+          "title": "청운도",
+          "main": [
+            14,
+            1114.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:emberstep:0",
+              150
+            ],
+            [
+              "survey:emberstep:3",
+              230
+            ]
+          ],
+          "missingBefore": 32500.5,
+          "post": [
+            14,
+            1114.5,
+            1150
+          ],
+          "left": 32500.5
+        },
+        {
+          "key": "tidebreak",
+          "title": "물굽이 도장",
+          "main": [
+            18,
+            1605.5,
+            1610
+          ],
+          "recorded": [
+            [
+              "survey:tidebreak:0",
+              250
+            ],
+            [
+              "survey:tidebreak:3",
+              346
+            ]
+          ],
+          "missingBefore": 26749.5,
+          "post": [
+            18,
+            1605.5,
+            1610
+          ],
+          "left": 26749.5
+        },
+        {
+          "key": "cinderpit",
+          "title": "잔불 투기장",
+          "main": [
+            23,
+            249.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:cinderpit:0",
+              370
+            ],
+            [
+              "survey:cinderpit:3",
+              482
+            ]
+          ],
+          "missingBefore": 18795.5,
+          "post": [
+            23,
+            249.5,
+            2270
+          ],
+          "left": 18795.5
+        },
+        {
+          "key": "openhand",
+          "title": "흙꽃 수련원",
+          "main": [
+            27,
+            734.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:openhand:0",
+              510
+            ],
+            [
+              "survey:openhand:3",
+              640
+            ]
+          ],
+          "missingBefore": 8370.5,
+          "post": [
+            27,
+            734.5,
+            2870
+          ],
+          "left": 8370.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        1082
+      ],
+      "stage": {
+        "27": {
+          "start": [
+            27,
+            734.5,
+            2870
+          ],
+          "kills": 291,
+          "sum": 2142
+        },
+        "28": {
+          "start": [
+            28,
+            6.5,
+            3035
+          ],
+          "kills": 390,
+          "sum": 3035
+        },
+        "29": {
+          "start": [
+            29,
+            6.5,
+            3200
+          ],
+          "kills": 401,
+          "sum": 3193.5
+        }
+      },
+      "kills": 2286,
+      "final": [
+        30,
+        7.5
+      ]
+    },
+    {
+      "job": "warrior",
+      "mode": "pair",
+      "zones": [
+        {
+          "key": "dawnwall",
+          "title": "동문 아랫마을",
+          "main": [
+            29,
+            1062.5,
+            3200
+          ],
+          "recorded": [
+            [
+              "survey:dawnwall:0",
+              510
+            ],
+            [
+              "survey:dawnwall:3",
+              640
+            ]
+          ],
+          "missingBefore": 2137.5,
+          "ids": [
+            "survey:dawnwall:0",
+            "survey:dawnwall:3"
+          ],
+          "paid": 1150,
+          "post": [
+            29,
+            2212.5,
+            3200
+          ],
+          "left": 987.5
+        }
+      ],
+      "extra": [
+        125
+      ],
+      "stage": {
+        "29": {
+          "start": [
+            29,
+            2212.5,
+            3200
+          ],
+          "kills": 125,
+          "sum": 987.5
+        }
+      },
+      "kills": 486,
+      "final": [
+        30,
+        7.5
+      ]
+    },
+    {
+      "job": "mage",
+      "mode": "pair",
+      "zones": [
+        {
+          "key": "stillwater",
+          "title": "마법도시 아르카나",
+          "main": [
+            14,
+            1111.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:stillwater:0",
+              150
+            ],
+            [
+              "survey:stillwater:3",
+              230
+            ]
+          ],
+          "missingBefore": 32503.5,
+          "ids": [
+            "survey:stillwater:0",
+            "survey:stillwater:3"
+          ],
+          "paid": 380,
+          "post": [
+            15,
+            341.5,
+            1250
+          ],
+          "left": 32123.5
+        },
+        {
+          "key": "wordfall",
+          "title": "별활자 마을",
+          "main": [
+            19,
+            457.5,
+            1730
+          ],
+          "recorded": [
+            [
+              "survey:wordfall:0",
+              250
+            ],
+            [
+              "survey:wordfall:3",
+              346
+            ]
+          ],
+          "missingBefore": 26287.5,
+          "ids": [
+            "survey:wordfall:0",
+            "survey:wordfall:3"
+          ],
+          "paid": 596,
+          "post": [
+            19,
+            1053.5,
+            1730
+          ],
+          "left": 25691.5
+        },
+        {
+          "key": "unbound",
+          "title": "무명성 제본소",
+          "main": [
+            23,
+            1300.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:unbound:0",
+              370
+            ],
+            [
+              "survey:unbound:3",
+              482
+            ]
+          ],
+          "missingBefore": 17744.5,
+          "ids": [
+            "survey:unbound:0",
+            "survey:unbound:3"
+          ],
+          "paid": 852,
+          "post": [
+            23,
+            2152.5,
+            2270
+          ],
+          "left": 16892.5
+        },
+        {
+          "key": "vowelspring",
+          "title": "첫숨의 샘",
+          "main": [
+            27,
+            2618.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:vowelspring:0",
+              510
+            ],
+            [
+              "survey:vowelspring:3",
+              640
+            ]
+          ],
+          "missingBefore": 6486.5,
+          "ids": [
+            "survey:vowelspring:0",
+            "survey:vowelspring:3"
+          ],
+          "paid": 1150,
+          "post": [
+            28,
+            898.5,
+            3035
+          ],
+          "left": 5336.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        676
+      ],
+      "stage": {
+        "28": {
+          "start": [
+            28,
+            898.5,
+            3035
+          ],
+          "kills": 275,
+          "sum": 2140
+        },
+        "29": {
+          "start": [
+            29,
+            3.5,
+            3200
+          ],
+          "kills": 401,
+          "sum": 3196.5
+        }
+      },
+      "kills": 1880,
+      "final": [
+        30,
+        1.5
+      ]
+    },
+    {
+      "job": "archer",
+      "mode": "pair",
+      "zones": [
+        {
+          "key": "pinewatch",
+          "title": "솔바람 초소",
+          "main": [
+            14,
+            1081.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:pinewatch:0",
+              150
+            ],
+            [
+              "survey:pinewatch:3",
+              230
+            ]
+          ],
+          "missingBefore": 32533.5,
+          "ids": [
+            "survey:pinewatch:0",
+            "survey:pinewatch:3"
+          ],
+          "paid": 380,
+          "post": [
+            15,
+            311.5,
+            1250
+          ],
+          "left": 32153.5
+        },
+        {
+          "key": "reedveil",
+          "title": "갈대나루",
+          "main": [
+            19,
+            406.5,
+            1730
+          ],
+          "recorded": [
+            [
+              "survey:reedveil:0",
+              250
+            ],
+            [
+              "survey:reedveil:3",
+              346
+            ]
+          ],
+          "missingBefore": 26338.5,
+          "ids": [
+            "survey:reedveil:0",
+            "survey:reedveil:3"
+          ],
+          "paid": 596,
+          "post": [
+            19,
+            1002.5,
+            1730
+          ],
+          "left": 25742.5
+        },
+        {
+          "key": "saltflight",
+          "title": "흰벌 염전",
+          "main": [
+            23,
+            1229.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:saltflight:0",
+              370
+            ],
+            [
+              "survey:saltflight:3",
+              482
+            ]
+          ],
+          "missingBefore": 17815.5,
+          "ids": [
+            "survey:saltflight:0",
+            "survey:saltflight:3"
+          ],
+          "paid": 852,
+          "post": [
+            23,
+            2081.5,
+            2270
+          ],
+          "left": 16963.5
+        },
+        {
+          "key": "nightpine",
+          "title": "밤솔섬",
+          "main": [
+            27,
+            2593.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:nightpine:0",
+              510
+            ],
+            [
+              "survey:nightpine:3",
+              640
+            ]
+          ],
+          "missingBefore": 6511.5,
+          "ids": [
+            "survey:nightpine:0",
+            "survey:nightpine:3"
+          ],
+          "paid": 1150,
+          "post": [
+            28,
+            873.5,
+            3035
+          ],
+          "left": 5361.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        682
+      ],
+      "stage": {
+        "28": {
+          "start": [
+            28,
+            873.5,
+            3035
+          ],
+          "kills": 278,
+          "sum": 2163
+        },
+        "29": {
+          "start": [
+            29,
+            1.5,
+            3200
+          ],
+          "kills": 404,
+          "sum": 3198.5
+        }
+      },
+      "kills": 1886,
+      "final": [
+        30,
+        0.5
+      ]
+    },
+    {
+      "job": "fighter",
+      "mode": "pair",
+      "zones": [
+        {
+          "key": "emberstep",
+          "title": "청운도",
+          "main": [
+            14,
+            1114.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:emberstep:0",
+              150
+            ],
+            [
+              "survey:emberstep:3",
+              230
+            ]
+          ],
+          "missingBefore": 32500.5,
+          "ids": [
+            "survey:emberstep:0",
+            "survey:emberstep:3"
+          ],
+          "paid": 380,
+          "post": [
+            15,
+            344.5,
+            1250
+          ],
+          "left": 32120.5
+        },
+        {
+          "key": "tidebreak",
+          "title": "물굽이 도장",
+          "main": [
+            19,
+            444.5,
+            1730
+          ],
+          "recorded": [
+            [
+              "survey:tidebreak:0",
+              250
+            ],
+            [
+              "survey:tidebreak:3",
+              346
+            ]
+          ],
+          "missingBefore": 26300.5,
+          "ids": [
+            "survey:tidebreak:0",
+            "survey:tidebreak:3"
+          ],
+          "paid": 596,
+          "post": [
+            19,
+            1040.5,
+            1730
+          ],
+          "left": 25704.5
+        },
+        {
+          "key": "cinderpit",
+          "title": "잔불 투기장",
+          "main": [
+            23,
+            1288.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:cinderpit:0",
+              370
+            ],
+            [
+              "survey:cinderpit:3",
+              482
+            ]
+          ],
+          "missingBefore": 17756.5,
+          "ids": [
+            "survey:cinderpit:0",
+            "survey:cinderpit:3"
+          ],
+          "paid": 852,
+          "post": [
+            23,
+            2140.5,
+            2270
+          ],
+          "left": 16904.5
+        },
+        {
+          "key": "openhand",
+          "title": "흙꽃 수련원",
+          "main": [
+            27,
+            2645.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:openhand:0",
+              510
+            ],
+            [
+              "survey:openhand:3",
+              640
+            ]
+          ],
+          "missingBefore": 6459.5,
+          "ids": [
+            "survey:openhand:0",
+            "survey:openhand:3"
+          ],
+          "paid": 1150,
+          "post": [
+            28,
+            925.5,
+            3035
+          ],
+          "left": 5309.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        673
+      ],
+      "stage": {
+        "28": {
+          "start": [
+            28,
+            925.5,
+            3035
+          ],
+          "kills": 272,
+          "sum": 2116
+        },
+        "29": {
+          "start": [
+            29,
+            6.5,
+            3200
+          ],
+          "kills": 401,
+          "sum": 3193.5
+        }
+      },
+      "kills": 1877,
+      "final": [
+        30,
+        7.5
+      ]
+    },
+    {
+      "job": "warrior",
+      "mode": "late",
+      "zones": [
+        {
+          "key": "dawnwall",
+          "title": "동문 아랫마을",
+          "main": [
+            29,
+            1062.5,
+            3200
+          ],
+          "recorded": [
+            [
+              "survey:dawnwall:0",
+              510
+            ],
+            [
+              "survey:dawnwall:3",
+              640
+            ]
+          ],
+          "missingBefore": 2137.5,
+          "ids": [
+            "survey:dawnwall:0",
+            "survey:dawnwall:3"
+          ],
+          "paid": 1150,
+          "post": [
+            29,
+            2212.5,
+            3200
+          ],
+          "left": 987.5
+        }
+      ],
+      "extra": [
+        125
+      ],
+      "stage": {
+        "29": {
+          "start": [
+            29,
+            2212.5,
+            3200
+          ],
+          "kills": 125,
+          "sum": 987.5
+        }
+      },
+      "kills": 486,
+      "final": [
+        30,
+        7.5
+      ]
+    },
+    {
+      "job": "mage",
+      "mode": "late",
+      "zones": [
+        {
+          "key": "stillwater",
+          "title": "마법도시 아르카나",
+          "main": [
+            14,
+            1111.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:stillwater:0",
+              150
+            ],
+            [
+              "survey:stillwater:3",
+              230
+            ]
+          ],
+          "missingBefore": 32503.5,
+          "post": [
+            14,
+            1111.5,
+            1150
+          ],
+          "left": 32503.5
+        },
+        {
+          "key": "wordfall",
+          "title": "별활자 마을",
+          "main": [
+            19,
+            48.5,
+            1730
+          ],
+          "recorded": [
+            [
+              "survey:wordfall:0",
+              250
+            ],
+            [
+              "survey:wordfall:3",
+              346
+            ]
+          ],
+          "missingBefore": 26696.5,
+          "post": [
+            19,
+            48.5,
+            1730
+          ],
+          "left": 26696.5
+        },
+        {
+          "key": "unbound",
+          "title": "무명성 제본소",
+          "main": [
+            23,
+            307.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:unbound:0",
+              370
+            ],
+            [
+              "survey:unbound:3",
+              482
+            ]
+          ],
+          "missingBefore": 18737.5,
+          "post": [
+            23,
+            307.5,
+            2270
+          ],
+          "left": 18737.5
+        },
+        {
+          "key": "vowelspring",
+          "title": "첫숨의 샘",
+          "main": [
+            27,
+            860.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:vowelspring:0",
+              510
+            ],
+            [
+              "survey:vowelspring:3",
+              640
+            ]
+          ],
+          "missingBefore": 8244.5,
+          "ids": [
+            "survey:stillwater:0",
+            "survey:stillwater:3",
+            "survey:wordfall:0",
+            "survey:wordfall:3",
+            "survey:unbound:0",
+            "survey:unbound:3",
+            "survey:vowelspring:0",
+            "survey:vowelspring:3"
+          ],
+          "paid": 2978,
+          "post": [
+            28,
+            968.5,
+            3035
+          ],
+          "left": 5266.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        667
+      ],
+      "stage": {
+        "28": {
+          "start": [
+            28,
+            968.5,
+            3035
+          ],
+          "kills": 266,
+          "sum": 2070
+        },
+        "29": {
+          "start": [
+            29,
+            3.5,
+            3200
+          ],
+          "kills": 401,
+          "sum": 3196.5
+        }
+      },
+      "kills": 1871,
+      "final": [
+        30,
+        1.5
+      ]
+    },
+    {
+      "job": "archer",
+      "mode": "late",
+      "zones": [
+        {
+          "key": "pinewatch",
+          "title": "솔바람 초소",
+          "main": [
+            14,
+            1081.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:pinewatch:0",
+              150
+            ],
+            [
+              "survey:pinewatch:3",
+              230
+            ]
+          ],
+          "missingBefore": 32533.5,
+          "post": [
+            14,
+            1081.5,
+            1150
+          ],
+          "left": 32533.5
+        },
+        {
+          "key": "reedveil",
+          "title": "갈대나루",
+          "main": [
+            18,
+            1566.5,
+            1610
+          ],
+          "recorded": [
+            [
+              "survey:reedveil:0",
+              250
+            ],
+            [
+              "survey:reedveil:3",
+              346
+            ]
+          ],
+          "missingBefore": 26788.5,
+          "post": [
+            18,
+            1566.5,
+            1610
+          ],
+          "left": 26788.5
+        },
+        {
+          "key": "saltflight",
+          "title": "흰벌 염전",
+          "main": [
+            23,
+            223.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:saltflight:0",
+              370
+            ],
+            [
+              "survey:saltflight:3",
+              482
+            ]
+          ],
+          "missingBefore": 18821.5,
+          "post": [
+            23,
+            223.5,
+            2270
+          ],
+          "left": 18821.5
+        },
+        {
+          "key": "nightpine",
+          "title": "밤솔섬",
+          "main": [
+            27,
+            706.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:nightpine:0",
+              510
+            ],
+            [
+              "survey:nightpine:3",
+              640
+            ]
+          ],
+          "missingBefore": 8398.5,
+          "ids": [
+            "survey:pinewatch:0",
+            "survey:pinewatch:3",
+            "survey:reedveil:0",
+            "survey:reedveil:3",
+            "survey:saltflight:0",
+            "survey:saltflight:3",
+            "survey:nightpine:0",
+            "survey:nightpine:3"
+          ],
+          "paid": 2978,
+          "post": [
+            28,
+            814.5,
+            3035
+          ],
+          "left": 5420.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        690
+      ],
+      "stage": {
+        "28": {
+          "start": [
+            28,
+            814.5,
+            3035
+          ],
+          "kills": 286,
+          "sum": 2226
+        },
+        "29": {
+          "start": [
+            29,
+            5.5,
+            3200
+          ],
+          "kills": 404,
+          "sum": 3194.5
+        }
+      },
+      "kills": 1894,
+      "final": [
+        30,
+        4.5
+      ]
+    },
+    {
+      "job": "fighter",
+      "mode": "late",
+      "zones": [
+        {
+          "key": "emberstep",
+          "title": "청운도",
+          "main": [
+            14,
+            1114.5,
+            1150
+          ],
+          "recorded": [
+            [
+              "survey:emberstep:0",
+              150
+            ],
+            [
+              "survey:emberstep:3",
+              230
+            ]
+          ],
+          "missingBefore": 32500.5,
+          "post": [
+            14,
+            1114.5,
+            1150
+          ],
+          "left": 32500.5
+        },
+        {
+          "key": "tidebreak",
+          "title": "물굽이 도장",
+          "main": [
+            18,
+            1605.5,
+            1610
+          ],
+          "recorded": [
+            [
+              "survey:tidebreak:0",
+              250
+            ],
+            [
+              "survey:tidebreak:3",
+              346
+            ]
+          ],
+          "missingBefore": 26749.5,
+          "post": [
+            18,
+            1605.5,
+            1610
+          ],
+          "left": 26749.5
+        },
+        {
+          "key": "cinderpit",
+          "title": "잔불 투기장",
+          "main": [
+            23,
+            249.5,
+            2270
+          ],
+          "recorded": [
+            [
+              "survey:cinderpit:0",
+              370
+            ],
+            [
+              "survey:cinderpit:3",
+              482
+            ]
+          ],
+          "missingBefore": 18795.5,
+          "post": [
+            23,
+            249.5,
+            2270
+          ],
+          "left": 18795.5
+        },
+        {
+          "key": "openhand",
+          "title": "흙꽃 수련원",
+          "main": [
+            27,
+            734.5,
+            2870
+          ],
+          "recorded": [
+            [
+              "survey:openhand:0",
+              510
+            ],
+            [
+              "survey:openhand:3",
+              640
+            ]
+          ],
+          "missingBefore": 8370.5,
+          "ids": [
+            "survey:emberstep:0",
+            "survey:emberstep:3",
+            "survey:tidebreak:0",
+            "survey:tidebreak:3",
+            "survey:cinderpit:0",
+            "survey:cinderpit:3",
+            "survey:openhand:0",
+            "survey:openhand:3"
+          ],
+          "paid": 2978,
+          "post": [
+            28,
+            842.5,
+            3035
+          ],
+          "left": 5392.5
+        }
+      ],
+      "extra": [
+        0,
+        0,
+        0,
+        683
+      ],
+      "stage": {
+        "28": {
+          "start": [
+            28,
+            842.5,
+            3035
+          ],
+          "kills": 282,
+          "sum": 2195
+        },
+        "29": {
+          "start": [
+            29,
+            2.5,
+            3200
+          ],
+          "kills": 401,
+          "sum": 3197.5
+        }
+      },
+      "kills": 1887,
+      "final": [
+        30,
+        2.5
+      ]
+    }
+  ]
+}
