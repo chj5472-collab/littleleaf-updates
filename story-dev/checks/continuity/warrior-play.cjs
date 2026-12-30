@@ -113,7 +113,7 @@ async function continueWarrior(page,{until=30,output=process.env.OUTPUT||'first-
     if(kills[species]<n-1){kills[species]=n-1;return filled(species+' '+(n-1)+'/'+n)}
     if(kills[species]<n)return strike(mobs.find(v=>v.alive&&v.monsterId===m.rabbit&&Math.abs(v.y-GROUND)<45),'야영지 '+species);
    }
-   if(!h&&w.patrol?.stage!==9){
+   if(!p.job||!h&&w.patrol?.stage!==9){
     const patrol=p.job==='warrior'&&LeafChapter.patrol();
     if(patrol){
      if((patrol.stage===3||patrol.stage===4)&&p.level<13)return train(13);

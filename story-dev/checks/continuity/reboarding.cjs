@@ -86,6 +86,12 @@ async function run(browser,url,job){
    if(job!=='warrior')assert.equal(await pg.evaluate(()=>LeafFirstOath.plan().stage),0);
    assert.equal(await pg.evaluate(()=>!!p.story.journal.finale?.ended),false);
   }
+  if(process.env.RETRAIN==='1'&&demote&&job==='warrior'){
+   await require('./warrior-play.cjs').continueWarrior(pg,{until:10,timeoutMs:305000});
+   const joined=await report('trained');assert.equal(joined.job,'warrior');
+   await reopen(joined.map);const final=await report('return');
+   assert.equal(final.job,'warrior');assert.equal(final.coins,joined.coins);
+  }
   assert.deepEqual(errors,[]);
   assert.equal(harbor.harbor[0],445);
   console.log('PASS',job);

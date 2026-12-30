@@ -296,19 +296,37 @@ async function duel(browser,second,c){
    p.hp=maxHP();p.mp=maxMP();save();hud();return {items,power:basicPower(),maxHP:maxHP(),maxMP:maxMP()}
   });
   Object.assign(build,kit);console.log('GEAR',prefix,JSON.stringify(kit));console.log('PLAN',prefix,JSON.stringify(build));
-  if(bridge)await require("./dusk-portal.cjs")(page,shot);
+  const deep=process.env.DEEP_LAST==='1'&&c===5&&!bridge?require('./deep-reward.cjs'):null;
+  const read=()=>page.evaluate(view,{c,hot});
+  const move=async x=>{
+   for(let n=0;n<55;n++){
+    let s=await read();if(s.paused){await press('Escape');await pause(310);continue}
+    // Meteor Chalk leaves us flying. Land with the ordinary down key
+    // before lining up with the town beacon or talking to Leon.
+    if(second==='scholar'&&s.y<s.ground&&await page.evaluate(()=>scholarFlight)){
+     console.log('DESCEND',Math.round(s.x),s.y,s.ground);
+     await press('ArrowDown',Math.min(950,Math.ceil((s.ground-s.y)/.24)+140));
+     await pause(100);continue;
+    }
+    if(Math.abs(s.x-x)<48&&s.y===s.ground)return;
+    await press(s.x<x?'ArrowRight':'ArrowLeft',Math.round(Math.min(360,Math.max(65,Math.abs(s.x-x)*2.6))));await pause(50)
+   }
+   throw Error('Travel to '+x+' '+JSON.stringify(await read()));
+  };
+  if(deep)await deep.stage(page,press,load,move);
+  else if(bridge)await require("./dusk-portal.cjs")(page,shot);
   else await page.evaluate(({c,stage})=>{
    loadMap(Story.ids['finale_'+c+'_'+stage]);
   },{c,stage:4});
-  await load();const read=()=>page.evaluate(view,{c,hot});
-  state=await read();assert.equal(build.second,second);assert.equal(kit.items.length,7);assert.equal(state.m.max,[21000,33000,50000,71000,98000,152000][c]);
+  await load();
+  state=await read();assert.equal(build.second,second);assert.equal(kit.items.length,7);assert.equal(state.m.max,deep?220400:[21000,33000,50000,71000,98000,152000][c]);
   assert(state.actions.length>0);begin=state.seconds;startedAt=Date.now();
   let potion=-5,attack=-5,jump=-5,nextReport=0,cast=0;
   const presses={},spellCycle=second==='scholar'&&process.env.SCHOLAR_ROTATE!=='0'?
    ['lightningChain','giantStar','meteorChalk','starWhale','constellation','scholarFairy','fireball','magicBolt']:null;
   await shot('entry');
-  while(state.step===4){
-   state=await read();if(state.step===5)break;
+  while(deep?state.boss===1:state.step===4){
+   state=await read();if(deep?state.boss===2:state.step===5)break;
    if(state.hp<=0||!state.m||state.seconds-begin>245||Date.now()-startedAt>365000)throw Error('Fight interrupted '+JSON.stringify(state));
    if(state.paused||state.loading){await pause(75);continue}
    const m=state.m,dx=m.x-state.x,dir=dx>0?'ArrowRight':'ArrowLeft',ranged=job==='mage'||job==='archer',dist=Math.abs(dx);
@@ -342,24 +360,12 @@ async function duel(browser,second,c){
    else await press('KeyX',44);
    await pause(45);
   }
-  assert(Number.isInteger(state.hpLeft)&&Number.isInteger(state.mpLeft));assert.equal(state.step,5);assert.equal(state.boss,1);
+  assert(Number.isInteger(state.hpLeft)&&Number.isInteger(state.mpLeft));assert.equal(state.step,deep?6:5);assert.equal(state.boss,deep?2:1);
   console.log('WIN',prefix,JSON.stringify({seconds:Math.round(state.seconds-begin),usedHP:22-state.hpLeft,usedMP:30-state.mpLeft,price:(52-state.hpLeft-state.mpLeft)*10,mp:state.mp,hp:state.hp,abilities:uses,signals:[...signals]}));
   await shot('reward');await pause(450);await press('KeyZ');
-  const move=async x=>{
-   for(let n=0;n<55;n++){
-    let s=await read();if(s.paused){await press('Escape');await pause(310);continue}
-    // Meteor Chalk leaves us flying. Land with the ordinary down key
-    // before lining up with the town beacon or talking to Leon.
-    if(second==='scholar'&&s.y<s.ground&&await page.evaluate(()=>scholarFlight)){
-     console.log('DESCEND',Math.round(s.x),s.y,s.ground);
-     await press('ArrowDown',Math.min(950,Math.ceil((s.ground-s.y)/.24)+140));
-     await pause(100);continue;
-    }
-    if(Math.abs(s.x-x)<48&&s.y===s.ground)return;
-    await press(s.x<x?'ArrowRight':'ArrowLeft',Math.round(Math.min(360,Math.max(65,Math.abs(s.x-x)*2.6))));await pause(50)
-   }
-   throw Error('Travel to '+x+' '+JSON.stringify(await read()));
-  };
+  if(deep){
+   await deep.finish(page,press,load,shot,read);assert.deepEqual(errors,[]);return;
+  }
   await move(760);await press('Space');await page.waitForFunction(c=>MAPS[p.map]?.storyId==='finale_'+c+'_0',c,{timeout:18000});await load();
   await move(650);await press('Space');await pause(550);
   for(let n=0;n<430;n++){

@@ -1,0 +1,2629 @@
+{
+ "build": "f782839e",
+ "source": "30cbe6297ce802944ce17a6ea2e14e67c8640dcc",
+ "windows": {
+  "build": "f782839e",
+  "source": "30cbe6297ce802944ce17a6ea2e14e67c8640dcc",
+  "ci": 52740568192,
+  "jobs": [
+   [
+    163232479132,
+    "success"
+   ],
+   [
+    163238584583,
+    "success"
+   ]
+  ],
+  "review": [
+   "ℹ tests 2474",
+   "ℹ pass 2474",
+   "ℹ fail 0",
+   "ℹ cancelled 0",
+   "ℹ skipped 0",
+   "ℹ todo 0",
+   "online f782839e 997 downloads 0",
+   "UPGRADE ddcff36d to f782839e downloads 1 bytes 71966 reopen 0",
+   "UPGRADE 99390ce2 to f782839e downloads 9 bytes 762808 reopen 0",
+   "CHAIN_PASS mage 마법 견습생의 지팡이 9 16 17",
+   "CREATED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+   "LEVEL_OK [0,\"전직가\",60,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+   "LEVEL_OK [0,\"전직가\",30,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+   "LEVEL_OK [0,\"전직가\",29,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+   "LEVEL_OK [0,\"전직가\",10,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+   "LEVEL_OK [0,\"전직가\",9,null,null,\"patrol\",\"windhaven\",18,0,0]",
+   "LEVEL_OK [0,\"전직가\",5,null,null,\"patrol\",\"windhaven\",18,0,0]",
+   "LEVEL_OK [0,\"전직가\",4,null,null,\"patrol\",\"wind\",18,0,0]",
+   "LEVEL_OK [0,\"전직가\",1,null,null,\"patrol\",\"wind\",18,0,0]",
+   "RESTORED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+   "FRESH_PASS",
+   "SLOT [25,\"warrior\",null,\"greatsword\",\"dawnwall\",700,0,null]",
+   "STAGE side:milly-bracelet [25,\"warrior\",null,\"greatsword\",\"caldeonCity\",700,0,null] [null,18,null,\"칼데온 시가지\"] side:milly-bracelet",
+   "STAGE caldeon:cloverPatrol [11,\"warrior\",null,\"greatsword\",\"cloverMeadow\",700,0,null] [null,18,null,\"네잎풀 초원\"] caldeon:cloverPatrol",
+   "STAGE side:albert-1 [18,\"warrior\",null,\"greatsword\",\"boriyeoul\",700,0,null] [null,18,null,\"보리여울 마을\"] side:albert-1",
+   "STAGE oath:archer:0 [10,null,null,null,\"landing_archer\",700,0,null] [null,18,0,\"솔바람 숲 부두\"] oath:archer:0",
+   "STAGE vow:pinewatch:0 [10,\"archer\",null,\"shortbow\",\"pinewatch\",700,0,null] [null,18,7,\"솔바람 초소\"] vow:pinewatch:0",
+   "STAGE vow:vowelspring:7 [28,\"mage\",null,\"staff\",\"vowelspring_4\",700,0,null] [null,18,7,\"무음 극장\"] vow:vowelspring:7",
+   "STAGE vow:openhand [30,\"fighter\",null,\"handWrap\",\"openhand\",700,0,null] [null,18,7,\"흙꽃 수련원\"] vow:openhand",
+   "STAGE late:0:grove [30,\"fighter\",\"qigong\",\"handWrap\",\"memory_grove_0\",700,0,null] [\"late:0:grove\",18,7,\"종소리 여울\"] late:0:grove",
+   "STAGE late:5:main:5 [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_0\",700,0,null] [\"late:5:main:5\",18,7,\"마지막 샘\"] late:5:main:5",
+   "STAGE late:5:routes [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_0\",700,0,null] [\"late:5:routes\",18,7,\"마지막 샘\"] late:5:routes",
+   "STAGE late:5:deep [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_4\",700,0,null] [\"late:5:deep\",18,7,\"세계수의 심장\"] late:5:deep",
+   "LAB_PASS",
+   "{\"n\":505,\"summary\":{\"common\":32,\"warrior\":94,\"mage\":90,\"archer\":91,\"fighter\":89,\"guild\":4,\"finale\":105},\"bad\":[],\"drift\":[],\"consoleErr\":[]}",
+   "verified tester f782839e",
+   "Checked review build f782839e",
+   "Checked Tester build f782839e"
+  ],
+  "installed": [
+   "Verified from download Portable/resources/app 997",
+   "Verified from download Small 997",
+   "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+   "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+   {
+    "id": 18237721624,
+    "name": "LittleLeaf-Dev-Tester.zip",
+    "size": 358587979,
+    "digest": "sha256:4c2713a891fd6b9cfdb34b4dd8c1430497af129d9715caa3a88dd2e7c6a850af",
+    "expires": "2027-01-13T11:39:21Z"
+   },
+   {
+    "id": 18236979681,
+    "name": "LittleLeaf-Windows-Review.zip",
+    "size": 1205253366,
+    "digest": "sha256:d84566b8bba0fd9c8fad0738c6c0e060bee668e28c9d4dcc9de20073c680e05d",
+    "expires": "2027-01-13T11:39:36Z"
+   }
+  ]
+ },
+ "stages": {
+  "n": 505,
+  "unique": 505,
+  "places": 171,
+  "totals": {
+   "common": 32,
+   "warrior": 94,
+   "mage": 90,
+   "archer": 91,
+   "fighter": 89,
+   "guild": 4,
+   "finale": 105
+  },
+  "drifts": [
+   [
+    "rage",
+    "patrol",
+    true
+   ],
+   [
+    "caldeon:arrival",
+    "caldeon:spring",
+    true
+   ],
+   [
+    "caldeon:seasons",
+    "caldeon:patrolOrders",
+    true
+   ],
+   [
+    "caldeon:firstSword",
+    "caldeon:patrolOrders",
+    true
+   ],
+   [
+    "harvest:1",
+    "harvest:2",
+    true
+   ]
+  ],
+  "errors": [],
+  "scenes": [
+   "farewell",
+   "rage",
+   "caldeon:arrival",
+   "caldeon:seasons",
+   "caldeon:firstSword",
+   "harvest:1",
+   "late:0:passage",
+   "late:1:passage",
+   "late:2:passage",
+   "late:3:passage"
+  ],
+  "loaded": [
+   "intro",
+   "towns",
+   "last2"
+  ],
+  "maps": {
+   "home": [
+    "dream"
+   ],
+   "village": [
+    "meal",
+    "heal",
+    "miaMana",
+    "knife",
+    "veronTrade"
+   ],
+   "farm": [
+    "farm",
+    "grass"
+   ],
+   "hill": [
+    "fruit",
+    "stone"
+   ],
+   "flowers": [
+    "flower",
+    "alarm"
+   ],
+   "fire": [
+    "farewell"
+   ],
+   "ruins": [
+    "ash"
+   ],
+   "wind": [
+    "rage",
+    "rescue",
+    "patrol"
+   ],
+   "windhaven": [
+    "windhaven:training-04",
+    "windhaven:training-05",
+    "windhaven:training-06",
+    "windhaven:training-07",
+    "windhaven:blade-lesson",
+    "windhaven:first-forge",
+    "windhaven:first-option",
+    "windhaven:back-to-camp",
+    "windhaven:four-statues"
+   ],
+   "camp": [
+    "windhaven:training-08",
+    "windhaven:training-13",
+    "windhaven:training-14",
+    "windhaven:training-15",
+    "windhaven:level-ten",
+    "windhaven:sealed-guardian"
+   ],
+   "leafHarbor": [
+    "departure:warrior",
+    "departure:mage",
+    "departure:archer",
+    "departure:fighter"
+   ],
+   "caldeonGate": [
+    "caldeon:gate"
+   ],
+   "caldeonCity": [
+    "caldeon:arrival",
+    "caldeon:spring",
+    "caldeon:armorMerchant",
+    "caldeon:returnAcademy",
+    "side:milly-bracelet",
+    "side:tomas-letters",
+    "side:rose-barley",
+    "guild:letter",
+    "guild:mine",
+    "guild:gather",
+    "guild:explore"
+   ],
+   "caldeonPalace": [
+    "caldeon:royalCommander"
+   ],
+   "caldeonAcademy": [
+    "caldeon:knightCommander",
+    "caldeon:cleanReport",
+    "caldeon:morning",
+    "caldeon:morningReport",
+    "caldeon:drill",
+    "caldeon:reckoning",
+    "caldeon:seasons",
+    "caldeon:firstSword",
+    "caldeon:patrolOrders",
+    "caldeon:barleyOrders",
+    "harvest:22"
+   ],
+   "caldeonBarracks": [
+    "caldeon:cleaning",
+    "caldeon:rest",
+    "caldeon:roomAgain",
+    "caldeon:atonement"
+   ],
+   "caldeonEastGate": [
+    "caldeon:meetKyle"
+   ],
+   "eastCaravan": [
+    "caldeon:caravan",
+    "side:rowen-lunch"
+   ],
+   "dandelionWay": [
+    "caldeon:rabbits",
+    "caldeon:puffPatrol",
+    "caldeon:patrolLevel"
+   ],
+   "cloverMeadow": [
+    "caldeon:cloverPatrol"
+   ],
+   "dewbrookMeadow": [
+    "caldeon:dewbrookMeadow"
+   ],
+   "poppyHill": [
+    "caldeon:poppyHill"
+   ],
+   "barleyFields": [
+    "caldeon:barleyFields",
+    "caldeon:training15",
+    "caldeon:boriyeoul"
+   ],
+   "boriyeoul": [
+    "harvest:1",
+    "harvest:2",
+    "harvest:3",
+    "harvest:4",
+    "harvest:5",
+    "harvest:6",
+    "harvest:7",
+    "harvest:8",
+    "harvest:9",
+    "harvest:10",
+    "harvest:24",
+    "harvest:11",
+    "harvest:12",
+    "side:lost-sheep",
+    "side:mill-repair",
+    "side:albert-1",
+    "side:albert-2",
+    "side:albert-3",
+    "side:albert-4",
+    "side:albert-5",
+    "side:albert-6",
+    "side:albert-7"
+   ],
+   "ag_road": [
+    "harvest:13",
+    "harvest:14"
+   ],
+   "ashgate": [
+    "harvest:15",
+    "harvest:25",
+    "harvest:26",
+    "harvest:27",
+    "harvest:16",
+    "harvest:17",
+    "harvest:28",
+    "harvest:18",
+    "harvest:19",
+    "harvest:20",
+    "harvest:21"
+   ],
+   "dawnwall": [
+    "vow:dawnwall:0",
+    "vow:dawnwall:12",
+    "vow:dawnwall",
+    "survey:dawnwall:0",
+    "survey:dawnwall:1",
+    "survey:dawnwall:2",
+    "survey:dawnwall:3",
+    "wayboard:dawnwall:0",
+    "wayboard:dawnwall:1"
+   ],
+   "dawnwall_1": [
+    "vow:dawnwall:1",
+    "vow:dawnwall:2"
+   ],
+   "dawnwall_2": [
+    "vow:dawnwall:3",
+    "vow:dawnwall:4"
+   ],
+   "dawnwall_3": [
+    "vow:dawnwall:5",
+    "vow:dawnwall:6"
+   ],
+   "dawnwall_4": [
+    "vow:dawnwall:7",
+    "vow:dawnwall:8",
+    "roadcase:dawnwall"
+   ],
+   "dawnwall_5": [
+    "vow:dawnwall:9",
+    "vow:dawnwall:10"
+   ],
+   "dawnwall_6": [
+    "vow:dawnwall:11"
+   ],
+   "finale_4_0": [
+    "mastery:abyssJudgment",
+    "mastery:druidWorldTree",
+    "mastery:siegeMarch",
+    "mastery:shadowLegion",
+    "late:4:main:0",
+    "late:4:main:5",
+    "late:4:post",
+    "late:4:day"
+   ],
+   "landing_mage": [
+    "oath:mage:0"
+   ],
+   "stillwater": [
+    "oath:mage:1",
+    "vow:stillwater:0",
+    "vow:stillwater:12",
+    "survey:stillwater:0",
+    "survey:stillwater:1",
+    "survey:stillwater:2",
+    "survey:stillwater:3"
+   ],
+   "stillwater_hall": [
+    "oath:mage:2",
+    "oath:mage:3",
+    "oath:mage:4",
+    "oath:mage:5",
+    "oath:mage:6"
+   ],
+   "st_shore": [
+    "vow:stillwater:1",
+    "vow:stillwater:2"
+   ],
+   "st_tower": [
+    "vow:stillwater:3",
+    "vow:stillwater:4"
+   ],
+   "st_archive": [
+    "vow:stillwater:5",
+    "vow:stillwater:6",
+    "roadcase:stillwater"
+   ],
+   "st_lens": [
+    "vow:stillwater:7",
+    "vow:stillwater:8"
+   ],
+   "st_lake": [
+    "vow:stillwater:9",
+    "vow:stillwater:10"
+   ],
+   "st_vault": [
+    "vow:stillwater:11"
+   ],
+   "wordfall": [
+    "survey:wordfall:0",
+    "survey:wordfall:1",
+    "survey:wordfall:2",
+    "survey:wordfall:3",
+    "vow:wordfall:0",
+    "vow:wordfall:12"
+   ],
+   "unbound": [
+    "survey:unbound:0",
+    "survey:unbound:1",
+    "survey:unbound:2",
+    "survey:unbound:3",
+    "vow:unbound:0",
+    "vow:unbound:12"
+   ],
+   "vowelspring": [
+    "survey:vowelspring:0",
+    "survey:vowelspring:1",
+    "survey:vowelspring:2",
+    "survey:vowelspring:3",
+    "vow:vowelspring:0",
+    "vow:vowelspring:12",
+    "vow:vowelspring",
+    "dispatch:vowelspring:1",
+    "dispatch:vowelspring:2",
+    "dispatch:vowelspring:3",
+    "dispatch:vowelspring:5",
+    "wayboard:vowelspring:0",
+    "wayboard:vowelspring:1",
+    "wayboard:vowelspring:2",
+    "wayboard:vowelspring:3"
+   ],
+   "wf_pipes": [
+    "roadcase:wordfall",
+    "vow:wordfall:3",
+    "vow:wordfall:4"
+   ],
+   "unbound_2": [
+    "roadcase:unbound",
+    "vow:unbound:3",
+    "vow:unbound:4"
+   ],
+   "vowelspring_4": [
+    "roadcase:vowelspring",
+    "vow:vowelspring:7",
+    "vow:vowelspring:8"
+   ],
+   "wf_orchard": [
+    "vow:wordfall:1",
+    "vow:wordfall:2"
+   ],
+   "wf_press": [
+    "vow:wordfall:5",
+    "vow:wordfall:6"
+   ],
+   "wf_dome": [
+    "vow:wordfall:7",
+    "vow:wordfall:8"
+   ],
+   "wf_choir": [
+    "vow:wordfall:9",
+    "vow:wordfall:10"
+   ],
+   "wf_stage": [
+    "vow:wordfall:11"
+   ],
+   "unbound_1": [
+    "vow:unbound:1",
+    "vow:unbound:2"
+   ],
+   "unbound_3": [
+    "vow:unbound:5",
+    "vow:unbound:6"
+   ],
+   "unbound_4": [
+    "vow:unbound:7",
+    "vow:unbound:8"
+   ],
+   "unbound_5": [
+    "vow:unbound:9",
+    "vow:unbound:10"
+   ],
+   "unbound_6": [
+    "vow:unbound:11"
+   ],
+   "vowelspring_1": [
+    "vow:vowelspring:1",
+    "vow:vowelspring:2"
+   ],
+   "vowelspring_2": [
+    "vow:vowelspring:3",
+    "vow:vowelspring:4"
+   ],
+   "vowelspring_3": [
+    "vow:vowelspring:5",
+    "vow:vowelspring:6"
+   ],
+   "vowelspring_5": [
+    "vow:vowelspring:9",
+    "vow:vowelspring:10"
+   ],
+   "vowelspring_6": [
+    "vow:vowelspring:11"
+   ],
+   "landing_archer": [
+    "oath:archer:0"
+   ],
+   "pinewatch": [
+    "oath:archer:1",
+    "vow:pinewatch:0",
+    "vow:pinewatch:12",
+    "survey:pinewatch:0",
+    "survey:pinewatch:1",
+    "survey:pinewatch:2",
+    "survey:pinewatch:3"
+   ],
+   "pinewatch_hall": [
+    "oath:archer:2",
+    "oath:archer:3",
+    "oath:archer:4",
+    "oath:archer:5",
+    "oath:archer:6"
+   ],
+   "pw_fern": [
+    "vow:pinewatch:1",
+    "vow:pinewatch:2"
+   ],
+   "pw_ford": [
+    "vow:pinewatch:3",
+    "vow:pinewatch:4"
+   ],
+   "pw_bridge": [
+    "vow:pinewatch:5",
+    "vow:pinewatch:6"
+   ],
+   "pw_post": [
+    "vow:pinewatch:7",
+    "vow:pinewatch:8",
+    "roadcase:pinewatch"
+   ],
+   "pw_ridge": [
+    "vow:pinewatch:9",
+    "vow:pinewatch:10"
+   ],
+   "pw_nest": [
+    "vow:pinewatch:11"
+   ],
+   "reedveil": [
+    "survey:reedveil:0",
+    "survey:reedveil:1",
+    "survey:reedveil:2",
+    "survey:reedveil:3",
+    "vow:reedveil:0",
+    "vow:reedveil:12"
+   ],
+   "saltflight": [
+    "survey:saltflight:0",
+    "survey:saltflight:1",
+    "survey:saltflight:2",
+    "survey:saltflight:3",
+    "vow:saltflight:0",
+    "vow:saltflight:12"
+   ],
+   "nightpine": [
+    "survey:nightpine:0",
+    "survey:nightpine:1",
+    "survey:nightpine:2",
+    "survey:nightpine:3",
+    "vow:nightpine:0",
+    "vow:nightpine:12",
+    "vow:nightpine",
+    "dispatch:nightpine:1",
+    "dispatch:nightpine:2",
+    "dispatch:nightpine:4",
+    "dispatch:nightpine:5",
+    "wayboard:nightpine:0",
+    "wayboard:nightpine:1",
+    "wayboard:nightpine:2",
+    "wayboard:nightpine:3"
+   ],
+   "reedveil_4": [
+    "roadcase:reedveil",
+    "vow:reedveil:7",
+    "vow:reedveil:8"
+   ],
+   "saltflight_3": [
+    "roadcase:saltflight",
+    "vow:saltflight:5",
+    "vow:saltflight:6"
+   ],
+   "nightpine_3": [
+    "roadcase:nightpine",
+    "vow:nightpine:5",
+    "vow:nightpine:6"
+   ],
+   "reedveil_1": [
+    "vow:reedveil:1",
+    "vow:reedveil:2"
+   ],
+   "reedveil_2": [
+    "vow:reedveil:3",
+    "vow:reedveil:4"
+   ],
+   "reedveil_3": [
+    "vow:reedveil:5",
+    "vow:reedveil:6"
+   ],
+   "reedveil_5": [
+    "vow:reedveil:9",
+    "vow:reedveil:10"
+   ],
+   "reedveil_6": [
+    "vow:reedveil:11"
+   ],
+   "saltflight_1": [
+    "vow:saltflight:1",
+    "vow:saltflight:2"
+   ],
+   "saltflight_2": [
+    "vow:saltflight:3",
+    "vow:saltflight:4"
+   ],
+   "saltflight_4": [
+    "vow:saltflight:7",
+    "vow:saltflight:8"
+   ],
+   "saltflight_5": [
+    "vow:saltflight:9",
+    "vow:saltflight:10"
+   ],
+   "saltflight_6": [
+    "vow:saltflight:11"
+   ],
+   "nightpine_1": [
+    "vow:nightpine:1",
+    "vow:nightpine:2"
+   ],
+   "nightpine_2": [
+    "vow:nightpine:3",
+    "vow:nightpine:4"
+   ],
+   "nightpine_4": [
+    "vow:nightpine:7",
+    "vow:nightpine:8"
+   ],
+   "nightpine_5": [
+    "vow:nightpine:9",
+    "vow:nightpine:10"
+   ],
+   "nightpine_6": [
+    "vow:nightpine:11"
+   ],
+   "landing_fighter": [
+    "oath:fighter:0"
+   ],
+   "emberstep": [
+    "oath:fighter:1",
+    "vow:emberstep:0",
+    "vow:emberstep:12",
+    "survey:emberstep:0",
+    "survey:emberstep:1",
+    "survey:emberstep:2",
+    "survey:emberstep:3"
+   ],
+   "emberstep_hall": [
+    "oath:fighter:2",
+    "oath:fighter:3",
+    "oath:fighter:4",
+    "oath:fighter:5",
+    "oath:fighter:6"
+   ],
+   "es_hill": [
+    "vow:emberstep:1",
+    "vow:emberstep:2"
+   ],
+   "es_yard": [
+    "vow:emberstep:3",
+    "vow:emberstep:4"
+   ],
+   "es_kiln": [
+    "vow:emberstep:5",
+    "vow:emberstep:6",
+    "roadcase:emberstep"
+   ],
+   "es_canal": [
+    "vow:emberstep:7",
+    "vow:emberstep:8"
+   ],
+   "es_stairs": [
+    "vow:emberstep:9",
+    "vow:emberstep:10"
+   ],
+   "es_hall": [
+    "vow:emberstep:11"
+   ],
+   "tidebreak": [
+    "survey:tidebreak:0",
+    "survey:tidebreak:1",
+    "survey:tidebreak:2",
+    "survey:tidebreak:3",
+    "vow:tidebreak:0",
+    "vow:tidebreak:12"
+   ],
+   "cinderpit": [
+    "survey:cinderpit:0",
+    "survey:cinderpit:1",
+    "survey:cinderpit:2",
+    "survey:cinderpit:3",
+    "vow:cinderpit:0",
+    "vow:cinderpit:12"
+   ],
+   "openhand": [
+    "survey:openhand:0",
+    "survey:openhand:1",
+    "survey:openhand:2",
+    "survey:openhand:3",
+    "vow:openhand:0",
+    "vow:openhand:12",
+    "vow:openhand",
+    "dispatch:openhand:1",
+    "dispatch:openhand:2",
+    "dispatch:openhand:4",
+    "dispatch:openhand:5",
+    "wayboard:openhand:0",
+    "wayboard:openhand:1",
+    "wayboard:openhand:2",
+    "wayboard:openhand:3"
+   ],
+   "tidebreak_4": [
+    "roadcase:tidebreak",
+    "vow:tidebreak:7",
+    "vow:tidebreak:8"
+   ],
+   "cinderpit_2": [
+    "roadcase:cinderpit",
+    "vow:cinderpit:3",
+    "vow:cinderpit:4"
+   ],
+   "openhand_3": [
+    "roadcase:openhand",
+    "vow:openhand:5",
+    "vow:openhand:6"
+   ],
+   "tidebreak_1": [
+    "vow:tidebreak:1",
+    "vow:tidebreak:2"
+   ],
+   "tidebreak_2": [
+    "vow:tidebreak:3",
+    "vow:tidebreak:4"
+   ],
+   "tidebreak_3": [
+    "vow:tidebreak:5",
+    "vow:tidebreak:6"
+   ],
+   "tidebreak_5": [
+    "vow:tidebreak:9",
+    "vow:tidebreak:10"
+   ],
+   "tidebreak_6": [
+    "vow:tidebreak:11"
+   ],
+   "cinderpit_1": [
+    "vow:cinderpit:1",
+    "vow:cinderpit:2"
+   ],
+   "cinderpit_3": [
+    "vow:cinderpit:5",
+    "vow:cinderpit:6"
+   ],
+   "cinderpit_4": [
+    "vow:cinderpit:7",
+    "vow:cinderpit:8"
+   ],
+   "cinderpit_5": [
+    "vow:cinderpit:9",
+    "vow:cinderpit:10"
+   ],
+   "cinderpit_6": [
+    "vow:cinderpit:11"
+   ],
+   "openhand_1": [
+    "vow:openhand:1",
+    "vow:openhand:2"
+   ],
+   "openhand_2": [
+    "vow:openhand:3",
+    "vow:openhand:4"
+   ],
+   "openhand_4": [
+    "vow:openhand:7",
+    "vow:openhand:8"
+   ],
+   "openhand_5": [
+    "vow:openhand:9",
+    "vow:openhand:10"
+   ],
+   "openhand_6": [
+    "vow:openhand:11"
+   ],
+   "finale_0_0": [
+    "late:0:main:0",
+    "late:0:main:5",
+    "late:0:post",
+    "late:0:day"
+   ],
+   "finale_0_1": [
+    "late:0:main:1",
+    "late:0:rescue:1",
+    "late:0:practice"
+   ],
+   "finale_0_2": [
+    "late:0:main:2",
+    "late:0:episode"
+   ],
+   "finale_0_3": [
+    "late:0:main:3",
+    "late:0:rescue:3",
+    "late:0:escort"
+   ],
+   "finale_0_4": [
+    "late:0:main:4",
+    "late:0:deep"
+   ],
+   "twins_0": [
+    "late:0:twins"
+   ],
+   "passage_0": [
+    "late:0:passage"
+   ],
+   "memory_grove_0": [
+    "late:0:grove"
+   ],
+   "finale_1_4": [
+    "late:1:deep",
+    "late:1:main:4"
+   ],
+   "finale_2_4": [
+    "late:2:deep",
+    "late:2:main:4"
+   ],
+   "finale_3_4": [
+    "late:3:deep",
+    "late:3:main:4"
+   ],
+   "finale_4_4": [
+    "late:4:deep",
+    "late:4:main:4"
+   ],
+   "finale_5_0": [
+    "late:5:credits",
+    "late:5:routes",
+    "late:5:main:0",
+    "late:5:main:5",
+    "late:5:post",
+    "late:5:day"
+   ],
+   "finale_5_4": [
+    "late:5:deep",
+    "late:5:main:4"
+   ],
+   "finale_1_0": [
+    "late:1:main:0",
+    "late:1:main:5",
+    "late:1:post",
+    "late:1:day"
+   ],
+   "finale_1_1": [
+    "late:1:main:1",
+    "late:1:rescue:1"
+   ],
+   "finale_1_2": [
+    "late:1:main:2",
+    "late:1:episode"
+   ],
+   "finale_1_3": [
+    "late:1:main:3",
+    "late:1:rescue:3",
+    "late:1:escort",
+    "late:1:afterword"
+   ],
+   "twins_1": [
+    "late:1:twins"
+   ],
+   "passage_1": [
+    "late:1:passage"
+   ],
+   "memory_grove_1": [
+    "late:1:grove"
+   ],
+   "finale_2_0": [
+    "late:2:main:0",
+    "late:2:main:5",
+    "late:2:post",
+    "late:2:day"
+   ],
+   "finale_2_1": [
+    "late:2:main:1",
+    "late:2:rescue:1"
+   ],
+   "finale_2_2": [
+    "late:2:main:2",
+    "late:2:episode"
+   ],
+   "finale_2_3": [
+    "late:2:main:3",
+    "late:2:rescue:3",
+    "late:2:escort",
+    "late:2:afterword"
+   ],
+   "twins_2": [
+    "late:2:twins"
+   ],
+   "passage_2": [
+    "late:2:passage"
+   ],
+   "memory_grove_2": [
+    "late:2:grove"
+   ],
+   "finale_3_0": [
+    "late:3:main:0",
+    "late:3:main:5",
+    "late:3:post",
+    "late:3:day"
+   ],
+   "finale_3_1": [
+    "late:3:main:1",
+    "late:3:rescue:1"
+   ],
+   "finale_3_2": [
+    "late:3:main:2",
+    "late:3:episode"
+   ],
+   "finale_3_3": [
+    "late:3:main:3",
+    "late:3:rescue:3",
+    "late:3:escort",
+    "late:3:afterword"
+   ],
+   "twins_3": [
+    "late:3:twins"
+   ],
+   "passage_3": [
+    "late:3:passage"
+   ],
+   "memory_grove_3": [
+    "late:3:grove"
+   ],
+   "finale_4_1": [
+    "late:4:main:1",
+    "late:4:rescue:1"
+   ],
+   "finale_4_2": [
+    "late:4:main:2",
+    "late:4:episode"
+   ],
+   "finale_4_3": [
+    "late:4:main:3",
+    "late:4:rescue:3",
+    "late:4:escort",
+    "late:4:afterword"
+   ],
+   "twins_4": [
+    "late:4:twins"
+   ],
+   "passage_4": [
+    "late:4:passage"
+   ],
+   "memory_grove_4": [
+    "late:4:grove"
+   ],
+   "finale_5_1": [
+    "late:5:main:1",
+    "late:5:rescue:1"
+   ],
+   "finale_5_2": [
+    "late:5:main:2",
+    "late:5:episode"
+   ],
+   "finale_5_3": [
+    "late:5:main:3",
+    "late:5:rescue:3",
+    "late:5:escort",
+    "late:5:afterword",
+    "late:5:dusk"
+   ],
+   "twins_5": [
+    "late:5:twins"
+   ],
+   "passage_5": [
+    "late:5:passage"
+   ],
+   "memory_grove_5": [
+    "late:5:grove"
+   ]
+  }
+ },
+ "journey": [
+  "SLOT [25,\"warrior\",null,\"greatsword\",\"dawnwall\",700,0,null]",
+  "LAB 513 {\"common\":32,\"warrior\":94,\"mage\":90,\"archer\":91,\"fighter\":89,\"guild\":12,\"finale\":105} 60 13",
+  "BAD_IDS []",
+  "LEVEL [60,\"warrior\",null,\"greatsword\",\"dawnwall\",700,0,null]",
+  "PROMOTION [30,\"warrior\",\"darkKnight\",\"greatsword\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"warrior\",\"bladeDancer\",\"dualBlades\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"warrior\",\"paladin\",\"swordShield\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"mage\",\"elementalMaster\",\"distanceStaff\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"mage\",\"druid\",\"staff\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"mage\",\"scholar\",\"broom\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"mage\",\"yokai\",\"orb\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"archer\",\"shadowArcher\",\"shortbow\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"archer\",\"heavyArcher\",\"longbow\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"archer\",\"mechanic\",\"crossbow\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"fighter\",\"qigong\",\"handWrap\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"fighter\",\"wildcard\",\"leatherFist\",\"finale_0_0\",700,0,null]",
+  "PROMOTION [30,\"fighter\",\"breaker\",\"ironFist\",\"finale_0_0\",700,0,null]",
+  "UNDO_OK",
+  "LIFE life:field true",
+  "LIFE life:amber true",
+  "LIFE life:alchemist true",
+  "LIFE life:trout true",
+  "LIFE life:cook true",
+  "LIFE life:road true",
+  "LIFE life:seeker true",
+  "LIFE life:library true",
+  "STAGE guild:mine [25,\"warrior\",null,\"greatsword\",\"dawnwall_1\",700,0,\"guild:mine\"]",
+  "GUILD guild:mine ready",
+  "STAGE vow:stillwater:0 [10,\"mage\",null,\"staff\",\"stillwater\",700,0,null]",
+  "STAGE guild:gather [15,\"mage\",null,\"staff\",\"st_shore\",700,0,\"guild:gather\"]",
+  "GUILD guild:gather ready",
+  "STAGE late:0:main:0 [30,\"mage\",\"elementalMaster\",\"distanceStaff\",\"finale_0_0\",700,0,null]",
+  "STAGE guild:explore [30,\"mage\",\"elementalMaster\",\"distanceStaff\",\"finale_0_1\",700,0,\"guild:explore\"]",
+  "GUILD guild:explore ready",
+  "STAGE harvest:24 [19,\"warrior\",null,\"greatsword\",\"boriyeoul\",700,0,null]",
+  "STAGE grass [1,null,null,null,\"farm\",700,0,null]",
+  "LIFE_SAVE_OK",
+  "LAB_PASS"
+ ],
+ "newLocal": {
+  "tests": [
+   "ℹ tests 2474",
+   "ℹ pass 2474",
+   "ℹ fail 0",
+   "ℹ cancelled 0",
+   "ℹ skipped 0",
+   "ℹ todo 0"
+  ],
+  "reboard": [
+   {
+    "job": "warrior",
+    "map": "windhaven",
+    "goal": "departure:warrior:return",
+    "task": "바람잎 항구 · 미라에게 다시 출항 요청하기",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "warrior",
+    "map": "leafHarbor",
+    "goal": "departure:warrior:return",
+    "task": "미라에게 다시 출항 요청하기",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "warrior",
+    "map": "landing_warrior",
+    "goal": "caldeon:gate",
+    "task": "왼쪽 포탈로 성벽 입구 이동",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "mage",
+    "map": "windhaven",
+    "goal": "oath:mage",
+    "task": "오른쪽 포탈로 항구 이동",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "mage",
+    "map": "leafHarbor",
+    "goal": "oath:mage",
+    "task": "미라에게 다시 출항 요청",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "mage",
+    "map": "landing_mage",
+    "goal": "oath:mage",
+    "task": "세라 만나기",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "archer",
+    "map": "windhaven",
+    "goal": "oath:archer",
+    "task": "오른쪽 포탈로 항구 이동",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "archer",
+    "map": "leafHarbor",
+    "goal": "oath:archer",
+    "task": "미라에게 다시 출항 요청",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "archer",
+    "map": "landing_archer",
+    "goal": "oath:archer",
+    "task": "리안 만나기",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "fighter",
+    "map": "windhaven",
+    "goal": "oath:fighter",
+    "task": "오른쪽 포탈로 항구 이동",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "fighter",
+    "map": "leafHarbor",
+    "goal": "oath:fighter",
+    "task": "미라에게 다시 출항 요청",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   },
+   {
+    "job": "fighter",
+    "map": "landing_fighter",
+    "goal": "oath:fighter",
+    "task": "단 만나기",
+    "coins": 30,
+    "scroll": 1,
+    "tickets": []
+   }
+  ],
+  "retrain": [
+   "warrior 9.85 palace caldeonCity 10 1 9 22 undefined 1",
+   "warrior 13.65 palace caldeonCity 10 2 9 22 undefined 2",
+   "warrior 15.23 palace caldeonAcademy 10 3 9 22 undefined 3",
+   "warrior 24.53 palace caldeonAcademy 10 4 9 22 undefined 4",
+   "warrior 32.56 palace caldeonAcademy 10 5 9 22 undefined 5",
+   "warrior 34.23 palace caldeonBarracks 10 6 9 22 undefined 6",
+   "warrior 35.8 palace caldeonAcademy 10 7 9 22 undefined 7",
+   "warrior 39.04 palace caldeonAcademy 10 8 9 22 undefined 8",
+   "warrior 41.04 palace caldeonAcademy 10 9 9 22 undefined 9",
+   "warrior 43.74 palace caldeonEastGate 10 10 9 22 undefined 10",
+   "warrior 47.73 palace eastCaravan 10 11 9 22 undefined 11",
+   "warrior 55.24 palace caldeonCity 10 12 9 22 undefined 12",
+   "warrior 55.58 palace caldeonAcademy 10 13 9 22 undefined 13",
+   "warrior 56.98 palace caldeonAcademy 10 14 9 22 undefined 14",
+   "warrior 60.36 palace caldeonAcademy 10 15 9 22 undefined 15",
+   "warrior 61.46 palace caldeonAcademy 10 16 9 22 undefined 16",
+   "warrior 61.72 first-job caldeonAcademy 10 17 9 22 undefined warrior",
+   "warrior 61.72 palace caldeonAcademy 10 17 9 22 undefined 17",
+   "warrior 61.96 complete caldeonAcademy 10 17 9 22 undefined ",
+   "trained {\"map\":\"caldeonAcademy\",\"x\":948,\"slot\":0,\"job\":\"warrior\",\"hero\":\"해솔\",\"level\":10,\"coins\":30,\"xp\":20,\"id\":\"vow:dawnwall\",\"target\":\"동문 아랫마을\",\"task\":\"30레벨 달성\",\"tracked\":[\"vow:dawnwall\"],\"passage\":\"\",\"focus\":[],\"harbor\":null,\"arrived\":\"warrior\",\"route\":\"warrior\",\"scroll\":1,\"tickets\":[],\"hud\":\"메인 퀘스트\\n두 번째 맹세\\n중앙 포탈 · 동문 아랫마을\\n30레벨 달성\\n10 / 30\\n37,195 EXP 남음 · Q 전직 준비\\n선택 · 마렌 · 수락 후 1건 보고 ›\",\"menu\":null}",
+   "return {\"map\":\"caldeonAcademy\",\"x\":220,\"slot\":0,\"job\":\"warrior\",\"hero\":\"해솔\",\"level\":10,\"coins\":30,\"xp\":20,\"id\":\"vow:dawnwall\",\"target\":\"동문 아랫마을\",\"task\":\"30레벨 달성\",\"tracked\":[\"vow:dawnwall\"],\"passage\":\"\",\"focus\":[],\"harbor\":null,\"arrived\":\"warrior\",\"route\":\"warrior\",\"scroll\":1,\"tickets\":[],\"hud\":\"메인 퀘스트\\n두 번째 맹세\\n중앙 포탈 · 동문 아랫마을\\n30레벨 달성\\n10 / 30\\n37,195 EXP 남음 · Q 전직 준비\\n선택 · 마렌 · 수락 후 1건 보고 ›\",\"menu\":null}",
+   "PASS warrior"
+  ],
+  "deep": [
+   "START_DEEP 220400",
+   "WIN druid-60 {\"seconds\":66,\"usedHP\":2,\"usedMP\":7,\"price\":90,\"mp\":383.7864999999763,\"hp\":845,\"abilities\":{\"lightningChain\":10,\"druidLinkBeam\":10,\"druidThorn\":7,\"druidSun\":3,\"druidRain\":4,\"fireball\":5,\"magicBolt\":2,\"basic\":1},\"signals\":[3,5,6,4,1,2]}",
+   "READY [true,66.5,2,6,true,null,7,{\"gather_9_ore\":8,\"gather_9_crystal\":6,\"gather_wood\":2}]",
+   "PIECE [true,66.5,2,6,false,\"trail_mage_60_hat\",0,{\"gather_9_ore\":4,\"gather_9_crystal\":3,\"gather_wood\":1}]",
+   "DEEP_PASS [true,66.5,2,6,false,\"trail_mage_60_hat\",0,{\"gather_9_ore\":4,\"gather_9_crystal\":3,\"gather_wood\":1}]"
+  ],
+  "mechanic": [
+   "WIN mechanic-60 {\"seconds\":56,\"usedHP\":6,\"usedMP\":8,\"price\":140,\"mp\":345.059500000005,\"hp\":520,\"abilities\":{\"fanShot\":10,\"laserArm\":5,\"clockNest\":5,\"steamWalker\":3,\"airship\":2,\"royalTitan\":2,\"piercingShot\":12,\"keenEye\":3,\"twinShot\":11,\"basic\":7},\"signals\":[3,5,6,4,2,1]}",
+   "PASS mechanic-60 finale_5_0"
+  ]
+ },
+ "previous": {
+  "build": "ddcff36d",
+  "windows": {
+   "build": "ddcff36d",
+   "source": "55b330bb76c4df22f5f1030f03811f442541025e",
+   "ci": 52738863243,
+   "jobs": [
+    [
+     163226732131,
+     "success"
+    ],
+    [
+     163231365507,
+     "success"
+    ]
+   ],
+   "review": [
+    "ℹ tests 2468",
+    "ℹ pass 2468",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online ddcff36d 997 downloads 0",
+    "UPGRADE 84ff5272 to ddcff36d downloads 1 bytes 114247 reopen 0",
+    "UPGRADE 99390ce2 to ddcff36d downloads 8 bytes 690842 reopen 0",
+    "CHAIN_PASS mage 마법 견습생의 지팡이 8 16 16",
+    "CREATED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+    "LEVEL_OK [0,\"전직가\",60,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",30,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",29,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",10,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",9,null,null,\"patrol\",\"windhaven\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",5,null,null,\"patrol\",\"windhaven\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",4,null,null,\"patrol\",\"wind\",18,0,0]",
+    "LEVEL_OK [0,\"전직가\",1,null,null,\"patrol\",\"wind\",18,0,0]",
+    "RESTORED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+    "FRESH_PASS",
+    "SLOT [25,\"warrior\",null,\"greatsword\",\"dawnwall\",700,0,null]",
+    "STAGE side:milly-bracelet [25,\"warrior\",null,\"greatsword\",\"caldeonCity\",700,0,null] [null,18,null,\"칼데온 시가지\"] side:milly-bracelet",
+    "STAGE caldeon:cloverPatrol [11,\"warrior\",null,\"greatsword\",\"cloverMeadow\",700,0,null] [null,18,null,\"네잎풀 초원\"] caldeon:cloverPatrol",
+    "STAGE side:albert-1 [18,\"warrior\",null,\"greatsword\",\"boriyeoul\",700,0,null] [null,18,null,\"보리여울 마을\"] side:albert-1",
+    "STAGE oath:archer:0 [10,null,null,null,\"landing_archer\",700,0,null] [null,18,0,\"솔바람 숲 부두\"] oath:archer:0",
+    "STAGE vow:pinewatch:0 [10,\"archer\",null,\"shortbow\",\"pinewatch\",700,0,null] [null,18,7,\"솔바람 초소\"] vow:pinewatch:0",
+    "STAGE vow:vowelspring:7 [28,\"mage\",null,\"staff\",\"vowelspring_4\",700,0,null] [null,18,7,\"무음 극장\"] vow:vowelspring:7",
+    "STAGE vow:openhand [30,\"fighter\",null,\"handWrap\",\"openhand\",700,0,null] [null,18,7,\"흙꽃 수련원\"] vow:openhand",
+    "STAGE late:0:grove [30,\"fighter\",\"qigong\",\"handWrap\",\"memory_grove_0\",700,0,null] [\"late:0:grove\",18,7,\"종소리 여울\"] late:0:grove",
+    "STAGE late:5:main:5 [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_0\",700,0,null] [\"late:5:main:5\",18,7,\"마지막 샘\"] late:5:main:5",
+    "STAGE late:5:routes [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_0\",700,0,null] [\"late:5:routes\",18,7,\"마지막 샘\"] late:5:routes",
+    "STAGE late:5:deep [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_4\",700,0,null] [\"late:5:deep\",18,7,\"세계수의 심장\"] late:5:deep",
+    "LAB_PASS",
+    "{\"n\":505,\"summary\":{\"common\":32,\"warrior\":94,\"mage\":90,\"archer\":91,\"fighter\":89,\"guild\":4,\"finale\":105},\"bad\":[],\"drift\":[],\"consoleErr\":[]}",
+    "verified tester ddcff36d",
+    "Checked review build ddcff36d",
+    "Checked Tester build ddcff36d"
+   ],
+   "installed": [
+    "Verified from download Portable/resources/app 997",
+    "Verified from download Small 997",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+   ],
+   "artifacts": [
+    {
+     "id": 18236471837,
+     "name": "LittleLeaf-Windows-Review.zip",
+     "size": 1205252284,
+     "digest": "sha256:9f45a9e5481fb6f2262e12b1d6db2ec71a60de4f710d4847b7a23187db71bfe8",
+     "expires": "2027-01-13T11:26:06Z"
+    },
+    {
+     "id": 18235678590,
+     "name": "LittleLeaf-Dev-Tester.zip",
+     "size": 358587142,
+     "digest": "sha256:2b02d61bd08b5c435eebd2c9a04e71c373cf3af8499474144585ebe1653b82ca",
+     "expires": "2027-01-13T11:25:56Z"
+    }
+   ]
+  },
+  "scope": "Game changes since this run are confined to the F8 warrior demotion handling in lab.js.",
+  "sp": [
+   {
+    "job": "mage",
+    "second": "druid",
+    "level": 60,
+    "notice": "남은 SP 42 · 모험가 9 / 1차 3 / 2차 30",
+    "badge": 42,
+    "base": 9,
+    "first": 3,
+    "last": 30,
+    "fits": true
+   },
+   {
+    "job": "archer",
+    "second": "shadowArcher",
+    "level": 60,
+    "notice": "남은 SP 42 · 모험가 9 / 1차 3 / 2차 30",
+    "badge": 42,
+    "base": 9,
+    "first": 3,
+    "last": 30,
+    "fits": true
+   },
+   {
+    "job": "warrior",
+    "second": "darkKnight",
+    "level": 60,
+    "notice": "남은 SP 43 · 모험가 9 / 1차 4 / 2차 30",
+    "badge": 43,
+    "base": 9,
+    "first": 4,
+    "last": 30,
+    "fits": true
+   },
+   {
+    "job": "fighter",
+    "second": "qigong",
+    "level": 60,
+    "notice": "남은 SP 42 · 모험가 9 / 1차 8 / 2차 25",
+    "badge": 42,
+    "base": 9,
+    "first": 8,
+    "last": 25,
+    "fits": true
+   }
+  ],
+  "duels": [
+   {
+    "key": "darkKnight",
+    "title": "다크나이트",
+    "pass": true,
+    "seconds": 113,
+    "usedHP": 16,
+    "usedMP": 18,
+    "coins": 340,
+    "remainingHP": 622,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "crossfire": 31,
+     "shadowBlade": 13,
+     "deathRoar": 5,
+     "abyssGrasp": 12,
+     "ironGuard": 8,
+     "doubleAttack": 39
+    }
+   },
+   {
+    "key": "paladin",
+    "title": "성기사",
+    "pass": true,
+    "seconds": 67,
+    "usedHP": 0,
+    "usedMP": 10,
+    "coins": 100,
+    "remainingHP": 1380,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "holySword": 26,
+     "holyShield": 5,
+     "holyOrb": 4,
+     "gungnir": 3,
+     "holyRevelation": 2,
+     "doubleAttack": 26,
+     "ironGuard": 2,
+     "holyRevelationGather": 2,
+     "holyRevelationSlam": 2,
+     "earthQuake": 1
+    }
+   },
+   {
+    "key": "bladeDancer",
+    "title": "블레이드 댄서",
+    "pass": true,
+    "seconds": 72,
+    "usedHP": 5,
+    "usedMP": 6,
+    "coins": 110,
+    "remainingHP": 731,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "bladeFlurry": 19,
+     "bladeRing": 5,
+     "bladeStep": 5,
+     "moonGlaive": 5,
+     "spiralDash": 5
+    }
+   },
+   {
+    "key": "elementalMaster",
+    "title": "엘리멘탈 마스터",
+    "pass": true,
+    "seconds": 59,
+    "usedHP": 8,
+    "usedMP": 7,
+    "coins": 150,
+    "remainingHP": 508,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2,
+     1
+    ],
+    "used": {
+     "glacierRain": 6,
+     "emberBloom": 7,
+     "earthBarrage": 5,
+     "lightningJudgment": 4,
+     "lightningChain": 5,
+     "elementBurst": 9,
+     "fireball": 4,
+     "magicBolt": 3
+    }
+   },
+   {
+    "key": "druid",
+    "title": "드루이드",
+    "pass": true,
+    "seconds": 71,
+    "usedHP": 0,
+    "usedMP": 8,
+    "coins": 80,
+    "remainingHP": 1100,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "lightningChain": 11,
+     "druidLinkBeam": 10,
+     "druidThorn": 8,
+     "druidSun": 3,
+     "druidRain": 5,
+     "fireball": 3,
+     "magicBolt": 3,
+     "basic": 1
+    }
+   },
+   {
+    "key": "scholar",
+    "title": "마도학자",
+    "pass": true,
+    "seconds": 62,
+    "usedHP": 9,
+    "usedMP": 10,
+    "coins": 190,
+    "remainingHP": 506,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2,
+     1
+    ],
+    "used": {
+     "lightningChain": 9,
+     "giantStar": 5,
+     "meteorChalk": 5,
+     "starWhale": 4,
+     "constellation": 11,
+     "scholarFairy": 6,
+     "fireball": 10,
+     "magicBolt": 12
+    }
+   },
+   {
+    "key": "yokai",
+    "title": "요괴술사",
+    "pass": true,
+    "seconds": 64,
+    "usedHP": 7,
+    "usedMP": 13,
+    "coins": 200,
+    "remainingHP": 510,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "lightningChain": 12,
+     "forwardCast": 12,
+     "samgwi": 1
+    }
+   },
+   {
+    "key": "shadowArcher",
+    "title": "그림자궁수",
+    "pass": true,
+    "seconds": 72,
+    "usedHP": 8,
+    "usedMP": 8,
+    "coins": 160,
+    "remainingHP": 595,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "fanShot": 12,
+     "shadowEnchant": 5,
+     "spiralVolley": 8,
+     "crowStrike": 4,
+     "moonHunt": 4,
+     "piercingShot": 13,
+     "keenEye": 4,
+     "twinShot": 10,
+     "basic": 16
+    }
+   },
+   {
+    "key": "heavyArcher",
+    "title": "헤비아쳐",
+    "pass": true,
+    "seconds": 71,
+    "usedHP": 13,
+    "usedMP": 21,
+    "coins": 340,
+    "remainingHP": 595,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "fanShot": 13,
+     "fiveVolley": 15,
+     "lockOn": 8,
+     "skyBomb": 3,
+     "fragmentBloom": 6,
+     "chargeShot": 9,
+     "piercingShot": 14,
+     "keenEye": 4,
+     "twinShot": 10,
+     "basic": 6
+    }
+   },
+   {
+    "key": "mechanic",
+    "title": "기계공",
+    "pass": true,
+    "seconds": 53,
+    "usedHP": 4,
+    "usedMP": 8,
+    "coins": 120,
+    "remainingHP": 520,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2
+    ],
+    "used": {
+     "fanShot": 10,
+     "laserArm": 5,
+     "clockNest": 4,
+     "steamWalker": 3,
+     "airship": 2,
+     "royalTitan": 2,
+     "piercingShot": 12,
+     "keenEye": 3,
+     "twinShot": 12,
+     "basic": 6
+    }
+   },
+   {
+    "key": "qigong",
+    "title": "기공사",
+    "pass": true,
+    "seconds": 67,
+    "usedHP": 11,
+    "usedMP": 7,
+    "coins": 180,
+    "remainingHP": 815,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "energyPalm": 4,
+     "qiWave": 23,
+     "qiVolley": 8,
+     "qiVortex": 4,
+     "fistChain": 19,
+     "skybreaker": 6
+    }
+   },
+   {
+    "key": "breaker",
+    "title": "브레이커",
+    "pass": true,
+    "seconds": 70,
+    "usedHP": 10,
+    "usedMP": 7,
+    "coins": 170,
+    "remainingHP": 858,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ],
+    "used": {
+     "deadBolt": 25,
+     "groundUpper": 9,
+     "homingMissile": 7
+    }
+   },
+   {
+    "key": "wildcard",
+    "title": "와일드카드",
+    "pass": true,
+    "seconds": 53,
+    "usedHP": 2,
+    "usedMP": 4,
+    "coins": 60,
+    "remainingHP": 515,
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2,
+     1
+    ],
+    "used": {
+     "cardOrbit": 8,
+     "cardSnap": 12,
+     "cardSpin": 8,
+     "cardCyclone": 5,
+     "deadHand": 4,
+     "fistChain": 3
+    }
+   }
+  ],
+  "opening": [
+   "OPENING mage 10.120214 watch",
+   "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+   "LANDED [\"landing_mage\",null,10,\"mage\",[0,\"나래\"]]",
+   "OATH mage 흩어진 두 획 875 3 흩어진 두 획",
+   "OATH mage 흩어진 두 획 995 4 거울의 물결",
+   "OATH mage 거울의 물결 1260 5 빈 이름표",
+   "OATH mage 빈 이름표 1580 6 세라에게 돌아가기",
+   "HANDOFF [0,\"나래\",11,\"mage\",null,\"st_shore\",18]",
+   "PASS mage full"
+  ],
+  "openingStages": 128,
+  "memory": [
+   "Defeated 1 1",
+   "Wave restored after town and reload { v: 1, room: 1, wave: 1, status: 'open', seen: true, returned: true }",
+   "Defeated 1 2",
+   "Defeated 1 3",
+   "Defeated 2 1",
+   "Defeated 2 2",
+   "Defeated 2 3",
+   "Defeated 3 1",
+   "Defeated 3 2",
+   "Defeated 3 3",
+   "PASS restored memory, unchanged progress, coins, XP and kills { v: 1, room: 3, wave: 3, status: 'done', seen: true, returned: true }"
+  ]
+ },
+ "routes": {
+  "build": "84ff5272",
+  "windows": {
+   "build": "84ff5272",
+   "source": "7c4dec2c0ebc8d7147e773f8860f5a8f0eac47d0",
+   "ci": 52737193803,
+   "jobs": [
+    [
+     163221138877,
+     "success"
+    ],
+    [
+     163226817043,
+     "success"
+    ]
+   ],
+   "review": [
+    "ℹ tests 2462",
+    "ℹ pass 2462",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online 84ff5272 997 downloads 0",
+    "UPGRADE 99390ce2 to 84ff5272 downloads 7 bytes 576595 reopen 0",
+    "CHAIN_PASS mage 마법 견습생의 지팡이 9 16 17",
+    "GUILD mage false · 유리두더지 토벌 0 / 90 완료 보상 경험치 510 함께 할 수 있는 일반 퀘스트 첫숨의 샘 · 인형사 토리에게 부탁 받기 (4건 완료 시 2,266 EXP) › 위치 확인 추적 해제",
+    "GUILD archer false 해파리 · 밤가시게 토벌 0 / 90 완료 보상 경험치 510 함께 할 수 있는 일반 퀘스트 밤솔섬 · 전령 해솔에게 부탁 받기 (4건 완료 시 2,299 EXP) › 위치 확인 추적 해제",
+    "GUILD fighter false 흙주먹두더지 토벌 0 / 90 완료 보상 경험치 510 함께 할 수 있는 일반 퀘스트 흙꽃 수련원 · 수련생 아루에게 부탁 받기 (4건 완료 시 2,299 EXP) › 위치 확인 추적 해제",
+    "SLOT [25,\"warrior\",null,\"greatsword\",\"dawnwall\",700,0,null]",
+    "STAGE side:milly-bracelet [25,\"warrior\",null,\"greatsword\",\"caldeonCity\",700,0,null] [null,18,null,\"칼데온 시가지\"] side:milly-bracelet",
+    "STAGE caldeon:cloverPatrol [11,\"warrior\",null,\"greatsword\",\"cloverMeadow\",700,0,null] [null,18,null,\"네잎풀 초원\"] caldeon:cloverPatrol",
+    "STAGE side:albert-1 [18,\"warrior\",null,\"greatsword\",\"boriyeoul\",700,0,null] [null,18,null,\"보리여울 마을\"] side:albert-1",
+    "STAGE oath:archer:0 [10,null,null,null,\"landing_archer\",700,0,null] [null,18,0,\"솔바람 숲 부두\"] oath:archer:0",
+    "STAGE vow:pinewatch:0 [10,\"archer\",null,\"shortbow\",\"pinewatch\",700,0,null] [null,18,7,\"솔바람 초소\"] vow:pinewatch:0",
+    "STAGE vow:vowelspring:7 [28,\"mage\",null,\"staff\",\"vowelspring_4\",700,0,null] [null,18,7,\"무음 극장\"] vow:vowelspring:7",
+    "STAGE vow:openhand [30,\"fighter\",null,\"handWrap\",\"openhand\",700,0,null] [null,18,7,\"흙꽃 수련원\"] vow:openhand",
+    "STAGE late:0:grove [30,\"fighter\",\"qigong\",\"handWrap\",\"memory_grove_0\",700,0,null] [\"late:0:grove\",18,7,\"종소리 여울\"] late:0:grove",
+    "STAGE late:5:main:5 [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_0\",700,0,null] [\"late:5:main:5\",18,7,\"마지막 샘\"] late:5:main:5",
+    "STAGE late:5:routes [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_0\",700,0,null] [\"late:5:routes\",18,7,\"마지막 샘\"] late:5:routes",
+    "STAGE late:5:deep [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_4\",700,0,null] [\"late:5:deep\",18,7,\"세계수의 심장\"] late:5:deep",
+    "LAB_PASS",
+    "verified tester 84ff5272",
+    "Checked review build 84ff5272",
+    "Checked Tester build 84ff5272"
+   ],
+   "installed": [
+    "Verified from download Portable/resources/app 997",
+    "Verified from download Small 997",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+   ],
+   "artifacts": [
+    {
+     "id": 18236261261,
+     "name": "LittleLeaf-Dev-Tester.zip",
+     "size": 358586516,
+     "digest": "sha256:a41b221741b94923b3425a3f65b4d0b8ef425b498a398bbe77d430789a877c86",
+     "expires": "2027-01-13T11:17:02Z"
+    },
+    {
+     "id": 18234439726,
+     "name": "LittleLeaf-Windows-Review.zip",
+     "size": 1205251546,
+     "digest": "sha256:654004fccdb421ada852704d3f026ee3f9e2b58450539e4a6a80a6f6ad78df0b",
+     "expires": "2027-01-13T11:17:17Z"
+    }
+   ]
+  },
+  "prologue": {
+   "testScope": "New character, skip to Lv10 outbound ticket after home scene, stage movement, use real key controls at harbor, skip sailing scene, complete first-job handoff, reopen slot. No full tutorial run. For warrior, skip from dock to final ceremony.",
+   "results": {
+    "mage": {
+     "intro": [
+      "mage [ '나래', 0, 1, 'homeYard' ]"
+     ],
+     "portal": [
+      "landing_mage",
+      null,
+      10,
+      "mage",
+      [
+       0,
+       "나래"
+      ]
+     ],
+     "oath": [
+      "mage 흩어진 두 획 875 3 흩어진 두 획",
+      "mage 흩어진 두 획 995 4 거울의 물결",
+      "mage 거울의 물결 1260 5 빈 이름표",
+      "mage 빈 이름표 1580 6 세라에게 돌아가기"
+     ],
+     "job": [
+      "나래",
+      10,
+      "mage",
+      "staff",
+      "stillwater",
+      "mage"
+     ],
+     "reload": [
+      "나래",
+      10,
+      "mage",
+      "staff",
+      "stillwater",
+      "mage"
+     ],
+     "verification": [
+      0,
+      "나래",
+      10,
+      "mage",
+      null,
+      "stillwater",
+      18
+     ],
+     "http": [],
+     "pass": true
+    },
+    "archer": {
+     "intro": [
+      "archer [ '이슬궁', 0, 1, 'homeYard' ]"
+     ],
+     "portal": [
+      "landing_archer",
+      null,
+      10,
+      "archer",
+      [
+       0,
+       "이슬궁"
+      ]
+     ],
+     "oath": [
+      "archer 둥지의 울음 935 4 첫 번째 답신",
+      "archer 첫 번째 답신 1320 5 두 번째 답신",
+      "archer 두 번째 답신 1520 6 리안에게 돌아가기"
+     ],
+     "job": [
+      "이슬궁",
+      10,
+      "archer",
+      "shortbow",
+      "pinewatch",
+      "archer"
+     ],
+     "reload": [
+      "이슬궁",
+      10,
+      "archer",
+      "shortbow",
+      "pinewatch",
+      "archer"
+     ],
+     "verification": [
+      0,
+      "이슬궁",
+      10,
+      "archer",
+      null,
+      "pinewatch",
+      18
+     ],
+     "http": [],
+     "pass": true
+    },
+    "fighter": {
+     "intro": [
+      "fighter [ '해강', 0, 1, 'homeYard' ]"
+     ],
+     "portal": [
+      "landing_fighter",
+      null,
+      10,
+      "fighter",
+      [
+       0,
+       "해강"
+      ]
+     ],
+     "oath": [
+      "fighter 손바닥의 자국 935 3 손바닥의 자국",
+      "fighter 손바닥의 자국 935 4 한 번의 숨",
+      "fighter 한 번의 숨 1260 4 한 번의 숨",
+      "fighter 한 번의 숨 1260 5 아이의 손",
+      "fighter 아이의 손 1520 5 아이의 손",
+      "fighter 아이의 손 1640 6 단에게 돌아가기"
+     ],
+     "job": [
+      "해강",
+      10,
+      "fighter",
+      "handWrap",
+      "emberstep",
+      "fighter"
+     ],
+     "reload": [
+      "해강",
+      10,
+      "fighter",
+      "handWrap",
+      "emberstep",
+      "fighter"
+     ],
+     "verification": [
+      0,
+      "해강",
+      10,
+      "fighter",
+      null,
+      "emberstep",
+      18
+     ],
+     "http": [],
+     "pass": true
+    },
+    "warrior": {
+     "intro": [
+      "warrior [ '여울', 0, 1, 'homeYard' ]"
+     ],
+     "portal": [
+      "landing_warrior",
+      null,
+      10,
+      "warrior",
+      [
+       0,
+       "여울"
+      ]
+     ],
+     "oath": [],
+     "job": [
+      "여울",
+      10,
+      "warrior",
+      "greatsword",
+      "caldeonAcademy",
+      "warrior"
+     ],
+     "reload": [
+      "여울",
+      10,
+      "warrior",
+      "greatsword",
+      "caldeonAcademy",
+      "warrior"
+     ],
+     "verification": [
+      0,
+      "여울",
+      10,
+      "warrior",
+      null,
+      "caldeonAcademy",
+      18
+     ],
+     "http": [],
+     "pass": true
+    }
+   }
+  },
+  "roads": {
+   "pass": true,
+   "scope": "Demo78 · accelerated browser validation. Repeated kills, XP gaps and coordinates are staged. Warrior used assisted damage, F8 level changes and festival skip. Its continuous run timed out after Arden at Lv25; overlapping Lv20–30 run covers the rest.",
+   "targetedTests": [
+    "ℹ pass 151",
+    "ℹ fail 0",
+    "ℹ skipped 0"
+   ],
+   "summary": {
+    "mage": {
+     "complete": true,
+     "switched": true,
+     "slotReloaded": true,
+     "finalJob": "druid",
+     "level": 30,
+     "location": "finale_0_0",
+     "portals": 31,
+     "accepted": 4,
+     "reports": 4,
+     "progression": {
+      "path": [
+       13,
+       13,
+       13,
+       13
+      ],
+      "chapters": [
+       "vow:stillwater:12",
+       "vow:wordfall:12",
+       "vow:unbound:12",
+       "vow:vowelspring:12"
+      ],
+      "clues": 32,
+      "quests": 52
+     }
+    },
+    "archer": {
+     "complete": true,
+     "switched": true,
+     "slotReloaded": true,
+     "finalJob": "shadowArcher",
+     "level": 30,
+     "location": "finale_0_0",
+     "portals": 31,
+     "accepted": 4,
+     "reports": 4,
+     "progression": {
+      "path": [
+       13,
+       13,
+       13,
+       13
+      ],
+      "chapters": [
+       "vow:pinewatch:12",
+       "vow:reedveil:12",
+       "vow:saltflight:12",
+       "vow:nightpine:12"
+      ],
+      "clues": 32,
+      "quests": 52
+     }
+    },
+    "fighter": {
+     "complete": true,
+     "switched": true,
+     "slotReloaded": true,
+     "finalJob": "qigong",
+     "level": 30,
+     "location": "finale_0_0",
+     "portals": 31,
+     "accepted": 4,
+     "reports": 4,
+     "progression": {
+      "path": [
+       13,
+       13,
+       13,
+       13
+      ],
+      "chapters": [
+       "vow:emberstep:12",
+       "vow:tidebreak:12",
+       "vow:cinderpit:12",
+       "vow:openhand:12"
+      ],
+      "clues": 32,
+      "quests": 52
+     }
+    },
+    "warrior": {
+     "continuousFromDock": {
+      "complete": false,
+      "switched": true,
+      "slotReloaded": false,
+      "finalJob": null,
+      "level": 25,
+      "location": "ag_span",
+      "portals": 205,
+      "accepted": 15,
+      "reports": 24,
+      "progression": {
+       "palace": 17,
+       "patrol": 9,
+       "harvest": 19,
+       "festival": 1,
+       "commander": 5
+      }
+     },
+     "overlappingCheckpoints": {
+      "route": "split",
+      "confirmed": true,
+      "valid": true,
+      "reports": 27,
+      "current": "finale_0_0",
+      "job": "warrior",
+      "second": "darkKnight",
+      "level": 30,
+      "dawnwall": 13,
+      "firstJob": "warrior",
+      "commander": 5,
+      "feast": {
+       "paid": 346,
+       "cinematic": "skipped"
+      },
+      "overlap": 8,
+      "overlapMatches": true
+     }
+    }
+   }
+  },
+  "late": {
+   "archer": {
+    "class": "shadowArcher",
+    "reports": 6,
+    "resident": 18,
+    "puzzles": 6,
+    "choices": 12,
+    "arrows": 24,
+    "level": 60,
+    "xp": 116795,
+    "credits": true,
+    "event": "complete",
+    "seconds": 223.4
+   },
+   "fighter": {
+    "class": "qigong",
+    "reports": 6,
+    "resident": 18,
+    "puzzles": 6,
+    "choices": 12,
+    "arrows": 24,
+    "level": 60,
+    "xp": 116795,
+    "credits": true,
+    "event": "complete",
+    "seconds": 219.3
+   },
+   "mage": {
+    "class": "druid",
+    "reports": 6,
+    "resident": 18,
+    "puzzles": 6,
+    "choices": 12,
+    "arrows": 24,
+    "level": 60,
+    "xp": 116795,
+    "credits": true,
+    "event": "complete",
+    "seconds": 147.2
+   },
+   "mage-first": {
+    "class": "druid",
+    "reports": 0,
+    "resident": 0,
+    "puzzles": 0,
+    "choices": 1,
+    "arrows": 2,
+    "level": 32,
+    "xp": 6226,
+    "credits": false,
+    "event": "failed",
+    "seconds": 12.6
+   },
+   "visible-mage": {
+    "class": "druid",
+    "reports": 6,
+    "resident": 18,
+    "puzzles": 6,
+    "choices": 12,
+    "arrows": 24,
+    "level": 60,
+    "xp": 116795,
+    "credits": true,
+    "event": "complete",
+    "seconds": 141.1
+   },
+   "warrior": {
+    "class": "darkKnight",
+    "reports": 6,
+    "resident": 18,
+    "puzzles": 6,
+    "choices": 12,
+    "arrows": 24,
+    "level": 60,
+    "xp": 116795,
+    "credits": true,
+    "event": "complete",
+    "seconds": 221.6
+   }
+  },
+  "checks": {
+   "all": [
+    "ℹ tests 2462",
+    "ℹ suites 0",
+    "ℹ pass 2462",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 79946.583101"
+   ],
+   "reboard": [
+    "PASS warrior",
+    "PASS mage",
+    "PASS archer",
+    "PASS fighter"
+   ],
+   "skillChecks": {
+    "basis": "29레벨 격리 슬롯, 개발판 99390ce2에 이번 스킬 변경 적용. 전직 NPC 대화, 게임 경험치 지급, K 스킬 배치, 타이틀 재접속. 50레벨 교관 수련 4종은 실제 사냥터 대상에 피해를 연속 적용.",
+    "branches": [
+     "heavyArcher",
+     "darkKnight",
+     "yokai",
+     "druid",
+     "shadowArcher",
+     "mechanic",
+     "bladeDancer",
+     "paladin",
+     "elementalMaster",
+     "scholar",
+     "wildcard",
+     "qigong",
+     "breaker"
+    ],
+    "bindings": [
+     "BOUND heavyArcher siegeMarch KeyH mana [ 540, 60 ]",
+     "BOUND darkKnight abyssJudgment KeyH mana [ 540, 200 ]",
+     "BOUND yokai nightParade KeyH mana [ 715, 250 ]",
+     "BOUND druid druidWorldTree KeyH mana [ 1013, 250 ]",
+     "BOUND shadowArcher shadowLegion KeyH mana [ 540, 250 ]",
+     "BOUND mechanic ragnarok KeyH mana [ 540, 250 ]",
+     "BOUND bladeDancer hundredFlash KeyH mana [ 540, 250 ]",
+     "BOUND paladin archangel KeyH mana [ 540, 250 ]",
+     "BOUND elementalMaster elementalVortex KeyH mana [ 680, 150 ]",
+     "BOUND scholar lastWish KeyH mana [ 1180, 250 ]",
+     "BOUND qigong spiritBomb KeyH mana [ 780, 150 ]",
+     "BOUND wildcard cardBarrage KeyH mana [ 540, 150 ]",
+     "BOUND breaker zeroImpact KeyH mana [ 540, 250 ]"
+    ],
+    "refund": [
+     "REFUND darkKnight 3 340 340",
+     "REFUND bladeDancer 3 340 340",
+     "REFUND paladin 3 340 340"
+    ]
+   },
+   "academy": {
+    "before": [
+     {
+      "main": [
+       "caldeon:patrolLevel"
+      ],
+      "status": "active",
+      "level": 12,
+      "map": "dandelionWay",
+      "tracked": [
+       "caldeon:patrolLevel"
+      ],
+      "last": "spring_windhaven",
+      "amount": 932.5
+     },
+     {
+      "main": [
+       "caldeon:training15"
+      ],
+      "status": "active",
+      "level": 14,
+      "map": "barleyFields",
+      "tracked": [
+       "caldeon:training15"
+      ],
+      "last": "spring_windhaven",
+      "amount": 1132.5
+     },
+     {
+      "main": [
+       "harvest:12"
+      ],
+      "status": "active",
+      "level": 20,
+      "map": "boarGlen",
+      "tracked": [
+       "harvest:12",
+       "guild:letter"
+      ],
+      "last": "spring_windhaven",
+      "amount": 1712.5
+     },
+     {
+      "main": [
+       "harvest:20"
+      ],
+      "status": "active",
+      "level": 25,
+      "map": "ag_span",
+      "tracked": [
+       "harvest:20",
+       "guild:letter"
+      ],
+      "last": "spring_windhaven",
+      "amount": 2392.5
+     }
+    ],
+    "after": [
+     {
+      "status": "ready",
+      "map": "caldeonAcademy",
+      "kind": "talk",
+      "level": 13,
+      "last": "spring_windhaven"
+     },
+     {
+      "status": "ready",
+      "map": "caldeonAcademy",
+      "kind": "talk",
+      "level": 15,
+      "last": "spring_windhaven"
+     },
+     {
+      "status": "active",
+      "map": "boriyeoul",
+      "kind": "talk",
+      "level": 20,
+      "last": "spring_windhaven"
+     },
+     {
+      "status": "active",
+      "map": "ashgate",
+      "kind": "talk",
+      "level": 25,
+      "last": "spring_windhaven"
+     }
+    ]
+   },
+   "finaleReceipt": {
+    "before": {
+     "level": 59,
+     "xp": 8449.5,
+     "coins": 700,
+     "paid": false,
+     "reportXP": 0.5,
+     "goal": "level",
+     "map": "finale_5_0",
+     "guardians": 0
+    },
+    "report": {
+     "level": 60,
+     "xp": 0,
+     "coins": 1600,
+     "paid": true,
+     "reportXP": 0.5,
+     "goal": "kill",
+     "map": "finale_5_0",
+     "guardians": 0
+    },
+    "arena": {
+     "level": 60,
+     "xp": 0,
+     "coins": 1600,
+     "paid": true,
+     "reportXP": 0.5,
+     "goal": "kill",
+     "map": "finale_5_4",
+     "guardians": 1
+    },
+    "reloads": 2,
+    "errors": []
+   },
+   "stageScan": {
+    "n": 505,
+    "summary": {
+     "common": 32,
+     "warrior": 94,
+     "mage": 90,
+     "archer": 91,
+     "fighter": 89,
+     "guild": 4,
+     "finale": 105
+    },
+    "bad": [],
+    "drift": [],
+    "consoleErr": [],
+    "stubMap": true,
+    "mainTracked": 465,
+    "multipleMain": 0,
+    "missingTitleOrMap": 0
+   }
+  }
+ },
+ "estimates": {
+  "basis": "분. 기존 사냥·보스 표본과 이번 퀘스트 데이터로 계산한 시나리오. 연속 실측 시간이나 신뢰구간이 아님.",
+  "estimates": [
+   {
+    "job": "warrior",
+    "firstField": "네잎풀 초원",
+    "killsPerMinute": 11.6,
+    "xpPerMinute": 65.6,
+    "previousFirst60": 3.55,
+    "sampledFirst60": 5.17,
+    "delta": 1.62,
+    "routes": [
+     {
+      "route": "main",
+      "original": [
+       541.51,
+       543.92
+      ],
+      "adjusted": [
+       543.13,
+       545.54
+      ]
+     },
+     {
+      "route": "passages",
+      "original": [
+       566.41,
+       568.82
+      ],
+      "adjusted": [
+       568.03,
+       570.44
+      ]
+     },
+     {
+      "route": "reports",
+      "original": [
+       526.32,
+       528.73
+      ],
+      "adjusted": [
+       527.94,
+       530.35
+      ]
+     },
+     {
+      "route": "escorts",
+      "original": [
+       542.77,
+       545.18
+      ],
+      "adjusted": [
+       544.39,
+       546.8
+      ]
+     },
+     {
+      "route": "practice",
+      "original": [
+       542.77,
+       545.18
+      ],
+      "adjusted": [
+       544.39,
+       546.8
+      ]
+     }
+    ]
+   },
+   {
+    "job": "mage",
+    "firstField": "등불 나루",
+    "killsPerMinute": 21.59,
+    "xpPerMinute": 107.97,
+    "previousFirst60": 3.35,
+    "sampledFirst60": 2.78,
+    "delta": -0.57,
+    "routes": [
+     {
+      "route": "main",
+      "original": [
+       497.39,
+       499.81
+      ],
+      "adjusted": [
+       496.82,
+       499.24
+      ]
+     },
+     {
+      "route": "passages",
+      "original": [
+       523.66,
+       526.08
+      ],
+      "adjusted": [
+       523.09,
+       525.51
+      ]
+     },
+     {
+      "route": "reports",
+      "original": [
+       483.47,
+       485.89
+      ],
+      "adjusted": [
+       482.9,
+       485.32
+      ]
+     },
+     {
+      "route": "escorts",
+      "original": [
+       499.59,
+       502.01
+      ],
+      "adjusted": [
+       499.02,
+       501.44
+      ]
+     },
+     {
+      "route": "practice",
+      "original": [
+       497.52,
+       499.94
+      ],
+      "adjusted": [
+       496.95,
+       499.37
+      ]
+     }
+    ]
+   },
+   {
+    "job": "archer",
+    "firstField": "솔이슬 오솔길",
+    "killsPerMinute": 21.19,
+    "xpPerMinute": 105.96,
+    "previousFirst60": 3.75,
+    "sampledFirst60": 2.83,
+    "delta": -0.92,
+    "routes": [
+     {
+      "route": "main",
+      "original": [
+       502.13,
+       504.55
+      ],
+      "adjusted": [
+       501.21,
+       503.63
+      ]
+     },
+     {
+      "route": "passages",
+      "original": [
+       527.02,
+       529.44
+      ],
+      "adjusted": [
+       526.1,
+       528.52
+      ]
+     },
+     {
+      "route": "reports",
+      "original": [
+       481.62,
+       484.04
+      ],
+      "adjusted": [
+       480.7,
+       483.12
+      ]
+     },
+     {
+      "route": "escorts",
+      "original": [
+       498,
+       500.42
+      ],
+      "adjusted": [
+       497.08,
+       499.5
+      ]
+     },
+     {
+      "route": "practice",
+      "original": [
+       495.46,
+       497.88
+      ],
+      "adjusted": [
+       494.54,
+       496.96
+      ]
+     }
+    ]
+   },
+   {
+    "job": "fighter",
+    "firstField": "붉은 흙길",
+    "killsPerMinute": 14.8,
+    "xpPerMinute": 73.99,
+    "previousFirst60": 3.55,
+    "sampledFirst60": 4.05,
+    "delta": 0.5,
+    "routes": [
+     {
+      "route": "main",
+      "original": [
+       470.14,
+       472.56
+      ],
+      "adjusted": [
+       470.64,
+       473.06
+      ]
+     },
+     {
+      "route": "passages",
+      "original": [
+       492.05,
+       494.47
+      ],
+      "adjusted": [
+       492.55,
+       494.97
+      ]
+     },
+     {
+      "route": "reports",
+      "original": [
+       448.64,
+       451.06
+      ],
+      "adjusted": [
+       449.14,
+       451.56
+      ]
+     },
+     {
+      "route": "escorts",
+      "original": [
+       466.88,
+       469.3
+      ],
+      "adjusted": [
+       467.38,
+       469.8
+      ]
+     },
+     {
+      "route": "practice",
+      "original": [
+       464.13,
+       466.55
+      ],
+      "adjusted": [
+       464.63,
+       467.05
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
