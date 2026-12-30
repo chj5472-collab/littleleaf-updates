@@ -168,7 +168,8 @@ const AscentHunt=(()=>{
    g.save();g.globalAlpha*=.21;sprite(26);g.globalAlpha*=.5;sprite(48);g.restore();
    for(let i=0;i<7;i++)mote(g,true,i,36+(i*17+t*246)%74,-9-i*7);
   }
-  g.save();if(dead)g.globalAlpha*=Math.min(1,(1-fade)*2.3);sprite(0);g.restore();
+  g.save();g.globalAlpha*=dead?Math.min(1,(1-fade)*2.3):(globalThis.LeafGuild?.workAlpha?.(m,36)??1);
+  sprite(0);g.restore();
   if(dead||hurt||(!puff&&a)){
    const slam=!dead&&!hurt&&t>=.81;
    const u=dead?fade:hurt?clamp(1-m.hurt/.32,0,1):slam?(t-.81)/.37:t/.81;

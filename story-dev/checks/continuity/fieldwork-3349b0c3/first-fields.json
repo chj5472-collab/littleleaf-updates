@@ -1,0 +1,664 @@
+{
+  "source": 52710574392,
+  "mode": "prepared saves, 150 s real-time keyboard loops before the point-blank correction",
+  "samples": {
+    "warrior": {
+      "job": "warrior",
+      "init": {
+        "field": "cloverMeadow",
+        "name": "네잎풀 초원",
+        "level": 11,
+        "need": 850,
+        "power": 35.6,
+        "id": "doubleAttack",
+        "rank": 1,
+        "hp": 160,
+        "mp": 150,
+        "stats": {
+          "strength": 2,
+          "dexterity": 0,
+          "intelligence": 0,
+          "vigor": 1,
+          "spirit": 0
+        },
+        "gear": {
+          "weapon": "swordShield",
+          "armor": false
+        },
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 20,
+          "mp_potion": 20
+        },
+        "monsters": 47,
+        "width": 4500
+      },
+      "history": [
+        {
+          "wall": 30.07,
+          "elapsed": 30.1,
+          "hp": 159,
+          "mp": 146.57750000000118,
+          "level": 11,
+          "coins": 26,
+          "xp": 34,
+          "kills": 6,
+          "hits": 31,
+          "casts": 12,
+          "targets": {
+            "cloverRabbit": 6
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 2752.67169999999,
+          "dir": -1,
+          "act": false,
+          "ready": true
+        },
+        {
+          "wall": 60,
+          "elapsed": 60.03,
+          "hp": 158,
+          "mp": 137.57750000000033,
+          "level": 11,
+          "coins": 61,
+          "xp": 73,
+          "kills": 13,
+          "hits": 63,
+          "casts": 25,
+          "targets": {
+            "cloverRabbit": 13
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 3382.819399999997,
+          "dir": 1,
+          "act": false,
+          "ready": true
+        },
+        {
+          "wall": 90.04,
+          "elapsed": 90.08,
+          "hp": 157,
+          "mp": 105.32950000000095,
+          "level": 11,
+          "coins": 88,
+          "xp": 107,
+          "kills": 19,
+          "hits": 93,
+          "casts": 39,
+          "targets": {
+            "cloverRabbit": 19
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 973.6334000000229,
+          "dir": 1,
+          "act": false,
+          "ready": true
+        },
+        {
+          "wall": 120.05,
+          "elapsed": 120.08,
+          "hp": 154,
+          "mp": 109.99800000000039,
+          "level": 11,
+          "coins": 108,
+          "xp": 130,
+          "kills": 23,
+          "hits": 115,
+          "casts": 51,
+          "targets": {
+            "cloverRabbit": 23
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 1684.2654000000264,
+          "dir": -1,
+          "act": true,
+          "ready": false
+        },
+        {
+          "wall": 150.01,
+          "elapsed": 150.04,
+          "hp": 153,
+          "mp": 115.82550000000057,
+          "level": 11,
+          "coins": 139,
+          "xp": 164,
+          "kills": 29,
+          "hits": 144,
+          "casts": 63,
+          "targets": {
+            "cloverRabbit": 29
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 4056.664000000019,
+          "dir": -1,
+          "act": false,
+          "ready": true
+        }
+      ],
+      "errors": [],
+      "perMinute": 65.6,
+      "killsPerMinute": 11.6
+    },
+    "mage": {
+      "job": "mage",
+      "init": {
+        "field": "st_shore",
+        "name": "등불 나루",
+        "level": 10,
+        "need": 750,
+        "power": 33.96,
+        "id": "magicBolt",
+        "rank": 1,
+        "hp": 90,
+        "mp": 180,
+        "stats": {
+          "strength": 0,
+          "dexterity": 0,
+          "intelligence": 0,
+          "vigor": 0,
+          "spirit": 0
+        },
+        "gear": {
+          "weapon": "staff",
+          "armor": false
+        },
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 20,
+          "mp_potion": 20
+        },
+        "monsters": 1,
+        "width": 4200
+      },
+      "history": [
+        {
+          "wall": 30.05,
+          "elapsed": 27.49,
+          "hp": 90,
+          "mp": 138.86350000000482,
+          "level": 10,
+          "coins": 18,
+          "xp": 50,
+          "kills": 10,
+          "hits": 32,
+          "casts": 14,
+          "targets": {
+            "wick": 7,
+            "ink": 3
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 3269.7150999999876,
+          "dir": 1,
+          "act": false,
+          "ready": true
+        },
+        {
+          "wall": 60.03,
+          "elapsed": 57.47,
+          "hp": 66,
+          "mp": 108.75750000000501,
+          "level": 10,
+          "coins": 42,
+          "xp": 105,
+          "kills": 21,
+          "hits": 69,
+          "casts": 29,
+          "targets": {
+            "wick": 14,
+            "ink": 7
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 1442.7210999999818,
+          "dir": -1,
+          "act": false,
+          "ready": true
+        },
+        {
+          "wall": 90.01,
+          "elapsed": 87.45,
+          "hp": 66,
+          "mp": 78.6630000000051,
+          "level": 10,
+          "coins": 66,
+          "xp": 160,
+          "kills": 32,
+          "hits": 102,
+          "casts": 44,
+          "targets": {
+            "wick": 23,
+            "ink": 9
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 2637.1961999999735,
+          "dir": 1,
+          "act": false,
+          "ready": true
+        },
+        {
+          "wall": 120.06,
+          "elapsed": 117.49,
+          "hp": 66,
+          "mp": 36.88950000000522,
+          "level": 10,
+          "coins": 87,
+          "xp": 215,
+          "kills": 43,
+          "hits": 138,
+          "casts": 60,
+          "targets": {
+            "wick": 30,
+            "ink": 13
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 1929.396899999984,
+          "dir": -1,
+          "act": true,
+          "ready": false
+        },
+        {
+          "wall": 150.04,
+          "elapsed": 147.47,
+          "hp": 66,
+          "mp": 132.79450000000816,
+          "level": 10,
+          "coins": 111,
+          "xp": 270,
+          "kills": 54,
+          "hits": 171,
+          "casts": 77,
+          "targets": {
+            "wick": 40,
+            "ink": 14
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 19
+          },
+          "block": false,
+          "x": 2320.0000999999843,
+          "dir": 1,
+          "act": false,
+          "ready": false
+        }
+      ],
+      "errors": [],
+      "perMinute": 108,
+      "killsPerMinute": 21.6
+    },
+    "archer": {
+      "job": "archer",
+      "init": {
+        "field": "pw_fern",
+        "name": "솔이슬 오솔길",
+        "level": 10,
+        "need": 750,
+        "power": 26.96,
+        "id": "twinShot",
+        "rank": 1,
+        "hp": 110,
+        "mp": 140,
+        "stats": {
+          "strength": 0,
+          "dexterity": 0,
+          "intelligence": 0,
+          "vigor": 0,
+          "spirit": 0
+        },
+        "gear": {
+          "weapon": "shortbow",
+          "armor": false
+        },
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 20,
+          "mp_potion": 20
+        },
+        "monsters": 1,
+        "width": 4480
+      },
+      "history": [
+        {
+          "wall": 30.06,
+          "elapsed": 30.08,
+          "hp": 110,
+          "mp": 63.88949999999994,
+          "level": 10,
+          "coins": 24,
+          "xp": 50,
+          "kills": 10,
+          "hits": 66,
+          "casts": 18,
+          "targets": {
+            "hare": 10
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 3904.6259999999997,
+          "dir": 1,
+          "act": false,
+          "ready": true
+        },
+        {
+          "wall": 60.02,
+          "elapsed": 60.04,
+          "hp": 110,
+          "mp": 95.99750000000017,
+          "level": 10,
+          "coins": 45,
+          "xp": 95,
+          "kills": 19,
+          "hits": 129,
+          "casts": 37,
+          "targets": {
+            "hare": 19
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 19
+          },
+          "block": false,
+          "x": 839.5704999999905,
+          "dir": -1,
+          "act": false,
+          "ready": false
+        },
+        {
+          "wall": 90.01,
+          "elapsed": 90.02,
+          "hp": 110,
+          "mp": 134.41650000000013,
+          "level": 10,
+          "coins": 75,
+          "xp": 150,
+          "kills": 30,
+          "hits": 192,
+          "casts": 55,
+          "targets": {
+            "hare": 30
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 18
+          },
+          "block": false,
+          "x": 3403.11459999998,
+          "dir": 1,
+          "act": true,
+          "ready": true
+        },
+        {
+          "wall": 120.1,
+          "elapsed": 120.12,
+          "hp": 110,
+          "mp": 66.15850000000013,
+          "level": 10,
+          "coins": 99,
+          "xp": 205,
+          "kills": 41,
+          "hits": 254,
+          "casts": 72,
+          "targets": {
+            "hare": 41
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 18
+          },
+          "block": false,
+          "x": 1127.837699999981,
+          "dir": -1,
+          "act": true,
+          "ready": false
+        },
+        {
+          "wall": 150.05,
+          "elapsed": 150.07,
+          "hp": 110,
+          "mp": 111.91550000000015,
+          "level": 10,
+          "coins": 126,
+          "xp": 265,
+          "kills": 53,
+          "hits": 318,
+          "casts": 90,
+          "targets": {
+            "hare": 53
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 17
+          },
+          "block": false,
+          "x": 2988.003800000007,
+          "dir": 1,
+          "act": false,
+          "ready": false
+        }
+      ],
+      "errors": [],
+      "perMinute": 106,
+      "killsPerMinute": 21.2
+    },
+    "fighter": {
+      "job": "fighter",
+      "init": {
+        "field": "es_hill",
+        "name": "붉은 흙길",
+        "level": 10,
+        "need": 750,
+        "power": 26.96,
+        "id": "fistChain",
+        "rank": 1,
+        "hp": 130,
+        "mp": 140,
+        "stats": {
+          "strength": 0,
+          "dexterity": 0,
+          "intelligence": 0,
+          "vigor": 0,
+          "spirit": 0
+        },
+        "gear": {
+          "weapon": "handWrap",
+          "armor": false
+        },
+        "counts": {
+          "return_windhaven": 0,
+          "hp_potion": 20,
+          "mp_potion": 20
+        },
+        "monsters": 1,
+        "width": 4760
+      },
+      "history": [
+        {
+          "wall": 30.02,
+          "elapsed": 29.55,
+          "hp": 130,
+          "mp": 61.22400000000223,
+          "level": 10,
+          "coins": 21,
+          "xp": 35,
+          "kills": 7,
+          "hits": 80,
+          "casts": 15,
+          "targets": {
+            "mud": 4,
+            "pot": 3
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 20
+          },
+          "block": false,
+          "x": 3726.8548999999894,
+          "dir": 1,
+          "act": true,
+          "ready": false
+        },
+        {
+          "wall": 60.04,
+          "elapsed": 59.47,
+          "hp": 130,
+          "mp": 123.46849999999993,
+          "level": 10,
+          "coins": 42,
+          "xp": 70,
+          "kills": 14,
+          "hits": 155,
+          "casts": 29,
+          "targets": {
+            "mud": 8,
+            "pot": 6
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 19
+          },
+          "block": false,
+          "x": 1547.6219999999948,
+          "dir": -1,
+          "act": true,
+          "ready": false
+        },
+        {
+          "wall": 90.06,
+          "elapsed": 89.4,
+          "hp": 118,
+          "mp": 63.15800000000133,
+          "level": 10,
+          "coins": 66,
+          "xp": 110,
+          "kills": 22,
+          "hits": 227,
+          "casts": 44,
+          "targets": {
+            "mud": 16,
+            "pot": 6
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 19
+          },
+          "block": false,
+          "x": 2501.2552000000246,
+          "dir": 1,
+          "act": false,
+          "ready": false
+        },
+        {
+          "wall": 120.05,
+          "elapsed": 119.27,
+          "hp": 118,
+          "mp": 140,
+          "level": 10,
+          "coins": 87,
+          "xp": 145,
+          "kills": 29,
+          "hits": 303,
+          "casts": 57,
+          "targets": {
+            "mud": 18,
+            "pot": 11
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 18
+          },
+          "block": false,
+          "x": 2702.4185000000252,
+          "dir": -1,
+          "act": false,
+          "ready": true
+        },
+        {
+          "wall": 150.02,
+          "elapsed": 149.16,
+          "hp": 106,
+          "mp": 77.67900000000188,
+          "level": 10,
+          "coins": 108,
+          "xp": 185,
+          "kills": 37,
+          "hits": 380,
+          "casts": 72,
+          "targets": {
+            "mud": 25,
+            "pot": 12
+          },
+          "counts": {
+            "return_windhaven": 0,
+            "hp_potion": 20,
+            "mp_potion": 18
+          },
+          "block": false,
+          "x": 1416.1854999999582,
+          "dir": 1,
+          "act": false,
+          "ready": false
+        }
+      ],
+      "errors": [],
+      "perMinute": 74,
+      "killsPerMinute": 14.8
+    }
+  }
+}

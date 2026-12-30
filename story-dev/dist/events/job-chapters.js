@@ -590,7 +590,7 @@ window.LeafJobChapters=(()=>{
   const q=active()?.current();
   if(q)rows.push(describe(q,false));
   else if(!p.job){
-   const step=window.LeafFirstOath?.plan();
+   const step=window.LeafFirstOath?.plan()??window.LeafFirstOath?.returnTrip?.();
    if(step)rows.push(LeafFirstOath.log(step));
   }
   rows.push(...(window.LeafDispatch?.log()||[]));

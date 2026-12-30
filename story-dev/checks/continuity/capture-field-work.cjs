@@ -20,7 +20,7 @@ function install(){
  const rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus',videoBitsPerSecond:6200000,audioBitsPerSecond:160000});
  const packets=[];rec.ondataavailable=e=>packets.push(e.data);
  let raf=0,frames=0;
- const frame=()=>{g.drawImage(field,x*ratio,351*ratio,512*ratio,288*ratio,0,0,1024,576);frames++;raf=requestAnimationFrame(frame)};
+ const frame=()=>{g.drawImage(field,x*ratio,319*ratio,512*ratio,288*ratio,0,0,1024,576);frames++;raf=requestAnimationFrame(frame)};
  window.doneRecording=()=>new Promise((resolve,reject)=>{
   cancelAnimationFrame(raf);
   rec.onstop=async()=>{
@@ -43,12 +43,15 @@ async function shoot(b,url,job,field,entries){
   await read(prep,{job,c:0,weapon:skills[job][0],id:skills[job][1]});await idle();
   if(job!=='warrior')field=await read(()=>MAPS.find(m=>m?.journey?.key===LeafJobChapters.paths[p.job][0]&&m.journey.hunt).storyId);
   await read(field=>{
-   p.level=15;p.hp=maxHP();p.mp=maxMP();
-   if(p.job==='warrior')p.story.journal.windhaven.patrol={stage:9,count:0,paid:{}};
+   p.level=p.job==='warrior'?18:15;p.hp=maxHP();p.mp=maxMP();
+   if(p.job==='warrior'){
+    p.story.journal.windhaven.patrol={stage:9,count:0,paid:{}};
+    p.story.journal.harvest={i:3,kills:1,items:0,accepted:true,sites:[],paid:[]};
+   }
    p.story.life={guild:{introduced:true,tools:{mine:1,gather:1,explore:1},jobs:{mine:{paid:true},gather:{paid:true},explore:{paid:true}},wear:{}}};
    p.story.place=field;loadMap(Story.ids[field]);
    if(!save())throw Error('fixture save');
-  },field);
+  },field);await idle();
   await page.reload();await page.click('#titleStart');await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');
   await idle();await page.locator('#titleStart').waitFor({state:'hidden'});
   await read(field=>{if(MAPS[p.map].storyId!==field)loadMap(Story.ids[field]);leafSound.setMusic(false);leafSound.start()},field);await idle();
@@ -56,7 +59,7 @@ async function shoot(b,url,job,field,entries){
    const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
    const here=await read(({kind,dir,role,n})=>{
     const m=MAPS[p.map],node=kind===4?LeafGuild.monument(m):LeafRoads.gatherNodes(m).find(n=>n.kind===kind);
-    if(!node)throw Error('Missing '+kind+' on '+m.storyId);
+    if(!node||!LeafRoads.fieldEligible(m))throw Error('Missing or ineligible '+kind+' on '+m.storyId+' at level '+p.level);
     for(const x of mobs){x.alive=false;x.respawn=999;x.death=99;x.x=44}
     Object.assign(p,{x:node.x-52*dir,y:GROUND,vx:0,vy:0,dir});immune=50;cam=cameraForPlayer();hud();
     return {map:m.storyId,area:m.name,dir,job:p.job,kind,n,x:p.x,target:node.x,left:LeafGuild.condition(role).left};
@@ -77,7 +80,7 @@ async function shoot(b,url,job,field,entries){
  const game=await require('./serve-game.cjs')();
  const b=await chromium.launch({executablePath:process.env.CHROME,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-sandbox','--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
  try{
-  for(const run of [['warrior','cloverMeadow',[[1,1,1],[5,4,1]]],['mage','st_shore',[[2,2,-1]]],['archer','pw_fern',[[3,0,1]]],['fighter','es_hill',[[4,3,-1]]]]){
+  for(const run of [['warrior','windmillHill',[[1,1,1],[5,4,-1]]],['mage','st_shore',[[2,2,-1]]],['archer','pw_fern',[[3,0,1]]],['fighter','es_hill',[[4,3,-1]]]]){
    if(!process.argv[2]||process.argv.includes(run[0]))await shoot(b,game.url,...run);
   }
  }finally{await b.close();game.close()}

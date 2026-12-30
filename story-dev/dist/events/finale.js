@@ -26,6 +26,7 @@ window.LeafFinale=(()=>{
   const lift=m.role==='fly'&&m.alive?Math.round(13+Math.sin(time*3+m.seed)*8):0;
   ctx.save();ctx.translate(m.x,Math.floor(m.y)-lift);ctx.scale(m.facing===1?-1:1,1);
   if(m.hurt>.17)ctx.filter='brightness(1.55)';
+  if(!boss&&m.alive)ctx.globalAlpha*=globalThis.LeafGuild?.workAlpha?.(m,m.elite?48:38)??1;
   ctx.drawImage(sprite,frame*side+2,row*side+2,side-4,side-4,-size/2,-Math.round(size*(foot-2)/(side-4)),size,size);
   if(m.alive&&m.ward>time){
    ctx.strokeStyle='#91ecff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-41,49,0,Math.PI*2);ctx.stroke()

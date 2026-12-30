@@ -298,6 +298,9 @@ test('overlapping field labels avoid hero, gathering hint and each other, then r
   assert(rows.slice(0,3).every(r=>r===y||Math.abs(y-r)>=34));
  }
  assert.equal(new Set(rows).size,3);
+ c.pendingGatherTag.y=354;reset();draw();
+ assert(Math.abs(rows.at(-1)-402)>=43,'leave room for the quest direction arrow');
+ assert(Math.abs(rows.at(-1)-354)>=36,'leave room for the durability indicator');
 });
 
 test('the paladin orb draws just once behind the player, leaving shield and spears in front',()=>{

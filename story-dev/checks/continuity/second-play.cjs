@@ -168,7 +168,13 @@ async function continueJob(t,job,segment='dock',card){
    if(!s.hp||s.x<25)throw Error('combat interruption '+JSON.stringify(s));
    if(s.hp<s.max*.5)await key('Digit1');
    const dir=s.dx>0?'ArrowRight':'ArrowLeft',range=job==='warrior'||job==='fighter'?78:250;
-   if(!Number.isFinite(s.dx)||Math.abs(s.dx)>range||s.dx*s.dir<0){
+   if(Math.abs(s.dx)<24&&s.dx*s.dir<0){
+    // Walk clear and turn back. Chasing by a fixed duration overshoots a
+    // monster at the player's feet, then flips facing forever without a shot.
+    const away=s.dir>0?'ArrowRight':'ArrowLeft';
+    await t.keyboard.press(away,{delay:195});
+    await t.keyboard.press(dir,{delay:45});
+   }else if(!Number.isFinite(s.dx)||Math.abs(s.dx)>range||s.dx*s.dir<0){
     await t.keyboard.down(dir);await wait(Math.abs(s.dx)>range+60?350:85);await t.keyboard.up(dir);
    }else{
     await key(i%3===0?'KeyA':'KeyX');await wait(145);await key('KeyZ');
