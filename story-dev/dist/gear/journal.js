@@ -364,6 +364,24 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    refresh(true);
   };
  }
+ function lostTown(){
+  return window.LeafHarvest?.returnPoint?.();
+ }
+ function rescueButton(v,point){
+  const host=find('.jr-count'),hero=p,book=p.story.journal.harvest,request=book.i;
+  const button=document.createElement('button');
+  button.type='button';button.className='jrreturn';button.textContent=MAPS[point].name+' 복귀';
+  button.onclick=()=>{
+   if(!dialog.open||!valid(v.slot)||hero!==p||p.story?.journal?.harvest!==book||request!==book.i||
+      point!==lostTown()||Story.paused||StoryEvents.active()||StoryDialogue.active()||
+      menuOpen&&menuOpen!=='questLog'||typeof kingFight!=='undefined'&&kingFight||
+      typeof mobs!=='undefined'&&mobs.some(m=>m.alive&&(m.storyBoss||m.finaleBoss)))return;
+   close();
+   if(p!==hero||activeCharacterSlot!==v.slot||lostTown()!==point)return;
+   loadMap(point);
+  };
+  host.replaceChildren(button);
+ }
  function draw(v){
   const oldScroll=list.scrollTop,detailScroll=detail.scrollTop;
   const focus=dialog.contains(document.activeElement)?document.activeElement:null;
@@ -372,6 +390,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const q=sorted.find(q=>q.id===selected)||sorted[0];
   selected=q?.id;
   find('.jr-count').innerHTML='추적 중 <b>'+v.tracked.length+' / '+(v.split?2:3)+'</b>';
+  const point=lostTown();
+  if(point!=null)rescueButton(v,point);
   find('nav').innerHTML=Object.entries({all:'전체',...types}).filter(([t])=>t!=='daily'||v.quests.some(r=>r.type===t)).map(([t,title])=>
    '<button data-type="'+t+'" aria-pressed="'+(category===t)+'">'+(t==='all'?'':symbol(t))+title+'</button>').join('');
   list.replaceChildren();
@@ -516,7 +536,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const special=mode.startsWith('route-')||p.story.huntTrip||Story.finished()&&mode==='story';
   const split=log.splitTracking()&&!mode.startsWith('route-')&&!p.story.huntTrip;
   const direction=windDirection();
-  const showTrip=!!direction||!!window.LeafFirstOath?.returnTrip?.();
+  const point=lostTown();
+  const showTrip=point!=null||!!direction||!!window.LeafFirstOath?.returnTrip?.();
   if(showTrip){
    if(!showingDirection)board.open=true;
    board.hidden=false;
@@ -526,7 +547,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const now=performance.now();
   // Native HUD updates can run every frame. Poll only as a backstop for side-quest changes.
   if(!force&&slot!==null&&lastHint===hint&&now-lastRead<450){
-   if(split)board.hidden=!hud.childElementCount;
+   if(split)board.hidden=point==null&&!hud.childElementCount;
    return;
   }
   lastRead=now;lastHint=hint;
@@ -534,7 +555,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(v.slot===null){clear();nav.hidden=true;return}
   nav.hidden=false;slot=v.slot;owner=p;
   window.LeafAchievements?.observe(v);
-  if(split)board.hidden=!v.tracked.length;
+  if(split)board.hidden=point==null&&!v.tracked.length;
   const customHud=!!direction||split||!special&&(v.tracked.some(id=>id.startsWith('side:'))||mode==='story'||v.quests.some(q=>q.id.startsWith('first:')&&q.status!=='completed')||
    v.tracked.length>0&&!$('questTitle').textContent);
   board.classList.toggle('jr-live',customHud);
@@ -542,6 +563,12 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(last===signature&&!force)return;
   last=signature;
   if(customHud)renderHud(v,key,direction);else hud.replaceChildren();
+  if(point!=null){
+   const back=document.createElement('button');
+   back.type='button';back.className='jrsection jrmain';
+   back.innerHTML='<strong>'+escape(MAPS[point].name)+' 복귀</strong><span class="jrturn">'+escape(key||'퀘스트')+' 창 위에서 마을 이름을 누르세요.</span>';
+   hud.prepend(back);
+  }
   if(dialog.open)draw(v);
  }
  function close(){

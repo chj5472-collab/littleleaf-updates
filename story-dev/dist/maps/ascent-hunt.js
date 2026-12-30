@@ -76,7 +76,10 @@ const AscentHunt=(()=>{
   }
   window.LeafChapter.record('kill',m.monsterId,{mob:m});
   const earned=window.LeafChapter.fieldXP?.(m.level)??(m.site.k>=4?Math.max(1,Math.round(xpToNextLevel(m.level)*.45/(5*m.level+5))):window.LeafChapter.huntXP(MAPS[p.map].storyId));
-  gainXP(earned);
+  // Keep the camp, class training and same-level fractional ledger intact.
+  // Apply the same five-level gap as Boriyeoul when revisiting the east road.
+  const oldField=p.job&&p.level>=15&&m.site.k>=4&&!m.site.last&&p.level>m.level+4;
+  gainXP(oldField?Math.max(1,Math.round(earned*.1)):earned);
   hud();
  }
  function strike(m,dt){
