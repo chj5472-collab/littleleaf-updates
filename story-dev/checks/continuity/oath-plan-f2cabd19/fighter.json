@@ -1,0 +1,1150 @@
+{
+  "job": "fighter",
+  "home": "openhand",
+  "initial": 734.5,
+  "second": "qigong",
+  "carry": 385.5,
+  "guided": true,
+  "rejected": 0,
+  "assists": [
+    "main-only checkpoint",
+    "field position",
+    "immunity"
+  ],
+  "extraKills": 0,
+  "gained": 8756,
+  "tracking": {
+    "ids": [
+      "lastleaf:0",
+      "guild:letter"
+    ],
+    "open": 6
+  },
+  "start": {
+    "place": "openhand",
+    "x": 288,
+    "y": 574,
+    "level": 27,
+    "xp": 734.5,
+    "total": 734.5,
+    "second": null,
+    "kills": 0,
+    "codex": 16,
+    "gather": [],
+    "copy": false,
+    "signed": 0,
+    "dispatch": false,
+    "ready": [],
+    "awards": 0,
+    "paid": [
+      0,
+      0,
+      0
+    ],
+    "offer": "마렌 · 수락 후 8건 보고",
+    "guide": [
+      "right",
+      "마렌 · 수락 후 8건 보고",
+      1070
+    ],
+    "hud": "메인 퀘스트\n두 번째 맹세\n흙꽃 수련원\n30레벨 달성\n27 / 30\n8,370.5 EXP 남음 · Q 전직 준비\n추가 토벌 없이 Lv.30 가능\n선택 · 마렌 · 수락 후 8건 보고 ›\n일반 퀘스트\n세 사람의 초대\n흙꽃 수련원\n채집가 플로라에게 전갈 받기\n0 / 1",
+    "menu": null,
+    "toast": "단의 전갈 · 흙꽃 수련원의 채집가 플로라에게 전갈을 받으세요."
+  },
+  "end": {
+    "place": "finale_0_0",
+    "x": 520,
+    "y": 574,
+    "level": 30,
+    "xp": 385.5,
+    "total": 9490.5,
+    "second": "qigong",
+    "oath": 0,
+    "kills": 0,
+    "codex": 16,
+    "gather": [
+      "openhand_1:g3",
+      "openhand_2:g3"
+    ],
+    "copy": true,
+    "signed": 4,
+    "dispatch": true,
+    "ready": [],
+    "awards": 0,
+    "paid": [
+      10,
+      4,
+      4
+    ],
+    "hud": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1\n일반 퀘스트\n세 사람의 초대\n물안개 종나루\n대장간 보급품 · 전갈 읽기\n0 / 1",
+    "menu": null,
+    "toast": "남은 SP 69 · 모험가 9 / 1차 59 / 2차 1"
+  },
+  "doors": [
+    [
+      "openhand",
+      "openhand_1"
+    ],
+    [
+      "openhand_1",
+      "openhand_2"
+    ],
+    [
+      "openhand_2",
+      "openhand_3"
+    ],
+    [
+      "openhand_3",
+      "openhand_4"
+    ],
+    [
+      "openhand_4",
+      "openhand_5"
+    ],
+    [
+      "openhand_5",
+      "openhand_6"
+    ],
+    [
+      "openhand_6",
+      "openhand"
+    ]
+  ],
+  "puzzles": [
+    {
+      "label": "request-1",
+      "keys": [
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowUp",
+        "Space",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowUp",
+        "ArrowUp"
+      ]
+    },
+    {
+      "label": "request-2",
+      "keys": [
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "ArrowLeft",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp"
+      ]
+    },
+    {
+      "label": "request-4",
+      "keys": [
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp"
+      ]
+    },
+    {
+      "label": "request-5",
+      "keys": [
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "Space",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-0",
+      "keys": [
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "Space",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-1",
+      "keys": [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "Space",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-2",
+      "keys": [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-3",
+      "keys": [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "Space",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "Space"
+      ]
+    }
+  ],
+  "errors": [],
+  "trace": [
+    {
+      "name": "login",
+      "place": "openhand",
+      "x": 288,
+      "level": 27,
+      "xp": 734.5,
+      "guide": [
+        "right",
+        "마렌 · 수락 후 8건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "after-plan",
+      "place": "openhand",
+      "x": 288,
+      "level": 27,
+      "xp": 734.5,
+      "guide": [
+        "right",
+        "마렌 · 수락 후 8건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "signed",
+      "place": "openhand",
+      "x": 976,
+      "level": 27,
+      "xp": 734.5,
+      "guide": [
+        "talk",
+        "마렌 · 8건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 2978,
+      "ready": [
+        "survey:emberstep:0",
+        "survey:emberstep:3",
+        "survey:tidebreak:0",
+        "survey:tidebreak:3",
+        "survey:cinderpit:0",
+        "survey:cinderpit:3",
+        "survey:openhand:0",
+        "survey:openhand:3"
+      ]
+    },
+    {
+      "name": "archive",
+      "place": "openhand",
+      "x": 976,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "right",
+        "수련생 아루에게 부탁 받기",
+        1830
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "dispatch",
+      "place": "openhand",
+      "x": 1736,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "right",
+        "작전판 · 실습 시작",
+        2480
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "gate-1",
+      "place": "openhand_1",
+      "x": 4650,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "갈대 묶음 조사",
+        4410
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "request-1-won",
+      "place": "openhand_1",
+      "x": 4410,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "이곳에서 재료 채집",
+        1789
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 510,
+      "ready": [
+        "dispatch:openhand:1"
+      ]
+    },
+    {
+      "name": "gather-1",
+      "place": "openhand_1",
+      "x": 1789,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "손바닥 굴 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 510,
+      "ready": [
+        "dispatch:openhand:1"
+      ]
+    },
+    {
+      "name": "gate-2",
+      "place": "openhand_2",
+      "x": 4370,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "바위 샘 조사",
+        4130
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 510,
+      "ready": [
+        "dispatch:openhand:1"
+      ]
+    },
+    {
+      "name": "request-2-won",
+      "place": "openhand_2",
+      "x": 4130,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "이곳에서 재료 채집",
+        3002
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 1052,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2"
+      ]
+    },
+    {
+      "name": "gather-2",
+      "place": "openhand_2",
+      "x": 3002,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "옛 사범실 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 1594,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "survey:openhand:1"
+      ]
+    },
+    {
+      "name": "gate-3",
+      "place": "openhand_3",
+      "x": 1600,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "푸른 탁본 조사",
+        310
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 1594,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "survey:openhand:1"
+      ]
+    },
+    {
+      "name": "rubbing",
+      "place": "openhand_3",
+      "x": 310,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "가마 마당 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 2168,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "survey:openhand:1",
+        "survey:openhand:2"
+      ]
+    },
+    {
+      "name": "gate-4",
+      "place": "openhand_4",
+      "x": 4090,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "찻잔 가마 조사",
+        3850
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 2168,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "survey:openhand:1",
+        "survey:openhand:2"
+      ]
+    },
+    {
+      "name": "request-4-won",
+      "place": "openhand_4",
+      "x": 3850,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "북가죽 다리 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 2775,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "dispatch:openhand:4",
+        "survey:openhand:1",
+        "survey:openhand:2"
+      ]
+    },
+    {
+      "name": "gate-5",
+      "place": "openhand_5",
+      "x": 3810,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "그늘막 줄 조사",
+        3570
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 2775,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "dispatch:openhand:4",
+        "survey:openhand:1",
+        "survey:openhand:2"
+      ]
+    },
+    {
+      "name": "request-5-won",
+      "place": "openhand_5",
+      "x": 3570,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "지하 큰북 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 3415,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "dispatch:openhand:4",
+        "dispatch:openhand:5",
+        "survey:openhand:1",
+        "survey:openhand:2"
+      ]
+    },
+    {
+      "name": "gate-6",
+      "place": "openhand_6",
+      "x": 1660,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "흙꽃 수련원 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 3415,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "dispatch:openhand:4",
+        "dispatch:openhand:5",
+        "survey:openhand:1",
+        "survey:openhand:2"
+      ]
+    },
+    {
+      "name": "gate-7",
+      "place": "openhand",
+      "x": 1680,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "마렌 · 2건 보고",
+        1070
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 3415,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "dispatch:openhand:4",
+        "dispatch:openhand:5",
+        "survey:openhand:1",
+        "survey:openhand:2"
+      ]
+    },
+    {
+      "name": "home",
+      "place": "openhand",
+      "x": 1680,
+      "level": 28,
+      "xp": 842.5,
+      "guide": [
+        "left",
+        "마렌 · 2건 보고",
+        1070
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 3415,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "dispatch:openhand:4",
+        "dispatch:openhand:5",
+        "survey:openhand:1",
+        "survey:openhand:2"
+      ]
+    },
+    {
+      "name": "local-archive",
+      "place": "openhand",
+      "x": 1164,
+      "level": 28,
+      "xp": 1958.5,
+      "guide": [
+        "right",
+        "수련생 아루에게 보고",
+        1830
+      ],
+      "paid": [
+        10,
+        0,
+        0
+      ],
+      "awards": 2299,
+      "ready": [
+        "dispatch:openhand:1",
+        "dispatch:openhand:2",
+        "dispatch:openhand:4",
+        "dispatch:openhand:5"
+      ]
+    },
+    {
+      "name": "resident",
+      "place": "openhand",
+      "x": 1736,
+      "level": 29,
+      "xp": 1222.5,
+      "guide": [
+        "right",
+        "작전판 · 실습 시작",
+        2480
+      ],
+      "paid": [
+        10,
+        4,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-0-won",
+      "place": "openhand",
+      "x": 2454,
+      "level": 29,
+      "xp": 1222.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        0
+      ],
+      "awards": 542,
+      "ready": [
+        "wayboard:openhand:0"
+      ]
+    },
+    {
+      "name": "report-0",
+      "place": "openhand",
+      "x": 2454,
+      "level": 29,
+      "xp": 1764.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        1
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-1-won",
+      "place": "openhand",
+      "x": 2454,
+      "level": 29,
+      "xp": 1764.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        1
+      ],
+      "awards": 574,
+      "ready": [
+        "wayboard:openhand:1"
+      ]
+    },
+    {
+      "name": "report-1",
+      "place": "openhand",
+      "x": 2454,
+      "level": 29,
+      "xp": 2338.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        2
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-2-won",
+      "place": "openhand",
+      "x": 2454,
+      "level": 29,
+      "xp": 2338.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        2
+      ],
+      "awards": 607,
+      "ready": [
+        "wayboard:openhand:2"
+      ]
+    },
+    {
+      "name": "report-2",
+      "place": "openhand",
+      "x": 2454,
+      "level": 29,
+      "xp": 2945.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        3
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-3-won",
+      "place": "openhand",
+      "x": 2454,
+      "level": 29,
+      "xp": 2945.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        3
+      ],
+      "awards": 640,
+      "ready": [
+        "wayboard:openhand:3"
+      ]
+    },
+    {
+      "name": "report-3",
+      "place": "openhand",
+      "x": 2454,
+      "level": 30,
+      "xp": 385.5,
+      "guide": [
+        "talk",
+        "2차 전직 선택",
+        1440
+      ],
+      "paid": [
+        10,
+        4,
+        4
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "promotion",
+      "place": "openhand",
+      "x": 2454,
+      "level": 30,
+      "xp": 385.5,
+      "guide": [
+        "talk",
+        "2차 전직 선택",
+        1440
+      ],
+      "paid": [
+        10,
+        4,
+        4
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "promoted",
+      "place": "finale_0_0",
+      "x": 520,
+      "level": 30,
+      "xp": 385.5,
+      "paid": [
+        10,
+        4,
+        4
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "reloaded",
+      "place": "finale_0_0",
+      "x": 520,
+      "level": 30,
+      "xp": 385.5,
+      "paid": [
+        10,
+        4,
+        4
+      ],
+      "awards": 0,
+      "ready": []
+    }
+  ]
+}

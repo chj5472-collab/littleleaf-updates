@@ -1,0 +1,62 @@
+{
+  "build": "f2cabd19",
+  "source": "285684e5a2493db060891b5b718c6b7bb27611f2",
+  "ci": 52777641968,
+  "jobs": [
+    [
+      163358123244,
+      "success"
+    ],
+    [
+      163363988435,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2612",
+    "ℹ pass 2612",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online f2cabd19 1004 downloads 0",
+    "UPGRADE f9c4b103 to f2cabd19 downloads 7 bytes 331341 reopen 0",
+    "UPGRADE 9a04caf0 to f2cabd19 downloads 12 bytes 489635 reopen 0",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "OATH_CHECK {\"job\":\"mage\",\"id\":\"vowelspring\",\"area\":\"첫숨의 샘\",\"errand\":{\"site\":\"vowelspring_1\",\"inputs\":60,\"earned\":510,\"level\":30,\"target\":\"2차 전직 선택\"},\"width\":1280,\"immediate\":2978,\"local\":5745,\"other\":1756,\"huntOnly\":1065,\"kills\":0,\"guide\":[1070,150,1070]}",
+    "OATH_CHECK {\"job\":\"archer\",\"id\":\"nightpine\",\"area\":\"밤솔섬\",\"errand\":{\"site\":\"nightpine_1\",\"inputs\":41,\"earned\":510,\"level\":30,\"target\":\"2차 전직 선택\"},\"width\":960,\"immediate\":2978,\"local\":5778,\"other\":1756,\"huntOnly\":1089,\"kills\":0,\"guide\":[1070,150,1070]}",
+    "OATH_CHECK {\"job\":\"fighter\",\"id\":\"openhand\",\"area\":\"흙꽃 수련원\",\"errand\":{\"site\":\"openhand_1\",\"inputs\":41,\"earned\":510,\"level\":30,\"target\":\"2차 전직 선택\"},\"width\":1280,\"immediate\":2978,\"local\":5778,\"other\":1756,\"huntOnly\":1082,\"kills\":0,\"guide\":[1070,150,1070]}",
+    "OATH_CHECK {\"job\":\"warrior\",\"id\":\"dawnwall\",\"area\":\"동문 아랫마을\",\"width\":960,\"immediate\":1150,\"local\":2363,\"other\":0,\"huntOnly\":269,\"kills\":0,\"guide\":[1070,150,1070]}",
+    "verified tester f2cabd19",
+    "Checked review build f2cabd19",
+    "Checked Tester build f2cabd19"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1004",
+    "Verified from download Small 1004",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18252452482,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1213380839,
+      "digest": "sha256:5da0a5038714384ba7ad46d8176f56087c6c3279482e6d72a9f7b222bda653d2",
+      "expires": "2027-01-13T15:19:14Z"
+    },
+    {
+      "id": 18252397628,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 366711413,
+      "digest": "sha256:c105087484c7958fcb27318ab0fdcd01193bfc6905ef41f3b732c9b75d10f043",
+      "expires": "2027-01-13T15:19:00Z"
+    }
+  ]
+}

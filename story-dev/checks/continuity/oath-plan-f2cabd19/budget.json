@@ -1,0 +1,696 @@
+{
+  "coeff": {
+    "earlyKillsPerMinute": {
+      "warrior": 16.885553470919323,
+      "mage": 17.91,
+      "archer": 15.98,
+      "fighter": 16.885553470919323
+    },
+    "portalSeconds": 13.998000000000001,
+    "walk": 260,
+    "charsPerSec": 7,
+    "advanceSec": 0.55,
+    "choiceSec": 2,
+    "boardInputSec": 2.5,
+    "boardInteractionSec": 8.748051948051948,
+    "otherInteractionSec": 1.5,
+    "dispatchGoalSec": 30
+  },
+  "assumptions": [
+    "Minutes are estimates. No full run, purchase, travel, survival or puzzle thinking time was measured here.",
+    "Base is audit MAIN_JOURNEY=1 FIRST_ROUTE=skill PASSAGE_RUN=full. Keep its Lv.1–10 opening, warrior Lv.13/15/20/25 supplementation and common event budgets.",
+    "Replace only the final training hunt and its ten portal transfers. Dialogue and puzzle counts come from the game. Optional browser receipts verify inputs, gains and door order, not elapsed time.",
+    "Use portal sample median including approach. Only separate town legs and base gathering duration are added. Last field interactions count directly. No extra field walk, death, missed hint, equipment or UI surcharge.",
+    "Use audit board key and interaction coefficients and dispatch cost per goal, not both goal and key costs. Answer 0 of oath-delta is added once to the recovered route only.",
+    "Recalculate Lv.30–60 from actual carry. withRegionalQuests instead uses EARLY_REPORT, RESCUE_SKILL, ESCORT and 40 second-field kills each chapter. Both routes include all six passages. Neither adds the four optional endings in route-options.",
+    "Post-promotion combat assumes the historical sample careers, which can differ from the browser verification choices."
+  ],
+  "results": {
+    "warrior": {
+      "secondJobSample": "darkKnight",
+      "before30Extra": [
+        269,
+        0
+      ],
+      "carry": [
+        5.5,
+        259.5
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2931,
+        "withRegionalQuests": 1489
+      },
+      "minutes": {
+        "base": 564.155,
+        "removedHunt": 15.931,
+        "removedPortals": 2.333,
+        "lateDelta": -0.736,
+        "added": 5.924,
+        "recovered": 551.079,
+        "withRegionalQuests": 554.208
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 284.7776591797092,
+          "late": 181.08766922391243,
+          "dungeon": 26.809988518691995,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 272.4383262387612,
+          "late": 180.35119133463616,
+          "dungeon": 26.809988518691995,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 272.4383262387612,
+          "late": 183.48017938768703,
+          "dungeon": 26.809988518691995,
+          "retry": 0
+        }
+      },
+      "added": {
+        "stages": [
+          {
+            "phase": "main",
+            "level": 29,
+            "xp": 1062.5,
+            "paid": 0,
+            "left": 2137.5,
+            "remaining": 269
+          },
+          {
+            "phase": "maren",
+            "level": 29,
+            "xp": 2212.5,
+            "paid": 1150,
+            "left": 987.5,
+            "remaining": 125
+          },
+          {
+            "phase": "board1",
+            "level": 29,
+            "xp": 2819.5,
+            "paid": 1757,
+            "left": 380.5,
+            "remaining": 48
+          },
+          {
+            "phase": "board2",
+            "level": 30,
+            "xp": 259.5,
+            "paid": 2397,
+            "left": 0,
+            "remaining": 0
+          }
+        ],
+        "doors": [],
+        "raw": {
+          "chars": 501,
+          "pages": 12,
+          "choices": 0,
+          "motionMs": 724,
+          "goals": 0,
+          "gatherSec": 0,
+          "boardInputs": 77,
+          "dispatchInputs": 0,
+          "boardInteractions": 4,
+          "otherInteractions": 2,
+          "townPx": 2820
+        },
+        "seconds": {
+          "text": 78.89542857142857,
+          "board": 227.4922077922078,
+          "dispatch": 0,
+          "other": 3,
+          "town": 10.846153846153847,
+          "portals": 0,
+          "gather": 0,
+          "oath": 35.2329
+        },
+        "minutes": 5.924444836829838,
+        "browser": {
+          "second": "paladin",
+          "assists": [
+            "main-only checkpoint",
+            "quota failure"
+          ],
+          "extraKills": 0
+        }
+      }
+    },
+    "mage": {
+      "secondJobSample": "druid",
+      "before30Extra": [
+        1065,
+        0
+      ],
+      "carry": [
+        4.5,
+        478.5
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2924,
+        "withRegionalQuests": 1489
+      },
+      "minutes": {
+        "base": 548.188,
+        "removedHunt": 59.464,
+        "removedPortals": 2.333,
+        "lateDelta": -1.347,
+        "added": 22.029,
+        "recovered": 507.073,
+        "withRegionalQuests": 503.082
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 252.2831475074737,
+          "late": 196.24917074685874,
+          "dungeon": 28.176688249149908,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 212.5148528159006,
+          "late": 194.90225941238316,
+          "dungeon": 28.176688249149908,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 212.5148528159006,
+          "late": 190.9111260307198,
+          "dungeon": 28.176688249149908,
+          "retry": 0
+        }
+      },
+      "added": {
+        "stages": [
+          {
+            "phase": "main",
+            "level": 27,
+            "xp": 860.5,
+            "paid": 0,
+            "left": 8244.5,
+            "remaining": 1065
+          },
+          {
+            "phase": "maren",
+            "level": 28,
+            "xp": 968.5,
+            "paid": 2978,
+            "left": 5266.5,
+            "remaining": 667
+          },
+          {
+            "phase": "local",
+            "level": 28,
+            "xp": 2084.5,
+            "paid": 4094,
+            "left": 4150.5,
+            "remaining": 524
+          },
+          {
+            "phase": "resident",
+            "level": 29,
+            "xp": 1315.5,
+            "paid": 6360,
+            "left": 1884.5,
+            "remaining": 237
+          },
+          {
+            "phase": "board1",
+            "level": 29,
+            "xp": 1857.5,
+            "paid": 6902,
+            "left": 1342.5,
+            "remaining": 169
+          },
+          {
+            "phase": "board2",
+            "level": 29,
+            "xp": 2431.5,
+            "paid": 7476,
+            "left": 768.5,
+            "remaining": 97
+          },
+          {
+            "phase": "board3",
+            "level": 29,
+            "xp": 3038.5,
+            "paid": 8083,
+            "left": 161.5,
+            "remaining": 21
+          },
+          {
+            "phase": "board4",
+            "level": 30,
+            "xp": 478.5,
+            "paid": 8723,
+            "left": 0,
+            "remaining": 0
+          }
+        ],
+        "doors": [
+          [
+            "vowelspring",
+            "vowelspring_1"
+          ],
+          [
+            "vowelspring_1",
+            "vowelspring_2"
+          ],
+          [
+            "vowelspring_2",
+            "vowelspring_3"
+          ],
+          [
+            "vowelspring_3",
+            "vowelspring_4"
+          ],
+          [
+            "vowelspring_4",
+            "vowelspring_5"
+          ],
+          [
+            "vowelspring_5",
+            "vowelspring_6"
+          ],
+          [
+            "vowelspring_6",
+            "vowelspring"
+          ]
+        ],
+        "raw": {
+          "chars": 2816,
+          "pages": 69,
+          "choices": 1,
+          "motionMs": 1810,
+          "goals": 12,
+          "gatherSec": 3,
+          "boardInputs": 111,
+          "dispatchInputs": 189,
+          "boardInteractions": 8,
+          "otherInteractions": 12,
+          "townPx": 4190
+        },
+        "seconds": {
+          "text": 444.04571428571427,
+          "board": 347.4844155844156,
+          "dispatch": 360,
+          "other": 18,
+          "town": 16.115384615384617,
+          "portals": 97.986,
+          "gather": 3,
+          "oath": 35.09
+        },
+        "minutes": 22.028691908091908,
+        "browser": {
+          "second": "elementalMaster",
+          "assists": [
+            "main-only checkpoint",
+            "field position",
+            "immunity"
+          ],
+          "extraKills": 0
+        }
+      }
+    },
+    "archer": {
+      "secondJobSample": "shadowArcher",
+      "before30Extra": [
+        1089,
+        0
+      ],
+      "carry": [
+        6.5,
+        357.5
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2928,
+        "withRegionalQuests": 1489
+      },
+      "minutes": {
+        "base": 545.82,
+        "removedHunt": 68.148,
+        "removedPortals": 2.333,
+        "lateDelta": -1.067,
+        "added": 21.487,
+        "recovered": 495.759,
+        "withRegionalQuests": 498.902
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 266.50501514705314,
+          "late": 181.03425783368192,
+          "dungeon": 26.801561318993144,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 217.51115457393,
+          "late": 179.96699372690284,
+          "dungeon": 26.801561318993144,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 217.51115457393,
+          "late": 183.11026729148952,
+          "dungeon": 26.801561318993144,
+          "retry": 0
+        }
+      },
+      "added": {
+        "stages": [
+          {
+            "phase": "main",
+            "level": 27,
+            "xp": 706.5,
+            "paid": 0,
+            "left": 8398.5,
+            "remaining": 1089
+          },
+          {
+            "phase": "maren",
+            "level": 28,
+            "xp": 814.5,
+            "paid": 2978,
+            "left": 5420.5,
+            "remaining": 690
+          },
+          {
+            "phase": "local",
+            "level": 28,
+            "xp": 1930.5,
+            "paid": 4094,
+            "left": 4304.5,
+            "remaining": 547
+          },
+          {
+            "phase": "resident",
+            "level": 29,
+            "xp": 1194.5,
+            "paid": 6393,
+            "left": 2005.5,
+            "remaining": 254
+          },
+          {
+            "phase": "board1",
+            "level": 29,
+            "xp": 1736.5,
+            "paid": 6935,
+            "left": 1463.5,
+            "remaining": 185
+          },
+          {
+            "phase": "board2",
+            "level": 29,
+            "xp": 2310.5,
+            "paid": 7509,
+            "left": 889.5,
+            "remaining": 113
+          },
+          {
+            "phase": "board3",
+            "level": 29,
+            "xp": 2917.5,
+            "paid": 8116,
+            "left": 282.5,
+            "remaining": 36
+          },
+          {
+            "phase": "board4",
+            "level": 30,
+            "xp": 357.5,
+            "paid": 8756,
+            "left": 0,
+            "remaining": 0
+          }
+        ],
+        "doors": [
+          [
+            "nightpine",
+            "nightpine_1"
+          ],
+          [
+            "nightpine_1",
+            "nightpine_2"
+          ],
+          [
+            "nightpine_2",
+            "nightpine_3"
+          ],
+          [
+            "nightpine_3",
+            "nightpine_4"
+          ],
+          [
+            "nightpine_4",
+            "nightpine_5"
+          ],
+          [
+            "nightpine_5",
+            "nightpine_4"
+          ],
+          [
+            "nightpine_4",
+            "nightpine_3"
+          ],
+          [
+            "nightpine_3",
+            "nightpine_2"
+          ],
+          [
+            "nightpine_2",
+            "nightpine_1"
+          ],
+          [
+            "nightpine_1",
+            "nightpine"
+          ]
+        ],
+        "raw": {
+          "chars": 2724,
+          "pages": 68,
+          "choices": 1,
+          "motionMs": 1810,
+          "goals": 12,
+          "gatherSec": 3,
+          "boardInputs": 87,
+          "dispatchInputs": 128,
+          "boardInteractions": 8,
+          "otherInteractions": 12,
+          "townPx": 4350
+        },
+        "seconds": {
+          "text": 430.3528571428572,
+          "board": 287.4844155844156,
+          "dispatch": 360,
+          "other": 18,
+          "town": 16.73076923076923,
+          "portals": 139.98000000000002,
+          "gather": 3,
+          "oath": 33.6614
+        },
+        "minutes": 21.486824032634036,
+        "browser": {
+          "second": "heavyArcher",
+          "assists": [
+            "main-only checkpoint",
+            "field position",
+            "immunity"
+          ],
+          "extraKills": 0
+        }
+      }
+    },
+    "fighter": {
+      "secondJobSample": "qigong",
+      "before30Extra": [
+        1082,
+        0
+      ],
+      "carry": [
+        7.5,
+        385.5
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2927,
+        "withRegionalQuests": 1489
+      },
+      "minutes": {
+        "base": 494.344,
+        "removedHunt": 64.078,
+        "removedPortals": 2.333,
+        "lateDelta": -1.078,
+        "added": 20.46,
+        "recovered": 447.315,
+        "withRegionalQuests": 466.692
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 250.58556691410092,
+          "late": 148.46865129247982,
+          "dungeon": 23.810614385060525,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 204.6342079491769,
+          "late": 147.39051301642144,
+          "dungeon": 23.810614385060525,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 204.6342079491769,
+          "late": 166.76722658213407,
+          "dungeon": 23.810614385060525,
+          "retry": 0
+        }
+      },
+      "added": {
+        "stages": [
+          {
+            "phase": "main",
+            "level": 27,
+            "xp": 734.5,
+            "paid": 0,
+            "left": 8370.5,
+            "remaining": 1082
+          },
+          {
+            "phase": "maren",
+            "level": 28,
+            "xp": 842.5,
+            "paid": 2978,
+            "left": 5392.5,
+            "remaining": 683
+          },
+          {
+            "phase": "local",
+            "level": 28,
+            "xp": 1958.5,
+            "paid": 4094,
+            "left": 4276.5,
+            "remaining": 540
+          },
+          {
+            "phase": "resident",
+            "level": 29,
+            "xp": 1222.5,
+            "paid": 6393,
+            "left": 1977.5,
+            "remaining": 248
+          },
+          {
+            "phase": "board1",
+            "level": 29,
+            "xp": 1764.5,
+            "paid": 6935,
+            "left": 1435.5,
+            "remaining": 180
+          },
+          {
+            "phase": "board2",
+            "level": 29,
+            "xp": 2338.5,
+            "paid": 7509,
+            "left": 861.5,
+            "remaining": 108
+          },
+          {
+            "phase": "board3",
+            "level": 29,
+            "xp": 2945.5,
+            "paid": 8116,
+            "left": 254.5,
+            "remaining": 32
+          },
+          {
+            "phase": "board4",
+            "level": 30,
+            "xp": 385.5,
+            "paid": 8756,
+            "left": 0,
+            "remaining": 0
+          }
+        ],
+        "doors": [
+          [
+            "openhand",
+            "openhand_1"
+          ],
+          [
+            "openhand_1",
+            "openhand_2"
+          ],
+          [
+            "openhand_2",
+            "openhand_3"
+          ],
+          [
+            "openhand_3",
+            "openhand_4"
+          ],
+          [
+            "openhand_4",
+            "openhand_5"
+          ],
+          [
+            "openhand_5",
+            "openhand_6"
+          ],
+          [
+            "openhand_6",
+            "openhand"
+          ]
+        ],
+        "raw": {
+          "chars": 2090,
+          "pages": 64,
+          "choices": 1,
+          "motionMs": 1810,
+          "goals": 12,
+          "gatherSec": 3,
+          "boardInputs": 115,
+          "dispatchInputs": 199,
+          "boardInteractions": 8,
+          "otherInteractions": 12,
+          "townPx": 4190
+        },
+        "seconds": {
+          "text": 337.58142857142855,
+          "board": 357.4844155844156,
+          "dispatch": 360,
+          "other": 18,
+          "town": 16.115384615384617,
+          "portals": 97.986,
+          "gather": 3,
+          "oath": 37.4379
+        },
+        "minutes": 20.46008547952048,
+        "browser": {
+          "second": "qigong",
+          "assists": [
+            "main-only checkpoint",
+            "field position",
+            "immunity"
+          ],
+          "extraKills": 0
+        }
+      }
+    }
+  }
+}

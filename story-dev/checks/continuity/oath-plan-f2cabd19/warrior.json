@@ -1,0 +1,383 @@
+{
+  "job": "warrior",
+  "home": "dawnwall",
+  "initial": 1062.5,
+  "second": "paladin",
+  "carry": 259.5,
+  "guided": true,
+  "rejected": 1,
+  "assists": [
+    "main-only checkpoint",
+    "quota failure"
+  ],
+  "extraKills": 0,
+  "gained": 2397,
+  "tracking": {
+    "ids": [
+      "lastleaf:0",
+      "guild:letter"
+    ],
+    "open": 2
+  },
+  "start": {
+    "place": "dawnwall",
+    "x": 288,
+    "y": 574,
+    "level": 29,
+    "xp": 1062.5,
+    "total": 1062.5,
+    "second": null,
+    "kills": 0,
+    "codex": 4,
+    "gather": [],
+    "copy": false,
+    "signed": 0,
+    "dispatch": false,
+    "ready": [],
+    "awards": 0,
+    "paid": [
+      0,
+      0,
+      0
+    ],
+    "offer": "마렌 · 수락 후 2건 보고",
+    "guide": [
+      "right",
+      "마렌 · 수락 후 2건 보고",
+      1070
+    ],
+    "hud": "메인 퀘스트\n두 번째 맹세\n동문 아랫마을\n30레벨 달성\n29 / 30\n2,137.5 EXP 남음 · Q 전직 준비\n마을에서 Lv.30 가능\n선택 · 마렌 · 수락 후 2건 보고 ›\n일반 퀘스트\n세 사람의 초대\n동문 아랫마을\n채집가 베나에게 전갈 받기\n0 / 1",
+    "menu": null,
+    "toast": "기사단장의 전갈 · 동문 아랫마을의 채집가 베나에게 전갈을 받으세요."
+  },
+  "end": {
+    "place": "finale_0_0",
+    "x": 520,
+    "y": 574,
+    "level": 30,
+    "xp": 259.5,
+    "total": 3459.5,
+    "second": "paladin",
+    "oath": 0,
+    "kills": 0,
+    "codex": 4,
+    "gather": [],
+    "copy": false,
+    "signed": 1,
+    "dispatch": false,
+    "ready": [],
+    "awards": 0,
+    "paid": [
+      2,
+      0,
+      2
+    ],
+    "hud": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1\n일반 퀘스트\n세 사람의 초대\n물안개 종나루\n대장간 보급품 · 전갈 읽기\n0 / 1",
+    "menu": null,
+    "toast": "남은 SP 69 · 모험가 9 / 1차 59 / 2차 1"
+  },
+  "doors": [],
+  "puzzles": [
+    {
+      "label": "board-0",
+      "keys": [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-1",
+      "keys": [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "Space",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "Space"
+      ]
+    }
+  ],
+  "errors": [],
+  "trace": [
+    {
+      "name": "login",
+      "place": "dawnwall",
+      "x": 288,
+      "level": 29,
+      "xp": 1062.5,
+      "guide": [
+        "right",
+        "마렌 · 수락 후 2건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "after-plan",
+      "place": "dawnwall",
+      "x": 288,
+      "level": 29,
+      "xp": 1062.5,
+      "guide": [
+        "right",
+        "마렌 · 수락 후 2건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "signed",
+      "place": "dawnwall",
+      "x": 976,
+      "level": 29,
+      "xp": 1062.5,
+      "guide": [
+        "talk",
+        "마렌 · 2건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 1150,
+      "ready": [
+        "survey:dawnwall:0",
+        "survey:dawnwall:3"
+      ]
+    },
+    {
+      "name": "archive",
+      "place": "dawnwall",
+      "x": 976,
+      "level": 29,
+      "xp": 2212.5,
+      "guide": [
+        "right",
+        "작전판 · 실습 시작",
+        2480
+      ],
+      "paid": [
+        2,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-0-won",
+      "place": "dawnwall",
+      "x": 2449,
+      "level": 29,
+      "xp": 2212.5,
+      "guide": [],
+      "paid": [
+        2,
+        0,
+        0
+      ],
+      "awards": 607,
+      "ready": [
+        "wayboard:dawnwall:0"
+      ]
+    },
+    {
+      "name": "report-0",
+      "place": "dawnwall",
+      "x": 2449,
+      "level": 29,
+      "xp": 2819.5,
+      "guide": [],
+      "paid": [
+        2,
+        0,
+        1
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-1-won",
+      "place": "dawnwall",
+      "x": 2449,
+      "level": 29,
+      "xp": 2819.5,
+      "guide": [],
+      "paid": [
+        2,
+        0,
+        1
+      ],
+      "awards": 640,
+      "ready": [
+        "wayboard:dawnwall:1"
+      ]
+    },
+    {
+      "name": "storage-full",
+      "place": "dawnwall",
+      "x": 2449,
+      "level": 29,
+      "xp": 2819.5,
+      "guide": [],
+      "paid": [
+        2,
+        0,
+        1
+      ],
+      "awards": 640,
+      "ready": [
+        "wayboard:dawnwall:1"
+      ]
+    },
+    {
+      "name": "report-1",
+      "place": "dawnwall",
+      "x": 2449,
+      "level": 30,
+      "xp": 259.5,
+      "guide": [
+        "talk",
+        "2차 전직 선택",
+        1440
+      ],
+      "paid": [
+        2,
+        0,
+        2
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "promotion",
+      "place": "dawnwall",
+      "x": 2449,
+      "level": 30,
+      "xp": 259.5,
+      "guide": [
+        "talk",
+        "2차 전직 선택",
+        1440
+      ],
+      "paid": [
+        2,
+        0,
+        2
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "promoted",
+      "place": "finale_0_0",
+      "x": 520,
+      "level": 30,
+      "xp": 259.5,
+      "paid": [
+        2,
+        0,
+        2
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "reloaded",
+      "place": "finale_0_0",
+      "x": 520,
+      "level": 30,
+      "xp": 259.5,
+      "paid": [
+        2,
+        0,
+        2
+      ],
+      "awards": 0,
+      "ready": []
+    }
+  ]
+}

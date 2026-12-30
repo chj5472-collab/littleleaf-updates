@@ -1,0 +1,113 @@
+{
+  "grants": [
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}"
+  ],
+  "shops": [
+    "SHOP 5 400 [ 9000, [ 'g1' ], 1, 1 ] [ 8884, [ 'g1' ], 1, 6 ]",
+    "SHOP 5 1530 [ 8884, [ 'g1' ], 1, 6 ] [ 8859, [ 'g1' ], 1, 11 ]",
+    "SHOP 4 400 [ 8859, [ 'g1' ], 1, 11 ] [ 8834, [ 'g1' ], 1, 16 ]",
+    "SHOP 4 1530 [ 8834, [ 'g1' ], 1, 16 ] [ 8809, [ 'g1' ], 1, 21 ]",
+    "SHOP 3 400 [ 8809, [ 'g1' ], 1, 21 ] [ 8784, [ 'g1' ], 1, 26 ]",
+    "SHOP 3 1530 [ 8784, [ 'g1' ], 1, 26 ] [ 8759, [ 'g1' ], 1, 31 ]",
+    "SHOP 2 400 [ 8759, [ 'g1' ], 1, 31 ] [ 8734, [ 'g1' ], 1, 36 ]",
+    "SHOP 2 1530 [ 8734, [ 'g1' ], 1, 36 ] [ 8709, [ 'g1' ], 1, 41 ]",
+    "SHOP 1 400 [ 8709, [ 'g1' ], 1, 41 ] [ 8684, [ 'g1' ], 1, 46 ]",
+    "SHOP 1 1530 [ 8684, [ 'g1' ], 1, 46 ] [ 8659, [ 'g1' ], 1, 51 ]",
+    "SHOP 0 400 [ 8659, [ 'g1' ], 1, 51 ] [ 8634, [ 'g1' ], 1, 56 ]",
+    "SHOP 0 1530 [ 8634, [ 'g1' ], 1, 56 ] [ 8609, [ 'g1' ], 1, 61 ]",
+    "RELOAD_OK [ 8609, [ 'g1' ], 1, 61 ]"
+  ],
+  "summary": [
+    {
+      "job": "warrior",
+      "id": "dawnwall",
+      "area": "동문 아랫마을",
+      "width": 960,
+      "immediate": 1150,
+      "local": 2363,
+      "other": 0,
+      "huntOnly": 269,
+      "kills": 0,
+      "guide": [
+        1070,
+        150,
+        1070
+      ]
+    },
+    {
+      "job": "archer",
+      "id": "nightpine",
+      "area": "밤솔섬",
+      "errand": {
+        "site": "nightpine_1",
+        "inputs": 41,
+        "earned": 510,
+        "level": 30,
+        "target": "2차 전직 선택"
+      },
+      "width": 960,
+      "immediate": 2978,
+      "local": 5778,
+      "other": 1756,
+      "huntOnly": 1089,
+      "kills": 0,
+      "guide": [
+        1070,
+        150,
+        1070
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "vowelspring",
+      "area": "첫숨의 샘",
+      "errand": {
+        "site": "vowelspring_1",
+        "inputs": 60,
+        "earned": 510,
+        "level": 30,
+        "target": "2차 전직 선택"
+      },
+      "width": 1280,
+      "immediate": 2978,
+      "local": 5745,
+      "other": 1756,
+      "huntOnly": 1065,
+      "kills": 0,
+      "guide": [
+        1070,
+        150,
+        1070
+      ]
+    },
+    {
+      "job": "fighter",
+      "id": "openhand",
+      "area": "흙꽃 수련원",
+      "errand": {
+        "site": "openhand_1",
+        "inputs": 41,
+        "earned": 510,
+        "level": 30,
+        "target": "2차 전직 선택"
+      },
+      "width": 1280,
+      "immediate": 2978,
+      "local": 5778,
+      "other": 1756,
+      "huntOnly": 1082,
+      "kills": 0,
+      "guide": [
+        1070,
+        150,
+        1070
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2064 @@
+{
+  "assumptions": [
+    "Main quest simulation through the final Lv.30 report desk, before the promotion. Earlier warrior training to Lv.25 remains unchanged.",
+    "Forecast uses native trainingKills with final-field spawn order and XP carry. No additional combat in the recovery route.",
+    "Isolated normal quest ledger. NPC interactions, portals, gathering, puzzle steps, and receipts use game logic. Dialogue and puzzle screens are simulated. No elapsed or survival measurement.",
+    "No optional reports, rubbing or gathering before the desk. No gear required for basic gathering. Worn out equipped tools must be repaired.",
+    "Stops at Lv.30 without claiming the promotion. No previous-town revisits and no second boss kill."
+  ],
+  "results": {
+    "warrior": {
+      "job": "warrior",
+      "key": "dawnwall",
+      "town": "동문 아랫마을",
+      "trainingField": "dawnwall_5",
+      "main": 269,
+      "maren": 125,
+      "townOnly": 0,
+      "remaining": 0,
+      "portals": 0,
+      "localReceipt": {},
+      "states": [
+        {
+          "phase": "main",
+          "level": 29,
+          "xp": 1062.5,
+          "paid": 0,
+          "left": 2137.5,
+          "surplus": 0,
+          "kills": 269
+        },
+        {
+          "phase": "maren",
+          "level": 29,
+          "xp": 2212.5,
+          "paid": 1150,
+          "left": 987.5,
+          "surplus": 0,
+          "kills": 125
+        },
+        {
+          "phase": "board1",
+          "level": 29,
+          "xp": 2819.5,
+          "paid": 1757,
+          "left": 380.5,
+          "surplus": 0,
+          "kills": 48
+        },
+        {
+          "phase": "board2",
+          "level": 30,
+          "xp": 259.5,
+          "paid": 2397,
+          "left": 0,
+          "surplus": 259.5,
+          "kills": 0
+        }
+      ],
+      "steps": [
+        {
+          "map": "dawnwall",
+          "action": "acceptNotes",
+          "x": 1070,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "dawnwall",
+          "action": "reportNotes",
+          "x": 1070,
+          "amount": 1150,
+          "ids": [
+            "survey:dawnwall:0",
+            "survey:dawnwall:3"
+          ]
+        },
+        {
+          "map": "dawnwall",
+          "action": "board1",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "dawnwall",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 607,
+          "ids": [
+            "wayboard:dawnwall:0"
+          ]
+        },
+        {
+          "map": "dawnwall",
+          "action": "board2",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "dawnwall",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 640,
+          "ids": [
+            "wayboard:dawnwall:1"
+          ]
+        },
+        {
+          "map": "dawnwall",
+          "action": "atMentor",
+          "x": 1440
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "wayboard:dawnwall:0",
+          "actions": [
+            "up",
+            "up",
+            "right",
+            "right",
+            "up",
+            "up",
+            "left",
+            "left",
+            "use",
+            "right",
+            "right",
+            "down",
+            "down",
+            "left",
+            "left",
+            "down",
+            "down",
+            "right",
+            "right",
+            "use",
+            "use",
+            "down",
+            "down",
+            "right",
+            "right",
+            "down",
+            "down",
+            "left",
+            "left",
+            "use",
+            "right",
+            "right",
+            "up",
+            "up",
+            "left",
+            "left",
+            "up",
+            "up",
+            "right",
+            "right",
+            "right",
+            "right",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:dawnwall:1",
+          "actions": [
+            "up",
+            "up",
+            "up",
+            "up",
+            "right",
+            "right",
+            "down",
+            "down",
+            "use",
+            "up",
+            "up",
+            "left",
+            "use",
+            "use",
+            "left",
+            "left",
+            "down",
+            "down",
+            "right",
+            "right",
+            "right",
+            "right",
+            "up",
+            "up",
+            "up",
+            "left",
+            "up",
+            "use",
+            "right",
+            "down",
+            "down",
+            "down",
+            "down",
+            "use"
+          ]
+        }
+      ]
+    },
+    "mage": {
+      "job": "mage",
+      "key": "vowelspring",
+      "town": "첫숨의 샘",
+      "trainingField": "vowelspring_5",
+      "main": 1065,
+      "maren": 667,
+      "townOnly": 365,
+      "remaining": 0,
+      "portals": 10,
+      "localReceipt": {
+        "survey": 1116,
+        "dispatch": 2266
+      },
+      "states": [
+        {
+          "phase": "main",
+          "level": 27,
+          "xp": 860.5,
+          "paid": 0,
+          "left": 8244.5,
+          "surplus": 0,
+          "kills": 1065
+        },
+        {
+          "phase": "maren",
+          "level": 28,
+          "xp": 968.5,
+          "paid": 2978,
+          "left": 5266.5,
+          "surplus": 0,
+          "kills": 667
+        },
+        {
+          "phase": "board1",
+          "level": 28,
+          "xp": 1510.5,
+          "paid": 3520,
+          "left": 4724.5,
+          "surplus": 0,
+          "kills": 598
+        },
+        {
+          "phase": "board2",
+          "level": 28,
+          "xp": 2084.5,
+          "paid": 4094,
+          "left": 4150.5,
+          "surplus": 0,
+          "kills": 524
+        },
+        {
+          "phase": "board3",
+          "level": 28,
+          "xp": 2691.5,
+          "paid": 4701,
+          "left": 3543.5,
+          "surplus": 0,
+          "kills": 446
+        },
+        {
+          "phase": "board4",
+          "level": 29,
+          "xp": 296.5,
+          "paid": 5341,
+          "left": 2903.5,
+          "surplus": 0,
+          "kills": 365
+        },
+        {
+          "phase": "localSurvey",
+          "level": 29,
+          "xp": 1412.5,
+          "paid": 6457,
+          "left": 1787.5,
+          "surplus": 0,
+          "kills": 225
+        },
+        {
+          "phase": "dispatch",
+          "level": 30,
+          "xp": 478.5,
+          "paid": 8723,
+          "left": 0,
+          "surplus": 478.5,
+          "kills": 0
+        }
+      ],
+      "steps": [
+        {
+          "map": "vowelspring",
+          "action": "acceptNotes",
+          "x": 1070,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring",
+          "action": "reportNotes",
+          "x": 1070,
+          "amount": 2978,
+          "ids": [
+            "survey:stillwater:0",
+            "survey:stillwater:3",
+            "survey:wordfall:0",
+            "survey:wordfall:3",
+            "survey:unbound:0",
+            "survey:unbound:3",
+            "survey:vowelspring:0",
+            "survey:vowelspring:3"
+          ]
+        },
+        {
+          "map": "vowelspring",
+          "action": "board1",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 542,
+          "ids": [
+            "wayboard:vowelspring:0"
+          ]
+        },
+        {
+          "map": "vowelspring",
+          "action": "board2",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 574,
+          "ids": [
+            "wayboard:vowelspring:1"
+          ]
+        },
+        {
+          "map": "vowelspring",
+          "action": "board3",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 607,
+          "ids": [
+            "wayboard:vowelspring:2"
+          ]
+        },
+        {
+          "map": "vowelspring",
+          "action": "board4",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 640,
+          "ids": [
+            "wayboard:vowelspring:3"
+          ]
+        },
+        {
+          "map": "vowelspring",
+          "action": "acceptDispatch",
+          "x": 1830,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring_1",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring_1",
+          "action": "dispatch1",
+          "x": 3850,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring_1",
+          "action": "gather",
+          "x": 2822,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring_2",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring_2",
+          "action": "dispatch2",
+          "x": 3570,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring_2",
+          "action": "gather",
+          "x": 2643,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring_3",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring_3",
+          "action": "dispatch3",
+          "x": 4480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring_4",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring_4",
+          "action": "rubbing",
+          "x": 310,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring_5",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring_5",
+          "action": "dispatch5",
+          "x": 4200,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "vowelspring_4",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring_3",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring_2",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring_1",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring",
+          "action": "portal"
+        },
+        {
+          "map": "vowelspring",
+          "action": "reportLocal",
+          "x": 1070,
+          "amount": 1116,
+          "ids": [
+            "survey:vowelspring:1",
+            "survey:vowelspring:2"
+          ]
+        },
+        {
+          "map": "vowelspring",
+          "action": "reportDispatch",
+          "x": 1830,
+          "amount": 2266,
+          "ids": [
+            "dispatch:vowelspring:1",
+            "dispatch:vowelspring:2",
+            "dispatch:vowelspring:3",
+            "dispatch:vowelspring:5"
+          ]
+        },
+        {
+          "map": "vowelspring",
+          "action": "atMentor",
+          "x": 1440
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "wayboard:vowelspring:0",
+          "actions": [
+            "right",
+            "right",
+            "right",
+            "use",
+            "down",
+            "down",
+            "use",
+            "down",
+            "left",
+            "left",
+            "use",
+            "right",
+            "right",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:vowelspring:1",
+          "actions": [
+            "up",
+            "up",
+            "up",
+            "up",
+            "use",
+            "right",
+            "down",
+            "down",
+            "use",
+            "up",
+            "up",
+            "right",
+            "right",
+            "use",
+            "right",
+            "down",
+            "down",
+            "left",
+            "down",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:vowelspring:2",
+          "actions": [
+            "up",
+            "up",
+            "right",
+            "right",
+            "up",
+            "up",
+            "left",
+            "left",
+            "use",
+            "right",
+            "right",
+            "down",
+            "down",
+            "left",
+            "left",
+            "down",
+            "down",
+            "right",
+            "right",
+            "use",
+            "down",
+            "down",
+            "right",
+            "right",
+            "down",
+            "down",
+            "left",
+            "left",
+            "use",
+            "right",
+            "right",
+            "up",
+            "up",
+            "left",
+            "left",
+            "up",
+            "up",
+            "right",
+            "right",
+            "right",
+            "right",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:vowelspring:3",
+          "actions": [
+            "up",
+            "up",
+            "up",
+            "up",
+            "right",
+            "right",
+            "down",
+            "down",
+            "use",
+            "up",
+            "up",
+            "left",
+            "use",
+            "left",
+            "left",
+            "down",
+            "down",
+            "right",
+            "right",
+            "right",
+            "right",
+            "up",
+            "up",
+            "up",
+            "left",
+            "up",
+            "use",
+            "right",
+            "down",
+            "down",
+            "down",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "dispatch:vowelspring:1",
+          "actions": [
+            "right",
+            "down",
+            "use",
+            "left",
+            "down",
+            "down",
+            "use",
+            "left",
+            "left",
+            "up",
+            "use",
+            "right",
+            "down",
+            "down",
+            "use",
+            "right",
+            "use",
+            "right",
+            "down",
+            "use",
+            "right",
+            "right",
+            "right",
+            "use",
+            "right",
+            "down",
+            "use",
+            "right",
+            "right",
+            "right",
+            "down",
+            "use",
+            "left",
+            "left",
+            "down",
+            "down",
+            "use",
+            "left",
+            "left",
+            "up",
+            "use",
+            "left",
+            "left",
+            "up",
+            "use",
+            "down",
+            "down",
+            "use",
+            "left",
+            "left",
+            "down",
+            "down",
+            "use",
+            "left",
+            "left",
+            "use",
+            "left",
+            "left",
+            "up",
+            "use"
+          ]
+        },
+        {
+          "id": "dispatch:vowelspring:2",
+          "actions": [
+            "right",
+            "right",
+            "left",
+            "down",
+            "down",
+            "left",
+            "down",
+            "right",
+            "use",
+            "down",
+            "right",
+            "down",
+            "use",
+            "right",
+            "right",
+            "up",
+            "up",
+            "use",
+            "left",
+            "right",
+            "right",
+            "use",
+            "down",
+            "down",
+            "use",
+            "left",
+            "left",
+            "left",
+            "up",
+            "up",
+            "up",
+            "use",
+            "right"
+          ]
+        },
+        {
+          "id": "dispatch:vowelspring:3",
+          "actions": [
+            "right",
+            "right",
+            "use",
+            "right",
+            "right",
+            "use",
+            "down",
+            "down",
+            "use",
+            "down",
+            "use",
+            "use",
+            "left",
+            "left",
+            "down",
+            "use",
+            "right",
+            "right",
+            "use",
+            "right",
+            "use",
+            "right",
+            "right",
+            "use",
+            "right",
+            "right",
+            "down",
+            "use",
+            "down",
+            "use",
+            "use",
+            "use",
+            "left",
+            "use",
+            "right",
+            "right",
+            "down",
+            "use",
+            "right",
+            "right",
+            "right",
+            "use",
+            "right",
+            "right",
+            "down",
+            "down",
+            "use",
+            "use",
+            "use"
+          ]
+        },
+        {
+          "id": "dispatch:vowelspring:5",
+          "actions": [
+            "down",
+            "use",
+            "up",
+            "use",
+            "right",
+            "up",
+            "use",
+            "right",
+            "use",
+            "right",
+            "use",
+            "up",
+            "use",
+            "down",
+            "use",
+            "left",
+            "use",
+            "right",
+            "down",
+            "use",
+            "right",
+            "down",
+            "use",
+            "left",
+            "down",
+            "use",
+            "up",
+            "use",
+            "right",
+            "up",
+            "use",
+            "right",
+            "use",
+            "right",
+            "down",
+            "use",
+            "up",
+            "use",
+            "right",
+            "down",
+            "use",
+            "right",
+            "use",
+            "right",
+            "use",
+            "up",
+            "use"
+          ]
+        }
+      ]
+    },
+    "archer": {
+      "job": "archer",
+      "key": "nightpine",
+      "town": "밤솔섬",
+      "trainingField": "nightpine_5",
+      "main": 1089,
+      "maren": 690,
+      "townOnly": 387,
+      "remaining": 0,
+      "portals": 10,
+      "localReceipt": {
+        "survey": 1116,
+        "dispatch": 2299
+      },
+      "states": [
+        {
+          "phase": "main",
+          "level": 27,
+          "xp": 706.5,
+          "paid": 0,
+          "left": 8398.5,
+          "surplus": 0,
+          "kills": 1089
+        },
+        {
+          "phase": "maren",
+          "level": 28,
+          "xp": 814.5,
+          "paid": 2978,
+          "left": 5420.5,
+          "surplus": 0,
+          "kills": 690
+        },
+        {
+          "phase": "board1",
+          "level": 28,
+          "xp": 1356.5,
+          "paid": 3520,
+          "left": 4878.5,
+          "surplus": 0,
+          "kills": 620
+        },
+        {
+          "phase": "board2",
+          "level": 28,
+          "xp": 1930.5,
+          "paid": 4094,
+          "left": 4304.5,
+          "surplus": 0,
+          "kills": 547
+        },
+        {
+          "phase": "board3",
+          "level": 28,
+          "xp": 2537.5,
+          "paid": 4701,
+          "left": 3697.5,
+          "surplus": 0,
+          "kills": 469
+        },
+        {
+          "phase": "board4",
+          "level": 29,
+          "xp": 142.5,
+          "paid": 5341,
+          "left": 3057.5,
+          "surplus": 0,
+          "kills": 387
+        },
+        {
+          "phase": "localSurvey",
+          "level": 29,
+          "xp": 1258.5,
+          "paid": 6457,
+          "left": 1941.5,
+          "surplus": 0,
+          "kills": 246
+        },
+        {
+          "phase": "dispatch",
+          "level": 30,
+          "xp": 357.5,
+          "paid": 8756,
+          "left": 0,
+          "surplus": 357.5,
+          "kills": 0
+        }
+      ],
+      "steps": [
+        {
+          "map": "nightpine",
+          "action": "acceptNotes",
+          "x": 1070,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine",
+          "action": "reportNotes",
+          "x": 1070,
+          "amount": 2978,
+          "ids": [
+            "survey:pinewatch:0",
+            "survey:pinewatch:3",
+            "survey:reedveil:0",
+            "survey:reedveil:3",
+            "survey:saltflight:0",
+            "survey:saltflight:3",
+            "survey:nightpine:0",
+            "survey:nightpine:3"
+          ]
+        },
+        {
+          "map": "nightpine",
+          "action": "board1",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 542,
+          "ids": [
+            "wayboard:nightpine:0"
+          ]
+        },
+        {
+          "map": "nightpine",
+          "action": "board2",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 574,
+          "ids": [
+            "wayboard:nightpine:1"
+          ]
+        },
+        {
+          "map": "nightpine",
+          "action": "board3",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 607,
+          "ids": [
+            "wayboard:nightpine:2"
+          ]
+        },
+        {
+          "map": "nightpine",
+          "action": "board4",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 640,
+          "ids": [
+            "wayboard:nightpine:3"
+          ]
+        },
+        {
+          "map": "nightpine",
+          "action": "acceptDispatch",
+          "x": 1830,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine_1",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine_1",
+          "action": "dispatch1",
+          "x": 4130,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine_1",
+          "action": "gather",
+          "x": 3002,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine_2",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine_2",
+          "action": "dispatch2",
+          "x": 3995,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine_2",
+          "action": "gather",
+          "x": 1588,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine_3",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine_3",
+          "action": "rubbing",
+          "x": 310,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine_4",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine_4",
+          "action": "dispatch4",
+          "x": 3570,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine_5",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine_5",
+          "action": "dispatch5",
+          "x": 4480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "nightpine_4",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine_3",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine_2",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine_1",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine",
+          "action": "portal"
+        },
+        {
+          "map": "nightpine",
+          "action": "reportLocal",
+          "x": 1070,
+          "amount": 1116,
+          "ids": [
+            "survey:nightpine:1",
+            "survey:nightpine:2"
+          ]
+        },
+        {
+          "map": "nightpine",
+          "action": "reportDispatch",
+          "x": 1830,
+          "amount": 2299,
+          "ids": [
+            "dispatch:nightpine:1",
+            "dispatch:nightpine:2",
+            "dispatch:nightpine:4",
+            "dispatch:nightpine:5"
+          ]
+        },
+        {
+          "map": "nightpine",
+          "action": "atMentor",
+          "x": 1440
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "wayboard:nightpine:0",
+          "actions": [
+            "use",
+            "right",
+            "right",
+            "right",
+            "down",
+            "down",
+            "use",
+            "down",
+            "use",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:nightpine:1",
+          "actions": [
+            "use",
+            "up",
+            "up",
+            "right",
+            "use",
+            "up",
+            "up",
+            "use",
+            "down",
+            "down",
+            "right",
+            "right",
+            "down",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:nightpine:2",
+          "actions": [
+            "up",
+            "up",
+            "right",
+            "right",
+            "up",
+            "up",
+            "use",
+            "down",
+            "down",
+            "left",
+            "left",
+            "down",
+            "down",
+            "right",
+            "right",
+            "use",
+            "down",
+            "down",
+            "right",
+            "right",
+            "down",
+            "down",
+            "use",
+            "up",
+            "up",
+            "left",
+            "left",
+            "up",
+            "up",
+            "right",
+            "right",
+            "right",
+            "right",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:nightpine:3",
+          "actions": [
+            "up",
+            "up",
+            "up",
+            "up",
+            "right",
+            "right",
+            "use",
+            "left",
+            "use",
+            "left",
+            "left",
+            "down",
+            "down",
+            "right",
+            "right",
+            "right",
+            "right",
+            "up",
+            "up",
+            "up",
+            "left",
+            "use",
+            "right",
+            "down",
+            "down",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "dispatch:nightpine:1",
+          "actions": [
+            "use",
+            "use",
+            "right",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use",
+            "use"
+          ]
+        },
+        {
+          "id": "dispatch:nightpine:2",
+          "actions": [
+            "down",
+            "right",
+            "up",
+            "use",
+            "down",
+            "right",
+            "down",
+            "right",
+            "up",
+            "up",
+            "use",
+            "right",
+            "right",
+            "up",
+            "up",
+            "right",
+            "down",
+            "right",
+            "up",
+            "up",
+            "use"
+          ]
+        },
+        {
+          "id": "dispatch:nightpine:4",
+          "actions": [
+            "left",
+            "left",
+            "use",
+            "up",
+            "use",
+            "left",
+            "left",
+            "left",
+            "use",
+            "up",
+            "use",
+            "left",
+            "left",
+            "left",
+            "use",
+            "left",
+            "up",
+            "use",
+            "right",
+            "down",
+            "use",
+            "right",
+            "right",
+            "down",
+            "use",
+            "up",
+            "use"
+          ]
+        },
+        {
+          "id": "dispatch:nightpine:5",
+          "actions": [
+            "use",
+            "up",
+            "use",
+            "down",
+            "use",
+            "down",
+            "use",
+            "down",
+            "use",
+            "up",
+            "use",
+            "down",
+            "use",
+            "use",
+            "right",
+            "use",
+            "down",
+            "use",
+            "down",
+            "use",
+            "down",
+            "use",
+            "use",
+            "down",
+            "use",
+            "use",
+            "right",
+            "up",
+            "use",
+            "down",
+            "use",
+            "right",
+            "down",
+            "use",
+            "up",
+            "use",
+            "up",
+            "use",
+            "use"
+          ]
+        }
+      ]
+    },
+    "fighter": {
+      "job": "fighter",
+      "key": "openhand",
+      "town": "흙꽃 수련원",
+      "trainingField": "openhand_5",
+      "main": 1082,
+      "maren": 683,
+      "townOnly": 380,
+      "remaining": 0,
+      "portals": 10,
+      "localReceipt": {
+        "survey": 1116,
+        "dispatch": 2299
+      },
+      "states": [
+        {
+          "phase": "main",
+          "level": 27,
+          "xp": 734.5,
+          "paid": 0,
+          "left": 8370.5,
+          "surplus": 0,
+          "kills": 1082
+        },
+        {
+          "phase": "maren",
+          "level": 28,
+          "xp": 842.5,
+          "paid": 2978,
+          "left": 5392.5,
+          "surplus": 0,
+          "kills": 683
+        },
+        {
+          "phase": "board1",
+          "level": 28,
+          "xp": 1384.5,
+          "paid": 3520,
+          "left": 4850.5,
+          "surplus": 0,
+          "kills": 614
+        },
+        {
+          "phase": "board2",
+          "level": 28,
+          "xp": 1958.5,
+          "paid": 4094,
+          "left": 4276.5,
+          "surplus": 0,
+          "kills": 540
+        },
+        {
+          "phase": "board3",
+          "level": 28,
+          "xp": 2565.5,
+          "paid": 4701,
+          "left": 3669.5,
+          "surplus": 0,
+          "kills": 462
+        },
+        {
+          "phase": "board4",
+          "level": 29,
+          "xp": 170.5,
+          "paid": 5341,
+          "left": 3029.5,
+          "surplus": 0,
+          "kills": 380
+        },
+        {
+          "phase": "localSurvey",
+          "level": 29,
+          "xp": 1286.5,
+          "paid": 6457,
+          "left": 1913.5,
+          "surplus": 0,
+          "kills": 240
+        },
+        {
+          "phase": "dispatch",
+          "level": 30,
+          "xp": 385.5,
+          "paid": 8756,
+          "left": 0,
+          "surplus": 385.5,
+          "kills": 0
+        }
+      ],
+      "steps": [
+        {
+          "map": "openhand",
+          "action": "acceptNotes",
+          "x": 1070,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand",
+          "action": "reportNotes",
+          "x": 1070,
+          "amount": 2978,
+          "ids": [
+            "survey:emberstep:0",
+            "survey:emberstep:3",
+            "survey:tidebreak:0",
+            "survey:tidebreak:3",
+            "survey:cinderpit:0",
+            "survey:cinderpit:3",
+            "survey:openhand:0",
+            "survey:openhand:3"
+          ]
+        },
+        {
+          "map": "openhand",
+          "action": "board1",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 542,
+          "ids": [
+            "wayboard:openhand:0"
+          ]
+        },
+        {
+          "map": "openhand",
+          "action": "board2",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 574,
+          "ids": [
+            "wayboard:openhand:1"
+          ]
+        },
+        {
+          "map": "openhand",
+          "action": "board3",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 607,
+          "ids": [
+            "wayboard:openhand:2"
+          ]
+        },
+        {
+          "map": "openhand",
+          "action": "board4",
+          "x": 2480,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand",
+          "action": "reportBoard",
+          "x": 2480,
+          "amount": 640,
+          "ids": [
+            "wayboard:openhand:3"
+          ]
+        },
+        {
+          "map": "openhand",
+          "action": "acceptDispatch",
+          "x": 1830,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand_1",
+          "action": "portal"
+        },
+        {
+          "map": "openhand_1",
+          "action": "dispatch1",
+          "x": 4410,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand_1",
+          "action": "gather",
+          "x": 1789,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand_2",
+          "action": "portal"
+        },
+        {
+          "map": "openhand_2",
+          "action": "dispatch2",
+          "x": 4130,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand_2",
+          "action": "gather",
+          "x": 3002,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand_3",
+          "action": "portal"
+        },
+        {
+          "map": "openhand_3",
+          "action": "rubbing",
+          "x": 310,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand_4",
+          "action": "portal"
+        },
+        {
+          "map": "openhand_4",
+          "action": "dispatch4",
+          "x": 3850,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand_5",
+          "action": "portal"
+        },
+        {
+          "map": "openhand_5",
+          "action": "dispatch5",
+          "x": 3570,
+          "amount": 0,
+          "ids": []
+        },
+        {
+          "map": "openhand_4",
+          "action": "portal"
+        },
+        {
+          "map": "openhand_3",
+          "action": "portal"
+        },
+        {
+          "map": "openhand_2",
+          "action": "portal"
+        },
+        {
+          "map": "openhand_1",
+          "action": "portal"
+        },
+        {
+          "map": "openhand",
+          "action": "portal"
+        },
+        {
+          "map": "openhand",
+          "action": "reportLocal",
+          "x": 1070,
+          "amount": 1116,
+          "ids": [
+            "survey:openhand:1",
+            "survey:openhand:2"
+          ]
+        },
+        {
+          "map": "openhand",
+          "action": "reportDispatch",
+          "x": 1830,
+          "amount": 2299,
+          "ids": [
+            "dispatch:openhand:1",
+            "dispatch:openhand:2",
+            "dispatch:openhand:4",
+            "dispatch:openhand:5"
+          ]
+        },
+        {
+          "map": "openhand",
+          "action": "atMentor",
+          "x": 1440
+        }
+      ],
+      "puzzles": [
+        {
+          "id": "wayboard:openhand:0",
+          "actions": [
+            "right",
+            "right",
+            "right",
+            "use",
+            "down",
+            "down",
+            "use",
+            "use",
+            "down",
+            "left",
+            "left",
+            "use",
+            "right",
+            "right",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:openhand:1",
+          "actions": [
+            "up",
+            "up",
+            "up",
+            "up",
+            "use",
+            "right",
+            "down",
+            "down",
+            "use",
+            "use",
+            "up",
+            "up",
+            "right",
+            "right",
+            "use",
+            "right",
+            "down",
+            "down",
+            "left",
+            "down",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:openhand:2",
+          "actions": [
+            "up",
+            "up",
+            "right",
+            "right",
+            "up",
+            "up",
+            "left",
+            "left",
+            "use",
+            "right",
+            "right",
+            "down",
+            "down",
+            "left",
+            "left",
+            "down",
+            "down",
+            "right",
+            "right",
+            "use",
+            "use",
+            "down",
+            "down",
+            "right",
+            "right",
+            "down",
+            "down",
+            "left",
+            "left",
+            "use",
+            "right",
+            "right",
+            "up",
+            "up",
+            "left",
+            "left",
+            "up",
+            "up",
+            "right",
+            "right",
+            "right",
+            "right",
+            "use"
+          ]
+        },
+        {
+          "id": "wayboard:openhand:3",
+          "actions": [
+            "up",
+            "up",
+            "up",
+            "up",
+            "right",
+            "right",
+            "down",
+            "down",
+            "use",
+            "up",
+            "up",
+            "left",
+            "use",
+            "use",
+            "left",
+            "left",
+            "down",
+            "down",
+            "right",
+            "right",
+            "right",
+            "right",
+            "up",
+            "up",
+            "up",
+            "left",
+            "up",
+            "use",
+            "right",
+            "down",
+            "down",
+            "down",
+            "down",
+            "use"
+          ]
+        },
+        {
+          "id": "dispatch:openhand:1",
+          "actions": [
+            "right",
+            "down",
+            "right",
+            "use",
+            "right",
+            "up",
+            "up",
+            "right",
+            "use",
+            "right",
+            "up",
+            "up",
+            "down",
+            "use",
+            "right",
+            "use",
+            "right",
+            "right",
+            "down",
+            "right",
+            "right",
+            "use",
+            "up",
+            "right",
+            "down",
+            "use",
+            "right",
+            "use",
+            "up",
+            "use",
+            "down",
+            "right",
+            "right",
+            "up",
+            "use",
+            "right",
+            "use",
+            "right",
+            "down",
+            "up",
+            "up"
+          ]
+        },
+        {
+          "id": "dispatch:openhand:2",
+          "actions": [
+            "right",
+            "up",
+            "left",
+            "left",
+            "down",
+            "use",
+            "right",
+            "right",
+            "up",
+            "use",
+            "left",
+            "down",
+            "use",
+            "left",
+            "down",
+            "use",
+            "right",
+            "use",
+            "right",
+            "down",
+            "use",
+            "left",
+            "left",
+            "up",
+            "use",
+            "right",
+            "up",
+            "use",
+            "left",
+            "left",
+            "down",
+            "use",
+            "right",
+            "up",
+            "use",
+            "left",
+            "left",
+            "down",
+            "use",
+            "right",
+            "down",
+            "use",
+            "left",
+            "left",
+            "up",
+            "use",
+            "right",
+            "use",
+            "right",
+            "down",
+            "use",
+            "left",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "id": "dispatch:openhand:4",
+          "actions": [
+            "right",
+            "down",
+            "down",
+            "left",
+            "up",
+            "use",
+            "right",
+            "right",
+            "up",
+            "use",
+            "left",
+            "left",
+            "up",
+            "right",
+            "down",
+            "down",
+            "left",
+            "up",
+            "up",
+            "right",
+            "right",
+            "up",
+            "right",
+            "up",
+            "use",
+            "left",
+            "up",
+            "up",
+            "down",
+            "down",
+            "right",
+            "right",
+            "down",
+            "right",
+            "up",
+            "up",
+            "use",
+            "left",
+            "left",
+            "up",
+            "up",
+            "right",
+            "right",
+            "up",
+            "use",
+            "use",
+            "left",
+            "left",
+            "up"
+          ]
+        },
+        {
+          "id": "dispatch:openhand:5",
+          "actions": [
+            "down",
+            "down",
+            "down",
+            "use",
+            "up",
+            "up",
+            "up",
+            "up",
+            "use",
+            "down",
+            "down",
+            "use",
+            "up",
+            "right",
+            "down",
+            "use",
+            "up",
+            "up",
+            "left",
+            "down",
+            "down",
+            "use",
+            "up",
+            "up",
+            "up",
+            "right",
+            "down",
+            "use",
+            "down",
+            "down",
+            "down",
+            "right",
+            "down",
+            "use",
+            "down",
+            "down",
+            "left",
+            "up",
+            "up",
+            "up",
+            "use",
+            "down",
+            "right",
+            "up",
+            "up",
+            "up",
+            "up",
+            "use",
+            "down",
+            "down",
+            "down",
+            "left",
+            "up",
+            "up",
+            "use"
+          ]
+        }
+      ]
+    }
+  }
+}

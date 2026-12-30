@@ -1,0 +1,1136 @@
+{
+  "job": "mage",
+  "home": "vowelspring",
+  "initial": 860.5,
+  "second": "elementalMaster",
+  "carry": 478.5,
+  "guided": true,
+  "rejected": 0,
+  "assists": [
+    "main-only checkpoint",
+    "field position",
+    "immunity"
+  ],
+  "extraKills": 0,
+  "gained": 8723,
+  "tracking": {
+    "ids": [
+      "lastleaf:0",
+      "guild:letter"
+    ],
+    "open": 6
+  },
+  "start": {
+    "place": "vowelspring",
+    "x": 288,
+    "y": 574,
+    "level": 27,
+    "xp": 860.5,
+    "total": 860.5,
+    "second": null,
+    "kills": 0,
+    "codex": 16,
+    "gather": [],
+    "copy": false,
+    "signed": 0,
+    "dispatch": false,
+    "ready": [],
+    "awards": 0,
+    "paid": [
+      0,
+      0,
+      0
+    ],
+    "offer": "마렌 · 수락 후 8건 보고",
+    "guide": [
+      "right",
+      "마렌 · 수락 후 8건 보고",
+      1070
+    ],
+    "hud": "메인 퀘스트\n두 번째 맹세\n첫숨의 샘\n30레벨 달성\n27 / 30\n8,244.5 EXP 남음 · Q 전직 준비\n추가 토벌 없이 Lv.30 가능\n선택 · 마렌 · 수락 후 8건 보고 ›\n일반 퀘스트\n세 사람의 초대\n첫숨의 샘\n채집가 플로라에게 전갈 받기\n0 / 1",
+    "menu": null,
+    "toast": "세라의 전갈 · 첫숨의 샘의 채집가 플로라에게 전갈을 받으세요."
+  },
+  "end": {
+    "place": "finale_0_0",
+    "x": 520,
+    "y": 574,
+    "level": 30,
+    "xp": 478.5,
+    "total": 9583.5,
+    "second": "elementalMaster",
+    "oath": 0,
+    "kills": 0,
+    "codex": 16,
+    "gather": [
+      "vowelspring_1:g3",
+      "vowelspring_2:g3"
+    ],
+    "copy": true,
+    "signed": 4,
+    "dispatch": true,
+    "ready": [],
+    "awards": 0,
+    "paid": [
+      10,
+      4,
+      4
+    ],
+    "hud": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1\n일반 퀘스트\n세 사람의 초대\n물안개 종나루\n대장간 보급품 · 전갈 읽기\n0 / 1",
+    "menu": null,
+    "toast": "남은 SP 69 · 모험가 9 / 1차 59 / 2차 1"
+  },
+  "doors": [
+    [
+      "vowelspring",
+      "vowelspring_1"
+    ],
+    [
+      "vowelspring_1",
+      "vowelspring_2"
+    ],
+    [
+      "vowelspring_2",
+      "vowelspring_3"
+    ],
+    [
+      "vowelspring_3",
+      "vowelspring_4"
+    ],
+    [
+      "vowelspring_4",
+      "vowelspring_5"
+    ],
+    [
+      "vowelspring_5",
+      "vowelspring_6"
+    ],
+    [
+      "vowelspring_6",
+      "vowelspring"
+    ]
+  ],
+  "puzzles": [
+    {
+      "label": "request-1",
+      "keys": [
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space"
+      ]
+    },
+    {
+      "label": "request-2",
+      "keys": [
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowRight",
+        "Space",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "Space",
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "Space",
+        "ArrowRight"
+      ]
+    },
+    {
+      "label": "request-3",
+      "keys": [
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowDown",
+        "Space",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowDown",
+        "Space",
+        "Space",
+        "Space",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "Space",
+        "Space"
+      ]
+    },
+    {
+      "label": "request-5",
+      "keys": [
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowUp",
+        "Space",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowLeft",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "Space",
+        "ArrowUp",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-0",
+      "keys": [
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-1",
+      "keys": [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-2",
+      "keys": [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "Space",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowLeft",
+        "Space",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "Space"
+      ]
+    },
+    {
+      "label": "board-3",
+      "keys": [
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "Space",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "Space",
+        "ArrowLeft",
+        "ArrowLeft",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowUp",
+        "ArrowLeft",
+        "ArrowUp",
+        "Space",
+        "ArrowRight",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "ArrowDown",
+        "Space"
+      ]
+    }
+  ],
+  "errors": [],
+  "trace": [
+    {
+      "name": "login",
+      "place": "vowelspring",
+      "x": 288,
+      "level": 27,
+      "xp": 860.5,
+      "guide": [
+        "right",
+        "마렌 · 수락 후 8건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "after-plan",
+      "place": "vowelspring",
+      "x": 288,
+      "level": 27,
+      "xp": 860.5,
+      "guide": [
+        "right",
+        "마렌 · 수락 후 8건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "signed",
+      "place": "vowelspring",
+      "x": 976,
+      "level": 27,
+      "xp": 860.5,
+      "guide": [
+        "talk",
+        "마렌 · 8건 보고",
+        1070
+      ],
+      "paid": [
+        0,
+        0,
+        0
+      ],
+      "awards": 2978,
+      "ready": [
+        "survey:stillwater:0",
+        "survey:stillwater:3",
+        "survey:wordfall:0",
+        "survey:wordfall:3",
+        "survey:unbound:0",
+        "survey:unbound:3",
+        "survey:vowelspring:0",
+        "survey:vowelspring:3"
+      ]
+    },
+    {
+      "name": "archive",
+      "place": "vowelspring",
+      "x": 976,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "right",
+        "인형사 토리에게 부탁 받기",
+        1830
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "dispatch",
+      "place": "vowelspring",
+      "x": 1736,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "right",
+        "작전판 · 실습 시작",
+        2480
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "gate-1",
+      "place": "vowelspring_1",
+      "x": 4090,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "서리 깃털 조사",
+        3850
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "request-1-won",
+      "place": "vowelspring_1",
+      "x": 3850,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "이곳에서 재료 채집",
+        2822
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 510,
+      "ready": [
+        "dispatch:vowelspring:1"
+      ]
+    },
+    {
+      "name": "gather-1",
+      "place": "vowelspring_1",
+      "x": 2822,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "속삭임 동굴 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 510,
+      "ready": [
+        "dispatch:vowelspring:1"
+      ]
+    },
+    {
+      "name": "gate-2",
+      "place": "vowelspring_2",
+      "x": 3810,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "겹울림 조개 조사",
+        3570
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 510,
+      "ready": [
+        "dispatch:vowelspring:1"
+      ]
+    },
+    {
+      "name": "request-2-won",
+      "place": "vowelspring_2",
+      "x": 3570,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "이곳에서 재료 채집",
+        2643
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 1052,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2"
+      ]
+    },
+    {
+      "name": "gather-2",
+      "place": "vowelspring_2",
+      "x": 2643,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "메아리 과수원 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 1594,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "survey:vowelspring:1"
+      ]
+    },
+    {
+      "name": "gate-3",
+      "place": "vowelspring_3",
+      "x": 4720,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "꼭두의 바구니 조사",
+        4480
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 1594,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "survey:vowelspring:1"
+      ]
+    },
+    {
+      "name": "request-3-won",
+      "place": "vowelspring_3",
+      "x": 4480,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "무음 극장 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 2168,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "survey:vowelspring:1"
+      ]
+    },
+    {
+      "name": "gate-4",
+      "place": "vowelspring_4",
+      "x": 1600,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "푸른 탁본 조사",
+        310
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 2168,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "survey:vowelspring:1"
+      ]
+    },
+    {
+      "name": "rubbing",
+      "place": "vowelspring_4",
+      "x": 310,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "자음의 둑 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 2742,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "survey:vowelspring:1",
+        "survey:vowelspring:2"
+      ]
+    },
+    {
+      "name": "gate-5",
+      "place": "vowelspring_5",
+      "x": 4440,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "둑의 짚단 조사",
+        4200
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 2742,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "survey:vowelspring:1",
+        "survey:vowelspring:2"
+      ]
+    },
+    {
+      "name": "request-5-won",
+      "place": "vowelspring_5",
+      "x": 4200,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "첫소리 호수 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 3382,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "dispatch:vowelspring:5",
+        "survey:vowelspring:1",
+        "survey:vowelspring:2"
+      ]
+    },
+    {
+      "name": "gate-6",
+      "place": "vowelspring_6",
+      "x": 1660,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "첫숨의 샘 이동",
+        150
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 3382,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "dispatch:vowelspring:5",
+        "survey:vowelspring:1",
+        "survey:vowelspring:2"
+      ]
+    },
+    {
+      "name": "gate-7",
+      "place": "vowelspring",
+      "x": 1680,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "마렌 · 2건 보고",
+        1070
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 3382,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "dispatch:vowelspring:5",
+        "survey:vowelspring:1",
+        "survey:vowelspring:2"
+      ]
+    },
+    {
+      "name": "home",
+      "place": "vowelspring",
+      "x": 1680,
+      "level": 28,
+      "xp": 968.5,
+      "guide": [
+        "left",
+        "마렌 · 2건 보고",
+        1070
+      ],
+      "paid": [
+        8,
+        0,
+        0
+      ],
+      "awards": 3382,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "dispatch:vowelspring:5",
+        "survey:vowelspring:1",
+        "survey:vowelspring:2"
+      ]
+    },
+    {
+      "name": "local-archive",
+      "place": "vowelspring",
+      "x": 1164,
+      "level": 28,
+      "xp": 2084.5,
+      "guide": [
+        "right",
+        "인형사 토리에게 보고",
+        1830
+      ],
+      "paid": [
+        10,
+        0,
+        0
+      ],
+      "awards": 2266,
+      "ready": [
+        "dispatch:vowelspring:1",
+        "dispatch:vowelspring:2",
+        "dispatch:vowelspring:3",
+        "dispatch:vowelspring:5"
+      ]
+    },
+    {
+      "name": "resident",
+      "place": "vowelspring",
+      "x": 1736,
+      "level": 29,
+      "xp": 1315.5,
+      "guide": [
+        "right",
+        "작전판 · 실습 시작",
+        2480
+      ],
+      "paid": [
+        10,
+        4,
+        0
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-0-won",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 29,
+      "xp": 1315.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        0
+      ],
+      "awards": 542,
+      "ready": [
+        "wayboard:vowelspring:0"
+      ]
+    },
+    {
+      "name": "report-0",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 29,
+      "xp": 1857.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        1
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-1-won",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 29,
+      "xp": 1857.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        1
+      ],
+      "awards": 574,
+      "ready": [
+        "wayboard:vowelspring:1"
+      ]
+    },
+    {
+      "name": "report-1",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 29,
+      "xp": 2431.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        2
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-2-won",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 29,
+      "xp": 2431.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        2
+      ],
+      "awards": 607,
+      "ready": [
+        "wayboard:vowelspring:2"
+      ]
+    },
+    {
+      "name": "report-2",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 29,
+      "xp": 3038.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        3
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "board-3-won",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 29,
+      "xp": 3038.5,
+      "guide": [],
+      "paid": [
+        10,
+        4,
+        3
+      ],
+      "awards": 640,
+      "ready": [
+        "wayboard:vowelspring:3"
+      ]
+    },
+    {
+      "name": "report-3",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 30,
+      "xp": 478.5,
+      "guide": [
+        "talk",
+        "2차 전직 선택",
+        1440
+      ],
+      "paid": [
+        10,
+        4,
+        4
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "promotion",
+      "place": "vowelspring",
+      "x": 2449,
+      "level": 30,
+      "xp": 478.5,
+      "guide": [
+        "talk",
+        "2차 전직 선택",
+        1440
+      ],
+      "paid": [
+        10,
+        4,
+        4
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "promoted",
+      "place": "finale_0_0",
+      "x": 520,
+      "level": 30,
+      "xp": 478.5,
+      "paid": [
+        10,
+        4,
+        4
+      ],
+      "awards": 0,
+      "ready": []
+    },
+    {
+      "name": "reloaded",
+      "place": "finale_0_0",
+      "x": 520,
+      "level": 30,
+      "xp": 478.5,
+      "paid": [
+        10,
+        4,
+        4
+      ],
+      "awards": 0,
+      "ready": []
+    }
+  ]
+}
