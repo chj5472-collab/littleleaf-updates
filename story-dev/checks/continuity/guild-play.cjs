@@ -108,7 +108,7 @@ async function review(b,job,desktop=null){
     const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
     // This sequence used to finish the job despite the hit. Isolate the
     // event from enemy AI and trigger the actual consumable and damage code.
-    if(id===a&&[1,0,4].includes(kind)){
+    if(!process.env.LEAF_OLD_REVIEW&&id===a&&[1,0,4].includes(kind)){
      await read(()=>{p.hp=Math.min(100,maxHP()-55);p.potions=1});
      const start=await read(()=>({hp:p.hp,wear:LeafGuild.motion(),state:JSON.stringify([p.story.life,p.story.gathering,p.story.materials,p.coins,p.gear.forgeShards])}));
      await key();await t.waitForFunction(()=>!!LeafGuild.motion());
@@ -196,8 +196,34 @@ async function packaged(job){
    assert.equal(await full(),state);await t.waitForTimeout(340);
   }
   console.log('NATIVE_WINDOW',t.url(),await t.title(),initial,await full());
-  await review(null,job,t);console.log('NATIVE_PASS',job);
+  await t.waitForFunction(()=>document.querySelector('#lab-badge').innerText.includes('9b8eebb2'));
+  await review(null,job,t);console.log('OLD_PROFILE',job);
+  globalThis.previous=await t.evaluate(info);
  }finally{await app.close()}
+ const next=await _electron.launch({executablePath:path.resolve(process.env.LEAF_OLD_REVIEW),timeout:42000,
+  args:['--disable-gpu'],env:{...process.env,LITTLELEAF_OFFLINE:'1'}});
+ try {
+  const t=await next.firstWindow();await t.waitForURL('leaf://game/index.html',{timeout:40000});
+  await t.waitForFunction(()=>document.querySelector('#lab-badge').innerText.includes('9190ac9f'));
+  const wait=async()=>{await t.waitForFunction(()=>started&&!window.leafLoading&&!menuOpen&&!Story.paused&&!StoryEvents.active()&&!StoryDialogue.active());await t.waitForTimeout(280)};
+  const join=async()=>{await t.click('#titleStart');await t.click('.save-slot:not(.empty-slot)');await t.click('#enterSlot');await wait()};
+  await join();
+  const now=await t.evaluate(info);
+  for(const k of ['life','coins','gear','map','me','quests','lv'])assert.deepEqual(now[k],globalThis.previous[k],k);
+  console.log('PROFILE_RESTORED',job,now.map,now.coins,now.gear,now.life.wear);
+  const other=areas[job][4];
+  await t.evaluate(id=>loadMap(Story.ids[id]),other);await wait();
+  await t.evaluate(()=>{const node=LeafRoads.gatherNodes(MAPS[p.map]).find(n=>n.kind===0);
+    Object.assign(p,{x:node.x,y:GROUND,vx:0,vy:0});immune=12;cam=cameraForPlayer();hud()});
+  await t.waitForTimeout(400);await t.keyboard.press('Space',{delay:36});
+  await t.waitForFunction(()=>LeafGuild.motion()?.kind==='gather');await t.waitForTimeout(520);
+  await t.screenshot({path:path.join(out,job+'-new-exe.jpg')});await t.waitForFunction(()=>!LeafGuild.motion());
+  await t.waitForTimeout(350);const updated=await t.evaluate(info);
+  assert.deepEqual(updated.life.wear,{mine:2,gather:3,explore:2});
+  await t.reload({waitUntil:'domcontentloaded'});await join();
+  const saved=await t.evaluate(info);assert.deepEqual(saved.life,updated.life);assert.equal(saved.coins,1360);
+  console.log('PROFILE_PASS',job,saved.map,saved.coins,JSON.stringify(saved.life.wear));
+ }finally{await next.close()}
 }
 (async()=>{
  if(process.env.LEAF_TEST_EXE){await packaged(process.argv[2]||'warrior');return}
