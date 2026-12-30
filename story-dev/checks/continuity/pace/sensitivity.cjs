@@ -14,7 +14,7 @@ for(const route of ['main','reports','escorts','practice']){
   const p=cases.base,g=e.training29,s=shots[job]?.last,prior=g.kills/inputs.lowKpm[job];
   assert(g.kills<=e.extra.at(-1));assert(g.remaining>=0&&g.remaining<=3200);
   const estimate=s?g.remaining*s.wall/(60*s.xp):null;
-  const log={route,job,minutes:r(p.minutes),fast:r(cases.fast.minutes),slow:r(cases.slow.minutes),
+  const log={route,job,oath:{...e.oath,minutes:r(p.byPart.earlyOath)},minutes:r(p.minutes),fast:r(cases.fast.minutes),slow:r(cases.slow.minutes),
    zones:Object.fromEntries(Object.entries(p.byZone).map(([k,n])=>[k,r(n)])),
    ...(route==='practice'?{board:e.board,practiceTime:r(p.byPart.earlyPractice),carry:e.carry}:{}),field30:e.extra.at(-1),before30:g,beforeEachBoss:arr.map(row=>row.extra),
    sample:s?{rate:r(s.xp*60/s.wall),previous29:r(prior),field29:r(estimate),revised:r(p.minutes-prior+estimate)}:null};
