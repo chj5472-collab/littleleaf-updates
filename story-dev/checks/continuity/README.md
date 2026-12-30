@@ -1,5 +1,7 @@
 # 퀘스트와 저장을 이어서 확인한 기록
 
+[7f34133e Windows 개발판, 18개 무리 대장 기록, 여섯 동행로와 전투 비교](PATROL.md)
+
 [983cfb6f Windows 개발판, 마을 보고, 대장간과 궁극기](ROAD-REPORT.md)
 
 [d274f144 Windows 개발판, 첫 장비 제작과 교관 수련 확인](SMITH.md)

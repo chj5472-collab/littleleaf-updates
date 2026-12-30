@@ -2,7 +2,7 @@
 
 ## 현재 개발판 7f34133e
 
-[이전 개발판 검수](checks/continuity/ROAD-REPORT.md) · [현재 빌드의 변경 내용](FINALE.md) · [게임 조작](FINALE.md) · [직업과 스킬](CLASSES.md) · [지역별 안내](REGIONS.md) · [개발자 모드](F8-GUIDE.md)
+[Windows 실행 파일과 검증 결과](checks/continuity/PATROL.md) · [현재 빌드의 변경 내용](FINALE.md) · [게임 조작](FINALE.md) · [직업과 스킬](CLASSES.md) · [지역별 안내](REGIONS.md) · [개발자 모드](F8-GUIDE.md)
 
 처음 실행한다면 무설치판을 모두 풀고 **LittleLeaf.exe**를 연다. 기존 개발판은 온라인 상태에서 게임을 완전히 종료한 뒤 다시 연다. 첫 화면에서 빌드 번호 **7f34133e**를 확인할 수 있다. 정식판은 v1.0.675를 유지한다.
 

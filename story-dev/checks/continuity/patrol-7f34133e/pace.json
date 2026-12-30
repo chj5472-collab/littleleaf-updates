@@ -1,0 +1,166 @@
+{
+  "build": "7f34133e",
+  "notes": "Alternative clocks for the existing level 35 to 59 field samples and the associated dungeon coefficients, not additive. Level 30 and boss sources held constant.",
+  "estimates": [
+    {
+      "job": "warrior",
+      "career": "darkKnight",
+      "wall": {
+        "base": 561.473,
+        "removedHunt": 15.872,
+        "removedPortals": 2.333,
+        "lateDelta": -0.754,
+        "added": 5.924,
+        "recovered": 548.439,
+        "withRegionalQuests": 551.568,
+        "withCooperation": 553.823,
+        "regionalCooperation": 556.952
+      },
+      "game": {
+        "base": 560.798,
+        "removedHunt": 15.872,
+        "removedPortals": 2.333,
+        "lateDelta": -0.754,
+        "added": 5.924,
+        "recovered": 547.764,
+        "withRegionalQuests": 551.198,
+        "withCooperation": 553.164,
+        "regionalCooperation": 556.598
+      },
+      "wallByZone": {
+        "dock": 71.47947500000002,
+        "early": 269.39035957209455,
+        "late": 180.57561990606473,
+        "dungeon": 26.993321852025332,
+        "retry": 0
+      },
+      "gameByZone": {
+        "dock": 71.47947500000002,
+        "early": 269.39035957209455,
+        "late": 179.95583967683137,
+        "dungeon": 26.93831353640963,
+        "retry": 0
+      }
+    },
+    {
+      "job": "mage",
+      "career": "druid",
+      "wall": {
+        "base": 549.218,
+        "removedHunt": 59.464,
+        "removedPortals": 2.333,
+        "lateDelta": -1.347,
+        "added": 22.204,
+        "recovered": 508.278,
+        "withRegionalQuests": 504.287,
+        "withCooperation": 513.264,
+        "regionalCooperation": 509.273
+      },
+      "game": {
+        "base": 547.542,
+        "removedHunt": 59.464,
+        "removedPortals": 2.333,
+        "lateDelta": -1.347,
+        "added": 22.204,
+        "recovered": 506.602,
+        "withRegionalQuests": 503.367,
+        "withCooperation": 511.632,
+        "regionalCooperation": 508.397
+      },
+      "wallByZone": {
+        "dock": 71.47947500000002,
+        "early": 212.73794853018632,
+        "late": 195.70073560285934,
+        "dungeon": 28.360021582483245,
+        "retry": 0
+      },
+      "gameByZone": {
+        "dock": 71.47947500000002,
+        "early": 212.73794853018632,
+        "late": 194.16956157125864,
+        "dungeon": 28.215247790631217,
+        "retry": 0
+      }
+    },
+    {
+      "job": "archer",
+      "career": "shadowArcher",
+      "wall": {
+        "base": 546.809,
+        "removedHunt": 68.148,
+        "removedPortals": 2.333,
+        "lateDelta": -1.067,
+        "added": 21.679,
+        "recovered": 496.94,
+        "withRegionalQuests": 500.084,
+        "withCooperation": 502.322,
+        "regionalCooperation": 505.465
+      },
+      "game": {
+        "base": 534.449,
+        "removedHunt": 68.148,
+        "removedPortals": 2.333,
+        "lateDelta": -1.067,
+        "added": 21.679,
+        "recovered": 484.58,
+        "withRegionalQuests": 493.352,
+        "withCooperation": 490.255,
+        "regionalCooperation": 499.026
+      },
+      "wallByZone": {
+        "dock": 71.47947500000002,
+        "early": 217.7152026691681,
+        "late": 180.7607080126171,
+        "dungeon": 26.98489465232648,
+        "retry": 0
+      },
+      "gameByZone": {
+        "dock": 71.47947500000002,
+        "early": 217.7152026691681,
+        "late": 169.43005363030966,
+        "dungeon": 25.955479008360193,
+        "retry": 0
+      }
+    },
+    {
+      "job": "fighter",
+      "career": "qigong",
+      "wall": {
+        "base": 499.118,
+        "removedHunt": 64.078,
+        "removedPortals": 2.333,
+        "lateDelta": -1.078,
+        "added": 20.667,
+        "recovered": 452.295,
+        "withRegionalQuests": 471.671,
+        "withCooperation": 458.568,
+        "regionalCooperation": 477.944
+      },
+      "game": {
+        "base": 495.972,
+        "removedHunt": 64.078,
+        "removedPortals": 2.333,
+        "lateDelta": -1.077,
+        "added": 20.667,
+        "recovered": 449.15,
+        "withRegionalQuests": 469.965,
+        "withCooperation": 455.507,
+        "regionalCooperation": 476.322
+      },
+      "wallByZone": {
+        "dock": 71.47947500000002,
+        "early": 208.75832329238204,
+        "late": 148.06279873070713,
+        "dungeon": 23.993947718393862,
+        "retry": 0
+      },
+      "gameByZone": {
+        "dock": 71.47947500000002,
+        "early": 208.75832329238204,
+        "late": 145.17952991270622,
+        "dungeon": 23.732529543926496,
+        "retry": 0
+      }
+    }
+  ]
+}

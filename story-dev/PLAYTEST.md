@@ -2,6 +2,8 @@
 
 ## 7f34133e · 두 사람의 발자국과 무리 대장 관찰
 
+[Windows 실행 파일과 검증 결과](checks/continuity/PATROL.md) · [58레벨 사냥과 SP 배분](checks/continuity/patrol-7f34133e/combat.json) · [계산 시간 비교](checks/continuity/patrol-7f34133e/pace.json)
+
 조사 지점과 같은 높이에서 이름과 체력바가 겹칠 때만 표시 위치를 올린다. 표식을 조사하거나 다른 맵에 들어가면 원래 위치로 돌아간다. 피격 범위와 공격 위치는 바꾸지 않았다.
 
 [무리 대장과 입구 확인](checks/continuity/field-guide.cjs) · [여섯 입구의 판정 경계](twin-roads.test.cjs) · [18곳의 기록과 동시 처치](finale-campaign.test.cjs)
