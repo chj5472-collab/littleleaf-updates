@@ -1,0 +1,993 @@
+{
+  "release": "13dada93",
+  "local": [
+    "ℹ tests 2294",
+    "ℹ pass 2294",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0"
+  ],
+  "firstJobs": [
+    {
+      "job": "warrior",
+      "field": [
+        "FIELD warrior cloverMeadow 1 {\"mine\":1,\"gather\":0,\"explore\":0} 청동 광석 × 1 · 기본 강화석 × 1 · 내구도 29/30 · 도감에 등록했어요",
+        "FIELD warrior cloverMeadow 2 {\"mine\":2,\"gather\":0,\"explore\":0} 맑은 수정 × 1 · 기본 강화석 × 1 · 고급 1/3 · 내구도 28/30 · 도감에 등록했어요",
+        "FIELD warrior cloverMeadow 0 {\"mine\":2,\"gather\":1,\"explore\":0} 새잎 약초 × 1 · 내구도 29/30 · 생활 Lv.2",
+        "FIELD warrior cloverMeadow 3 {\"mine\":2,\"gather\":2,\"explore\":0} 마른 가지 × 1 · 내구도 28/30 · 도감에 등록했어요",
+        "FIELD warrior cloverMeadow 4 {\"mine\":2,\"gather\":2,\"explore\":1} 네잎풀 초원 길돌 기록 · 30코인 · 내구도 29/30",
+        "FIELD warrior dandelionWay 4 {\"mine\":2,\"gather\":2,\"explore\":2} 민들레 바람길 길돌 기록 · 30코인 · 내구도 28/30"
+      ],
+      "restored": {
+        "map": "caldeonCity",
+        "x": 220,
+        "lv": 15,
+        "me": "warrior",
+        "coins": 1360,
+        "gear": [
+          2,
+          0
+        ],
+        "life": {
+          "jobs": {
+            "mine": {
+              "from": "caldeonCity",
+              "paid": true,
+              "a": true,
+              "b": true
+            },
+            "gather": {
+              "from": "caldeonCity",
+              "paid": true,
+              "a": true,
+              "b": true
+            },
+            "explore": {
+              "from": "caldeonCity",
+              "paid": true,
+              "sites": {
+                "cloverMeadow": true,
+                "dandelionWay": true
+              }
+            }
+          },
+          "wear": {
+            "mine": 2,
+            "gather": 2,
+            "explore": 2
+          },
+          "tools": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "introduced": true,
+          "crystals": 1
+        },
+        "ui": [
+          null,
+          false,
+          false,
+          false
+        ],
+        "line": "",
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ]
+      }
+    },
+    {
+      "job": "mage",
+      "field": [
+        "FIELD mage st_shore 1 {\"mine\":1,\"gather\":0,\"explore\":0} 청동 광석 × 1 · 기본 강화석 × 1 · 내구도 29/30 · 도감에 등록했어요",
+        "FIELD mage st_shore 2 {\"mine\":2,\"gather\":0,\"explore\":0} 맑은 수정 × 1 · 기본 강화석 × 1 · 고급 1/3 · 내구도 28/30 · 도감에 등록했어요",
+        "FIELD mage st_shore 0 {\"mine\":2,\"gather\":1,\"explore\":0} 새잎 약초 × 1 · 내구도 29/30 · 생활 Lv.2",
+        "FIELD mage st_shore 3 {\"mine\":2,\"gather\":2,\"explore\":0} 마른 가지 × 1 · 내구도 28/30 · 도감에 등록했어요",
+        "FIELD mage st_shore 4 {\"mine\":2,\"gather\":2,\"explore\":1} 등불 나루 길돌 기록 · 30코인 · 내구도 29/30",
+        "FIELD mage st_tower 4 {\"mine\":2,\"gather\":2,\"explore\":2} 잠긴 종탑 길돌 기록 · 30코인 · 내구도 28/30"
+      ],
+      "restored": {
+        "map": "stillwater_market",
+        "x": 288,
+        "lv": 15,
+        "me": "mage",
+        "coins": 1360,
+        "gear": [
+          2,
+          0
+        ],
+        "life": {
+          "jobs": {
+            "mine": {
+              "from": "stillwater_market",
+              "paid": true,
+              "a": true,
+              "b": true
+            },
+            "gather": {
+              "from": "stillwater_market",
+              "paid": true,
+              "a": true,
+              "b": true
+            },
+            "explore": {
+              "from": "stillwater_market",
+              "paid": true,
+              "sites": {
+                "st_shore": true,
+                "st_tower": true
+              }
+            }
+          },
+          "wear": {
+            "mine": 2,
+            "gather": 2,
+            "explore": 2
+          },
+          "tools": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "introduced": true,
+          "crystals": 1
+        },
+        "ui": [
+          null,
+          false,
+          false,
+          false
+        ],
+        "line": "",
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ]
+      }
+    },
+    {
+      "job": "archer",
+      "field": [
+        "FIELD archer pw_fern 1 {\"mine\":1,\"gather\":0,\"explore\":0} 청동 광석 × 1 · 기본 강화석 × 1 · 내구도 29/30 · 도감에 등록했어요",
+        "FIELD archer pw_fern 2 {\"mine\":2,\"gather\":0,\"explore\":0} 맑은 수정 × 1 · 기본 강화석 × 1 · 고급 1/3 · 내구도 28/30 · 도감에 등록했어요",
+        "FIELD archer pw_fern 0 {\"mine\":2,\"gather\":1,\"explore\":0} 새잎 약초 × 1 · 내구도 29/30 · 생활 Lv.2",
+        "FIELD archer pw_fern 3 {\"mine\":2,\"gather\":2,\"explore\":0} 마른 가지 × 1 · 내구도 28/30 · 도감에 등록했어요",
+        "FIELD archer pw_fern 4 {\"mine\":2,\"gather\":2,\"explore\":1} 솔이슬 오솔길 길돌 기록 · 30코인 · 내구도 29/30",
+        "FIELD archer pw_ford 4 {\"mine\":2,\"gather\":2,\"explore\":2} 여울 징검돌 길돌 기록 · 30코인 · 내구도 28/30"
+      ],
+      "restored": {
+        "map": "pinewatch_market",
+        "x": 288,
+        "lv": 15,
+        "me": "archer",
+        "coins": 1360,
+        "gear": [
+          2,
+          0
+        ],
+        "life": {
+          "jobs": {
+            "mine": {
+              "from": "pinewatch_market",
+              "paid": true,
+              "a": true,
+              "b": true
+            },
+            "gather": {
+              "from": "pinewatch_market",
+              "paid": true,
+              "a": true,
+              "b": true
+            },
+            "explore": {
+              "from": "pinewatch_market",
+              "paid": true,
+              "sites": {
+                "pw_fern": true,
+                "pw_ford": true
+              }
+            }
+          },
+          "wear": {
+            "mine": 2,
+            "gather": 2,
+            "explore": 2
+          },
+          "tools": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "introduced": true,
+          "crystals": 1
+        },
+        "ui": [
+          null,
+          false,
+          false,
+          false
+        ],
+        "line": "",
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ]
+      }
+    },
+    {
+      "job": "fighter",
+      "field": [
+        "FIELD fighter es_hill 1 {\"mine\":1,\"gather\":0,\"explore\":0} 청동 광석 × 1 · 기본 강화석 × 1 · 내구도 29/30 · 도감에 등록했어요",
+        "FIELD fighter es_hill 2 {\"mine\":2,\"gather\":0,\"explore\":0} 맑은 수정 × 1 · 기본 강화석 × 1 · 고급 1/3 · 내구도 28/30 · 도감에 등록했어요",
+        "FIELD fighter es_hill 0 {\"mine\":2,\"gather\":1,\"explore\":0} 새잎 약초 × 1 · 내구도 29/30 · 생활 Lv.2",
+        "FIELD fighter es_hill 3 {\"mine\":2,\"gather\":2,\"explore\":0} 마른 가지 × 1 · 내구도 28/30 · 도감에 등록했어요",
+        "FIELD fighter es_hill 4 {\"mine\":2,\"gather\":2,\"explore\":1} 붉은 흙길 길돌 기록 · 30코인 · 내구도 29/30",
+        "FIELD fighter es_yard 4 {\"mine\":2,\"gather\":2,\"explore\":2} 옹기 마당 길돌 기록 · 30코인 · 내구도 28/30"
+      ],
+      "restored": {
+        "map": "emberstep_market",
+        "x": 288,
+        "lv": 15,
+        "me": "fighter",
+        "coins": 1360,
+        "gear": [
+          2,
+          0
+        ],
+        "life": {
+          "jobs": {
+            "mine": {
+              "from": "emberstep_market",
+              "paid": true,
+              "a": true,
+              "b": true
+            },
+            "gather": {
+              "from": "emberstep_market",
+              "paid": true,
+              "a": true,
+              "b": true
+            },
+            "explore": {
+              "from": "emberstep_market",
+              "paid": true,
+              "sites": {
+                "es_hill": true,
+                "es_yard": true
+              }
+            }
+          },
+          "wear": {
+            "mine": 2,
+            "gather": 2,
+            "explore": 2
+          },
+          "tools": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "introduced": true,
+          "crystals": 1
+        },
+        "ui": [
+          null,
+          false,
+          false,
+          false
+        ],
+        "line": "",
+        "quests": [
+          "completed",
+          "completed",
+          "completed",
+          "completed"
+        ]
+      }
+    }
+  ],
+  "capture": [
+    "warrior clothes {\"b\":true,\"level\":16,\"visible\":[\"hat\",\"shirt\",\"pants\",\"gloves\",\"boots\",\"cape\"],\"weapon\":\"swordShield\"}",
+    "warrior mine captured 166 in-game seconds 2.881 {\"mine\":1,\"gather\":0,\"explore\":0}",
+    "warrior gather captured 129 in-game seconds 2.182 {\"mine\":1,\"gather\":1,\"explore\":0}",
+    "warrior explore captured 154 in-game seconds 2.697 {\"mine\":1,\"gather\":1,\"explore\":1}",
+    "mage clothes {\"b\":true,\"level\":16,\"visible\":[\"hat\",\"shirt\",\"pants\",\"gloves\",\"boots\",\"cape\"],\"weapon\":\"staff\"}",
+    "mage mine captured 144 in-game seconds 2.873 {\"mine\":1,\"gather\":0,\"explore\":0}",
+    "mage gather captured 116 in-game seconds 2.195 {\"mine\":1,\"gather\":1,\"explore\":0}",
+    "mage explore captured 136 in-game seconds 2.723 {\"mine\":1,\"gather\":1,\"explore\":1}",
+    "archer clothes {\"b\":true,\"level\":16,\"visible\":[\"hat\",\"shirt\",\"pants\",\"gloves\",\"boots\",\"cape\"],\"weapon\":\"shortbow\"}",
+    "archer mine captured 149 in-game seconds 2.859 {\"mine\":1,\"gather\":0,\"explore\":0}",
+    "archer gather captured 119 in-game seconds 2.179 {\"mine\":1,\"gather\":1,\"explore\":0}",
+    "archer explore captured 151 in-game seconds 2.745 {\"mine\":1,\"gather\":1,\"explore\":1}",
+    "fighter clothes {\"b\":true,\"level\":16,\"visible\":[\"hat\",\"shirt\",\"pants\",\"gloves\",\"boots\",\"cape\"],\"weapon\":\"handWrap\"}",
+    "fighter mine captured 151 in-game seconds 2.713 {\"mine\":1,\"gather\":0,\"explore\":0}",
+    "fighter gather captured 116 in-game seconds 2.211 {\"mine\":1,\"gather\":1,\"explore\":0}",
+    "fighter explore captured 138 in-game seconds 2.724 {\"mine\":1,\"gather\":1,\"explore\":1}"
+  ],
+  "commander": [
+    {
+      "x": 788,
+      "button": "Space",
+      "label": "기사단장 만나기"
+    }
+  ],
+  "harvest": [
+    "warrior 0.62 report boriyeoul 15 17 9 2 undefined { from: 1, to: 2, paid: 250 }",
+    "warrior 1.05 report boriyeoul 15 17 9 3 undefined { from: 2, to: 3, paid: 250 }",
+    "warrior 4.53 report boriyeoul 15 17 9 4 undefined { from: 3, to: 4, paid: 250 }",
+    "warrior 10.18 report boriyeoul 16 17 9 5 undefined { from: 4, to: 5, paid: 274 }",
+    "warrior 18.2 report boriyeoul 17 17 9 6 undefined { from: 5, to: 6, paid: 298 }",
+    "warrior 29.12 report boriyeoul 18 17 9 7 undefined { from: 6, to: 7, paid: 322 }",
+    "warrior 29.55 report boriyeoul 18 17 9 8 undefined { from: 7, to: 8, paid: 322 }",
+    "warrior 31.25 report boriyeoul 18 17 9 9 undefined { from: 8, to: 9, paid: 322 }",
+    "warrior 43.69 report boriyeoul 19 17 9 23 undefined { from: 9, to: 23, paid: 346 }",
+    "warrior 58.59 report boriyeoul 19 17 9 10 undefined { from: 23, to: 10, paid: 346 }",
+    "warrior 59.06 report boriyeoul 19 17 9 11 undefined { from: 10, to: 11, paid: 346 }",
+    "warrior 59.06 festival-complete boriyeoul 19 17 9 11 undefined { paid: 346, cinematic: 'skipped' }",
+    "warrior 59.6 report boriyeoul 20 17 9 12 undefined { from: 11, to: 12, paid: 370 }",
+    "warrior 70.36 report ag_road 20 17 9 13 undefined { from: 12, to: 13, paid: 370 }",
+    "warrior 70.74 report ag_road 20 17 9 14 undefined { from: 13, to: 14, paid: 370 }",
+    "warrior 72.24 report ashgate 20 17 9 24 undefined { from: 14, to: 24, paid: 370 }",
+    "warrior 75.51 report ashgate 21 17 9 25 undefined { from: 24, to: 25, paid: 370 }",
+    "warrior 81.46 report ashgate 21 17 9 26 undefined { from: 25, to: 26, paid: 398 }",
+    "warrior 89.32 report ashgate 22 17 9 15 undefined { from: 26, to: 15, paid: 426 }",
+    "warrior 99.48 report ashgate 22 17 9 16 undefined { from: 15, to: 16, paid: 426 }",
+    "warrior 112.32 report ashgate 23 17 9 27 undefined { from: 16, to: 27, paid: 454 }",
+    "warrior 126.74 report ashgate 23 17 9 17 undefined { from: 27, to: 17, paid: 454 }",
+    "warrior 127.2 report ashgate 24 17 9 18 undefined { from: 17, to: 18, paid: 482 }",
+    "warrior 143.89 report ashgate 24 17 9 19 undefined { from: 18, to: 19, paid: 482 }",
+    "warrior 163.65 report ashgate 25 17 9 20 undefined { from: 19, to: 20, paid: 510 }",
+    "warrior 164.06 report ashgate 25 17 9 21 undefined { from: 20, to: 21, paid: 510 }",
+    "warrior 183.49 report caldeonAcademy 25 17 9 22 undefined { from: 21, to: 22, paid: 510 }",
+    "KYLE_PASS 25 22 346"
+  ],
+  "afterPromotion": [
+    "RETURN ashgate 1142 377",
+    "RETURN boriyeoul 1680 345",
+    "RETURN dawnwall 850 341",
+    "RETURN windhaven 2470 1280",
+    "RETURN caldeonCity 5630 1310"
+  ],
+  "beforePortalFix": {
+    "build": "25862528",
+    "otherTowns": [
+      {
+        "town": "ashgate",
+        "job": "warrior",
+        "width": 1280,
+        "visits": [
+          {
+            "x": 765,
+            "kind": "mine",
+            "header": "광부 비카 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1845,
+            "kind": "gather",
+            "header": "채집가 베나 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2560,
+            "kind": "explore",
+            "header": "탐험가 누리 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "boriyeoul",
+        "job": "warrior",
+        "width": 1280,
+        "visits": [
+          {
+            "x": 1370,
+            "kind": "mine",
+            "header": "광부 고든 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2025,
+            "kind": "gather",
+            "header": "채집가 플로라 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2335,
+            "kind": "explore",
+            "header": "탐험가 루카 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "cinderpit",
+        "job": "fighter",
+        "width": 960,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 비카 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 베나 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2450,
+            "kind": "explore",
+            "header": "탐험가 누리 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "dawnwall",
+        "job": "warrior",
+        "width": 1280,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 비카 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 베나 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2060,
+            "kind": "explore",
+            "header": "탐험가 누리 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "nightpine",
+        "job": "archer",
+        "width": 1280,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 비카 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 베나 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2060,
+            "kind": "explore",
+            "header": "탐험가 누리 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "openhand",
+        "job": "fighter",
+        "width": 960,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 고든 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 플로라 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2060,
+            "kind": "explore",
+            "header": "탐험가 루카 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "reedveil",
+        "job": "archer",
+        "width": 1280,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 비카 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 베나 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2450,
+            "kind": "explore",
+            "header": "탐험가 누리 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "saltflight",
+        "job": "archer",
+        "width": 1280,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 고든 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 플로라 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2450,
+            "kind": "explore",
+            "header": "탐험가 루카 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "tidebreak",
+        "job": "fighter",
+        "width": 960,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 고든 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 플로라 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2450,
+            "kind": "explore",
+            "header": "탐험가 루카 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "unbound",
+        "job": "mage",
+        "width": 960,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 비카 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 베나 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2450,
+            "kind": "explore",
+            "header": "탐험가 누리 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "vowelspring",
+        "job": "mage",
+        "width": 960,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 고든 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 플로라 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2060,
+            "kind": "explore",
+            "header": "탐험가 루카 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "windhaven",
+        "job": "warrior",
+        "width": 1280,
+        "visits": [
+          {
+            "x": 3750,
+            "kind": "mine",
+            "header": "광부 고든 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 4060,
+            "kind": "gather",
+            "header": "채집가 플로라 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 4550,
+            "kind": "explore",
+            "header": "탐험가 루카 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      },
+      {
+        "town": "wordfall",
+        "job": "mage",
+        "width": 960,
+        "visits": [
+          {
+            "x": 509,
+            "kind": "mine",
+            "header": "광부 고든 · 생활 도구",
+            "items": [
+              "초급 곡괭이",
+              "숙련 곡괭이",
+              "명인 곡괭이"
+            ],
+            "clips": []
+          },
+          {
+            "x": 1255,
+            "kind": "gather",
+            "header": "채집가 플로라 · 생활 도구",
+            "items": [
+              "초급 채집낫",
+              "숙련 채집낫",
+              "명인 채집낫"
+            ],
+            "clips": []
+          },
+          {
+            "x": 2450,
+            "kind": "explore",
+            "header": "탐험가 루카 · 생활 도구",
+            "items": [
+              "초급 탐사경",
+              "숙련 탐사경",
+              "명인 탐사경"
+            ],
+            "clips": []
+          }
+        ]
+      }
+    ],
+    "bestiary": [
+      "141 atlases verified, invalid frames []",
+      "99 brightness(0) opacity(0.85)",
+      "100 grayscale(1) contrast(0.7) blur(2.5px)",
+      "300 saturate(0.4) blur(1.65px)",
+      "500 saturate(0.78) blur(0.82px)",
+      "1000 none"
+    ],
+    "gems": [
+      "REJOIN {\"left\":5,\"basic\":0,\"high\":0,\"coins\":1000,\"rank\":8}",
+      "MINE pw_fern 2 {\"left\":4,\"basic\":1,\"high\":0,\"coins\":1000,\"rank\":8}",
+      "MINE pw_fern 1 {\"left\":3,\"basic\":2,\"high\":0,\"coins\":1000,\"rank\":8}",
+      "MINE pw_ford 2 {\"left\":2,\"basic\":3,\"high\":0,\"coins\":1000,\"rank\":8}",
+      "MINE pw_ford 1 {\"left\":1,\"basic\":4,\"high\":0,\"coins\":1000,\"rank\":8}",
+      "MINE pw_bridge 2 {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+      "REJOIN {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+      "ROLL {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+      "REJOIN {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+      "CHAIN_PASS"
+    ]
+  },
+  "earlierJourneys": {
+    "build": "be53b9c6",
+    "run": 52664941890,
+    "results": [
+      {
+        "job": "archer",
+        "id": 162982131041,
+        "from": "new",
+        "result": "success",
+        "log": [
+          "HANDOFF [0,\"이슬궁\",30,\"archer\",\"shadowArcher\",\"finale_0_0\",18]",
+          "{\"event\":\"complete\",\"mode\":\"accelerated\",\"slot\":0,\"job\":\"archer\",\"level\":60,\"chapters\":6,\"creditsSeen\":true,\"reloaded\":true,\"portals\":35,\"assistCount\":24,\"choiceCount\":12,\"elapsedMs\":109973}",
+          "ENDING [0,\"이슬궁\",60,\"archer\",\"shadowArcher\",\"finale_5_0\",18,true]",
+          "PASS archer full",
+          "after passed {\"job\":\"archer\",\"career\":\"shadowArcher\",\"skill\":\"fanShot\",\"delta\":188.0240000000049,\"errors\":[]}"
+        ]
+      },
+      {
+        "job": "mage",
+        "id": 162982131114,
+        "from": "new",
+        "result": "success",
+        "log": [
+          "HANDOFF [0,\"나래\",30,\"mage\",\"druid\",\"finale_0_0\",18]",
+          "{\"event\":\"complete\",\"mode\":\"accelerated\",\"slot\":0,\"job\":\"mage\",\"level\":60,\"chapters\":6,\"creditsSeen\":true,\"reloaded\":true,\"portals\":35,\"assistCount\":24,\"choiceCount\":12,\"elapsedMs\":105111}",
+          "ENDING [0,\"나래\",60,\"mage\",\"druid\",\"finale_5_0\",18,true]",
+          "PASS mage full",
+          "after passed {\"job\":\"mage\",\"career\":\"druid\",\"skill\":\"lightningChain\",\"delta\":201.32399999999325,\"errors\":[]}"
+        ]
+      },
+      {
+        "job": "fighter",
+        "id": 162982131341,
+        "from": "new",
+        "result": "success",
+        "log": [
+          "HANDOFF [0,\"해강\",30,\"fighter\",\"qigong\",\"finale_0_0\",18]",
+          "{\"event\":\"complete\",\"mode\":\"accelerated\",\"slot\":0,\"job\":\"fighter\",\"level\":60,\"chapters\":6,\"creditsSeen\":true,\"reloaded\":true,\"portals\":35,\"assistCount\":24,\"choiceCount\":12,\"elapsedMs\":107980}",
+          "ENDING [0,\"해강\",60,\"fighter\",\"qigong\",\"finale_5_0\",18,true]",
+          "PASS fighter full",
+          "after passed {\"job\":\"fighter\",\"career\":\"qigong\",\"delta\":98.95999999999185,\"errors\":[]}"
+        ]
+      }
+    ]
+  },
+  "windows": {
+    "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52668496615",
+    "result": [
+      "ℹ tests 2294",
+      "ℹ pass 2294",
+      "ℹ fail 0",
+      "ℹ pass 2294",
+      "ℹ fail 0",
+      "offline 13dada93",
+      "online 13dada93 993 downloads 0",
+      "UPGRADE 25862528 to 13dada93 downloads 2 bytes 91310 reopen 0",
+      "RETURN ashgate 1142 377",
+      "RETURN boriyeoul 1680 345",
+      "RETURN dawnwall 850 341",
+      "RETURN windhaven 2470 1280",
+      "RETURN caldeonCity 5630 1310",
+      "verified tester 13dada93"
+    ],
+    "files": [
+      {
+        "name": "LittleLeaf-Windows-Review",
+        "digest": "sha256:3e4457af9a3061a3164651b52544e8d477d3b7e34d189c1adca23f4bbffad42d",
+        "size": 1204979436
+      },
+      {
+        "name": "LittleLeaf-Dev-Tester",
+        "digest": "sha256:26a17405d5ba68811f999ca42e70447484ed0e1a2ce4829b8a0187a59c1f0a26",
+        "size": 358322918
+      }
+    ]
+  },
+  "warrior": [
+    "KYLE_PASS 30 22 346",
+    "{\"at\":15188,\"event\":\"report\",\"chapter\":1,\"job\":\"warrior\",\"level\":35,\"posted\":true,\"choice\":0,\"passage\":\"skip\",\"boss\":1}",
+    "{\"at\":30893,\"event\":\"report\",\"chapter\":2,\"job\":\"warrior\",\"level\":40,\"posted\":true,\"choice\":1,\"passage\":\"skip\",\"boss\":1}",
+    "{\"at\":47329,\"event\":\"report\",\"chapter\":3,\"job\":\"warrior\",\"level\":45,\"posted\":true,\"choice\":0,\"passage\":\"skip\",\"boss\":1}",
+    "{\"at\":65043,\"event\":\"report\",\"chapter\":4,\"job\":\"warrior\",\"level\":50,\"posted\":true,\"choice\":1,\"passage\":\"skip\",\"boss\":1}",
+    "{\"at\":80968,\"event\":\"report\",\"chapter\":5,\"job\":\"warrior\",\"level\":55,\"posted\":true,\"choice\":0,\"passage\":\"skip\",\"boss\":1}",
+    "{\"at\":120660,\"event\":\"credits\",\"job\":\"warrior\"}",
+    "{\"at\":126333,\"event\":\"report\",\"chapter\":6,\"job\":\"warrior\",\"level\":60,\"posted\":true,\"choice\":1,\"passage\":\"skip\",\"boss\":1}",
+    "{\"event\":\"complete\",\"mode\":\"accelerated\",\"slot\":0,\"job\":\"warrior\",\"level\":60,\"chapters\":6,\"creditsSeen\":true,\"reloaded\":true,\"portals\":35,\"assistCount\":24,\"choiceCount\":12,\"elapsedMs\":133024}",
+    "ENDING [60,\"warrior\",\"darkKnight\",\"finale_5_0\",true]",
+    "after towns [\"finale_0_0\",\"finale_1_0\",\"finale_2_0\",\"finale_3_0\",\"finale_4_0\",\"finale_5_0\"]",
+    "after passed {\"job\":\"warrior\",\"career\":\"darkKnight\",\"delta\":115.95999999999185,\"errors\":[]}"
+  ]
+}
