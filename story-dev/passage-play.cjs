@@ -276,6 +276,35 @@ function place(point){
   assert.equal(last.a.teamwork,(1<<n)-1);assert.equal(last.a.wave,2);
   assert.equal(last.a.guiding,undefined);assert.deepEqual(last.progress,baseline);
  }
+ async function checkRack(){
+  const inspect=()=>t.evaluate(()=>{
+   const rack=document.getElementById('quickRack'),cs=getComputedStyle(rack),b=rack.getBoundingClientRect();
+   return {cues:rack.hasAttribute('data-leaf-combat'),hero:rack.hasAttribute('data-leaf-mask'),
+    images:(cs.maskImage.match(/radial-gradient/g)||[]).length,blend:cs.maskComposite,
+    alpha:cs.opacity,box:[b.x,b.y,b.width,b.height],keys:JSON.stringify(bindings),slots:rack.querySelectorAll('.slot').length};
+  });
+  const initial=await inspect();assert(initial.slots);
+  for(const width of [960,1920,1280]){
+   await t.setViewportSize({width,height:width*9/16});await wait(370);
+   await t.mouse.move(8,8);await wait(120);
+   const before=await inspect();
+   console.log('HUD_CHECK',width,JSON.stringify({...before,keys:undefined}));
+   assert(before.cues&&before.images>=2);assert.match(before.blend,/intersect/);
+   assert.equal(before.alpha,'1');
+   if(width===960)await snap('small',true);
+   const [x,y,w,h]=before.box;
+   await t.mouse.move(x+w*.6,y+h*.42);await wait(175);
+   const over=await inspect();assert.equal(over.images,0);assert.deepEqual(over.box,before.box);
+   await t.mouse.move(8,8);await wait(190);
+   const after=await inspect();
+   assert(after.images>=2);assert.equal(after.keys,initial.keys);assert.deepEqual(after.box,before.box);
+   assert.equal(after.slots,initial.slots);
+  }
+  await press('KeyK');await t.waitForFunction(()=>LeafWindows.has('skills'));await wait(190);
+  const menu=await inspect();assert(!menu.cues);assert.equal(menu.images,0);
+  await press('Escape');await idle();await wait(280);assert((await inspect()).images>=2);
+  console.log('HUD_EDIT_PASS',initial.slots);
+ }
  async function complete(c,baseline){
   const home='finale_'+c+'_0',next='finale_'+c+'_2';
   for(let n=1;n<=3;n++){
@@ -307,7 +336,7 @@ function place(point){
      if(team&&k===2){
       const s=await observe('support-'+n);
       assert(s.r.secondPad&&s.r.pad);assert.notEqual(s.r.pad.y,s.r.secondPad.y);
-      if(n===1&&(c===0||c===4)){await locate(2400*(n-1)+1560);await wait(160);await snap('support',true)}
+      if(n===1&&(c===0||c===4)){await locate(2400*(n-1)+1560);await wait(160);if(c===0&&opts.includes('--hud'))await checkRack();await snap('support',true)}
       await locate('extra');await t.waitForFunction(()=>LeafPassage.state()?.surge>0);
       const after=await t.evaluate(state);assert(!after.r.pad&&!after.r.secondPad);
      }

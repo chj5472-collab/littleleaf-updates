@@ -169,3 +169,41 @@ test('낚시 입질과 도구의 방향을 따라 겹친 곳만 비우고 중단
  ctx.LeafGuild.motion=()=>null;run(834);
  assert(!Object.hasOwn(rack.attrs,'data-leaf-work'));assert.equal(mask(),original);
 });
+
+for(const [w,h,rw,rh] of [[960,540,508,173],[1280,720,528,179],[1920,1080,762,259]]){
+ test(w+' · combat openings follow the lifted camera, stack with the hero and clear on every rack handoff',()=>{
+  const {run,ctx,mask,nodes,reads,writes,rack}=fixture(w,h,rw,rh),zoom=w/1280;
+  const cues=()=>rack.values['--leaf-cues'];
+  ctx.p={map:0,x:1860,y:574};ctx.MAPS=[{finale:{stage:6,passage:true}},{journey:{i:6}},{}];
+  let target=2260,call=0;
+  ctx.LeafFinale={combatCues(emit){call++;emit(target,574,61,46);emit(2420,574,61,146);
+   emit(1950,310,40,62);emit(3400,574,65,110);emit(NaN,574,62,19)}};
+  ctx.LeafRoads={combatCues(emit){emit(2350,574,240,56)}};
+  run(510,600);
+  assert.equal(call,1);assert.equal((cues().match(/radial-gradient/g)||[]).length,2);
+  const [,x,y]=cues().match(/ at (\d+)px (\d+)px/).map(Number);
+  assert(Math.abs(x+rack.x-910*zoom)<1);
+  assert(Math.abs(y+rack.y-579.5*zoom)<1);
+  assert(!mask());assert(!nodes.questPanel.attrs['data-leaf-overlap']);
+  const n=reads(),changes=writes();run(510,600);
+  assert.equal(reads(),n);assert.equal(writes(),changes);
+  target=1750;run(1150);assert(mask()&&cues());
+  ctx.menuOpen='inventory';run();assert(!cues()&&!mask());ctx.menuOpen=false;
+  ctx.p.map=1;run();assert.equal(cues().match(/radial-gradient/g).length,1);
+  ctx.LeafWindows={has:k=>k==='skills'};run();assert(!cues());ctx.LeafWindows=null;
+  run();assert(cues());ctx.leafLoading=true;run();assert(!cues());ctx.leafLoading=false;
+  run();assert(cues());nodes.quickStack.contains=()=>false;run();assert(!cues());
+  nodes.quickStack.contains=()=>true;run();assert(cues());
+  ctx.LeafGuild={motion:()=>({dir:1})};run();assert(!cues());ctx.LeafGuild=null;
+  ctx.LeafCityDrills={bounds:()=>({})};run();assert(!cues());ctx.LeafCityDrills=null;
+  run();assert(cues());ctx.p.map=2;run();assert(!cues());assert(!rack.attrs['data-leaf-combat']);
+  assert(css.includes('mask-composite:intersect'));assert(css.includes(':not([data-combat-hover]:hover)'));
+ });
+}
+test('combat masking is bounded even when several telegraphs overlap',()=>{
+ const {run,ctx,rack}=fixture(1280,720,510,170);
+ ctx.p={map:0,x:400,y:574};ctx.MAPS=[{finale:{stage:2}}];
+ ctx.LeafFinale={combatCues(emit){for(let i=0;i<48;i++)emit(900+i*3,574,46,74)}};
+ run(400);assert.equal(rack.values['--leaf-cues'].match(/radial-gradient/g).length,8);
+ ctx.LeafFinale.combatCues=()=>{};run();assert(!rack.values['--leaf-cues']);
+});
