@@ -284,10 +284,9 @@ window.LeafFirstWorkshop=(()=>{
     detail.append(button('상점으로 돌아가기',market.back));
     return;
    }
-   const rate=1+(api.stat?.(p,'healing')||0)/100;
    for(const id of s.stock){
     const it=items[id],line=el('div','lfw-line');
-    const effect=it.town?it.name.replace(/ 귀환 주문서$/,'로 귀환'):[it.hp&&'HP +'+Math.round(it.hp*rate),it.mp&&'MP +'+Math.round(it.mp*rate)].filter(Boolean).join(' · ');
+    const effect=it.town?it.name.replace(/ 귀환 주문서$/,'로 귀환'):a.potionEffect(it);
     const product=el('strong','lfw-product');
     product.append(window.LeafSupplyUI.icon(it),window.LeafMarket.itemName(it.name),
      el('b','',it.buy+' 코인'),el('small','',s.counts[id]+'개 보유'));

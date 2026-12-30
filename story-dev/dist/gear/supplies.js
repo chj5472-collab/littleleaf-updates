@@ -19,7 +19,7 @@ window.LeafSupplyUI=(()=>{
  }
  const amount=n=>n.toLocaleString('ko-KR');
  const effect=i=>i.town?'목적지 · '+i.name.replace(/ 귀환 주문서$/,''):
-  [i.hp&&'HP +'+i.hp,i.mp&&'MP +'+i.mp].filter(Boolean).join(' · ');
+  api.potionEffect(i);
  const delay=(v,i)=>Math.ceil(v.remainingMs[i.group]/100)/10;
  function use(id,slot){
   const r=api.use(id,slot);if(r.message)msg(r.message);

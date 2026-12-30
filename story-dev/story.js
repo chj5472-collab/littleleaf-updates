@@ -524,7 +524,19 @@ const Story=(()=>{
    // A full recovery makes the use button unavailable. Keep the action manual.
    if(p.hp>=maxHP()&&p.mp>=maxMP())p.hp=Math.max(1,p.hp-1);
   }
-  if(MAPS[p.map].finale)return LeafFinale.enter();
+  if(MAPS[p.map].finale){
+   const {stage,chapter:c}=MAPS[p.map].finale;
+   if(stage===4){
+    const drop=StoryLedger.restoreTrophy?.(p,activeCharacterSlot,c);
+    if(drop){
+     // Recreate only the physical reward, never coins, other rolls or kill credit.
+     const x=1120,y=GROUND;
+     pickups.push({type:'gear',value:drop,offset:0,tile:7*(drop.lines-1),x,y:y-15,
+      ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map,expeditionOwner:p,bossGear:true});
+    }
+   }
+   return LeafFinale.enter();
+  }
   if(MAPS[p.map].journey)return LeafRoads.enter();
   if(here()){
    MAPS[p.map].groveArt?.enter();
@@ -860,6 +872,10 @@ const Story=(()=>{
  function scatter(m,loot){
   if(!loot)return;
   const firstDrop=pickups.length;
+  if(m.finaleBoss&&!m.finaleRematch&&!m.deep&&loot.first?.length){
+   const chapter=MAPS[p.map]?.finale?.chapter;
+   if(chapter===p.story?.journal?.finale?.chapter)StoryLedger.keepTrophy?.(p,activeCharacterSlot,chapter,loot.first[0]);
+  }
   const add=(type,value,offset,tile)=>{
    const x=m.x,y=m.base??m.y??GROUND;
    const expeditionOwner=(m.finaleBoss||m.finale&&MAPS[p.map]?.finale)&&(type==='gear'||type==='coin')?p:null;

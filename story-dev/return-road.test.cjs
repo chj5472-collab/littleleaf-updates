@@ -41,8 +41,8 @@ for(let chapter=1;chapter<=5;chapter++)for(const choice of [0,1]){
   assert.equal(b.step,4);assert.equal(b.boss,0);assert.equal(b.afterword.step,3);
  });
 }
-test('기록이 없거나 이전 화자가 대답을 건너뛰면 전갈이 나타나지 않는다',()=>{
- for(const bad of [null,undefined,2,'0',-1]){
+test('형식이 잘못된 대답으로 전갈이 열리지 않는다',()=>{
+ for(const bad of [2,'0',-1]){
   const c=setup(1,bad);assert(!c.LeafReturnRoad.info());assert(!c.LeafFinale.talk());
  }
 });

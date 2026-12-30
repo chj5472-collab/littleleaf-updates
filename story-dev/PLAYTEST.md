@@ -1,5 +1,13 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-30 · 개발판 f8c88002 · 수호자 장비와 미뤄 둔 답
+
+[원정 화살과 첫 장비](checks/continuity/guardian-receipt.cjs) · [미뤄 둔 답](checks/continuity/afterword-return.cjs) · [여섯 지역의 저장 검사](late-gear-expedition.test.cjs)
+
+Chromium의 시험 슬롯에 개발자 모드로 60레벨과 기술을 준비했다. 발사 순간 수호자와 거리를 24픽셀로 맞추고 접촉 밀림을 막았다. 양방향 심연의 관통시가 각 1타, 시즈모드 전후 공성 행진이 각 1타였다. 보스의 마지막 일격은 게임 피해 함수로 처리했다. 남겨 둔 장갑이 재접속 뒤 나타났고 키보드로 걸어가 Z로 주운 다음 다시 접속하니 가방에 한 개가 남았다.
+
+전갈은 LEAF_DEFERRED=1로 실행했다. 엔딩 후 1장과 5장 답이 비어 있는 두 저장을 준비해 Esc로 한 번 더 닫은 뒤 서로 다른 대답을 골랐다. 재접속 후 후속 부탁 세 단계를 진행하고 원래 응답이 비어 있는지 대조했다. 최초 보스의 실제 처치 시간이나 완주 시간을 재는 검사는 아니다.
+
 ## 2026-12-30 · 개발판 c15967dd · 생명의 정원과 원정 수련
 
 [원정 전투 검사](checks/continuity/garden-guardian.cjs) · [던전 출구](checks/continuity/passage-mastery.cjs) · [58레벨 스킬과 장비](checks/continuity/pace/rotation-58.cjs)

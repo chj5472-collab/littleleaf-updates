@@ -123,8 +123,8 @@ test('all towns retain distinct scenery per decision even after departing',()=>{
  }
  assert.equal(scenes.size,10);
 });
-test('legacy books, skipped choices and incomplete stories cannot start or grant a visit',()=>{
- for(const choice of [null,2,'0',false,-1,{},[]]){
+test('malformed choices and incomplete stories cannot start or grant a visit',()=>{
+ for(const choice of [2,'0',false,-1,{},[]]){
   const {s,api,road}=world();s().books[0].response=choice;
   assert(!api.info());assert(!api.help(1));assert(!road.info());
  }
@@ -132,7 +132,7 @@ test('legacy books, skipped choices and incomplete stories cannot start or grant
  const before=JSON.stringify(s());for(let i=0;i<8;i++){api.info(i);api.help(i)}
  assert.equal(JSON.stringify(s()),before,'reading the HUD never creates a receipt');
  go(0,0);c.p.x=1680;assert(!api.talk(play));assert.equal(art(api).rects.length,0);
- go(1,3);delete s().books[0].response;assert(!api.info());assert(!road.activate(play));
+ go(1,3);delete s().books[0].response;assert.equal(api.info().choice,null);assert(!api.help(1));
  s().books[0].response=0;
  for(const bad of [null,{step:3,choice:1},{step:3,choice:'0'},{step:4,choice:0},{step:'3',choice:0},{step:-1,choice:0}]){
   a().afterword=bad;assert.equal(api.info().step,0);assert(!api.help(1));
@@ -197,5 +197,34 @@ test('지나친 전갈과 도중에 닫은 전갈을 엔딩 뒤 원래 마을에
   assert.equal(a().step,6);assert.equal(a().boss,1);assert.equal(c.p.xp,14);
   go(chapter,4);c.mobs=[{alive:true,finaleBoss:true,finaleRematch:true}];
   assert.equal(road.gift(c.mobs[0]),undefined);
+ }
+});
+
+test('미뤄 둔 답은 현장에서 직접 고르며 원래 단서와 보상을 바꾸지 않는다',()=>{
+ for(let n=1;n<=5;n++)for(const late of [false,true])for(const chosen of [0,1]){
+  const {c,s,a,api,road,arrive,go,play,resume}=world(n);
+  const prior=s().books[n-1];prior.clues=[2,0,1];
+  if(chosen)delete prior.response;else prior.response=null;
+  const before=clone(prior),gathered=clone(a().clues),answer=a().response;
+  if(late){a().boss=1;a().step=6;s().ended=true;go(n-1,0);c.p.x=1680}
+  else arrive();
+  const visit=()=>late?api.pending(n):api.info(n);
+  assert.equal(visit().choice,null);assert.equal(art(api).markers.length,1);
+  const ask=([q],done)=>{assert.equal(q.type,'choice');q.select(chosen);done();done()};
+  assert(api.talk((steps,done)=>done()));assert(!a().afterword);
+  const save=c.save;c.save=()=>false;assert(api.talk(ask));assert(!a().afterword);c.save=save;
+  let finish;assert(api.talk(([q],done)=>{q.select(chosen);finish=done}));
+  c.activeCharacterSlot=1;finish();assert(!a().afterword);c.activeCharacterSlot=0;
+  assert(api.talk(ask));resume();assert.equal(visit().step,0);assert.equal(visit().choice,chosen);
+  const act=(steps,done)=>steps[0].type==='choice'?(steps[0].select(n===3?0:1),done()):play(steps,done);
+  for(let i=0;i<3;i++){
+   assert(!api.help(n));c.p.x=visit().x;assert(api.talk(act));resume();
+  }
+  assert.equal(api.help(n).aid,gifts[n-1][chosen]);assert(!api.talk(act));
+  assert.equal(c.p.xp,14);assert.equal(c.p.coins,973);assert.deepEqual(clone(s().books[n-1]),before);
+  assert.deepEqual(clone(a().clues),gathered);assert.equal(a().response,answer);
+  assert.equal(c.LastLeaf.reunion(n-1,prior.response,api.help(n)),c.LastLeaf.reunion(n-1,chosen,api.help(n)));
+  assert.equal(a().step,late?6:4);assert.equal(a().boss,late?1:0);
+  go(n,4);c.mobs=[{alive:true,finaleBoss:true}];assert.equal(!!road.gift(c.mobs[0]),!late);
  }
 });

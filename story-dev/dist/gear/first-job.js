@@ -685,7 +685,7 @@ window.LeafFirstJob=(()=>{
    result.push({id,name,n,total,amount,claimed,ready:!claimed&&n>=total});
   }
   for(const [target,amount] of [[10,2],[20,4],[30,6],[pool.length,10]])
-   add('total.'+(target===pool.length?'all':target),target===pool.length?'내 직업 전체 수집':target+'종 등록',count,target,amount);
+   add('total.'+(target===pool.length?'all':target),target===pool.length?'1차 직업 기본 장비 전체 수집':target+'종 등록',count,target,amount);
   const groups=new Map(),grades=new Map();
   for(const it of pool){
    const {rank,rarityName}=plan(it);

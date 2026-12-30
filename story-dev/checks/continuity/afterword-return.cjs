@@ -3,6 +3,7 @@
 // Verify the saved choices, the medal UI and the epilogue via real key events.
 const assert=require('node:assert/strict'),path=require('node:path'),{chromium}=require('playwright');
 const {prep,plans}=require('./journal-play.cjs');
+const deferred=process.env.LEAF_DEFERRED==='1';
 const url=process.env.LEAF_TEST_URL||require('node:url').pathToFileURL(path.resolve(process.env.GAME,'index.html')).href;
 async function check(browser,reply){
  const c=5;
@@ -29,6 +30,25 @@ async function check(browser,reply){
  const visit=async n=>{
   const here=await post(n);assert(here?.late);const before=await xp();
   await place(n-1,here.x);
+  if(deferred&&n===(reply?5:1)){
+   assert.equal(here.choice,null);
+   const ask=async()=>{
+    await press('Space');
+    await page.locator('.ls-crossroads').waitFor();
+    assert((await page.locator('.ls-crossroads').innerText()).includes('미뤄 둔 답'));
+    await wait(400);
+   };
+   await ask();await press('Escape');await ready();
+   assert.equal((await post(n)).choice,null);
+   await ask();
+   if(reply)await press('ArrowDown');
+   if(process.env.OUTPUT)await page.screenshot({path:path.join(process.env.OUTPUT,'deferred-'+n+'.jpg'),quality:80});
+   await press('Space');await ready();await reload();
+   assert.equal((await post(n)).choice,reply);assert.equal((await post(n)).step,0);
+   assert(await read(n=>p.story.journal.finale.books[n-1].response==null,n));
+   await place(n-1,(await post(n)).x);
+   console.log('DEFERRED_CHOICE',n,reply);
+  }
   for(let i=here.step;i<3;i++){
    const mark=await post(n);assert.equal(mark.step,i);
    const d=mark.x-await read(()=>p.x);
@@ -59,17 +79,28 @@ async function check(browser,reply){
  try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
   await read(prep,{job,second,weapon,skills,c,level:60,field:0});await ready();
-  await read(reply=>{
+  await read(({reply,deferred})=>{
    const a=p.story.journal.finale;a.ended=true;
    if(reply===1)a.books[5].escort={v:1,i:3,paid:[0,0,0]};
    a.groves=a.books.map((b,i)=>{
     Object.assign(b,{step:6,boss:1,response:reply,posted:true,clues:[0,1,2]});
+    if(deferred&&i===(reply?4:0))delete b.response;
     if(i%2===0&&i>0&&reply===0)b.afterword={choice:reply,step:1};
     return {step:3,claimed:true,reply};
    });
    save();
-  },reply);
+  },{reply,deferred});
   await reload();
+  if(deferred){
+   const n=reply?5:1;
+   await visit(n);await reload();
+   const b=await read(n=>p.story.journal.finale.books[n],n);
+   assert.equal(b.afterword.step,3);assert.equal(b.afterword.choice,reply);
+   assert.equal(b.afterword.deferred,true);
+   assert(await read(n=>p.story.journal.finale.books[n-1].response==null,n));
+   assert.deepEqual(errors,[]);
+   console.log('DEFERRED_PASS',job,n,JSON.stringify(b.afterword));return;
+  }
   for(let n=1;n<=5;n++)await visit(n);
   await place(5,265);
   const old=await xp();

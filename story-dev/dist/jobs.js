@@ -199,13 +199,14 @@ function drawCrowFlock(r){
 const greatArrowLength=424;
 function releaseGreatArrow(dir,rank=p.jobSkills?.abyssPiercer||1){
  const x=p.x+dir*30;
- addPlayerProjectile({kind:'greatArrow',fieldOrigin:true,origin:x,x,y:p.y-59,dir,
+ addPlayerProjectile({kind:'greatArrow',fieldOrigin:true,origin:p.x,x,y:p.y-59,dir,
   vx:dir*3300,life:.32,hits:new Set(),amount:basicPower()*shadowPercent('abyssPiercer',rank)/100});
  leafSound.play('bowRelease');
 }
 function advanceGreatArrow(r,dt){
  const first=r.startLife===r.life;
- const from=r.x, travel=Math.min(dt,r.life)*Math.abs(r.vx);
+ // Test the space between the archer and bow only on release. Preserve the drawn tip and flight distance.
+ const from=first?r.origin:r.x, travel=Math.min(dt,r.life)*Math.abs(r.vx);
  r.x+=r.dir*(travel+(first?greatArrowLength:0));r.life-=dt;
  const targets=mobs.filter(m=>m.alive&&!r.hits.has(m)&&(m.x-r.origin)*r.dir>=0&&
   segmentCrossesMonster(m,from,r.y,r.x,r.y,0,32,32)).sort((a,b)=>(a.x-b.x)*r.dir);
@@ -385,7 +386,8 @@ function castJobSkill(id){const def=JOB_SKILLS[id],rank=p.jobSkills?.[id];
   if(p.vy!==0||p.hp<=0||p.equipment.weapon!=='longbow')return false;
   p.mp-=def.mp;jobCooldowns[id]=def.cd;
   action={kind:id,dir:p.dir,elapsed:0,duration:4.1,hit:true,cutin:true,wait:0,
-   originX:p.x,originY:p.y,power:basicPower()*siegeMarchPercent/100,targets:new Set(),resumeSiege:action?.kind==='siegeMode'?action:null};
+   originX:p.x,originY:p.y,power:basicPower()*siegeMarchPercent/100*(action?.kind==='siegeMode'?1.5:1),
+   targets:new Set(),resumeSiege:action?.kind==='siegeMode'?action:null};
   playUltimateCutin(action,'assets/heavy-archer/'+(custom.gender==='female'?'female':'male')+'-march.mp4');
   return true;
  }

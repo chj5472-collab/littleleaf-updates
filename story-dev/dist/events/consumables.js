@@ -252,6 +252,14 @@ window.LeafConsumables=(()=>{
   const m=MAPS[r.to];
   return {ok:true,code:'ok',map:r.to,mapId:m.storyId==='windvale'?'windhaven':m.storyId,name:m.name};
  }
+ function recovery(item){
+  const rate=1+(window.LeafFirstJob?.stat?.(p,'healing')||0)/100;
+  return {hp:Math.round(item.hp*rate),mp:Math.round(item.mp*rate)};
+ }
+ function potionEffect(item){
+  const {hp,mp}=recovery(item);
+  return [hp&&'HP +'+hp,mp&&'MP +'+mp].filter(Boolean).join(' · ');
+ }
  function use(id,slot){
   const r=prepare(id,slot,false);
   if(!r.ok)return r;
@@ -280,8 +288,8 @@ window.LeafConsumables=(()=>{
    }
    return done(MAPS[to].name+' 귀환');
   }
-  const rate=1+(window.LeafFirstJob?.stat(p,'healing')||0)/100;
-  const hp=Math.max(0,Math.min(Math.round(item.hp*rate),maxHP()-p.hp)),mp=Math.max(0,Math.min(Math.round(item.mp*rate),maxMP()-p.mp));
+  const amount=recovery(item);
+  const hp=Math.max(0,Math.min(amount.hp,maxHP()-p.hp)),mp=Math.max(0,Math.min(amount.mp,maxMP()-p.mp));
   const lesson=manaLesson(id,1);
   if(!hp&&!mp&&!lesson)return fail('full','회복할 수 있는 체력이나 마나가 없어요.');
   set(d,id,n-1);
@@ -290,6 +298,6 @@ window.LeafConsumables=(()=>{
   window.LeafLootFX?.drink?.();
   return done('');
  }
- return Object.freeze({catalog:()=>catalog,controlKey,defaultBindings,giveWindhavenScroll,snapshot,previewReturn,use,arrive,sellBasket,
+ return Object.freeze({catalog:()=>catalog,controlKey,defaultBindings,giveWindhavenScroll,snapshot,previewReturn,potionEffect,use,arrive,sellBasket,
   buy:(id,n,slot)=>trade(true,id,n,slot),sell:(id,n,slot)=>trade(false,id,n,slot)});
 })();

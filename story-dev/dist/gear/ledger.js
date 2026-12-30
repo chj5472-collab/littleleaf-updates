@@ -136,12 +136,33 @@ const StoryLedger=(()=>{
   unclaimed.set(drop,{player,slot});
   return drop;
  }
+ // Only the first keeper's guaranteed piece survives a reload. Its item
+ // and grade are fixed when it falls. Option values are still rolled on Z.
+ function keepTrophy(player,slot,chapter,drop){
+  const owner=unclaimed.get(drop),book=player.story?.journal?.finale?.books?.[chapter];
+  if(!book||book.boss||book.step!==4||book.keeperDrop||!owner||owner.player!==player||owner.slot!==slot)return;
+  book.keeperDrop=drop;
+  owner.book=book;
+ }
+ function restoreTrophy(player,slot,chapter){
+  const book=player.story?.journal?.finale?.books?.[chapter],drop=book?.keeperDrop;
+  if(!drop||!(book.boss>0)||![5,6].includes(book.step)||drop.lesson||
+    !Number.isInteger(drop.lines)||drop.lines<3||drop.lines>5||
+    !window.LeafFirstJob?.expeditionPool?.(player,chapter,4).some(item=>item.id===drop.itemId))return;
+  // Rejoin a fresh session with a new capability. Stale drops cannot be
+  // redeemed if a later map load already recreated this piece.
+  const saved=Object.freeze({itemId:drop.itemId,lines:drop.lines});
+  book.keeperDrop=saved;
+  unclaimed.set(saved,{player,slot,book});
+  return saved;
+ }
  function collectGear(player,slot,drop){
   const owner=unclaimed.get(drop);
-  if(!owner||owner.player!==player||owner.slot!==slot)return;
+  if(!owner||owner.player!==player||owner.slot!==slot||owner.book&&owner.book.keeperDrop!==drop)return;
   const item=session(player,slot)?.model.receive(drop.itemId,true);
   if(item){
    unclaimed.delete(drop);
+   if(owner.book)delete owner.book.keeperDrop;
    if(drop.lesson){
     E.rollBase(item,0);item.options=[{walkPct:1}];
     player.story.saleIds=[item.uid];
@@ -417,5 +438,5 @@ const StoryLedger=(()=>{
    '공격력 +'+b.attackFlat+' / +'+b.attackPct+'% · 보행 +'+b.walkPct+'%');
   return lines.join('\n');
  }
- return Object.freeze({session,adventurerSale,prepareSale,fieldGear,militiaGear,eastRoadGear,eastRoadSource,groundGear,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
+ return Object.freeze({session,adventurerSale,prepareSale,fieldGear,militiaGear,eastRoadGear,eastRoadSource,groundGear,keepTrophy,restoreTrophy,critChance,critDamage,criticalHit,capacity,missing,recover,collectGear,restore,inspect,report,bonus,connect,defeat,lessonBlade,grantLeonBlade,beginKnife,beginComparison,resume,wear});
 })();

@@ -166,7 +166,7 @@ window.LastLeaf=(()=>{
   ['가 그 실내화 옆에 실이 한 타래 있더군. 쓸 일이 있나?|나 이번엔 제가 발 길이를 재 드릴 차례거든요.',
    '가 문 안에서 뛰던 발소리가 오늘은 문 앞에서 멈추더군.|나 문을 두드리는 동안 기다려 준 거예요. 저도 가끔 그러거든요.']
  ];
- const reunion=(c,choice,help)=>help&&help.choice===choice&&visitsAfter[c]?.[choice]||
+ const reunion=(c,choice,help)=>help&&(choice==null||help.choice===choice)&&visitsAfter[c]?.[help.choice]||
   visits[c]?.[choice===0||choice===1?choice:2];
  const choices=[
   ['젖은 명부','이름 하나가 물에 번진다. 종이 뒷면에서 가느다란 종소리가 난다.',

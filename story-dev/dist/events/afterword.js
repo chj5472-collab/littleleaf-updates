@@ -91,9 +91,14 @@ window.LeafAfterword=(()=>{
   const s=page();
   if(!s||!Array.isArray(s.books)||!Number.isInteger(s.chapter)||s.chapter>5||
     !Number.isInteger(c)||c<1||c>s.chapter)return;
-  const prior=s.books[c-1],a=s.books[c],choice=prior?.response;
-  if(!a||prior?.step!==6||(choice!==0&&choice!==1))return;
-  const r=stories[c-1][choice],saved=a.afterword;
+  const prior=s.books[c-1],a=s.books[c];
+  if(!a||prior?.step!==6)return;
+  const saved=a.afterword;
+  // A reply here belongs to this visit. Never backfill a skipped main decision.
+  if(prior.response==null&&saved==null)return {s,a,choice:null,step:0};
+  const choice=prior.response??(saved?.deferred===true?saved.choice:null);
+  if(choice!==0&&choice!==1)return;
+  const r=stories[c-1][choice];
   const step=saved?.choice===choice&&Number.isInteger(saved.step)&&saved.step>=0&&saved.step<=3?saved.step:0;
   return {s,a,r,choice,step};
  }
@@ -104,6 +109,8 @@ window.LeafAfterword=(()=>{
    if(!(a.boss>=1)||!(a.step===5||a.step===6)||step===3)return null;
   }else if(s.ended||s.chapter!==c||a.step!==4||a.boss)return null;
   const {guide,speaker:[npcId,npc]}=LastLeaf.rows[c-1];
+  if(!r)return {chapter:c,town:c-1,late,title:'답을 기다리는 전갈',guide,npcId,npc,choice,step,total:3,done:false,
+   x:posts[0],hint:'미뤄 둔 답 고르기',request:'나 그때 대답을 못 했는데…… 아직 기다리고 계셨구나. 돌아가 봐야겠어.'};
   const {title,request,thanks,aid}=r,done=step===3;
   return {chapter:c,town:c-1,late,title,guide,npcId,npc,choice,step,total:3,done,x:done?1340:posts[r.path[step]],
    hint:done?'기억의 길로 돌아가기':r.hints[step],request,thanks,aid};
@@ -132,24 +139,34 @@ window.LeafAfterword=(()=>{
   if(!near(v.x)){
    message((step===1&&r.wrong?r.wrong:v.hint)+' · '+(p.x<v.x?'오른쪽 →':'← 왼쪽'));return true;
   }
+  const prior=s.books[c-1],response=prior.response;
   const current=()=>started&&p===hero&&p.hp>0&&activeCharacterSlot===slot&&p.map===map&&page()===s&&s.books[c]===a&&
-   s.books[c-1]?.response===choice&&(v.late||a.openedRoad)&&local(c)?.late===v.late&&local(c)?.step===step;
-  function commit(){
-   if(!current())return;
-   const old=a.afterword,next=step+1;
-   a.afterword={choice,step:next};
+   s.books[c-1]===prior&&prior.response===response&&(v.late||a.openedRoad)&&
+   local(c)?.late===v.late&&local(c)?.step===step&&local(c)?.choice===choice;
+  function commit(reply){
+   if(!current()||(!r&&reply!==0&&reply!==1))return;
+   const old=a.afterword,next=r?step+1:0;
+   a.afterword={choice:r?choice:reply,step:next};
+   if(response==null)a.afterword.deferred=true;
    let ok=false;
    try{ok=save()===true}catch{}
    if(!ok){
     if(old===undefined)delete a.afterword;else a.afterword=old;
     message('저장 공간을 확인하고 이 자리에서 다시 시도하세요.');return;
    }
+   if(!r){message(local(c).hint+' · '+key());hud();return}
    sound(next===3?'questDone':'portal');
    message(next===3?(v.late?r.title+' · '+r.aid+'의 기억을 간직했어요.':r.aid+' 획득 · 왼쪽 기억의 길로 돌아가세요.'):step===0?r.hints[1]:r.middle);
    hud();
   }
   // Nothing advances while a dialogue is open. The shared scene runner
   // handles cancellation and skip. A skipped decision is never an answer.
+  if(!r){
+   const question=LastLeaf.choices[c-1];
+   let reply;
+   void play([{...question,type:'choice',title:'미뤄 둔 답 · '+question.title,select:n=>{reply=n}}],()=>commit(reply));
+   return true;
+  }
   if(step===1&&r.puzzle){
    const [prompt,left,right,answer,again]=r.puzzle;
    let reply;
@@ -160,7 +177,7 @@ window.LeafAfterword=(()=>{
    });
   }else if(step===1)commit();
   else{
-   const text=step===0?(v.late&&!a.openedRoad?r.request+'|':'')+r.open:r.thanks;
+   const text=step===0?((v.late&&!a.openedRoad)||a.afterword?.deferred?r.request+'|':'')+r.open:r.thanks;
    void play([{type:'dialogue',lines:LastLeaf.lines(text)}],commit);
   }
   return true;
@@ -372,14 +389,20 @@ window.LeafAfterword=(()=>{
   if(reduced.matches||!Number.isFinite(t))t=0;
   g.save();g.translate(posts[0],GROUND);
   for(let i=0;i<3;i++)oval(g,i*120,-2,26,4,'#1a193547');
-  paint[c-1](g,r.art,step,t);
+  if(r)paint[c-1](g,r.art,step,t);
+  else{
+   plank(g,-5,-74,10,74);plank(g,-29,-86,58,44);
+   box(g,-22,-80,44,30,paper);
+   for(let i=0;i<10;i++){box(g,-21+i*2,-79+i,3,2,light);box(g,18-i*2,-79+i,3,2,light)}
+   oval(g,0,-66,6,6,red);glint(g,0,-66,1,gold);
+  }
   if(visit&&!visit.done){
    const u=visit.x-posts[0];
    for(let j=0;j<3;j++)glint(g,u+(j-1)*18,-112-(j%2)*11+3*Math.sin(t*4+j),1,j%2?gold:aqua);
   }
   g.restore();
   if(!visit||visit.done||Story.paused||window.leafLoading||typeof mark!=='function')return;
-  mark(visit.x,GROUND-174,(near(visit.x)?key()+' · ':'')+visit.hint+'  '+(step+1)+'/3');
+  mark(visit.x,GROUND-174,(near(visit.x)?key()+' · ':'')+visit.hint+(r?'  '+(step+1)+'/3':''));
  }
  return Object.freeze({debugTitles:c=>stories[c-1]?.map(r=>r.title),info:c=>info(c),pending,help,talk,draw});
 })();

@@ -309,3 +309,71 @@ test('expedition keepsakes are a single character-bound choice using each existi
  c.save=()=>true;assert(g.setKeepsake(p,0,null));assert.equal(g.bonus(p,base).attackPct,0);
  assert(!Object.hasOwn(p.story.journal.finale,'keepsake'));
 });
+
+test('six first keeper pieces retain their identity and grade until a manual pickup, once',()=>{
+ for(let chapter=0;chapter<6;chapter++){
+  const {c,p,s,enter}=create(),state=p.story.journal.finale;
+  c.Windhaven.arrive=()=>{};c.bindings.pickup='KeyZ';c.keyName=k=>k;
+  c.gainXP=()=>{};state.chapter=chapter;const a=state.books[chapter];a.boss=0;
+  enter(chapter,4);
+  const keeper=c.mobs[0];keeper.alive=false;keeper.hp=0;
+  c.LeafFinale.killed(keeper);
+  assert.equal(a.boss,1);assert.equal(a.step,5);
+  const saved=a.keeperDrop;assert(saved&&saved.lines>=3);
+  const size=p.gear.inventory.length;
+  const resume=()=>{
+   c.p=JSON.parse(JSON.stringify(c.p));
+   s.arrive();
+   return c.p.story.journal.finale.books[chapter];
+  };
+  const before=resume();assert.equal(c.p.gear.inventory.length,size);
+  assert.equal(before.keeperDrop.itemId,saved.itemId);assert.equal(before.keeperDrop.lines,saved.lines);
+  assert.equal(c.mobs.length,0);
+  const award=s.keeperLoot();assert(award);c.p.x=award[2];s.pickup();s.collectField(.51);
+  assert.equal(c.p.gear.inventory.length,size);
+  const next=resume();assert.equal(s.keeperLoot()[0],'pickup');assert.equal(next.boss,1);
+  s.pickup();s.collectField(.8);assert(!next.keeperDrop);
+  assert.equal(c.p.gear.inventory.length,size+1);const row=c.p.gear.inventory.at(-1);
+  assert.equal(row.itemId,saved.itemId);assert.equal(row.options.length,saved.lines);
+  resume();assert(!s.keeperLoot());s.pickup();s.collectField(.8);
+  assert.equal(c.p.gear.inventory.length,size+1);assert.equal(c.p.coins,3000);assert.equal(c.p.kills,1);
+ }
+});
+test('an old or invalid arena receipt cannot create a trophy',()=>{
+ const {p,c,s,enter}=create();c.Windhaven.arrive=()=>{};
+ const book=p.story.journal.finale.books[0];Object.assign(book,{boss:1,step:5});
+ enter(0,4);
+ const id=c.LeafFirstJob.expeditionPool(p,0,4)[0].id;
+ for(const invalid of [undefined,null,{itemId:id,lines:2},{itemId:id,lines:6},{itemId:'shared_vampire_cape',lines:3},
+   {itemId:c.LeafFirstJob.expeditionPool(p,1,4)[0].id,lines:5}]){
+  book.keeperDrop=invalid;s.arrive();assert(!s.keeperLoot());
+ }
+});
+test('the glass seal changes displayed and actual potion recovery, with no stale preview',()=>{
+ const {p,c,enter}=create(),items=c.LeafConsumables,list=items.catalog(),state=p.story.journal.finale;
+ enter(1,0);p.x=400;assert(items.buy('hp_potion',1,0).ok);
+ Object.assign(state.books[1],{step:6,boss:1,posted:true});
+ assert.equal(items.potionEffect(list.hp_potion),'HP +150');
+ state.keepsake='seal';
+ assert.equal(items.potionEffect(list.hp_potion),'HP +162');
+ assert.equal(items.potionEffect(list.mixed_potion),'HP +54 · MP +54');
+ p.hp=100;items.use('hp_potion',0);assert.equal(p.hp,262);
+ delete state.keepsake;assert.equal(items.potionEffect(list.hp_potion),'HP +150');
+});
+
+test('a full bag queues one keeper piece and invalidates old pickup handles',()=>{
+ const {c,p,enter,s}=create(),L=vm.runInContext('StoryLedger',c),map=enter(5,4);
+ const mob=c.mobs[0],book=p.story.journal.finale.books[5],model=L.session(p,0).model;
+ mob.alive=false;mob.paid=true;book.boss=0;
+ const [drop]=c.LeafFirstJob.roll(p,0,map,mob,()=>0);assert(drop);
+ const id=drop.itemId;
+ for(let i=0;i<L.capacity;i++)assert(model.receive(id));
+ s.scatter(mob,{first:[drop]});assert.equal(book.keeperDrop,drop);
+ Object.assign(book,{boss:1,step:5});const live=L.restoreTrophy(p,0,5);
+ assert(!L.collectGear(p,0,drop));assert(!L.collectGear(p,1,live));
+ assert.equal(model.pending().length,0);
+ const row=L.collectGear(p,0,live);assert(row.pending);
+ assert.equal(row.itemId,id);assert.equal(row.options.length,drop.lines);
+ assert.equal(model.pending().length,1);assert(!book.keeperDrop);
+ assert(!L.collectGear(p,0,live));assert(!L.restoreTrophy(p,0,5));
+});
