@@ -295,8 +295,8 @@ window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
  // Do not capture or prevent the initial touch, so a vertical swipe still scrolls the bag.
  function attach(cell,active,info,select){
   cell.dataset.itemInfo='';
-  const enabled=()=>cell.isConnected&&active();
-  const open=(pin,event)=>{if(enabled())show(cell,info(),pin,event)};
+  const enabled=(inspect=false)=>cell.isConnected&&active(inspect);
+  const open=(pin,event)=>{if(enabled(pin))show(cell,info(),pin,event)};
   let suppress=false,touch=false,doubleTap=false;
   const original=cell.onclick,double=cell.ondblclick;
   const protect=fn=>function(e){
