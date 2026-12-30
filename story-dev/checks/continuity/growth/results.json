@@ -1,0 +1,957 @@
+{
+ "payment": [
+  {
+   "job": "warrior",
+   "key": "dawnwall",
+   "field": "dawnwall_5",
+   "priorTraining": [
+    112,
+    44,
+    270,
+    460
+   ],
+   "chapters": [
+    [
+     29,
+     1062.5
+    ]
+   ],
+   "cases": [
+    {
+     "state": [
+      29,
+      1062.5
+     ],
+     "paid": 0,
+     "left": 2137.5,
+     "surplus": 0,
+     "kills": 269,
+     "range": [
+      261,
+      275
+     ],
+     "huntXP": 2143,
+     "forecast": 269,
+     "guide": {
+      "left": 2137.5,
+      "immediate": 1150,
+      "local": 2363,
+      "other": 0,
+      "kills": 0
+     }
+    },
+    {
+     "state": [
+      29,
+      2212.5
+     ],
+     "paid": 1150,
+     "left": 987.5,
+     "surplus": 0,
+     "kills": 125,
+     "range": [
+      121,
+      127
+     ],
+     "huntXP": 995,
+     "forecast": 125,
+     "guide": {
+      "left": 987.5,
+      "immediate": 0,
+      "local": 2363,
+      "other": 0,
+      "kills": 0
+     }
+    },
+    {
+     "state": [
+      30,
+      1375.5
+     ],
+     "paid": 3513,
+     "left": 0,
+     "surplus": 1375.5,
+     "kills": 0,
+     "range": [
+      0,
+      0
+     ],
+     "huntXP": 0,
+     "forecast": 0,
+     "guide": null
+    },
+    {
+     "state": [
+      30,
+      1375.5
+     ],
+     "paid": 3513,
+     "left": 0,
+     "surplus": 1375.5,
+     "kills": 0,
+     "range": [
+      0,
+      0
+     ],
+     "huntXP": 0,
+     "forecast": 0,
+     "guide": null
+    }
+   ],
+   "receipts": {
+    "immediate": 1150,
+    "surveyXP": 1116,
+    "dispatchXP": 0,
+    "boardXP": 1247,
+    "other": 0
+   },
+   "moves": {
+    "wayboard:dawnwall:0": 43,
+    "wayboard:dawnwall:1": 34
+   }
+  },
+  {
+   "job": "mage",
+   "key": "vowelspring",
+   "field": "vowelspring_5",
+   "priorTraining": [],
+   "chapters": [
+    [
+     14,
+     1111.5
+    ],
+    [
+     19,
+     48.5
+    ],
+    [
+     23,
+     307.5
+    ],
+    [
+     27,
+     860.5
+    ]
+   ],
+   "cases": [
+    {
+     "state": [
+      27,
+      860.5
+     ],
+     "paid": 0,
+     "left": 8244.5,
+     "surplus": 0,
+     "kills": 1065,
+     "range": [
+      1054,
+      1075
+     ],
+     "huntXP": 8249,
+     "forecast": 1065,
+     "guide": {
+      "left": 8244.5,
+      "immediate": 2978,
+      "local": 5745,
+      "other": 1756,
+      "kills": 0
+     }
+    },
+    {
+     "state": [
+      28,
+      968.5
+     ],
+     "paid": 2978,
+     "left": 5266.5,
+     "surplus": 0,
+     "kills": 667,
+     "range": [
+      656,
+      677
+     ],
+     "huntXP": 5268,
+     "forecast": 667,
+     "guide": {
+      "left": 5266.5,
+      "immediate": 0,
+      "local": 5745,
+      "other": 1756,
+      "kills": 0
+     }
+    },
+    {
+     "state": [
+      30,
+      478.5
+     ],
+     "paid": 8723,
+     "left": 0,
+     "surplus": 478.5,
+     "kills": 0,
+     "range": [
+      0,
+      0
+     ],
+     "huntXP": 0,
+     "forecast": 0,
+     "guide": null
+    },
+    {
+     "state": [
+      30,
+      2234.5
+     ],
+     "paid": 10479,
+     "left": 0,
+     "surplus": 2234.5,
+     "kills": 0,
+     "range": [
+      0,
+      0
+     ],
+     "huntXP": 0,
+     "forecast": 0,
+     "guide": null
+    }
+   ],
+   "receipts": {
+    "immediate": 2978,
+    "surveyXP": 1116,
+    "dispatchXP": 2266,
+    "boardXP": 2363,
+    "other": 1756
+   },
+   "moves": {
+    "dispatch:vowelspring:1": 60,
+    "dispatch:vowelspring:2": 33,
+    "dispatch:vowelspring:3": 49,
+    "dispatch:vowelspring:5": 47,
+    "wayboard:vowelspring:0": 15,
+    "wayboard:vowelspring:1": 21,
+    "wayboard:vowelspring:2": 42,
+    "wayboard:vowelspring:3": 33
+   }
+  },
+  {
+   "job": "archer",
+   "key": "nightpine",
+   "field": "nightpine_5",
+   "priorTraining": [],
+   "chapters": [
+    [
+     14,
+     1081.5
+    ],
+    [
+     18,
+     1566.5
+    ],
+    [
+     23,
+     223.5
+    ],
+    [
+     27,
+     706.5
+    ]
+   ],
+   "cases": [
+    {
+     "state": [
+      27,
+      706.5
+     ],
+     "paid": 0,
+     "left": 8398.5,
+     "surplus": 0,
+     "kills": 1089,
+     "range": [
+      1074,
+      1096
+     ],
+     "huntXP": 8405,
+     "forecast": 1089,
+     "guide": {
+      "left": 8398.5,
+      "immediate": 2978,
+      "local": 5778,
+      "other": 1756,
+      "kills": 0
+     }
+    },
+    {
+     "state": [
+      28,
+      814.5
+     ],
+     "paid": 2978,
+     "left": 5420.5,
+     "surplus": 0,
+     "kills": 690,
+     "range": [
+      676,
+      697
+     ],
+     "huntXP": 5425,
+     "forecast": 690,
+     "guide": {
+      "left": 5420.5,
+      "immediate": 0,
+      "local": 5778,
+      "other": 1756,
+      "kills": 0
+     }
+    },
+    {
+     "state": [
+      30,
+      357.5
+     ],
+     "paid": 8756,
+     "left": 0,
+     "surplus": 357.5,
+     "kills": 0,
+     "range": [
+      0,
+      0
+     ],
+     "huntXP": 0,
+     "forecast": 0,
+     "guide": null
+    },
+    {
+     "state": [
+      30,
+      2113.5
+     ],
+     "paid": 10512,
+     "left": 0,
+     "surplus": 2113.5,
+     "kills": 0,
+     "range": [
+      0,
+      0
+     ],
+     "huntXP": 0,
+     "forecast": 0,
+     "guide": null
+    }
+   ],
+   "receipts": {
+    "immediate": 2978,
+    "surveyXP": 1116,
+    "dispatchXP": 2299,
+    "boardXP": 2363,
+    "other": 1756
+   },
+   "moves": {
+    "dispatch:nightpine:1": 41,
+    "dispatch:nightpine:2": 21,
+    "dispatch:nightpine:4": 27,
+    "dispatch:nightpine:5": 39,
+    "wayboard:nightpine:0": 11,
+    "wayboard:nightpine:1": 15,
+    "wayboard:nightpine:2": 34,
+    "wayboard:nightpine:3": 27
+   }
+  },
+  {
+   "job": "fighter",
+   "key": "openhand",
+   "field": "openhand_5",
+   "priorTraining": [],
+   "chapters": [
+    [
+     14,
+     1114.5
+    ],
+    [
+     18,
+     1605.5
+    ],
+    [
+     23,
+     249.5
+    ],
+    [
+     27,
+     734.5
+    ]
+   ],
+   "cases": [
+    {
+     "state": [
+      27,
+      734.5
+     ],
+     "paid": 0,
+     "left": 8370.5,
+     "surplus": 0,
+     "kills": 1082,
+     "range": [
+      1071,
+      1092
+     ],
+     "huntXP": 8378,
+     "forecast": 1082,
+     "guide": {
+      "left": 8370.5,
+      "immediate": 2978,
+      "local": 5778,
+      "other": 1756,
+      "kills": 0
+     }
+    },
+    {
+     "state": [
+      28,
+      842.5
+     ],
+     "paid": 2978,
+     "left": 5392.5,
+     "surplus": 0,
+     "kills": 683,
+     "range": [
+      672,
+      693
+     ],
+     "huntXP": 5395,
+     "forecast": 683,
+     "guide": {
+      "left": 5392.5,
+      "immediate": 0,
+      "local": 5778,
+      "other": 1756,
+      "kills": 0
+     }
+    },
+    {
+     "state": [
+      30,
+      385.5
+     ],
+     "paid": 8756,
+     "left": 0,
+     "surplus": 385.5,
+     "kills": 0,
+     "range": [
+      0,
+      0
+     ],
+     "huntXP": 0,
+     "forecast": 0,
+     "guide": null
+    },
+    {
+     "state": [
+      30,
+      2141.5
+     ],
+     "paid": 10512,
+     "left": 0,
+     "surplus": 2141.5,
+     "kills": 0,
+     "range": [
+      0,
+      0
+     ],
+     "huntXP": 0,
+     "forecast": 0,
+     "guide": null
+    }
+   ],
+   "receipts": {
+    "immediate": 2978,
+    "surveyXP": 1116,
+    "dispatchXP": 2299,
+    "boardXP": 2363,
+    "other": 1756
+   },
+   "moves": {
+    "dispatch:openhand:1": 41,
+    "dispatch:openhand:2": 54,
+    "dispatch:openhand:4": 49,
+    "dispatch:openhand:5": 55,
+    "wayboard:openhand:0": 16,
+    "wayboard:openhand:1": 22,
+    "wayboard:openhand:2": 43,
+    "wayboard:openhand:3": 34
+   }
+  }
+ ],
+ "game": [
+  {
+   "job": "warrior",
+   "id": "dawnwall",
+   "area": "동문 아랫마을",
+   "width": 960,
+   "immediate": 1150,
+   "local": 2363,
+   "other": 0,
+   "huntOnly": 269,
+   "kills": 0,
+   "guide": [
+    1070,
+    150,
+    1070
+   ]
+  },
+  {
+   "job": "mage",
+   "id": "vowelspring",
+   "area": "첫숨의 샘",
+   "errand": {
+    "site": "vowelspring_1",
+    "inputs": 60,
+    "earned": 510,
+    "level": 30,
+    "target": "2차 전직 선택"
+   },
+   "width": 1280,
+   "immediate": 2978,
+   "local": 5745,
+   "other": 1756,
+   "huntOnly": 1065,
+   "kills": 0,
+   "guide": [
+    1070,
+    150,
+    1070
+   ]
+  },
+  {
+   "job": "archer",
+   "id": "nightpine",
+   "area": "밤솔섬",
+   "errand": {
+    "site": "nightpine_1",
+    "inputs": 41,
+    "earned": 510,
+    "level": 30,
+    "target": "2차 전직 선택"
+   },
+   "width": 960,
+   "immediate": 2978,
+   "local": 5778,
+   "other": 1756,
+   "huntOnly": 1089,
+   "kills": 0,
+   "guide": [
+    1070,
+    150,
+    1070
+   ]
+  },
+  {
+   "job": "fighter",
+   "id": "openhand",
+   "area": "흙꽃 수련원",
+   "errand": {
+    "site": "openhand_1",
+    "inputs": 41,
+    "earned": 510,
+    "level": 30,
+    "target": "2차 전직 선택"
+   },
+   "width": 1280,
+   "immediate": 2978,
+   "local": 5778,
+   "other": 1756,
+   "huntOnly": 1082,
+   "kills": 0,
+   "guide": [
+    1070,
+    150,
+    1070
+   ]
+  }
+ ],
+ "reports": [
+  {
+   "job": "mage",
+   "town": "vowelspring",
+   "teacher": "세라",
+   "portals": 5,
+   "xp": 3552,
+   "from": 29,
+   "to": 31,
+   "paid": 9
+  },
+  {
+   "job": "archer",
+   "town": "nightpine",
+   "teacher": "리안",
+   "portals": 5,
+   "xp": 3552,
+   "from": 27,
+   "to": 28,
+   "paid": 9
+  },
+  {
+   "job": "fighter",
+   "town": "openhand",
+   "teacher": "단",
+   "portals": 5,
+   "xp": 3552,
+   "from": 27,
+   "to": 28,
+   "paid": 9
+  },
+  {
+   "job": "warrior",
+   "town": "dawnwall",
+   "teacher": "브란",
+   "portals": 5,
+   "xp": 1724,
+   "from": 29,
+   "to": 29,
+   "paid": 3
+  }
+ ],
+ "practice": [
+  {
+   "job": "archer",
+   "n": 4,
+   "moves": 86,
+   "xp": 2363,
+   "level": 30,
+   "oldGuardian": 4,
+   "paid": 4,
+   "receipt": true,
+   "resume": true
+  },
+  {
+   "job": "mage",
+   "n": 4,
+   "moves": 110,
+   "xp": 2363,
+   "level": 30,
+   "oldGuardian": 4,
+   "paid": 4,
+   "receipt": true,
+   "resume": true
+  },
+  {
+   "job": "warrior",
+   "n": 2,
+   "moves": 76,
+   "xp": 1247,
+   "level": 30,
+   "oldGuardian": 1,
+   "paid": 2,
+   "receipt": true,
+   "resume": true
+  },
+  {
+   "job": "fighter",
+   "n": 4,
+   "moves": 114,
+   "xp": 2363,
+   "level": 30,
+   "oldGuardian": 4,
+   "paid": 4,
+   "receipt": true,
+   "resume": true
+  }
+ ],
+ "model": [
+  {
+   "job": "warrior",
+   "route": "main",
+   "minutes": 539.66,
+   "fast": 396.92,
+   "slow": 797.55,
+   "zones": {
+    "dock": 71.48,
+    "early": 285.56,
+    "late": 179.32,
+    "dungeon": 3.31,
+    "retry": 0
+   }
+  },
+  {
+   "job": "mage",
+   "route": "main",
+   "minutes": 518.11,
+   "fast": 396.49,
+   "slow": 735.89,
+   "zones": {
+    "dock": 71.48,
+    "early": 248.86,
+    "late": 194.47,
+    "dungeon": 3.31,
+    "retry": 0
+   }
+  },
+  {
+   "job": "archer",
+   "route": "main",
+   "minutes": 515.52,
+   "fast": 395.25,
+   "slow": 730.15,
+   "zones": {
+    "dock": 71.48,
+    "early": 261.45,
+    "late": 179.29,
+    "dungeon": 3.31,
+    "retry": 0
+   }
+  },
+  {
+   "job": "fighter",
+   "route": "main",
+   "minutes": 468.97,
+   "fast": 360.4,
+   "slow": 662.02,
+   "zones": {
+    "dock": 71.48,
+    "early": 247.53,
+    "late": 146.66,
+    "dungeon": 3.31,
+    "retry": 0
+   }
+  },
+  {
+   "job": "warrior",
+   "route": "reports",
+   "minutes": 516.9,
+   "fast": 372.56,
+   "slow": 768.29,
+   "zones": {
+    "dock": 71.48,
+    "early": 250.85,
+    "late": 167.02,
+    "dungeon": 27.56,
+    "retry": 0
+   }
+  },
+  {
+   "job": "mage",
+   "route": "reports",
+   "minutes": 481.27,
+   "fast": 358.09,
+   "slow": 693.24,
+   "zones": {
+    "dock": 71.48,
+    "early": 204.97,
+    "late": 175.89,
+    "dungeon": 28.92,
+    "retry": 0
+   }
+  },
+  {
+   "job": "archer",
+   "route": "reports",
+   "minutes": 476.34,
+   "fast": 354.81,
+   "slow": 685.06,
+   "zones": {
+    "dock": 71.48,
+    "early": 210.33,
+    "late": 166.99,
+    "dungeon": 27.55,
+    "retry": 0
+   }
+  },
+  {
+   "job": "fighter",
+   "route": "reports",
+   "minutes": 441.44,
+   "fast": 328.91,
+   "slow": 633.86,
+   "zones": {
+    "dock": 71.48,
+    "early": 197.26,
+    "late": 148.15,
+    "dungeon": 24.56,
+    "retry": 0
+   }
+  },
+  {
+   "job": "warrior",
+   "route": "escorts",
+   "minutes": 529.61,
+   "fast": 376.06,
+   "slow": 793.93,
+   "zones": {
+    "dock": 71.48,
+    "early": 250.85,
+    "late": 179.72,
+    "dungeon": 27.56,
+    "retry": 0
+   }
+  },
+  {
+   "job": "mage",
+   "route": "escorts",
+   "minutes": 492.56,
+   "fast": 360.53,
+   "slow": 716.76,
+   "zones": {
+    "dock": 71.48,
+    "early": 204.97,
+    "late": 187.18,
+    "dungeon": 28.92,
+    "retry": 0
+   }
+  },
+  {
+   "job": "archer",
+   "route": "escorts",
+   "minutes": 488.97,
+   "fast": 358.26,
+   "slow": 710.58,
+   "zones": {
+    "dock": 71.48,
+    "early": 210.33,
+    "late": 179.62,
+    "dungeon": 27.55,
+    "retry": 0
+   }
+  },
+  {
+   "job": "fighter",
+   "route": "escorts",
+   "minutes": 457.26,
+   "fast": 334.74,
+   "slow": 664.16,
+   "zones": {
+    "dock": 71.48,
+    "early": 197.26,
+    "late": 163.96,
+    "dungeon": 24.56,
+    "retry": 0
+   }
+  },
+  {
+   "job": "warrior",
+   "route": "practice",
+   "minutes": 529.61,
+   "fast": 376.06,
+   "slow": 793.93,
+   "zones": {
+    "dock": 71.48,
+    "early": 250.85,
+    "late": 179.72,
+    "dungeon": 27.56,
+    "retry": 0
+   }
+  },
+  {
+   "job": "mage",
+   "route": "practice",
+   "minutes": 489.08,
+   "fast": 357.95,
+   "slow": 711.63,
+   "zones": {
+    "dock": 71.48,
+    "early": 202.11,
+    "late": 186.56,
+    "dungeon": 28.92,
+    "retry": 0
+   }
+  },
+  {
+   "job": "archer",
+   "route": "practice",
+   "minutes": 485.2,
+   "fast": 355.51,
+   "slow": 704.98,
+   "zones": {
+    "dock": 71.48,
+    "early": 207.11,
+    "late": 179.07,
+    "dungeon": 27.55,
+    "retry": 0
+   }
+  },
+  {
+   "job": "fighter",
+   "route": "practice",
+   "minutes": 453.92,
+   "fast": 332.25,
+   "slow": 659.26,
+   "zones": {
+    "dock": 71.48,
+    "early": 194.47,
+    "late": 163.42,
+    "dungeon": 24.56,
+    "retry": 0
+   }
+  }
+ ],
+ "progress": [
+  {
+   "job": 162965746520,
+   "name": "progress (archer)",
+   "result": "failure",
+   "receipt": [
+    "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+    "LANDED [\"landing_archer\",null,10,\"archer\",[0,\"이슬궁\"]]",
+    "HANDOFF [0,\"이슬궁\",30,\"archer\",\"shadowArcher\",\"finale_0_0\",18]",
+    "ENDING [0,\"이슬궁\",60,\"archer\",\"shadowArcher\",\"finale_5_0\",18,true]",
+    "PASS archer full",
+    "after loaded {\"job\":\"archer\",\"slot\":0,\"name\":\"이슬궁\",\"career\":\"shadowArcher\",\"level\":60,\"area\":\"finale_5_0\",\"x\":520,\"y\":574,\"dir\":1,\"ended\":true,\"books\":[[6,true,1,0],[6,true,1,1],[6,true,1,0],[6,true,1,1],[6,true,1,0],[6,true,1,1]],\"skill\":\"fanShot\",\"rank\":0,\"key\":null,\"target\":\"job6\",\"weapon\":\"shortbow\",\"hp\":310,\"mp\":645,\"god\":false,\"cd\":0,\"paused\":false}",
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "0 !== 1"
+   ]
+  },
+  {
+   "job": 162965746740,
+   "name": "progress (mage)",
+   "result": "failure",
+   "receipt": [
+    "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+    "LANDED [\"landing_mage\",null,10,\"mage\",[0,\"나래\"]]",
+    "HANDOFF [0,\"나래\",30,\"mage\",\"druid\",\"finale_0_0\",18]",
+    "ENDING [0,\"나래\",60,\"mage\",\"druid\",\"finale_5_0\",18,true]",
+    "PASS mage full",
+    "after loaded {\"job\":\"mage\",\"slot\":0,\"name\":\"나래\",\"career\":\"druid\",\"level\":60,\"area\":\"finale_5_0\",\"x\":520,\"y\":574,\"dir\":1,\"ended\":true,\"books\":[[6,true,1,0],[6,true,1,1],[6,true,1,0],[6,true,1,1],[6,true,1,0],[6,true,1,1]],\"skill\":\"lightningChain\",\"rank\":0,\"key\":null,\"target\":\"job5\",\"weapon\":\"staff\",\"hp\":240,\"mp\":685,\"god\":false,\"cd\":0,\"paused\":false}",
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "0 !== 1"
+   ]
+  },
+  {
+   "job": 162965746748,
+   "name": "progress (fighter)",
+   "result": "success",
+   "receipt": [
+    "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+    "LANDED [\"landing_fighter\",null,10,\"fighter\",[0,\"해강\"]]",
+    "HANDOFF [0,\"해강\",30,\"fighter\",\"qigong\",\"finale_0_0\",18]",
+    "ENDING [0,\"해강\",60,\"fighter\",\"qigong\",\"finale_5_0\",18,true]",
+    "PASS fighter full",
+    "after loaded {\"job\":\"fighter\",\"slot\":0,\"name\":\"해강\",\"career\":\"qigong\",\"level\":60,\"area\":\"finale_5_0\",\"x\":520,\"y\":574,\"dir\":1,\"ended\":true,\"books\":[[6,true,1,0],[6,true,1,1],[6,true,1,0],[6,true,1,1],[6,true,1,0],[6,true,1,1]],\"key\":null,\"target\":null,\"weapon\":\"handWrap\",\"hp\":380,\"mp\":645,\"god\":false,\"cd\":0,\"paused\":false}",
+    "after passed {\"job\":\"fighter\",\"career\":\"qigong\",\"delta\":99.94959999999264,\"errors\":[]}"
+   ]
+  },
+  {
+   "job": 162965746884,
+   "name": "progress (warrior)",
+   "result": "success",
+   "receipt": [
+    "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+    "LANDED [\"landing_warrior\",null,10,\"warrior\",[0,\"여울\"]]",
+    "HANDOFF [0,\"여울\",30,\"warrior\",\"darkKnight\",\"finale_0_0\",18]",
+    "ENDING [0,\"여울\",60,\"warrior\",\"darkKnight\",\"finale_5_0\",18,true]",
+    "PASS warrior full",
+    "after loaded {\"job\":\"warrior\",\"slot\":0,\"name\":\"여울\",\"career\":\"darkKnight\",\"level\":60,\"area\":\"finale_5_0\",\"x\":520,\"y\":574,\"dir\":1,\"ended\":true,\"books\":[[6,true,1,0],[6,true,1,1],[6,true,1,0],[6,true,1,1],[6,true,1,0],[6,true,1,1]],\"key\":null,\"target\":null,\"weapon\":\"greatsword\",\"hp\":400,\"mp\":645,\"god\":false,\"cd\":0,\"paused\":false}",
+    "after passed {\"job\":\"warrior\",\"career\":\"darkKnight\",\"delta\":208.7280000000028,\"errors\":[]}"
+   ]
+  }
+ ],
+ "run": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52660029417",
+ "win": [
+  {
+   "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52659623840/artifacts/18202622727",
+   "digest": "sha256:135056352c3b0aeeb54ee55f296bc6edcc0b02ed91fce39245225b7ae97534db",
+   "size": 1203966092
+  },
+  {
+   "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52659623840/artifacts/18203660719",
+   "digest": "sha256:de149dbf68ada852695d8955ddd0dcafae83022677656444a11ba3b7859a54f0",
+   "size": 357312094
+  }
+ ]
+}
