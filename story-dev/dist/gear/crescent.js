@@ -104,7 +104,7 @@ window.LeafCrescent=(()=>{
   a.moonFired=true;
   leafSound.play('crescentCast');
   shot={owner:p,map:p.map,dir:a.dir,x:p.x+a.dir*64,y:p.y-66,
-   age:0,frame:-1,damage:(a.soulPower??basicPower())*percent(p.jobSkills[id])/100,seen:new Set(),bursts:[]};
+   age:0,frame:-1,damage:(a.soulPower??basicPower())*percent((window.firstPower?.(id)??p.jobSkills[id]))/100,seen:new Set(),bursts:[]};
   advance(shot,Math.max(0,a.elapsed-start));
  }
  function tick(dt){

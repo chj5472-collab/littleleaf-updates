@@ -353,6 +353,73 @@ window.LeafFinale=(()=>{
   const edge=now().localLinks?.find(e=>e.dir===(right?1:-1));
   if(edge)return gateName(edge);
  }
+ // Resolve the next physical door, including a passage that replaced a
+ // field link. Direct neighbours need a direction in the tracker too.
+ function nextGate(via){
+  const m=now(),f=m?.finale;
+  if(!via||!f||f.passage||f.grove||f.twins)return;
+  return m.localLinks?.find(e=>gateName(e)===via);
+ }
+ const gateHeight=()=>GROUND-(typeof SproutPortal==='undefined'?168:SproutPortal.height);
+ // The rightmost door can be behind the scrolling tracker on small screens.
+ // Use the existing proximity fade only while the portal is in range.
+ function portalHint(){
+  const m=now(),f=m?.finale;
+  if(!f||f.passage||f.twins||f.grove||!permitted()||!current()||p.hp<=0)return;
+  const door=m.localLinks?.find(e=>atTravelGate(e.x));
+  const x=door?.x??(f.stage===4&&f.chapter===5?m.width-150:undefined);
+  if(x==null||!atTravelGate(x))return;
+  const cx=x-StoryCamera.left(),top=gateHeight()+StoryCamera.lift();
+  return {left:cx-118,right:cx+118,top:top-132,bottom:top};
+ }
+ // Route the arrow from live book data, never from an accepted side job or
+ // a cached DOM row. Rendering must not create a book or touch its receipts.
+ function guidance(){
+  if(!permitted()||!current())return;
+  const s=current(),c=s.chapter,a=s.books?.[c],m=now(),f=m?.finale;
+  if(!a||s.ended||a.step===6||pending||p.hp<=0||p.story.huntTrip||
+     p.story.journal.muted?.includes('lastleaf:'+c)||!m||
+     f?.passage||f?.twins||f?.grove)return [];
+  const move=(x,text,door=false,ready=near(x),y=GROUND-248)=>{
+   if(p.y<GROUND-20&&Math.abs(p.x-x)<140)return ['dropThrough','지상으로 내려가기',x,GROUND-36,'',true];
+   const key=ready?(door?'dropThrough':'talk'):x<p.x?'left':'right';
+   return [key,text,x,y,'',true];
+  };
+  const gate=(x,name)=>move(x,name+' 이동',true,atTravelGate(x),gateHeight()-98);
+  if(!f){
+   const marker=travelMarker();
+   return marker?gate(marker.x,marker.name):[];
+  }
+  if(f.stage===0&&f.chapter!==c){
+   const visit=window.LeafReturnRoad?.info?.();
+   if(visit&&window.LeafReturnRoad.arriving(visit)&&!visit.done){
+    return move(visit.x,visit.hint,false,Math.abs(p.x-visit.x)<=50&&Math.abs(p.y-GROUND)<16);
+   }
+   return move(1340,'기억의 길 · '+(visit&&window.LeafReturnRoad.arriving(visit)?rows[c].places[3]:rows[c].places[0]),
+    false,p.x>=1265&&near(1340),GROUND-287);
+  }
+  const resume=a.step===2&&f.chapter===c&&!f.stage&&window.LeafPassage?.canResume?.(c);
+  if(resume)return move(650,rows[c].speaker[1]+'에게 이어가기 요청',false,Math.abs(p.x-650)<=98&&Math.abs(p.y-GROUND)<=18);
+  const d=a.step===4&&p.level<min(c,4)?3:dest(c,a);
+  // The passage has its own prompts inside. On the road, use its actual
+  // entrance instead of leading the player past it to the clue markers.
+  const passage=a.step===2&&window.LeafPassage?.hint?.(c)&&MAPS[Story.ids['passage_'+c]];
+  const target=passage||MAPS[idx(c,d)];
+  if(m!==target){
+   if(f.chapter===c&&f.stage===4&&a.step===5&&a.boss&&!mobs.some(m=>m.alive))
+    return move(760,'거점으로 귀환 · '+rows[c].speaker[1]+'에게 보고',false,near(760),GROUND-262);
+   const via=nextStop(target);
+   const edge=nextGate(via);
+   return edge?gate(edge.x,via):[];
+  }
+  if(!d)return move(650,stepHint(c,a));
+  if(d===2){
+   const x=pos.find((x,i)=>!a.clues.includes(i));
+   if(x!=null)return move(x,stepHint(c,a),false,near(x),GROUND-153);
+  }
+  // Combat and level gates use the pinned tally and the field's own prompts.
+  return [];
+ }
  const atTravelGate=x=>Math.abs(p.x-x)<140&&Math.abs(p.y-GROUND)<=20;
  function portal(){
   if(!permitted()||!current()||Story.paused||window.leafLoading||menuOpen)return false;
@@ -1267,7 +1334,8 @@ window.LeafFinale=(()=>{
    if(a.step===0){
     const prior=c?LastLeaf.news[c-1][s.books[c-1]?.response]:'나 '+origins[p.job];
     const clue=c===0?LastLeaf.riverClue?.(p.job,p.secondJob)??r.clue:r.clue;
-    const briefing=[prior,r.begin,c<5?clue:null,r.guide+' '+warnings[c]].filter(Boolean);
+    const echo=c===0&&window.LeafJobChapters?.pledgeEcho?.('arrival');
+    const briefing=[echo&&'나 '+echo,prior,r.begin,c<5?clue:null,r.guide+' '+warnings[c]].filter(Boolean);
     const passage=window.LeafPassage?.scene(c,'brief');
     void play([dialogue(briefing.join('|')),...(passage?.steps||[])],()=>{
      const episode=window.LeafEpisodes?.begin(c);
@@ -1354,5 +1422,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,nextStop,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
+ return {debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,guidance,nextStop,nextGate,portalHint,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
 })();

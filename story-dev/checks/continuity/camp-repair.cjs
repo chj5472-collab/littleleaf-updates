@@ -42,8 +42,8 @@ async function check(browser,c){
   assert.equal(initial.map,'finale_'+c+'_0');assert.equal(initial.second,second);
   assert.equal(initial.coins,1000);assert.deepEqual(initial.tools,tools);assert.deepEqual(initial.wear,wear);
   assert.equal(await page.evaluate(()=>bindings.talk),'Space');
-  await page.keyboard.press('Space',{delay:45});await forge.waitFor({timeout:4700});
-  await forge.getByRole('button',{name:'보급품',exact:true}).click();
+  await page.keyboard.press('Space',{delay:45});
+  await page.locator('dialog.ll-shop[open] .ll-shop-head').getByRole('button',{name:'보급품',exact:true}).click();
   await repair('mine').waitFor({timeout:3800});
   await shot('supplies');
   let coins=1000;const left={...wear};

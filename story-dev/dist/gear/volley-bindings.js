@@ -3,7 +3,7 @@
 // IDs, including rank 0, so the saved rank map is also our one-time marker.
 window.LeafVolleyBindings=(()=>{
  function restore(p,defaults){
-  const id=p?.job==='mage'?'lightningChain':p?.job==='archer'?'fanShot':null;
+  const id=p?.job==='mage'?'lightningChain':p?.job==='archer'?'fanShot':p?.job==='fighter'?'thunderStomp':null;
   if(!id||!p.secondJob||p.level<30||Object.hasOwn(p.jobSkills??{},id))return false;
   const base=JOBS[p.job].skills.filter(key=>JOB_SKILLS[key]?.type==='active');
   const first=base.indexOf(id)+1;

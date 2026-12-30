@@ -172,3 +172,11 @@
  .lfw section:has(.lo-faces) .lfw-actions{margin:6px 0 0;grid-template-columns:1fr 1fr}
  .lfw section:has(.lo-faces) .lo-faces{min-height:90px}
 }
+
+/* In an expedition hub the merchant owns one movable window and one receipt
+   history. Let the workshop occupy that same window without a second backdrop. */
+.ll-shop>.ll-shop-head[hidden]{display:none}
+.ll-shop-head button.lfw-manage{margin-left:auto}
+.ll-shop-body>dialog.lfw[open]{position:static;margin:0;width:100%;max-width:none;border:0;box-shadow:none;height:min(560px,86dvh)}
+.ll-shop-body>dialog.lfw>header{flex-wrap:wrap;gap:5px}
+.ll-shop-body>dialog.lfw>header button{padding:6px 9px}

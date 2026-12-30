@@ -462,6 +462,11 @@
         if (item) p.coins-=price;
         return item;
       }
+      function expeditionDesk(shop,scene) {
+        if(typeof window==='undefined'||!shop||!scene?.startsWith?.('finale_'))return false;
+        const at=window.LeafExpeditionShop?.counter?.();
+        return at?.target===shop&&at.scene===scene;
+      }
       // Resolve all identities and guards before removing any item. Never pay coins here.
       function discardBatch(selected) {
         if(!Array.isArray(selected)||!selected.length)return false;
@@ -487,7 +492,8 @@
         openEquipment:()=>open({kind:'equipment'}),
         // The trade window also serves life instructors. Their tools are
         // permanent upgrades, never entries in stockedBy or the gear bag.
-        openShop:({shop,scene}={})=>(['life_mine','life_gather','life_explore'].includes(shop)||(
+        openShop:({shop,scene}={})=>(['life_mine','life_gather','life_explore'].includes(shop)||
+          expeditionDesk(shop,scene)||(
           marketJob(scene)?marketJob(scene)===p.job&&marketShop(scene,shop):
           ['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop))) && open({kind:'shop',shop,scene}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});

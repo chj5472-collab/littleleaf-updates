@@ -14,10 +14,11 @@ function boot(job,secondJob){
  const c=vm.createContext({p});c.window=c;
  const run=s=>vm.runInContext(s,c);
  run(data);
+ if(job==='fighter')run(base('fighter.js').split('\n').filter(line=>/^function is(QiMaster|Breaker|Wildcard)\(/.test(line)).join('\n'));
  const old=Array.from(run('activeJobSkills()'));
  p.jobSkills=Object.fromEntries(old.map(k=>[k,1]));
  // Use the real old class tables, including the archer's active Keen Eye.
- run("for(const [j,k] of [['mage','lightningChain'],['archer','fanShot']]){"+
+ run("for(const [j,k] of [['mage','lightningChain'],['archer','fanShot'],['fighter','thunderStomp']]){"+
      "if(!JOBS[j].skills.includes(k))JOBS[j].skills.push(k);JOB_SKILLS[k]={min:22,max:5,type:'active'};}");
  run(game.slice(game.indexOf('const jobSkillSets='),game.indexOf('const DEFAULT_BINDINGS=')));
  const now=Array.from(run('activeJobSkills()')),defaults=Object.fromEntries(Array.from(run('jobControls'),k=>[k,null]));
@@ -26,10 +27,10 @@ function boot(job,secondJob){
  run(source);
  return {c,p,old,now,defaults,restore:(hero=p)=>c.LeafVolleyBindings.restore(hero,defaults)};
 }
-for(const [job,advanced] of [['mage',['scholar','elementalMaster','druid','yokai']],['archer',['mechanic','heavyArcher','shadowArcher']]]){
+for(const [job,advanced] of [['mage',['scholar','elementalMaster','druid','yokai']],['archer',['mechanic','heavyArcher','shadowArcher']],['fighter',['breaker','qigong','wildcard']]]){
  for(const sub of advanced)test('Lv22 '+sub+' · keep old keys, ranks and both layouts after reload',()=>{
   const {p,old,now,defaults,restore}=boot(job,sub);
-  const first=job==='archer'?6:5,id=job==='archer'?'fanShot':'lightningChain';
+  const first=job==='archer'?6:5,id=job==='archer'?'fanShot':job==='fighter'?'thunderStomp':'lightningChain';
   assert.equal(now[first-1],id);assert.ok(Object.hasOwn(defaults,'job'+now.length));
   const oldKeys=Object.fromEntries(old.map((k,i)=>['job'+(i+1),i===6?null:'Key'+'ABCDEFGHIJKLM'[i]]));
   p.bindings=Object.freeze({...oldKeys,talk:'Space',quick7:'Digit1'});
@@ -72,7 +73,7 @@ test('shared legacy bar · copy once for this character only',()=>{
 });
 test('no change to first jobs, unrelated classes or existing Lv22 rank maps',()=>{
  const {p,restore}=boot('mage','scholar');
- for(const hero of [{...p,secondJob:null},{...p,job:'warrior'},{...p,job:'fighter'},
+ for(const hero of [{...p,secondJob:null},{...p,job:'warrior'},{...p,job:'fighter',jobSkills:{thunderStomp:0}},
   {...p,level:24},{...p,jobSkills:{lightningChain:0}},{...p,job:'archer',jobSkills:{fanShot:5}}]){
   const before=JSON.stringify(hero);
   assert.equal(restore(hero),false);assert.equal(JSON.stringify(hero),before);

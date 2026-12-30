@@ -77,30 +77,31 @@ async function test(browser,url,{job,id}){
   await read(x=>{TerrainTraversal.detach();Object.assign(p,{x,y:GROUND,vx:0,vy:0,onGround:true});cam=cameraForPlayer();hud()},x);await wait(190);
   await press();await wait(155);
   for(let n=0;n<42;n++){
-   const s=await read(()=>({talk:StoryDialogue.active(),done:!StoryEvents.active()&&!Story.paused,menu:menuOpen}));
+   const s=await read(()=>({talk:StoryDialogue.active()||!!document.querySelector('.ls-crossroads'),done:!StoryEvents.active()&&!Story.paused,menu:menuOpen}));
    if(s.menu==='secondJob'||s.done&&!s.talk)break;
    if(s.talk)await press();await wait(125);
   }
  }
  try{
   await page.goto(url,{waitUntil:'domcontentloaded'});await read(prep,{job,weapon:weapons[job]});await stable();await reload();
-  assert.equal((await read(state)).sp,20);
+  assert.equal((await read(state)).sp,60);
   await interact(1440);await stable();
   assert(!await read(()=>LeafJobChapters.promotionReady()),'Lv29 must wait');
 
-  const base=await read(()=>JOBS[p.job].skills.filter(id=>id!=='crescentSlash'));
-  await open('job');assert.equal((await read(invest,{target:'job',order:base})).length,20);await close();
-  await read(xp,30);assert.equal((await read(state)).sp,1);
-  await open('job');assert.equal((await read(invest,{target:'job',order:base})).length,1);
+  const base=await read(()=>JOBS[p.job].skills);assert.equal(base.length,6);
+  await open('job');assert.equal((await read(invest,{target:'job',order:base})).length,60);await close();
+  await read(xp,30);assert.equal((await read(state)).sp,0);
+  await open('job');assert.equal((await read(invest,{target:'job',order:base})).length,0);
   if(job==='warrior'){
    await page.click('#jobcard-vitality h3');
    const refunds=page.locator('#skillsPanel .ls-refund:visible');
-   if(!await refunds.count())throw Error('no SP recovery for a Lv.30 player with 21 points spent');
+   if(!await refunds.count())throw Error('no SP recovery for a Lv.30 player with 60 points spent');
    await refunds.click();
    const [rank,health,max] = await read(()=>[p.jobSkills.vitality,p.hp,maxHP()]);
-   assert.equal(rank,3);assert.equal(health,max);
-   await page.click('#jobcard-crescentSlash .invest-button');
-   assert.equal(await read(()=>p.jobSkills.crescentSlash),1);
+   assert.equal(rank,9);assert.equal(health,max);
+   assert.equal(await read(()=>jobPoints()),1);
+   await page.click('#jobcard-vitality .invest-button');
+   assert.equal(await read(()=>p.jobSkills.vitality),10);
    console.log('REFUND',id,rank,health,max);
   }
   await close();

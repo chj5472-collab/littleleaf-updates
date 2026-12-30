@@ -24,13 +24,12 @@ async function test(browser){
  }
  async function forge(c,x){
   await pose(c,x);await key();
-  const panel=t.locator('dialog.lfw[open]');await panel.waitFor();
-  await panel.getByText('보급품',{exact:true}).click();
-  const btn=panel.locator('.lfw-amounts button').filter({hasText:/^5개$/}).first();
-  await btn.waitFor();assert(await btn.isEnabled());
+  const panel=t.locator('dialog.ll-shop[open]');await panel.waitFor();
   const coins=await read(()=>p.coins);
-  await btn.click();await panel.getByText('구매 확정',{exact:true}).click();
-  assert((await read(()=>p.coins))<coins);
+  await panel.locator('.lm-buy').first().click();
+  await panel.getByText('5개',{exact:true}).click();
+  await panel.locator('.lm-confirm').click();
+  assert.equal(await read(()=>p.coins),coins-25);
   await key('Escape');await panel.waitFor({state:'hidden'});await stable();
  }
  try{

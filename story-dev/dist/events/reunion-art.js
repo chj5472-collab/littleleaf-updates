@@ -99,5 +99,8 @@ window.LeafReunionArt=(()=>{
   const label=f.object+(f.pulse?(f.open?' · 지금!':' · 기다리기'):'');
   if(x>=cam-100&&x<=cam+W+100)tag(g,x,y-63,label,color);
  }
- return Object.freeze({images,card,draw,icon,arrow,star});
+ function keepsake(token,code){
+  return {token,image:page(Math.floor(code/100)),icon:g=>icon(g,code,52,52,104)};
+ }
+ return Object.freeze({images,card,draw,icon,arrow,star,keepsake});
 })();

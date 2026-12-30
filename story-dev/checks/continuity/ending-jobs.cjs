@@ -52,7 +52,7 @@ async function workAfterEnding(page,place,key,reload,state,back,out){
  assert.deepEqual(await state(),{...back,coins:back.coins+100});
  await place(400);await page.waitForTimeout(200);await key();
  const forge=page.locator('dialog.lfw[open]'),list=forge.locator('.lfw-list');
- await forge.getByRole('button',{name:'보급품',exact:true}).click();
+ await page.locator('dialog.ll-shop[open] .ll-shop-head').getByRole('button',{name:'보급품',exact:true}).click();
  for(const kind of kinds){
   await list.locator('button[data-repair="'+kind+'"]').click();
   await list.getByRole('button',{name:'수리 확정',exact:true}).click();

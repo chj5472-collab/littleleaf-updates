@@ -894,8 +894,10 @@ window.LeafGearUI=(()=>{
       !p.story||!(p.hp>0)||!life?.atTool?.(kind)||!life.tools||!life.tool||!life.buyTool)return null;
    return request;
   }
+  if(request?.expedition&&request!==window.LeafExpeditionShop?.counter?.())return null;
+  if(request?.expedition==='smith')return window.LeafConsumables?.snapshot().shop==='road'?request:null;
   const s=Story.shopAt();
-  if(!s)return null;
+  if(!s||s.expedition&&window.LeafExpeditionShop?.counter?.()!==s)return null;
   // These NPCs are greeted by their district. Only that exact counter may
   // open the common market; leave its talk prompt and input to the map.
   if(request?.cityMarket||s.cityMarket){
@@ -929,7 +931,7 @@ window.LeafGearUI=(()=>{
   const session=store;store=redraw=null;
   hideTip();session.forge?.close();
   dialog.querySelector('.lo-sale[open]')?.close();
-  dialog.close();body.replaceChildren();bar.replaceChildren();
+  dialog.close();body.replaceChildren();bar.replaceChildren();bar.hidden=false;
   if(!window.LeafWindows){Story.paused=session.paused;clearHeldInputs()}
   document.getElementById('world')?.focus({preventScroll:true});
   session.host?.close?.();
@@ -952,7 +954,9 @@ window.LeafGearUI=(()=>{
   const at=available(request);
   if(!at||store)return false;
   if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(at))return LeafHarbor.residentTalk();
-  const only=!at.toolKind&&!!supplyShop(at),host=only?null:bound(true);
+  const expedition=at.expedition;
+  const only=!at.toolKind&&!!(expedition||supplyShop(at)),host=only&&!expedition?null:bound(true);
+  if(expedition&&!host?.open)return false;
   if(only&&!(window.LeafMarket&&window.LeafSupplyUI?.market))return false;
   // Never alias Windhaven to another merchant or enable preview trading here.
   const smith=at.target==='windhaven_smith';
@@ -960,16 +964,18 @@ window.LeafGearUI=(()=>{
   if(host?.open&&!host.open(at))return false;
   window.LeafBuyback?.clear?.(p);
   store={...owner(),paused:Story.paused,host,target:at.target,scene:at.scene,lesson:trading()&&at.target==='duncan',
-   toolKind:at.toolKind,bagTab:'장비'};
+   toolKind:at.toolKind,expedition,bagTab:expedition==='general'?'소비':'장비'};
   try{
    prompt.hidden=true;if(!window.LeafWindows){Story.paused=true;clearHeldInputs()}
    label.textContent=(at.name||(only?'잡화상점':'장비 상점'))+(host||only?'':' · 외형 시험');
    if(p.job&&at.scene==='windhaven'&&!only&&!smith&&!at.toolKind)
     label.textContent+=at.target==='windhaven_weapon'&&p.secondJob?' · 모험가용 (2차 직업 착용 불가)':' · 모험가용';
    dialog.setAttribute('aria-label',label.textContent);
-   const visit=store,job=p.job,second=p.secondJob,map=MAPS[p.map];
+   const visit=store,job=p.job,second=p.secondJob,map=MAPS[p.map],ledger=p.gear;
    const atCounter=()=>{
     if(store!==visit||!same(visit)||!started||job!==p.job)return false;
+    if(expedition)return map===MAPS[p.map]&&p.secondJob===second&&p.gear===ledger&&
+     window.LeafExpeditionShop?.counter?.()===at;
     if(at.toolKind)return map===MAPS[p.map]&&second===p.secondJob&&p.hp>0&&!window.leafLoading&&
      !menuOpen&&!!window.LeafLife?.atTool?.(at.toolKind);
     const desk=Story.shopAt();
@@ -986,7 +992,14 @@ window.LeafGearUI=(()=>{
     if(supplyMode){
      const current=()=>atCounter()&&!visit.forge&&supplyMode;
      const supply=window.LeafSupplyUI.market(visit,at.target,current);
-     if(supply)window.LeafMarket({root:body,visit,shop:at.target,host:supply.host,supply,el,btn,glyph,ids,items,grades,info,read,organizer,capacity,pressed,redraw,current});
+     if(supply){
+      const counter=expedition?{
+       price:(kind,...args)=>(kind==='supply'||kind==='buy'?supply.host:host).price(kind,...args),
+       perform:supply.host.perform,checkout:host.checkout
+      }:supply.host;
+      const stock=expedition?tradeView():{glyph,ids,items,info,read};
+      window.LeafMarket({root:body,visit,shop:at.target,host:counter,supply,el,btn,...stock,grades,organizer,capacity,pressed,redraw,current});
+     }
     }else if(window.LeafMarket&&host){
      const ownGear=p.gear;
      window.LeafMarket({root:body,visit,shop:at.target,host,el,btn,...tradeView(),grades,organizer,capacity,pressed,redraw,
@@ -995,6 +1008,20 @@ window.LeafGearUI=(()=>{
     if(dialog.open)explainHat(visit);
    };
    bar.replaceChildren(label);
+   if(expedition==='smith'){
+    // Keep the visit, cart and buyback receipts alive while changing services.
+    const manage=tools=>{
+     if(!atCounter()||visit.forge||body.querySelector('dialog[open]'))return;
+     hideTip();
+     const back=()=>{
+      if(!atCounter()||!visit.forge)return;
+      visit.forge.close();visit.forge=null;bar.hidden=false;redraw();
+     };
+     const panel=window.LeafFirstWorkshop.open(at.x,undefined,undefined,{root:body,tools,back,close:closeShop});
+     if(panel){bar.hidden=true;visit.forge=panel}
+    };
+    bar.append(btn('장비 관리',()=>manage(false),'ll-button lfw-manage'),btn('보급품',()=>manage(true)));
+   }
    if(supplies&&!only&&!at.toolKind&&!at.cityMarket&&!windGear(at.target)){
     const swap=btn('잡화',()=>{
      if(visit!==store||!same(visit)||visit.forge)return;

@@ -136,7 +136,7 @@ window.LeafConsumables=(()=>{
   return {ok:true,code:'ok',message:item.name+' '+n+'개 '+(buy?'구매':'판매')};
  }
  // Atomic cart checkout: no partial sale, duplicate lines or stale quantities.
- function sellBasket(cart,slot,expectedShop){
+ function sellBasket(cart,slot,expectedShop,notify=true){
   if(!Array.isArray(cart)||!cart.length||!expectedShop||!owner()||shop()!==expectedShop)
    return fail('shop','거래 목록을 다시 확인해 주세요.');
   const d=data(true),seen=new Set(),before={data:p.story.consumables,potions:p.potions,coins:p.coins};
@@ -159,7 +159,8 @@ window.LeafConsumables=(()=>{
    return fail('save','저장하지 못해 판매를 취소했어요.');
   }
   for(const e of cart)window.LeafBuyback?.record(p,'supply',e.itemId,e.quantity,e.quoted*e.quantity);
-  hud();window.LeafWindows?.refresh();window.LeafGearFeedback?.trade?.('sell',total);
+  // A mixed expedition cart refreshes and announces its whole sale once.
+  if(notify){hud();window.LeafWindows?.refresh();window.LeafGearFeedback?.trade?.('sell',total)}
   return {ok:true,code:'ok',message:''};
  }
  // A named scroll crosses sea routes and disconnected fields without opening any portals.

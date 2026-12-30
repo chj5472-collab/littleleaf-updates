@@ -309,6 +309,8 @@ window.LeafJobChapters=(()=>{
   const [id,...lines]=coaching[p.secondJob],who=teachers[p.job],ended=p.story.journal.finale?.ended;
   const words=ended?homeNews[p.job]:lines;
   const steps=words.map((line,i)=>[i%2?'모험가':who,line,ended&&i===3?'happy':'neutral']);
+  const echo=ended&&pledgeEcho('home');
+  if(echo)steps.push([who,echo]);
   if(!m&&!p.jobSkills?.[id]&&typeof JOB_SKILLS!=='undefined'&&JOB_SKILLS[id]){
    const text=JOB_SKILLS[id].freeSP?'스킬 창에서 무료로 익힐 수 있어.':'배울 때 2차 SP 한 점이 필요해.';
    steps.push([who,JOB_SKILLS[id].name+'도 익혀 두면 좋겠군. '+text]);
@@ -666,6 +668,103 @@ window.LeafJobChapters=(()=>{
   const q=active()?.current();
   return !!(q?.promotion&&at(q.map)&&near(map().width/2)&&p.level>=30&&p.hp>0&&started&&!window.leafLoading);
  }
+ const speechFor=lines=>({type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker,roadSpeaker:speaker!=='모험가'}))});
+ // An answer is a memory, not another promotion requirement or a reward.
+ // The last field has two possible histories. Returning players can lack both.
+ const secondVows={
+  warrior:{
+   title:'성문 옆의 등불',token:'돌아올 불빛',icon:0,
+   before:['권양소 지붕 위로 올렸던 불 기억하나? 그날 멀리서도 집이 보인다며 다들 웃었지.',
+    '자네가 비춘 돌계단으로 마지막 수레꾼이 올라왔네. 어둠 속에선 저 한 칸이 아득하거든.'],
+   plain:'지난번에 등불을 한 자루 달랬지. 심지는 새로 갈아 끼워 뒀네.',
+   prompt:'‘집에 먼저 온 사람이 불을 켜 두기.’ 쪽지를 접어 넣고 등불에 불을 붙였다.',
+   options:['성문 아래, 아이 눈높이에 건다','등불을 들고 성문 밖으로 나간다'],
+   reply:[
+    ['이쯤이면 될까요? 저 애가 발꿈치를 들지 않아도 불을 켤 수 있게요.','손 좀 보게. 자네가 걸기도 전에 벌써 손잡이를 잡았군.','그럼 오늘은 네가 먼저 집에 온 거네.'],
+    ['문밖으로 조금만 더 나가 보겠습니다. 저 굽이를 돌아야 성문이 보이거든요.','그럼 이쪽 불은 내가 맡지. 자네가 돌아올 때도 불빛이 있어야 하니까.','예. 돌아오는 길에 저도 한 번 흔들어 보이겠습니다.']
+   ],
+   arrival:['저기 저 작은 불도 성문에 걸어 둔 것처럼 아이 키에 딱 맞네요.','저 굽이에서도 나루가 보일까요? 등불을 들고 앞까지 가 볼게요.'],
+   home:['그 아이가 이젠 제 손으로 심지를 갈아 끼운다네. 등불은 여전히 거기 걸려 있지.','구부러진 길 끝에서 자네가 불을 흔들었을 때, 성문에 있던 녀석들이 모조리 뛰어나왔다네.']
+  },
+  mage:{
+   title:'물에 남는 글씨',token:'이름을 비추는 물',icon:310,
+   before:['네가 징검돌에 신발을 올렸던 아이 기억나니? 물가에 두 줄로 난 발자국 좀 봐.',
+    '네가 마지막 음을 비워 둔 노래, 저 아이가 아직 흥얼거리고 있네.'],
+   plain:'저 아이도 물에 글씨를 써 보고 싶은가 봐. 한참 전부터 네 손끝만 보거든.',
+   prompt:'물 위의 내 이름 옆에 한 줄이 비어 있다. 아이가 물가로 한 뼘 다가왔다.',
+   options:['아이가 직접 쓰도록 손을 내민다','엘리나가 하던 말을 쓴다'],
+   reply:[
+    ['손가락으로 살짝 건드려 봐. 그래, 삐뚤어져도 돼.','어머. 제 이름보다 네 이름을 먼저 따라 썼어.','그러게요. 누가 제 이름을 써 주는 걸 이렇게 보고 있으니 참 좋네요.'],
+    ['“밥 먹자.” 집에서는 이 말 한마디면 제가 어디 있든 달려왔거든요.','그런데 왜 자꾸 끝에 점을 찍어?','점이 아니라… 빗방울인가 봐요. 선생님, 오늘은 같이 드실래요?']
+   ],
+   arrival:['아까 아이가 쓴 제 이름도 물결에 저렇게 흔들렸어요.','여긴 물가까지 밥 냄새가 나네요. 선생님도 한 그릇 다 드셨을까요?'],
+   home:['물가에 내 이름도 생겼어. 저번에 네 글씨를 따라 쓰던 그 애가 적었더라.','그날 네가 밥 먹자고 해 준 거 기억나니? 오늘은 내 차례야. 국 식겠다. 어서 오렴.']
+  },
+  archer:{
+   title:'마지막 배의 답신',token:'이름을 새긴 조개',icon:109,
+   before:['마지막 조개를 쥔 유라가 저기서 손을 흔드네. 이번엔 자기 몫도 제대로 셌나 봐.',
+    '서린이랑 유라가 매단 조개 두 개, 바람이 불 때마다 나란히 부딪히네.'],
+   plain:'저기 돛 너머를 봐. 네가 보이는지 묻던 아이가 오늘도 손을 흔드네.',
+   prompt:'돛 위로 작은 손이 보인다. 바람이 바뀌면 배는 곧 시야에서 사라진다.',
+   options:['조개를 두 번 부딪쳐 답한다','활을 내려놓고 두 팔을 흔든다'],
+   reply:[
+    ['딱, 딱. …들렸을까요?','쉿. 활시위 좀 잡고 있어 봐. 저쪽에서도 두 번 소리가 났어.','한 번 더 왔어요. …아, 저건 한 번 더 해 달라는 거구나!'],
+    ['여기야! 나도 네가 보여!','너 혼자 흔들어도 될 것을, 내 팔은 왜 잡아 올리니?','둘 다 무사하다고 알려 줘야죠. 선생님도 좀 더 높이요!']
+   ],
+   arrival:['저 배에도 조개가 달렸네요. 두 번씩 부딪치고 있어요.','배에서 이쪽을 보네요. 잠깐만요, 저도 두 손을 비울게요.'],
+   home:['그 조개 소리가 이젠 아침 인사래. 부두에 가면 누구든 두 번씩 답해 줘.','이젠 배가 들어올 때마다 부둣사람들이 두 팔을 번쩍 든대. 나도 덕분에 어깨가 다 풀렸어.']
+  },
+  fighter:{
+   title:'첫 아침 수련',token:'신발 끈을 매고',icon:600,
+   before:['아침 수련은 자네 몫이다. 진흙 둑에 판자를 깔던 아이도 왔구나. 저기 맨 뒤에.',
+    '아침 수련은 자네 몫이다. 무간의 걸음에 맞춰 돌을 놓던 아이가 또 맨 뒤에 섰구나.'],
+   plain:'약속대로 오늘 아침 수련은 자네가 맡거라. 맨 뒤에 선 아이도 들리게 말이다.',
+   prompt:'신발 끈을 다 맨 아이들이 나를 올려다본다. 첫 구령을 외칠 차례다.',
+   options:['“맨 뒷사람, 오늘은 어디까지 뛸까?”','“둘씩 나란히! 옆 친구와 발을 맞춰!”'],
+   reply:[
+    ['저기 둑까지? 좋아. 오늘 길잡이는 너야. 다들 저 애 뒤로, 출발!','잠깐, 나는 어디에 서면 되느냐?','사범님, 끈부터 매세요. 길잡이가 벌써 사범님을 기다리잖아요.'],
+    ['하나, 둘! …잠깐, 한 명이 남네. 너는 나랑 같이 뛰자.','허허, 네가 벌써 숨이 차느냐?','옆에서 자꾸 웃겨서요. 사범님도 같이 뛰세요. 하나, 둘!']
+   ],
+   arrival:['첫 수련 때 길잡이를 맡은 애도 저렇게 손을 번쩍 들었는데.','하나, 둘. 옆 사람과 발을 맞추니 여기까지 금방이네요.'],
+   home:['그 애가 이젠 날마다 달릴 길을 그려 온다. 이 늙은이 쉬어 가라고 중간에 의자도 그렸더구나.','이젠 누구 하나 짝이 없으면 다들 내 옆자리를 비워 둔다. 아침마다 뛰려니 고되구나, 허허.']
+  }
+ };
+ function pledgeEcho(when){
+  const id=p.job,n=journal()?.secondOath?.[id];
+  return n===0||n===1?secondVows[id]?.[when]?.[n]:undefined;
+ }
+ function pledge(key){
+  const id=job(),j=journal(),who=teachers[id],script=secondVows[id],mid=map().width/2;
+  const [question,answer]=vows[id],side=p.x<mid?-1:1;
+  const trail=id==='warrior'?(j.ashgateSignals?.ag_lock?.paid!=null?0:j.ashgateSignals?.ag_wall?.paid!=null?1:null):j.firstTrails?.[key]?.pick;
+  const recall=(trail===0||trail===1)?script.before[trail]:script.plain;
+  const art=window.LeafReunionArt?.keepsake?.(script.token,script.icon);
+  const lines=n=>{
+   const [a,b,c]=script.reply[n];
+   return speechFor([['모험가',a],[who,b],['모험가',c,id==='fighter'||id==='archer'?'happy':'neutral']]).lines;
+  };
+  let chosen;
+  const tail={type:'dialogue',lines:lines(0)};
+  const choice={type:'choice',title:script.title,prompt:script.prompt,options:script.options,
+   landscape:()=>LeafRoads.witnessArt(who,art),select:n=>{
+    if(n===0||n===1){chosen=n;tail.lines=lines(n)}
+   }};
+  void play([[who,question],['모험가',answer,'serious'],[who,recall]],()=>{
+   if(p.job!==id||journal()!==j||active()?.key!==key||!promotionReady())return;
+   // Escape before an answer must not fabricate one. Reopening a cancelled
+   // career menu can replace the memory but cannot pay any XP or SP.
+   if(chosen!=null){
+    const prev=j.secondOath;
+    j.secondOath={...prev,[id]:chosen};
+    if(save()===false){if(prev)j.secondOath=prev;else delete j.secondOath}
+   }
+   openMenu('secondJob');
+  },mid,speech=>{
+   const focus={type:'focus',x:mid+side*48,y:GROUND-82,zoom:1.16,ms:340};
+   const lead=id==='fighter'&&p.y===GROUND?[{type:'face',dir:side},{type:'walk',x:mid+side*134,ms:205}]:[];
+   return [focus,speech,choice,...lead,tail,{type:'face',dir:-side}];
+  });
+ }
  let playing=false;
  async function play(lines,finish,speakerX,frame){
   const hero=p,slot=activeCharacterSlot,room=p.map,story=p.story;
@@ -679,7 +778,7 @@ window.LeafJobChapters=(()=>{
     if(distance>2)steps.push({type:'walk',x:x+gap*side,ms:Math.max(90,Math.round(distance*1000/260))});
     steps.push({type:'face',dir:-side});
    }
-   const speech={type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker,roadSpeaker:speaker!=='모험가'}))};
+   const speech=speechFor(lines);
    if(frame)steps.push(...frame(speech));else steps.push(speech);
    const result=await StoryEvents.play(steps);
    if((result==='complete'||result==='skip')&&started&&slot===activeCharacterSlot&&p===hero&&p.map===room&&p.story===story&&p.hp>0)finish(result);
@@ -719,8 +818,7 @@ window.LeafJobChapters=(()=>{
     }else msg(q.label);
     return true;
    }
-   const [question,answer]=vows[job()];
-   void play([[teachers[job()],question],['모험가',answer,'serious']],()=>{if(promotionReady())openMenu('secondJob')});
+   pledge(api.key);
    return true;
   }
   const plan=api.plan(),next=plan.rows[serial(api.key)+1],name=plan.people[q.target];
@@ -882,6 +980,6 @@ window.LeafJobChapters=(()=>{
   const mastery=Object.entries(lessons).map(([secondJob,[skill,name,legacy]])=>({secondJob,skill,name,legacy}));
   return {story,mastery,topics:topics.slice(),archiveX};
  }
- return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
+ return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,updateDescriptions,promotionReady,pledgeEcho,teachers,paths,tally,
   townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();

@@ -3,7 +3,7 @@
 // current animation: mines, summons and missiles may outlive their caster's pose.
 window.LeafRescueSkills=(()=>{
  const paths=Object.create(null);
- const first={warrior:'crescentSlash',mage:'lightningChain',archer:'fanShot'};
+ const first={warrior:'crescentSlash',mage:'lightningChain',archer:'fanShot',fighter:'thunderStomp'};
  function route(job,second,active,extra={}){
   // Build the damage-kind index once. Passive follow-ups count on impact
   // but are never suggested as keys. Only untitled yokai hits need disambiguation.

@@ -3123,7 +3123,7 @@ window.LeafRoads=(()=>{
    g.strokeStyle='#ffe69e99';g.strokeRect(5.5,5.5,405,321);
   }
   render();
-  for(const img of [head,art.clues,art.vista])if(img&&!img.complete)img.addEventListener('load',render,{once:true});
+  for(const img of [head,art.clues,art.vista,keepsake?.image])if(img&&!img.complete)img.addEventListener('load',render,{once:true});
   return canvas;
  }
  function witness(g,a,m,t,canPrompt){

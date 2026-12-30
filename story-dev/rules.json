@@ -818,5 +818,9 @@
   ["index.html","    게임 시작\n   </button>","    <span id=\"titleStartLabel\">준비 중…</span>\n   </button>"],
   ["title-screen.js"," document.addEventListener('DOMContentLoaded', playDefaultTitleMusic, {once: true});"," // The title is painted while later scripts and game state may still be loading.\n document.addEventListener('DOMContentLoaded', () => {\n  if (typeof started !== 'boolean' || typeof leafSound === 'undefined') {\n   loading.hidden = false;\n   loadingMessage.textContent = '게임을 시작하지 못했어요. 다시 불러와 주세요.';\n   retryLoading.hidden = false;\n   retryLoading.onclick = () => window.location.reload();\n   retryLoading.focus();\n   return;\n  }\n  document.getElementById('titleStartLabel').textContent = '게임 시작';\n  titleStart.disabled = false;\n  titleScreen.inert = false;\n  playDefaultTitleMusic();\n }, {once: true});"],
   ["audio.js","  if(!event.isTrusted||!started||window.leafLoading||ctx?.state==='running')return;","  if(!event.isTrusted||typeof started==='undefined'||!started||window.leafLoading||ctx?.state==='running')return;"],
-  ["audio.js"," function tick(){"," function tick(){\n  if(typeof started==='undefined')return;"]
+  ["audio.js"," function tick(){"," function tick(){\n  if(typeof started==='undefined')return;"],
+  ["index.html","전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP","Lv.10~29 매 레벨 3 SP · 총 60 SP · 1차 스킬 6종 모두 마스터 가능"],
+  ["index.html","<script src=\"fighter.js?v=zero-impact\"></script>","<script src=\"fighter.js?v=zero-impact\"></script><script src=\"gear/stomp.js\"></script>"],
+  ["game.js","if(!front)drawFighterSprite(g,x,y,scale,walk,pose);","if(!front)drawFighterSprite(g,x,y,scale,walk,pose?.kind===\"thunderStomp\"?LeafStomp.pose(pose):pose);"],
+  ["game.js","(p.jobSkills?.wisdom||0)*25","Math.round(firstPower('wisdom')*25)"]
 ]

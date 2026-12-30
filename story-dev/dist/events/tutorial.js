@@ -103,6 +103,10 @@ const StoryTutorial=(()=>{
    const hint=customGuide(p);
    if(hint)return [hint.key,hint.text,hint.x,hint.y,hint.progress,hint.portal===true||hint.key==='dropThrough'];
   }
+  const expedition=window.LeafFinale?.guidance?.();
+  // Route prompts belong to this objective, not to the once-only control
+  // lessons already learned before promotion. Keep the player's toggle.
+  if(expedition)return expedition.length?[...expedition,'expedition']:undefined;
   const harvest=window.LeafHarvest?.guidance?.();
   if(harvest)return harvest.length?harvest:undefined;
   const road=window.LeafRoads?.guidance?.();
@@ -236,7 +240,7 @@ const StoryTutorial=(()=>{
   // must never consume this instruction, even if the player stops to look.
   const atDoor=id==='dropThrough'&&portal&&p.story?.prologue==='walk'&&StoryPrologue.outside()&&
    Math.abs(p.x-StoryPrologue.doorX())<140&&Math.abs(p.y-GROUND)<=20;
-  if(!text||(!atDoor&&!firstHint(id,portal))){panel.hidden=true;return}
+  if(!text||(!atDoor&&item[6]!=='expedition'&&!firstHint(id,portal))){panel.hidden=true;return}
   const binding=id==='move'?'':Story.control(id);
   const signature=[id,text,n,binding].join('|');
   if(signature!==last){

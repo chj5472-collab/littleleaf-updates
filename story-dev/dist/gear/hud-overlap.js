@@ -193,7 +193,7 @@ window.LeafQuestOverlap=(()=>{
     fade(panel,true);continue;
    }
    const {box,dim}=panel,pad=dim?10:3;
-   const gate=panel.node===board&&window.LeafRoads?.portalHint?.();
+   const gate=panel.node===board&&(window.LeafRoads?.portalHint?.()||window.LeafFinale?.portalHint?.());
    const coversBite=panel.node===board&&box&&fishing&&box.bottom>y-256&&box.top<y&&box.left<x+257&&box.right>x-249;
    const coversSite=coversBite||box&&witness&&witness.right>box.left&&witness.left<box.right&&witness.bottom>box.top&&witness.top<box.bottom;
    const coversGate=box&&gate&&gate.right>box.left&&gate.left<box.right&&

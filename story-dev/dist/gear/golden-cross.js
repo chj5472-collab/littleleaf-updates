@@ -59,7 +59,7 @@ window.LeafGoldenCross=(()=>{
   const c=a.cross,age=a.elapsed-c.start;
   if(age<0)return;
   if(c.last<0){
-   c.amount=(a.soulPower??basicPower())*(.7+.14*p.jobSkills.doubleAttack);
+   c.amount=(a.soulPower??basicPower())*(.7+.14*(window.firstPower?.('doubleAttack')??p.jobSkills.doubleAttack));
    trail={action:a,owner:p,map:p.map,x:p.x+offset*a.dir,y:p.y-rise,dir:a.dir,age};
   }
   const v=trail;

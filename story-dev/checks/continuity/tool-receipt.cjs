@@ -91,7 +91,7 @@ async function go(b,url,mode){
    await key();await wait(195);
    if(camp){
     const forge=t.locator('dialog.lfw[open]'),list=forge.locator('.lfw-list');
-    await forge.getByRole('button',{name:'보급품',exact:true}).click();const btn=list.locator('button[data-repair="'+k+'"]');await btn.scrollIntoViewIfNeeded();await shot(k+'-forge');
+    await t.locator('dialog.ll-shop[open] .ll-shop-head').getByRole('button',{name:'보급품',exact:true}).click();const btn=list.locator('button[data-repair="'+k+'"]');await btn.scrollIntoViewIfNeeded();await shot(k+'-forge');
     await btn.click();await list.getByRole('button',{name:'수리 확정',exact:true}).click();await forge.getByRole('button',{name:'닫기',exact:true}).click();await idle();charged+=300
    }else if(paid){
     const root=t.locator('dialog.ll-shop[open]');await root.waitFor();await shot(k+'-shop');await root.locator('.lm-repair').click();await root.locator('.lm-confirm').click();await wait(190);await shot(k+'-shop-paid');await key('Escape');await idle();charged+=120

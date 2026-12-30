@@ -64,7 +64,7 @@ window.LeafRushSlash=(()=>{
   if(t<finish*3/24)return;
   if(previous<finish*3/24){
    leafSound.play('greatswordSwing');
-   r.damage=(a.soulPower??basicPower())*percent(p.jobSkills.megaSlash)/100;
+   r.damage=(a.soulPower??basicPower())*percent((window.firstPower?.('megaSlash')??p.jobSkills.megaSlash))/100;
   }
   const from=p.x,dir=a.dir;
   if(!stuck)p.x=Math.max(35,Math.min(WORLD-35,from+dir*reach*(progress(t)-progress(previous))));

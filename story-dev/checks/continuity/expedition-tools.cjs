@@ -62,7 +62,7 @@ async function check(browser,url,job,out){
  const instructor=k=>list.locator('[data-instructor="'+k+'"]');
  const supplies=async()=>{
   await place(await read(()=>MAPS[p.map].npcs.find(n=>n.npcId==='otto')?.x));
-  await key();await forge.waitFor();await forge.getByRole('button',{name:'보급품',exact:true}).click();
+  await key();await page.locator('dialog.ll-shop[open] .ll-shop-head').getByRole('button',{name:'보급품',exact:true}).click();
   await instructor('mine').waitFor();
   for(const [i,k] of kinds.entries())assert((await instructor(k).innerText()).includes(names[i]),k+' missing');
  };

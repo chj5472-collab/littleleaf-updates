@@ -103,7 +103,7 @@ window.LeafVolley=(()=>{
   if(p.hp<=0||p.level<22||!p.jobSkills[a.kind]||!w||p.job!==(mage?'mage':'archer'))return;
   const start=origin(a);
   live={...start,owner:p,map:p.map,id:a.kind,mage,dir:a.dir,age:0,seen:new Set(),contacts:[],
-   amount:(a.soulPower??basicPower())*pct(p.jobSkills[a.kind])/100,last:start,body:{x:p.x,y:p.y-52}};
+   amount:(a.soulPower??basicPower())*pct((window.firstPower?.(a.kind)??p.jobSkills[a.kind]))/100,last:start,body:{x:p.x,y:p.y-52}};
   // The five arrows share a single charge. Match a normal arrow on a miss.
   if(!mage&&p.secondJob==='heavyArcher'&&p.jobSkills.bombArrow&&bombReady){
    bombReady=false;bombChargeTime=0;

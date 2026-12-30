@@ -9,18 +9,20 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  const wind=['windhaven_weapon','windhaven_armor','windhaven_smith'];
  const onSite=target=>!wind.includes(target)||(typeof Story!=='undefined'&&Story.shopAt()?.target===target&&
   player===p&&slot===activeCharacterSlot);
- let shop=null,scene=null,closed=false,city=null,tool=null;
+ let shop=null,scene=null,closed=false,city=null,tool=null,expedition=null;
  const job=player.job;
  const atCity=at=>player===p&&slot===activeCharacterSlot&&started&&!window.leafLoading&&!menuOpen&&
   window.LeafEquipment.cityDesk(at,MAPS[player.map],player)&&Story.shopAt()===at;
  const atTool=at=>player===p&&slot===activeCharacterSlot&&started&&player.hp>0&&!window.leafLoading&&!menuOpen&&
   at.target==='life_'+at.toolKind&&at.scene===MAPS[player.map]?.storyId&&
   ['mine','gather','explore'].includes(at.toolKind)&&window.LeafLife?.atTool?.(at.toolKind);
+ const atExpedition=at=>player===p&&slot===activeCharacterSlot&&window.LeafExpeditionShop?.counter?.()===at;
  const valid=()=>!closed&&player.job===job&&gear===player.gear&&
+  (!expedition||expedition.second===player.secondJob&&atExpedition(expedition.at))&&
   (!tool||tool.map===MAPS[player.map]&&tool.second===player.secondJob&&atTool(tool.at))&&
   (!city||city.map===MAPS[player.map]&&city.second===player.secondJob&&atCity(city.at));
  function price(kind,counter,itemId){
-  if(!valid()||shop!==counter||!shop||tool&&kind==='buy')return null;
+  if(!valid()||shop!==counter||!shop||(tool||expedition)&&kind==='buy')return null;
   const offer=window.LeafFirstJob?.offer?.(itemId);
   if(wind.includes(shop)&&(!onSite(shop)||Story.shopAt()?.scene!==scene||shop==='windhaven_smith'))return null;
   // Registered materials use the same sell tab, but are never equipment stock.
@@ -48,6 +50,11 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  }
  function open(at){
   if(!valid()||shop)return false;
+  if(at?.expedition){
+   if(at.replay||!atExpedition(at)||!model.openShop({shop:at.target,scene:at.scene}))return false;
+   expedition={at,second:player.secondJob};
+   scene=at.scene;shop=at.target;return true;
+  }
   if(at?.toolKind){
    if(at.replay||!atTool(at)||!model.openShop({shop:at.target,scene:at.scene}))return false;
    tool={at,map:MAPS[player.map],second:player.secondJob};
@@ -69,7 +76,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  }
  function close(){
   if(!shop)return;
-  shop=scene=city=tool=null;model.closeWindow();
+  shop=scene=city=tool=expedition=null;model.closeWindow();
  }
  function soldLessonPair(row){
   const a=player.story;
@@ -80,7 +87,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   }
  }
  function perform(kind,detail){
-  if(!valid()||shop&&window.LeafWindows&&Story.shopAt()?.target!==shop)return false;
+  if(expedition||!valid()||shop&&window.LeafWindows&&Story.shopAt()?.target!==shop)return false;
   const {uid}=detail,row=model.bag().find(x=>x.uid===uid);
   const balance=player.coins;
   let result,notify;
@@ -215,11 +222,14 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  // Validate the complete basket again before changing any inventory.
  function checkout(counter,cart){
   if(!valid()||!shop||shop!==counter||player!==p||slot!==activeCharacterSlot||
-     !started||!(player.hp>0)||window.leafLoading||(!tool&&Story.shopAt()?.target!==shop)||
+     !started||!(player.hp>0)||window.leafLoading||(!tool&&!expedition&&Story.shopAt()?.target!==shop)||
      !cart.length||!Number.isSafeInteger(player.coins)||player.coins<0)return false;
-  const keys=new Set(),rows=[],stacks=[],a=player.story;
+  const keys=new Set(),rows=[],stacks=[],supplies=[],a=player.story;
   let total=0;
-  for(const {kind,itemId,uid,quantity,quoted,source,count,signature} of cart){
+  for(const line of cart){
+   const {kind,itemId,uid,quantity,quoted,source,count,signature}=line;
+   if(expedition&&kind==='supply'){supplies.push(line);continue}
+   if(expedition&&kind==='potion')return false;
    const key=kind+':'+(kind==='sell'?uid:itemId);
    if(keys.has(key)||!['sell','potion','misc'].includes(kind)||!quoted||
       price(kind,shop,itemId)!==quoted||!Number.isSafeInteger(quantity)||quantity<1)return false;
@@ -239,19 +249,48 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
     stacks.push({bag,prop,potion,quantity,amount:quantity*quoted});
    }
   }
+  // An expedition cart can mix all three tabs. Stage gear and loot first.
+  // The consumables ledger validates every stack and saves the whole sale
+  // together. Restore original references on a stale stack or failed save.
+  const before=expedition&&{coins:player.coins,potions:player.potions,consumables:a.consumables,
+   gear:gear.inventory.slice(),counts:stacks.map(s=>s.bag[s.prop]),known:gear.collection.length,
+   grades:gear.bestGrades,previous:{...gear.bestGrades}};
   if(!Number.isSafeInteger(player.coins+total)||rows.length&&!model.discardBatch(rows))return false;
   player.coins+=total;
-  for(const {bag,prop,potion,quantity,amount} of stacks){
+  for(const {bag,prop,potion,quantity} of stacks){
    bag[prop]-=quantity;
    if(!potion&&!bag[prop])delete bag[prop];
+  }
+  if(expedition){
+   const town=expedition.at.expedition==='smith'?'road':scene;
+   // Free slots may admit pending drops. Persist their collection entries
+   // together with the sale, and roll those back if validation or save fails.
+   const collected=model.collectPending();
+   let saved=false;
+   try{saved=supplies.length?window.LeafConsumables.sellBasket(supplies,slot,town,false).ok:save()!==false}
+   catch{saved=false}
+   if(!saved){
+    player.coins=before.coins;player.potions=before.potions;a.consumables=before.consumables;
+    gear.inventory.splice(0,gear.inventory.length,...before.gear);
+    for(const row of collected)row.pending=true;
+    gear.collection.length=before.known;
+    if(before.grades){
+     for(const id of Object.keys(before.grades))if(!Object.hasOwn(before.previous,id))delete before.grades[id];
+     Object.assign(before.grades,before.previous);
+    }else delete gear.bestGrades;
+    stacks.forEach(({bag,prop},i)=>bag[prop]=before.counts[i]);
+    return false;
+   }
+  }
+  for(const {prop,potion,quantity,amount} of stacks){
    window.LeafBuyback?.record(player,potion?'supply':'misc',potion?'mixed_potion':prop,quantity,amount);
   }
   for(const row of rows){
    window.LeafBuyback?.record(player,'gear',row.itemId,1,price('sell',shop,row.itemId),row);
    soldLessonPair(row);
   }
-  changed({player,slot,kind:'sell',shop,uids:rows.map(r=>r.uid)});
-  window.LeafGearFeedback?.trade?.('sell',total);
+  changed({player,slot,kind:'sell',shop,uids:rows.map(r=>r.uid),persisted:!!expedition});
+  window.LeafGearFeedback?.trade?.('sell',expedition?player.coins-before.coins:total);
   return true;
  }
  function batchSale(counter,ticket,uids){

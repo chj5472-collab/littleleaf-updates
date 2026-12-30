@@ -147,10 +147,11 @@ window.LeafFirstWorkshop=(()=>{
   }
   return {current,counter,forge,options,canSell,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,get salvageSaveFailed(){return salvageSaveFailed},close(){closed=true;forge.close();options.close()}};
  }
- function open(x,kind,name){
-  if(Story.paused||window.LeafWindows&&document.querySelector('dialog.lfw[open]'))return false;
+ function open(x,kind,name,market){
+  if(Story.paused&&!market||window.LeafWindows&&document.querySelector('dialog.lfw[open]'))return false;
+  if(market&&window.LeafExpeditionShop?.counter?.()?.expedition!=='smith')return false;
   const map=MAPS[p.map],city=map?.cityDistrict==='market';
-  let title=map?.storyId==='boriyeoul'?'보리여울 대장간':'직업 장비 대장간';
+  let title=market?'원정 대장간':map?.storyId==='boriyeoul'?'보리여울 대장간':'직업 장비 대장간';
   if(city){
    const desk=Story.shopAt();
    if(!started||window.leafLoading||menuOpen||!window.LeafEquipment.cityDesk(desk,map,p)||
@@ -160,14 +161,14 @@ window.LeafFirstWorkshop=(()=>{
   }else if(kind!==undefined)return false;
   const v=visit(x);if(!v)return false;
   const customer=p,services=api.eligible(p);
-  window.LeafBuyback?.clear?.(customer);
+  if(!market)window.LeafBuyback?.clear?.(customer);
   const el=(tag,cls,label)=>{
    const node=document.createElement(tag);node.className=cls;
    if(label)node.textContent=label;return node;
   };
   const button=(name,fn,disabled=false)=>{
    const b=el('button','',name);b.disabled=disabled;
-   b.onclick=()=>{if(!b.isConnected||b.disabled)return;if(dialog.open&&v.current())fn();else close()};return b;
+   b.onclick=()=>{if(!b.isConnected||b.disabled)return;if(dialog.open&&v.current())fn();else leave()};return b;
   };
   function gearIcon(item,row){
    const icon=api.icon(item),E=window.LeafEquipment,rank=E.gradeOf(row);
@@ -181,9 +182,12 @@ window.LeafFirstWorkshop=(()=>{
   let pending=null,selected=null,done=false,ownsPause=false;
   function close(){
    if(done)return;
-   done=true;dialog.querySelector('.lo-confirm')?.close();window.LeafBuyback?.clear?.(customer);v.close();dialog.close();dialog.remove();if(ownsPause){ownsPause=false;Story.paused=false;clearHeldInputs()}
+   done=true;dialog.querySelector('.lo-confirm')?.close();
+   if(!market)window.LeafBuyback?.clear?.(customer);
+   v.close();dialog.close();dialog.remove();if(ownsPause){ownsPause=false;Story.paused=false;clearHeldInputs()}
   }
-  let supplies=!services,buyback=false;
+  const leave=market?market.close:close;
+  let supplies=!services||!!market?.tools,buyback=false;
   const back=button('재구매',()=>{buyback=!buyback;draw()});
   const tab=button('보급품',()=>{supplies=!supplies;detail.scrollTop=0;draw()});
   function instructors(guild,visitors){
@@ -195,7 +199,7 @@ window.LeafFirstWorkshop=(()=>{
      // Never turn a stale request for help into a report or a purchase.
      const current=guild.visitors().find(n=>n.kind===kind);
      if(!current||current.id!==id||current.stage!==stage)return draw('생활 기술 진행 상황을 다시 확인하세요.');
-     close();
+     leave();
      if(!guild.visit(kind)&&typeof msg==='function')msg('원정 대장간에서 다시 말을 걸어 주세요.');
     });
     visit.dataset.instructor=kind;visit.dataset.stage=stage;
@@ -209,15 +213,15 @@ window.LeafFirstWorkshop=(()=>{
   }
   function supplyList(message){
    const a=window.LeafConsumables,s=a.snapshot(),items=a.catalog();
-   if(s.shop!=='road')return close();
+   if(s.shop!=='road')return leave();
    const expedition=MAPS[p.map]?.finale,guild=(expedition?.stage===0||window.LeafRoads?.atSmith?.())&&window.LeafGuild;
    const visitors=expedition?.stage===0&&guild?.visit&&guild.visitors?.();
    const tip=el('p','lfw-tip','인벤토리 소비 탭에서 물약을 퀵슬롯으로 끌어 등록하세요.');
    list.scrollTop=0;
-   if(!visitors?.length)list.append(el('strong','','여행 보급품'),el('p','','물약과 주문서 수량을 고르세요.'));
+   if(!market&&!visitors?.length)list.append(el('strong','','여행 보급품'),el('p','','물약과 주문서 수량을 고르세요.'));
    if(message)list.append(el('p','lfw-result',message));
    if(visitors?.length)instructors(guild,visitors);
-   else list.append(tip);
+   else if(!market)list.append(tip);
    const cancel=()=>{
     const scroll=list.scrollTop;
     return button('취소',()=>{draw();list.scrollTop=scroll});
@@ -259,7 +263,8 @@ window.LeafFirstWorkshop=(()=>{
      list.append(repair);
     }
    }
-   if(visitors?.length)list.append(tip);
+   if(market)detail.append(el('h3','','여행 보급품'),el('p','lfw-tip','상점에서 물약과 귀환 주문서를 구매할 수 있어요.'),tip);
+   else if(visitors?.length)list.append(tip);
    if(expedition?.stage===0&&window.LeafMaterials&&window.LeafLife?.recipes){
     const local=window.LeafLife.recipes(p,4+expedition.chapter);
     const tips=[];
@@ -270,9 +275,14 @@ window.LeafFirstWorkshop=(()=>{
      if(material)tips.push(material.name+' '+need+'개 → '+recipe.name+' '+recipe.amount+'개');
     }
     if(tips.length){
-     list.append(el('strong','','도감 · 제작'));
-     for(const tip of tips)list.append(el('p','lfw-recipe',tip));
+     const recipes=market?detail:list;
+     recipes.append(el('strong','','도감 · 제작'));
+     for(const tip of tips)recipes.append(el('p','lfw-recipe',tip));
     }
+   }
+   if(market){
+    detail.append(button('상점으로 돌아가기',market.back));
+    return;
    }
    const rate=1+(api.stat?.(p,'healing')||0)/100;
    for(const id of s.stock){
@@ -375,6 +385,7 @@ window.LeafFirstWorkshop=(()=>{
    window.LeafGearFeedback?.forge?.(detail,result);
   }
   function draw(message=''){
+   if(trade)trade.disabled=!!pending||bulk;
    back.disabled=!!pending||bulk;back.textContent=buyback?'돌아가기':'재구매';
    multi.disabled=!!pending||supplies||buyback;multi.textContent=bulk?'개별 관리':'일괄 분해';
    tab.disabled=!!pending||bulk||buyback;tab.textContent=supplies?'장비 관리':'보급품';
@@ -503,10 +514,15 @@ window.LeafFirstWorkshop=(()=>{
    }
   }
   const head=el('header','');
-  head.append(el('strong','',services?title:'여행 보급품'),wallet,...(services?(city?[multi,back]:[multi,tab,back]):[]),button('닫기',close));
-  dialog.append(head,list,detail);dialog.oncancel=e=>{e.preventDefault();close()};
+  const trade=market?button('상점',market.back):null;
+  head.append(el('strong','',services?title:'여행 보급품'),wallet,...(services?(city?[multi,back]:market?[multi,tab,trade]:[multi,tab,back]):[]),button('닫기',leave));
+  dialog.append(head,list,detail);dialog.oncancel=e=>{e.preventDefault();leave()};
   dialog.onkeydown=e=>{if(!window.LeafWindows)e.stopPropagation()};
   try{
+   if(market){
+    market.root.replaceChildren(dialog);dialog.open=true;
+    draw();return {close};
+   }
    document.body.append(dialog);
    if(window.LeafWindows)window.LeafWindows.show(dialog,close,v.current);
    else{ownsPause=true;Story.paused=true;clearHeldInputs();dialog.showModal()}

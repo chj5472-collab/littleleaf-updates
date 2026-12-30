@@ -121,7 +121,10 @@ async function continueJob(t,job,segment='dock',card){
    if(!question.includes(({warrior:'성문',mage:'이름',archer:'신호',fighter:'손톱'})[job]))throw Error('Unexpected question '+question);
    console.log('VOW',job,question);
    if(process.env.OUTPUT)await t.screenshot({path:path.join(process.env.OUTPUT,job+'-vow.jpg'),quality:86});
-   for(let i=0;i<10&&await t.evaluate(()=>StoryDialogue.active());i++){await key('Space');await wait(175)}
+   for(let i=0;i<32&&await t.evaluate(()=>StoryEvents.active());i++){
+    if(await t.evaluate(()=>!!document.querySelector('.ls-crossroads')))await wait(365);
+    await key('Space');await wait(175);
+   }
   }else await key('Escape');
   await wait(310);await ready();
  };
