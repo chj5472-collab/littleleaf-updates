@@ -7,6 +7,7 @@ const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), a
 // The story route accepts choices offered during a main report, but no
 // side-quest XP. Keep the optional co-op combat separate from that route.
 const main=process.env.MAIN_JOURNEY==='1';
+const skipDungeon=main&&process.env.PASSAGE_RUN!=='full';
 // Both modes keep the same timed hunt samples.
 const legacy=process.env.PACE_LEGACY==='1';
 const practice=process.env.WAYBOARD==='1';
@@ -37,6 +38,8 @@ const packs={dispatch:{},hearth:{},reunion:{},trek:{}};
 const registry={LeafDispatch:{register:(key,o)=>packs.dispatch[key]=o},LeafHearth:{register:(key,o)=>packs.hearth[key]=o},
  LeafReunion:{register:(key,o)=>packs.reunion[key]=o},LeafTrek:{register:(key,i,o)=>(packs.trek[key]??={})[i]=o}};
 const sandbox=registry;registry.window=registry;for(const tag of ['dispatch','hearth','trek'])for(const job of jobs.slice(1))vm.runInNewContext(ev(tag+'-'+job),sandbox);
+for(const id of ['vowelspring','nightpine','openhand'])vm.runInNewContext(ev('hearth-'+id),sandbox);
+assert.equal(Object.keys(packs.hearth).length,12);
 vm.runInNewContext(ev('first-trails'),sandbox);
 for(const tag of ['voices-near','voices-far','witnesses','last-leaf','passage-story'])vm.runInNewContext(ev(tag),sandbox);
 const {LeafWitnesses,LastLeaf,LeafPassageStory}=registry;
@@ -294,8 +297,10 @@ function atJob(job,keys){
    data.steps+=sum(d.fields.map(f=>f.scene.goals.length));data.choices++;
    data.interaction+=6*1.5; // field objects, offer, report
    data.moving+=2*(1830-1070)/walk;
-  }else if(!d){
-   const h=packs.hearth[key];speech([...h.intro,...h.ending]);
+  }
+  // A final town can have both a courier and a scene during the report.
+  {
+   const h=packs.hearth[key];assert(h,key);speech([...h.intro,...h.ending]);
    speech([h.scene.title,h.ask,h.accept,'주민에게 맡기고 길을 나선다'],1);
    data.steps+=h.scene.goals.length;data.choices++;
   }
@@ -339,7 +344,7 @@ const skipCopy=ev('passage').match(/prompt:inRoom\?'([^']+)'[^\n]*\n\s*options:\
 assert(skipCopy,'Check the in-room skip prompt');
 const skipChars=[...skipCopy.slice(1).join('')].length;
 const passage=LeafPassageStory.chapters.map((r,i)=>{
- const parts=(main?['brief','room1']:['brief','room1','room2','room3','finish','report']).flatMap(k=>LeafPassageStory.steps(i,k,{}));
+ const parts=(skipDungeon?['brief','room1']:['brief','room1','room2','room3','finish','report']).flatMap(k=>LeafPassageStory.steps(i,k,{}));
  const words=parts.flatMap(v=>v.lines||[]);return {chars:sum(words.map(v=>v.line.length)),lines:words.length,duration:sum(parts.map(v=>v.ms||0))/1000};
 });
 const coefficients=JSON.parse(ev('passage').match(/const coef=main\?(\[[^\]]+\])/)[1]);
@@ -360,23 +365,23 @@ function model(job,e,l,extra,mode){
   rawRates[i]=kills*60/wall;
   return sum(paired.map(v=>units(v,row.xp)))*60/wall;
  });
- const dungeon=main?[]:l.map((r,i)=>sum(coefficients.map((factor,k)=>{
+ const dungeon=skipDungeon?[]:l.map((r,i)=>sum(coefficients.map((factor,k)=>{
    const seconds=factor*60/rates[i]*mix,used=k<5?Math.min(8,seconds/1.42):0;
    return seconds-.42*used;
  })));
  // The third room ends at the portal. Its approach is already charged
  // in latePortal. Count just the two internal walks per full passage.
- const dWalk=main?0:6*(2400-310-128)*2/walk;
+ const dWalk=skipDungeon?0:6*(2400-310-128)*2/walk;
  // Read shared copy once. Each menu title and confirmation cost another input.
- const dStory=sum(passage.map((t,i)=>read(t)+t.duration+(main?read({chars:[...LeafPassageStory.chapters[i].title].length+(i?0:skipChars),lines:1}):7*.86)));
+ const dStory=sum(passage.map((t,i)=>read(t)+t.duration+(skipDungeon?read({chars:[...LeafPassageStory.chapters[i].title].length+(i?0:skipChars),lines:1}):7*.86)));
  const origins=story.originChars[job]-story.originChars.mage;
  const report=LastLeaf.homecoming[job].flatMap(t=>LastLeaf.lines(t));
- // text.cjs counts the default river briefing. The farewell is built
- // at runtime and does not appear as a literal in the script array.
+ // Both the river briefing and farewell are function calls, not
+ // literals in the array parsed by text.cjs. Count actual spoken lines.
  const spoken=script=>LastLeaf.lines(script).map(t=>[...t.line].length);
  const ending=spoken(LastLeaf.farewell(job));
- const delta=sum(spoken(LastLeaf.riverClue(job,careers[job])))-sum(spoken(LastLeaf.rows[0].clue));
- const bookText={chars:sum(report.map(t=>t.line.length))+origins+sum(ending)+delta,lines:report.length+ending.length};
+ const river=spoken(LastLeaf.riverClue(job,careers[job]));
+ const bookText={chars:sum(report.map(t=>t.line.length))+origins+sum(ending)+sum(river),lines:report.length+ending.length+river.length};
  const midScript=job==='warrior'?[...story.warrior,story.roads.warrior[0]]:story.roads[job];
  const earlyWalk=job==='warrior'
    ?prev.warPath.reduce((acc,[paths,fixed],i)=>{
@@ -392,7 +397,7 @@ function model(job,e,l,extra,mode){
  // story, one additional passage entrance per chapter, one initial arrival.
  const lateWalk=5*6+5+1+6+(main?0:2*5)+(earlyReport?4*l.length:0);
  // Count direct transfers separately. No load-only duration has been measured.
- const skipTransfers=main?6:0,charged=lateWalk-skipTransfers;
+ const skipTransfers=skipDungeon?6:0,charged=lateWalk-skipTransfers;
  const lateFight=sum(l.map((r,i)=>r.equivalent*60/rates[i]*mix));
  const baseUnits=sum(l.map((r,i)=>sum(r.kills)*60/rawRates[i]*mix));
  const q=knobs.goalSec[trial],act=knobs.interactSec[trial],detour=2*knobs.detoursPerArea[trial];

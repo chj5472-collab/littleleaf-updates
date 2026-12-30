@@ -288,6 +288,34 @@ window.LeafGuild=(()=>{
   if(node&&!readStone(m))entries.push({x:node.x,y:node.y,kind:'gather',name:'잎맥 길돌',color:'#82e3f7'});
   return entries;
  }
+ // The two side curls light after the stem reaches their junction.
+ // Coordinates match the leaf carved into the 72×77 field sprite.
+ const veins=[
+  [0,-21,-2,-25,-2,-29,0,-33,1,-37,0,-41,0,-45,-2,-49],
+  [-1,-30,-5,-34,-9,-35,-11,-32,-10,-29],
+  [0,-36,4,-39,7,-39,8,-36,6,-35],
+  [-2,-45,-6,-48,-8,-51],
+  [0,-44,2,-48,4,-51,7,-53]
+ ];
+ function illuminate(g,node,f){
+  if(f<=.36||f>=.97)return;
+  const read=(f-.36)/.46;
+  g.save();g.translate(node.x,node.y);
+  for(let k=0;k<veins.length;k++){
+   const v=veins[k],start=[0,.29,.45,.66,.72][k],span=k===0?.71:.28;
+   const n=Math.min(v.length/2,Math.ceil((read-start)/span*v.length/2));
+   if(n<=0)continue;
+   for(let i=0;i<n;i++){
+    const x=v[i*2],y=v[i*2+1];
+    const shine=i===n-1&&read<1;
+    g.globalAlpha=Math.min(1,(.97-f)*8);
+    g.fillStyle='#6cfff95c';g.fillRect(x-3,y-3,7,7);
+    g.fillStyle=shine?'#fff9bd':'#dbfff6';g.fillRect(x-1,y-1,3,3);
+    if(shine){g.fillRect(x-3,y,7,1);g.fillRect(x,y-3,1,7)}
+   }
+  }
+  g.restore();
+ }
  function draw(g){
   if(survey&&(!live()||survey.owner!==p||survey.m!==current()||survey.slot!==activeCharacterSlot||StoryEvents.active()||StoryDialogue.active()))survey=null;
   if(!eligible())return;
@@ -297,7 +325,8 @@ window.LeafGuild=(()=>{
    g.save();g.imageSmoothingEnabled=false;g.globalAlpha=read?.54:1;
    if(img.naturalWidth)g.drawImage(img,node.x-36,GROUND-76,72,77);
    g.restore();
-   if(!read&&near(node.x))window.LeafWorkMotion?.prepare?.(p,custom.gender,'explore',tool('explore'));
+   if(!read&&survey?.node===node)illuminate(g,node,survey.progress);
+   if(!read&&near(node.x,GROUND,245))window.LeafWorkMotion?.prepare?.(p,custom.gender,'explore',tool('explore'));
    if(!read&&near(node.x))Story.npcName(g,survey?'길돌 조사 '+Math.floor(survey.progress*100)+'%':Story.control('talk')+' · 잎맥 길돌 조사',node.x,GROUND-163);
   }
   // Kyle walks across the oak and festival square during these scenes.

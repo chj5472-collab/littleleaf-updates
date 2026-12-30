@@ -74,6 +74,17 @@ async function review(b,job){
     if(state&&result){
      if(args[0].globalAlpha!==1&&playerHitFlashUntil<=time)throw Error('dimmed tool during work');
      workFrames.push(state.progress);
+     if(window.study){
+      // Crop the live field at the player's feet. The canvas has the actual
+      // camera transform here and the HUD has not been painted over it.
+      const {canvas,frames}=study, bucket=Math.floor(state.progress*26);
+      if(!frames[bucket]){
+       const c=args[0],m=c.getTransform(),point=m.transformPoint(new DOMPoint(p.x+state.dir*18,p.y));
+       const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+       ctx.drawImage(c.canvas,Math.round(point.x-136*m.a),Math.round(point.y-186*m.d),Math.round(272*m.a),Math.round(208*m.d),0,0,272,208);
+       frames[bucket]=canvas.toDataURL('image/png').split(',')[1];
+      }
+     }
     }
     return result;
    }};
@@ -94,9 +105,30 @@ async function review(b,job){
      assert(!await read(()=>LeafGuild.motion()));assert.equal(await read(()=>LeafLife.condition('mine').left),30);await place(node.x-42);
     }
     const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
-    await read(()=>{workFrames.length=0});
+    await read(film=>{
+     workFrames.length=0;
+     if(film){
+      const canvas=document.createElement('canvas');canvas.width=272;canvas.height=208;
+      window.study={canvas,frames:[]};
+     }
+    },process.env.STUDY==='1'&&id===a);
     await key();await t.waitForFunction(k=>LeafGuild.motion()?.kind===k,role);await wait(450);await shot('work-'+kind);
     await t.waitForFunction(()=>!LeafGuild.motion());await wait(160);
+    if(process.env.STUDY==='1'&&id===a){
+     const images=await read(()=>{const a=study.frames;delete window.study;return a});
+     const n=[22,29,26,24,26][kind];
+     const saved=images.map((v,i)=>v?i:null).filter(i=>i!=null);
+     assert(saved.length>=4,'Missing working poses');
+     const base=[29+26,0,29,29+26+22,29+26+22+24][kind];
+     const folder=path.join(out,'frames',job);
+     fs.mkdirSync(folder,{recursive:true});
+     for(let i=0;i<n;i++){
+      const target=i*25/(n-1);
+      const k=saved.reduce((a,b)=>Math.abs(a-target)<=Math.abs(b-target)?a:b);
+      fs.writeFileSync(path.join(folder,'work'+String(i+base).padStart(3,'0')+'.png'),Buffer.from(images[k],'base64'));
+     }
+     console.log('TAKES',job,kind,saved.length);
+    }
     const frames=await read(()=>workFrames);
     assert(frames.length>=3&&frames[0]<.52&&frames.at(-1)>.60,job+' '+kind+' '+JSON.stringify(frames));
     console.log('MOTION',job,kind,frames.length,frames[0],frames.at(-1));

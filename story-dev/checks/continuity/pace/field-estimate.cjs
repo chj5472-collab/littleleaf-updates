@@ -25,9 +25,9 @@ for(const job of roles){
 }
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'leaf-route-'));
 try{
- for(const route of ['main','reports','escorts','practice']){
-  const main=route==='main',escort=route==='escorts'||route==='practice',file=path.join(dir,route+'.json');
-  const env={...process.env,WAYBOARD:route==='practice'?'1':'0',MAIN_JOURNEY:main?'1':'0',FIRST_ROUTE:'skill',ESCORT:escort?'1':'0',EARLY_REPORT:escort?'1':'0',OUTPUT:file};
+ for(const route of ['main','passages','reports','escorts','practice']){
+  const skip=route==='main',main=skip||route==='passages',escort=route==='escorts'||route==='practice',file=path.join(dir,route+'.json');
+  const env={...process.env,PASSAGE_RUN:skip?'skip':'full',WAYBOARD:route==='practice'?'1':'0',MAIN_JOURNEY:main?'1':'0',FIRST_ROUTE:'skill',ESCORT:escort?'1':'0',EARLY_REPORT:escort?'1':'0',OUTPUT:file};
   cp.execFileSync(process.execPath,['--expose-internals',path.join(__dirname,'audit.cjs')],{env,stdio:['ignore','ignore','inherit']});
   const {inputs,jobs}=JSON.parse(fs.readFileSync(file,'utf8'));
   for(const [job,{e,arr,cases}]of Object.entries(jobs)){
@@ -37,8 +37,8 @@ try{
    const finale=(boss.seconds-previous[boss.career].win.seconds)/60;
    // Approach to the exit of room 3 is already included in the portal
    // sample. Do not charge the 1940 px walk twice on the full route.
-   const walk=main?0:-6*(2400-310-150)/inputs.walk/60;
-   assert(Math.abs(p.byPart.dungeonWalk-(main?0:6*2*(2400-310-128)/inputs.walk/60))<1e-6);
+   const walk=skip?0:-6*(2400-310-150)/inputs.walk/60;
+   assert(Math.abs(p.byPart.dungeonWalk-(skip?0:6*2*(2400-310-128)/inputs.walk/60))<1e-6);
    const base=corrected-walk; // retain the uncorrected historical comparison
    const run=samples.filter(v=>v.job===job);
    const parts=run.map(v=>{
@@ -64,5 +64,11 @@ try{
   }
  }
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
-assert.equal(rows.length,16);
+assert.equal(rows.length,20);
+for(const r of rows.filter(t=>t.route==='passages')){
+ const direct=rows.find(t=>t.route==='main'&&t.job===r.job);
+ assert.deepEqual(r.lastField,direct.lastField);
+ assert.deepEqual(r.fields,direct.fields);
+ assert(r.minutes>direct.minutes);
+}
 console.log(JSON.stringify(rows,null,1));
