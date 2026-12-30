@@ -17,14 +17,17 @@
  const onPhone=()=>window.matchMedia('(max-width: 720px)').matches;
  const cardInfo=new WeakMap();
  let page=null;
- const owner=state=>!!state&&page===state&&started&&menuOpen==='skills'&&p===state.player&&
+ // The floating panel releases menuOpen after synchronous input. Native
+ // details.toggle arrives later. Only reading comparisons may use that path.
+ const owner=(state,reading=false)=>!!state&&page===state&&started&&
+  (menuOpen==='skills'||reading&&!menuOpen&&window.LeafWindows?.has?.('skills'))&&p===state.player&&
   activeCharacterSlot===state.slot&&p.job===state.job&&p.secondJob===state.second&&skillTab===state.tab;
  function rankOf(row){return (row.base?p.skills:p.jobSkills)?.[row.id]||0}
  function points(){
   return skillTab==='adventurer'?skillPoints():skillTab==='advancement'?advancementPoints():jobPoints();
  }
- function available(row){
-  return owner(row.state)&&row.state.rows.includes(row)&&row.card.isConnected&&
+ function available(row,reading=false){
+  return owner(row.state,reading)&&row.state.rows.includes(row)&&row.card.isConnected&&
    !row.card.hidden&&rankOf(row)===row.rank&&row.node===row.card.querySelector('.invest-button');
  }
  const lesson=()=>skillTab==='adventurer'&&typeof needsRock==='function'&&(needsRock()||window.LeafHotbar?.needsSlot('rock'));
@@ -45,23 +48,26 @@
  }
  function describe(row,rank){
   if(!rank)return '아직 배우지 않았어요.';
-  if(!row.base)return row.def.desc(rank);
+  if(!row.base){
+   const text=row.def.desc(rank);
+   return row.id==='druidRain'?text+' · '+describeCost(row,rank).at(-1):text;
+  }
   if(row.id==='highJump')return '지상에서 높이 뛰어 두 번째 발판까지 올라가요.';
   // Same pre-mitigation multiplier as game.js damage(). Include current equipment and buffs.
   const rock=row.id==='rock',scale=2*(rock ? .8 : 1)*(.5+rank*.125);
   const effect=rock?'돌을 던져 멀리 있는 적을 맞혀요.':'전방의 적을 주먹으로 밀쳐내요.';
   return effect+' 공격력 '+Math.round(scale*100)+'% · 기본 피해 '+(basicPower()*scale).toFixed(1);
  }
- function describeCost(row){
+ function describeCost(row,rank=row.rank||1){
   if(row.passive)return ['자동 적용'];
   const def=row.def;
   const base=row.base?({punch:2.4,rock:1.2,highJump:2})[row.id]:
-   row.id==='druidRain'?def.cd-(row.rank||1):def.cd;
+   row.id==='druidRain'?def.cd-rank:def.cd;
   const reduction=row.base?0:window.LeafFirstJob?.stat?.(p,'cooldown')||0;
   const cd=Number.isFinite(base)?Math.round(base*(100-reduction))/100:base;
   const cost=def.upkeep?'초당 MP '+def.upkeep:'MP '+(def.mp??0);
   const labels=[cost];
-  if(row.id==='spiralDash')labels.push('충전 '+spiralRechargeSeconds(row.rank||1)+'초');
+  if(row.id==='spiralDash')labels.push('충전 '+spiralRechargeSeconds(rank)+'초');
   else if(Number.isFinite(cd))labels.push(cd?'재사용 '+cd+'초':'재사용 대기 없음');
   return labels;
  }
@@ -151,8 +157,9 @@
    const cap=el('details','ls-cap');
    cap.append(el('summary','','마스터 효과 보기　Lv. '+def.max));
    cap.ontoggle=()=>{
-    if(!cap.open||cap.children.length>1||!available(row)||state.selected!==id)return;
-    cap.append(compare('마스터 Lv. '+def.max,'ls-final',describe(row,def.max),rank?current:null));
+    if(!cap.open||!available(row,true)||state.selected!==id||!state.detail.contains(cap))return;
+    if(cap.children.length===1)cap.append(compare('마스터 Lv. '+def.max,'ls-final',describe(row,def.max),rank?current:null));
+    if(cap.scrollIntoView)jump(cap);
    };
    effects.append(cap);
   }

@@ -21,12 +21,14 @@ for(const job of jobs){
  traversal.runInContext(c);c.terrain=vm.runInContext('TerrainTraversal',c);
  receipts.runInContext(c);
  logic.runInContext(c);for(const pack of packs)pack.runInContext(c);
- envs.set(job,{job,c,keys:c.LeafJobChapters.paths[job].slice(0,3),fresh:clone(c.p)});
+ envs.set(job,{job,c,keys:c.LeafJobChapters.paths[job].slice(0,job==='fighter'?4:3),fresh:clone(c.p)});
 }
 function rooms({c,keys},key){
  assert(keys.includes(key));
  const maps=c.MAPS.filter(m=>m?.journey?.key===key&&m.journey.hunt).sort((a,b)=>a.journey.i-b.journey.i);
  assert.equal(maps.length,4);
+ if(key==='openhand')return [maps.find(m=>m.journey.i===4)];
+ if(key==='cinderpit')return [maps[1],maps[2],maps[3]];
  return [maps[1],maps[3]];
 }
 function setup(env,m,pick){
@@ -90,8 +92,8 @@ function climbTo(c,m,s){
   assert(p.x>=ledge.x&&p.x<=ledge.x+ledge.w);
  }
 }
-test('18개 사냥터의 36개 동선 · 실제 등반과 발판, 목격자, 도달 범위 검증',()=>{
- assert.equal(data.size,18);
+test('20개 사냥터의 40개 동선 · 실제 등반과 발판, 목격자, 도달 범위 검증',()=>{
+ assert.equal(data.size,20);
  for(const env of envs.values()){
   const {c,keys}=env;
   for(const key of keys)for(const m of rooms(env,key)){

@@ -10,7 +10,7 @@ window.LeafTrek=(()=>{
  const places=['L','R','E','W','C'];
  function register(key,i,script){
   const id=key+':'+i;
-  if(stories.has(id)||!words(key)||!(i===1?script?.trail:[2,3,5].includes(i))||!words(script?.title)||!words(script.npc)||
+  if(stories.has(id)||!words(key)||!(i===1?script?.trail:[2,3,4,5].includes(i))||!words(script?.title)||!words(script.npc)||
      !lines(script.intro)||!lines(script.legacy)||!Array.isArray(script.routes)||script.routes.length!==2||
      script.routes.some(b=>!lines(b.lead)||!lines(b.ending)||!Array.isArray(b.steps)||b.steps.length<3||
       b.steps.length>4||b.steps.some(s=>!places.includes(s.at)||!moves.includes(s.action)||!words(s.object)||

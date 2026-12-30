@@ -539,12 +539,17 @@ function updateExtraSlots(){
   const orbit=legacy==='cardOrbit'&&projectiles.find(r=>r.kind==='orbitDeck'&&r.life>0);
   const revelationReady=legacy==='holyRevelation'&&['summon','hunt'].includes(holyState.revelation?.phase);
   const titanReady=legacy==='royalTitan'&&isMechanic()&&titanCanFinish();
+  // Both skills start their cooldown on the first press. A second press
+  // is an action only during the hunt or the transformation, not the cut-in.
+  const finish=job&&p.hp>0&&p.jobSkills?.[legacy]&&(
+   legacy==='shadowLegion'&&isShadowArcher()&&projectiles.some(r=>r.kind===legacy&&r.phase==='hunt')?'일제':
+   legacy==='archangel'&&isPaladin()&&arch.remaining>0?'심판':'');
   const cd=job?jobCooldowns[legacy]:legacy==='rock'?rockCool:legacy==='punch'?skillCool:legacy==='highJump'?jumpCool:0;
   const locked=(job||SKILLS[legacy])&&!canEquipQuick(legacy);
   b.classList.toggle('locked',Boolean(locked));
-  b.querySelector('.slot-state').textContent=titanReady?'총공격':revelationReady?'회수':orbit?'일제 '+orbit.slots.length:cd>0?cd.toFixed(1):locked?'·':'';
+  b.querySelector('.slot-state').textContent=finish?finish:titanReady?'총공격':revelationReady?'회수':orbit?'일제 '+orbit.slots.length:cd>0?cd.toFixed(1):locked?'·':'';
   b.querySelector('.slot-rank').textContent=legacy==='spiralDash'?spiralCharges()+'/3':legacy==='potion'?p.potions:'';
-  b.title=(job?JOB_SKILLS[legacy].name:ACTION_NAMES[legacy]||'빈 슬롯')+' · '+keyName(code);
+  b.title=(job?JOB_SKILLS[legacy].name:ACTION_NAMES[legacy]||'빈 슬롯')+' · '+keyName(code)+(finish?' · 다시 눌러 '+(finish==='일제'?'일제 사격':'심판의 빛'):'');
   b.setAttribute('aria-label',b.title);
  }
 }
