@@ -66,7 +66,7 @@ function renderStatAllocation(details){
   const power=basicPower();
   const bonus=attackPowerMultiplier();
   if(id==='vigor')preview.textContent='최대 HP '+maxHP()+' → '+(maxHP()+5);
-  else if(id==='spirit')preview.textContent='최대 MP '+maxMP()+' → '+(maxMP()+3);
+  else if(id==='spirit')preview.textContent='최대 MP '+maxMP()+' → '+maxMPWithSpirit(1);
   else if(primary)preview.textContent=(p.job==='mage'?'주문력 ':'공격력 ')+power.toFixed(1)+' → '+(power+.6*bonus).toFixed(1);
   else preview.textContent='이 직업의 주스탯이 아니에요.';
   info.append(name,preview);

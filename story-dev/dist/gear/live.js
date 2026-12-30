@@ -275,7 +275,7 @@ window.LeafGearUI=(()=>{
    list.append(cell);
   };
   if(!p.job)value('고정 공격력',b.attackFlat);
-  value('공격력 증가',b.attackPct,'%');
+  value('공격력 증가',p.job?b.book:b.attackPct,'%');
   if(!p.job){
    value('이동속도',b.walkPct,'%');
    value('공격속도',window.LeafEquipment.equippedBase(p,'gloves'),'%');
@@ -825,7 +825,7 @@ window.LeafGearUI=(()=>{
    return;
   }
   previousTab=inventoryTab==='도감'?'장비':inventoryTab;
-  bookView=focus?{...owner(),filter:0,index:0,catalogMode:'craft',lifeBand:request.part,focusPinned:true}:null;
+  bookView=focus?{...owner(),filter:0,index:0,catalogMode:'craft',lifeBand:request.part,gearFirst:!!request.recipe.gear,focusPinned:true}:null;
   inventoryTab='도감';
   if(windows)windows.open('inventory');else switchWithBook('inventory');
   if(!(windows?.has('inventory')||menuOpen==='inventory'))inventoryTab=previousTab;
@@ -1063,7 +1063,21 @@ window.LeafGearUI=(()=>{
      const panel=window.LeafFirstWorkshop.open(at.x,undefined,undefined,{root:body,tools,back,close:closeShop});
      if(panel){bar.hidden=true;visit.forge=panel}
     };
-    bar.append(btn('장비 관리',()=>manage(false),'ll-button lfw-manage'),btn('보급품',()=>manage(true)));
+    bar.append(btn('장비 관리',()=>manage(false),'ll-button lfw-manage'));
+    const part=4+map.finale.chapter;
+    const plan=window.LeafLife?.smithPlan?.(p,part);
+    if(plan?.recipe){
+     const make=btn('장비 제작',()=>{
+      if(!atCounter()||visit.forge||body.querySelector('dialog[open]'))return;
+      const current=LeafLife.smithPlan(p,part);
+      if(!current?.recipe)return;
+      closeShop();
+      if(same(visit)&&MAPS[p.map]===map)openBook(current);
+     },'ll-button lfw-craft');
+     make.title=plan.pick?'첫 제작 추천 · '+plan.pick.name:'이 지역의 장비 제작법 보기';
+     bar.append(make);
+    }
+    bar.append(btn('보급품',()=>manage(true)));
    }
    if(supplies&&!only&&!at.toolKind&&!at.cityMarket&&!windGear(at.target)){
     const swap=btn('잡화',()=>{

@@ -45,3 +45,6 @@
 #game #inventoryDetails .lc-life .life-head .life-controls{width:auto;max-width:100%;justify-content:flex-end}
 #game #inventoryDetails .lc-life .life-head .life-controls select{width:auto;flex:0 1 auto;min-width:0}
 #game #inventoryDetails .lc-life .life-deep canvas{width:44px;height:44px}
+
+.lc-life .life-card.life-suggestion:not(.life-pinned){background:linear-gradient(110deg,#fff3c6,#fff9e9);border-color:#96612f;box-shadow:inset 3px 0 #b67e26}
+.lc-life .life-suggestion small::first-line{font-weight:700;color:#125d45}

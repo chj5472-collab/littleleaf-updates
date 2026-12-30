@@ -112,3 +112,37 @@ for(const job of ['mage','archer','fighter','warrior'])test(job+' chapter field 
   assert.equal(api.plan(it).setEffects[0].count,7);
  }
 });
+
+test('spirit preview follows the actual rounded MP cap for all mage expedition kits',()=>{
+ const stats=fs.readFileSync(__dirname+'/dist/events/chapter-stats.js','utf8');
+ const mp=require('./rules.json').find(([name,,s])=>name==='game.js'&&s.includes('const baseMaxMP='))[2];
+ for(const [role,kit] of Object.entries(jobs.mage)){
+  const {c,p,ledger,api}=game('mage',role);
+  Object.assign(p,{level:35,jobSkills:{},mp:100,stats:{spirit:1}});
+  const idle=()=>false;
+  Object.assign(c,{menuOpen:'character',equippedWeapon:()=>kit==='orb'?{mp:35}:{},isQiMaster:idle,isDruid:idle,
+   seasonCrownMP:()=>0,tailMastered:idle,yokaiBondMastered:idle,isTanjiro:idle,refreshCharacter(){},
+   basicPower:()=>100,attackPowerMultiplier:()=>1,fighterConditioning:()=>0,
+   document:{createElement:()=>({children:[],setAttribute(){},append(...nodes){this.children.push(...nodes)}})}});
+  vm.runInContext(stats+'\n'+mp+'\ninitializeStats();this.limit=maxMP;',c);
+  const pool=api.craftPool(p,35).filter(it=>it.slot!=='weapon');
+  for(const count of [0,4,6]){
+   for(const it of pool.slice(0,count)){
+    if(api.load(p).items[it.slot])continue;
+    const row=ledger.session(p,0).model.receive(it.id);
+    assert(api.equip(p,0,it.slot,row.uid));
+   }
+   assert.equal(api.stat(p,'mpPct'),count>=4?10:0);
+   for(let n=0;n<10;n++){
+    const details=c.document.createElement();
+    const before=c.limit();
+    c.renderStatAllocation(details);
+    const preview=details.children[0].children.find(el=>el.className?.includes('stat-allocation')&&
+     el.children[0].children[0].textContent.startsWith('정신 ')).children[0].children[1].textContent;
+    assert.equal(c.limit(),before);
+    assert(c.investStat('spirit'));
+    assert.equal(preview,'최대 MP '+before+' → '+c.limit(),role+' / '+count+' pieces');
+   }
+  }
+ }
+});

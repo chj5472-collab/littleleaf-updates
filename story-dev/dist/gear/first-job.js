@@ -472,7 +472,8 @@ window.LeafFirstJob=(()=>{
    if(!advanced(a)||!m.finale||!Number.isInteger(chapter)||chapter<0||chapter>5||
       ![1,2,3,4].includes(stage)||!!m.finaleBoss!==(stage===4))return [];
    seen.add(m);
-   const firstClear=m.finaleBoss&&!m.finaleRematch&&!m.roadRematch;
+   // F8 replays still show the original boss scenes, but roll rematch loot.
+   const firstClear=m.finaleBoss&&!m.finaleRematch&&!m.roadRematch&&!a.story?.journal?.finale?.books?.[chapter]?.labVictories;
    const rate=firstClear?1:m.finaleBoss?.35:.018;
    const chance=random();
    if(!(chance>=0&&chance<rate))return [];

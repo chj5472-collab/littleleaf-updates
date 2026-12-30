@@ -140,7 +140,7 @@ const StoryLedger=(()=>{
  // and grade are fixed when it falls. Option values are still rolled on Z.
  function keepTrophy(player,slot,chapter,drop){
   const owner=unclaimed.get(drop),book=player.story?.journal?.finale?.books?.[chapter];
-  if(!book||book.boss||book.step!==4||book.keeperDrop||!owner||owner.player!==player||owner.slot!==slot)return;
+  if(!book||book.boss||book.labVictories||book.step!==4||book.keeperDrop||!owner||owner.player!==player||owner.slot!==slot)return;
   book.keeperDrop=drop;
   owner.book=book;
  }

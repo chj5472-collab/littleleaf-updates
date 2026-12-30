@@ -335,6 +335,33 @@ window.LeafLife=(()=>{
    return made?.late&&made.level===level;
   });
  }
+ // Only suggest an unowned, wearable first craft. A locked item or a piece
+ // waiting for bag space still counts. The atlas also remembers sold gear,
+ // so its discovery flags alone cannot tell us what is available to wear.
+ function firstFit(hero,rows){
+  const api=window.LeafFirstJob;
+  if(!api?.advanced?.(hero)||!Array.isArray(hero.gear?.inventory)||hero.level>=60)return;
+  const candidates=rows.filter(r=>r.first&&r.gear?.late&&api.usable(hero,r.gear));
+  if(!candidates.length)return;
+  const owned=new Map();
+  for(const row of hero.gear.inventory){
+   const item=api.piece(row?.itemId,hero);
+   if(!item||!api.usable(hero,item))continue;
+   const level=api.plan(item)?.level;
+   if(level>(owned.get(item.slot)||0))owned.set(item.slot,level);
+  }
+  const open=candidates.filter(r=>(owned.get(r.gear.slot)||0)<r.gear.level);
+  const slots=['weapon','shirt','pants','gloves','hat','boots','cape'];
+  // Prefer the class weapon, then fill holes before replacing older armor.
+  const priority=({gear:g})=>g.slot==='weapon'?-1:(owned.get(g.slot)||0)*10+slots.indexOf(g.slot);
+  return open.sort((a,b)=>priority(a)-priority(b))[0];
+ }
+ function smithPlan(hero,part){
+  if(!expeditionCraft(hero,part)||part>9||!Number.isInteger(part))return;
+  const pinned=blueprint(hero),rows=recipes(hero,part),pick=firstFit(hero,rows);
+  const focus=pinned?.part===part&&pinned.recipe.gear?pinned.recipe:pick;
+  return {part,recipe:focus||rows.find(r=>r.gear),pick};
+ }
  function recipes(hero,part){
   if(!Number.isInteger(part)||part<0||part>9)return [];
   const herb=item(part,0),ore=item(part,1),crystal=item(part,2),wood=item(part,3),resin=item(part,4);
@@ -695,7 +722,7 @@ window.LeafLife=(()=>{
       '심층 수호자 '+deepCount(hero)+'/6 · 모두 이기면 60레벨 전설 장비 한 부위를 제작할 수 있어요.';
     }
     const pin=blueprint(hero),active=pin?.part===selected?pin.recipe.key:null;
-    const introductory=data.find(r=>r.first);
+    const introductory=data.find(r=>r.first),pick=firstFit(hero,data);
     if(introductory&&!(selected===9&&hero.story?.journal?.finale?.ended))notice.textContent='Lv.'+introductory.gear.level+' 첫 제작 지원 · 한 부위만 광석, 수정, 마른 가지가 1개씩 들어요. 다음부터는 광석과 수정이 2개씩 필요해요.';
     function trackingButton(r){
      const on=active===r.key;
@@ -708,7 +735,8 @@ window.LeafLife=(()=>{
      b.title=r.name+' · '+b.textContent;return b;
     }
     let resetChoice;
-    for(const recipe of active?[...data].sort((a,b)=>Number(b.key===active)-Number(a.key===active)):data){
+    const priority=r=>r.key===active?0:r===pick?1:view.gearFirst&&r.gear?2:3;
+    for(const recipe of active||pick||view.gearFirst?[...data].sort((a,b)=>priority(a)-priority(b)):data){
      const pinned=active===recipe.key;
      const mark=row=>{if(pinned)row.classList.add('life-pinned');return row};
      const needs=requirements(hero,recipe);
@@ -753,9 +781,13 @@ window.LeafLife=(()=>{
       actions=el('aside','life-actions');actions.append(b,trackingButton(recipe));
      }
      const labels=needs.map(r=>r.name+' '+r.have+'/'+r.n);
-     const row=mark(card(name,labels.join('  ·  '),actions,
+     const suggested=recipe===pick;
+     const stat=recipe.gear?.late?window.LeafFirstJob?.plan?.(recipe.gear)?.statText:'';
+     const detail=(stat?(suggested?'추천 · ':'')+stat+'\n':'')+labels.join('  ·  ');
+     const row=mark(card(name,detail,actions,
       recipe.gear?LeafFirstJob.icon(recipe.gear):recipe.kind==='shard'?stoneIcon(false):LeafMaterials.icon(recipe.cost[0][0])));
      if(recipe.first)row.classList.add('life-intro');
+     if(suggested)row.classList.add('life-suggestion');
     }
     if(selected===2&&hero.level<24)list.append(el('p','life-hint','Lv.24가 되면 광전사의 분노 세 부위를 제작할 수 있어요.'));
     if(selected===3&&hero.job==='warrior'&&hero.level<25)list.append(el('p','life-hint','Lv.25가 되면 붉은 사자의 맹세 무기와 방어구를 제작할 수 있어요.'));
@@ -827,5 +859,5 @@ window.LeafLife=(()=>{
   if(view.lifeNotice){notice.textContent=view.lifeNotice;notice.dataset.result='1';delete view.lifeNotice}
   list.scrollTop=view.lifeScroll||0;delete view.lifeScroll;
  }
- return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,fishing,drawFishing,track,blueprint,planHint,workTarget,stopFishing(){cast=null;landing=null},recordKill,collect,recipes,materialInfo,craft,eat,tasks,reward,mount,deepReady,deepCount});
+ return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,fishing,drawFishing,track,blueprint,planHint,workTarget,firstFit,smithPlan,stopFishing(){cast=null;landing=null},recordKill,collect,recipes,materialInfo,craft,eat,tasks,reward,mount,deepReady,deepCount});
 })();

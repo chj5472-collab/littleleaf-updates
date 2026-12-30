@@ -315,7 +315,8 @@ window.LeafFirstLab=(()=>{
   for(let i=0;i<=4;i++){
    const a=f.books[i]??={first:0,last:0,clues:[],boss:0,step:0};
    if(i<4&&a.step<6){
-    a.step=6;a.boss=1;a.response??=0;
+    if(a.step<3&&!(a.labPaidStep>=3))a.response??=0;
+    a.step=6;a.boss=1;
    }
   }
   const data=j.mastery??={};
@@ -545,6 +546,9 @@ window.LeafLateLab=(()=>{
    a.labPaidStep=Math.max(a.labPaidStep||0,a.step);
    if(a.clues?.length)a.labPaidClues=[...new Set([...(a.labPaidClues||[]),...a.clues])];
   }
+  // Do not turn a skipped main choice into the first answer on replay.
+  // A later letter may already have its own reply for this chapter.
+  if(step>2&&a.step<3&&!(a.labPaidStep>=3))a.response??=0;
   a.step=step;a.patrols=true;
   a.first=step>1?LeafFinale.goal(c,1):0;
   a.last=step>3?LeafFinale.goal(c,3):0;
@@ -553,7 +557,6 @@ window.LeafLateLab=(()=>{
    if(a.boss)a.labVictories=Math.max(a.labVictories||0,a.boss);
    a.boss=0;
   }else a.boss=Math.max(1,a.boss||0,a.labVictories||0);
-  if(step>2&&a.response!==1)a.response=0;
   if(step>=1&&step<=2){
    a.episode??=window.LeafEpisodes?.begin(c);
    a.passage??=window.LeafPassage?.fresh();
@@ -603,7 +606,6 @@ window.LeafLateLab=(()=>{
   }
   if(kind==='episode'){a.clues=[0,1];if(a.passage?.status==='open')a.passage.status='skip'}
   if(kind==='passage'&&(!a.passage||a.passage.status==='skip'))a.passage=LeafPassage.fresh();
-  if(kind==='afterword'&&s.books[c-1]?.response==null)s.books[c-1].response=0;
   j.labLate=q.id;
   return position(q,kind==='main'?step>0:kind==='post'||kind==='afterword'?objective:true,true);
  }

@@ -444,3 +444,59 @@ test('1차 4직업·2차 13직업 · 인물 그림이 늦어도 첫 입력 한 �
   assert.equal(loads,secondJob?0:1);
  }
 });
+
+function workshop(){
+ const {c,p,life}=world();
+ Object.assign(c,{maxHP:()=>500,maxMP:()=>500,currentWeapons:()=>({[p.equipment.weapon]:{}}),refreshMenus(){}});
+ for(const name of ['model','ledger','weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job','options']){
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/gear/'+name+'.js','utf8'),c);
+ }
+ p.level=35;p.equipment={weapon:'swordShield',armor:false};
+ const first=c.LeafFirstJob,ledger=vm.runInContext('StoryLedger',c),session=ledger.session(p,0);
+ return {c,p,life,first,session};
+}
+test('first craft points at the current weapon for 13 specializations and 6 field tiers without issuing any item',()=>{
+ const {life,p,first}=workshop();
+ for(const [job,roles] of Object.entries({warrior:['darkKnight','bladeDancer','paladin'],mage:['druid','scholar','yokai','elementalMaster'],
+  archer:['mechanic','shadowArcher','heavyArcher'],fighter:['qigong','wildcard','breaker']})){
+  for(const role of roles)for(const level of [31,35,40,45,50,55]){
+   Object.assign(p,{job,secondJob:role,level});p.equipment.weapon=first.kitFor(p);
+   const before=JSON.stringify(p),part=Math.floor((level-10)/5),s=life.smithPlan(p,part);
+   assert.equal(s.pick.gear.level,level);assert.equal(s.pick.gear.kit,p.equipment.weapon);
+   assert.equal(s.recipe.key,s.pick.key);assert.equal(JSON.stringify(p),before);
+   assert.deepEqual(Array.from(s.pick.cost,entry=>entry[1]),[1,1,1]);
+   assert(!life.smithPlan(p,part+1));
+  }
+ }
+ p.level=60;assert(!life.smithPlan(p,9).pick);
+ assert(!life.smithPlan(p,3));assert(!life.smithPlan(p,4.5));
+ delete p.secondJob;assert(!life.smithPlan(p,5));
+});
+test('first craft uses real holdings, pending drops, other careers and filled slots, never historical discovery alone',()=>{
+ const {life,p,first,session}=workshop(),get=(lv,slot)=>first.craftPool(p,lv).find(it=>it.slot===slot);
+ const pick=()=>life.smithPlan(p,5).pick?.gear.slot;
+ p.gear.collection.push(get(35,'weapon').id);
+ assert.equal(pick(),'weapon');
+ const old=session.model.receive(get(31,'weapon').id);assert.equal(pick(),'weapon');
+ const sword=session.model.receive(get(35,'weapon').id);assert.equal(pick(),'shirt');
+ sword.pending=true;assert.equal(pick(),'shirt');delete sword.pending;
+ session.model.receive(get(31,'shirt').id);assert.equal(pick(),'pants');
+ p.secondJob='darkKnight';p.equipment.weapon='greatsword';assert.equal(pick(),'weapon');
+ p.secondJob='paladin';p.equipment.weapon='swordShield';p.level=40;
+ for(const it of first.craftPool(p,40))session.model.receive(it.id);
+ assert.equal(pick(),undefined);assert(old);
+});
+test('a personal pin wins over the suggestion and a failed craft cannot spend the first discount',()=>{
+ const {life,p,c}=workshop();
+ const pin=life.recipes(p,5).find(r=>r.gear?.slot==='gloves').key;
+ assert(life.track(p,0,5,pin));
+ const plan=life.smithPlan(p,5);assert.equal(plan.recipe.key,pin);assert.notEqual(plan.pick.key,pin);
+ assert.equal(life.blueprint(p).recipe.key,pin);
+ p.story.materials={gather_5_ore:1,gather_5_crystal:1,gather_wood:1};
+ const save=c.save;c.save=()=>false;assert(!life.craft(p,0,5,pin));
+ assert.equal(life.smithPlan(p,5).recipe.key,pin);assert.equal(life.smithPlan(p,5).pick.key,plan.pick.key);
+ c.save=save;assert(life.craft(p,0,5,pin));assert.equal(life.smithPlan(p,5).pick,undefined);
+ assert.equal(life.blueprint(p),undefined);
+ assert.deepEqual(Array.from(life.recipes(p,5).find(r=>r.key===plan.pick.key).cost,x=>x[1]),[2,2,1]);
+ assert(life.smithPlan(p,4).pick);
+});

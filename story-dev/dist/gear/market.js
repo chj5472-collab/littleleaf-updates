@@ -491,9 +491,10 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  }else if(bagTab==='장비'){
   const view=organizer.sync(player,slot);
   const controls=organizer.controls({view,bag,objective:pants,items,grades,capacity,usage,el,btn,pressed,list:inventory,active,refresh:reset=>update('',reset)});
-  if(visit.toolKind&&!bag.length){
+  if(!bag.length){
    const empty=inventory.querySelector('.lb-empty');
-   if(empty)empty.textContent='상점에 표시할 장비가 없어요.';
+   if(empty)empty.textContent=visit.expedition==='smith'&&window.LeafLife?.smithPlan?.(player,4+MAPS[player.map].finale.chapter)?.pick?
+    '장비 제작에서 내 직업에 맞는 첫 장비를 만들어 보세요.':'상점에 표시할 장비가 없어요.';
   }
   for(const row of controls.rows){
    const {i,uid}=row,name=items[i].name+(row.level?' +'+row.level:'');

@@ -745,7 +745,8 @@ window.LeafFinale=(()=>{
    const eliteCredit=!!(a.patrols&&(step===1||step===3));
    // At Lv.59 a first victory may consume the entire remaining EXP.
    // Keep original quest amounts for older receipts with no partial credit.
-   const award=reward(c),beforeReport=step===4&&!a.boss?award:0;
+   const replay=!done&&a.labPaidStep===6;
+   const award=reward(c),beforeReport=step===4&&!a.boss&&!(a.labPaidStep>=5)?award:0;
    const reportXP=c===5||a.reportAtCap?0:done?a.partialReportXP??award:
     p.level<59?award:Math.min(award,Math.max(0,missingXP(60)-beforeReport));
    const label=done?'기록 복원':stepHint(c,a);
@@ -773,7 +774,8 @@ window.LeafFinale=(()=>{
    const localDay=day&&step===5&&now()===MAPS[map]&&!a.homeShift?.finished?'선택 · 마을 일손은 잡화상점 오른쪽':'';
    const charm=window.LeafFirstJob?.keepsakes?.[c];
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
-    (charm&&(done||step===5)?'\n원정 장신구 · '+charm.name+' · '+charm.description+(done?' · 장비 창에서 착용':' · 보고 시 획득'):'')+
+    (replay?'\n다시 보기 · 이미 보고한 장은 보상을 다시 받지 않아요.':'')+
+    (charm&&(done||step===5)&&!replay?'\n원정 장신구 · '+charm.name+' · '+charm.description+(done?' · 장비 창에서 착용':' · 보고 시 획득'):'')+
     (memory?'\n회상 · '+r.places[3]+' 오른쪽 검은 잎에서 '+memory.title+' '+(memory.i+1)+'/6':
      light?'\n'+light+' · '+dusk.name:'')+
     (rescue?'\n'+rescue.long:'')+
@@ -789,10 +791,10 @@ window.LeafFinale=(()=>{
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
    const passage=window.LeafPassage?.log(c);
    const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort,advice):undefined;
-   return {practice,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
+   return {practice,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,requestMap:idx(c,0),region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
-    reward:{xp:reportXP,coins:600+200*c,items:[]},...passage};
+    reward:replay?null:{xp:reportXP,coins:600+200*c,items:[]},...passage};
   });
  }
  function extras(){

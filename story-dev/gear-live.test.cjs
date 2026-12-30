@@ -2966,3 +2966,24 @@ test('O distinguishes unspent second-career points from a fully trained first jo
  c.advancementPoints=()=>0;c.jobPoints=()=>2;
  assert.equal(view()['1차 / 2차 SP'],'2 / 0');
 });
+
+test('promoted codex strip excludes expedition gear and set attack from its collection bonus',()=>{
+ const {c,run,details}=setup(true);
+ c.refreshMenus=()=>{};c.Image=class {async decode(){}};
+ for(const name of ['weapon-catalog','first-job-data','first-job-drops','shared-armor','first-job'])run(gear(name));
+ const p=c.p;
+ Object.assign(p,{job:'mage',secondJob:'scholar',level:35,equipment:{weapon:'broom',armor:false}});
+ c.menuOpen='character';
+ const model=run('StoryLedger.session(p,0).model');
+ const numbers=()=>details.querySelectorAll('.ll-effects .ll-effect-number').map(n=>n.textContent);
+ for(const item of c.LeafFirstJob.craftPool(p,35).filter(it=>it.slot==='gloves'||it.slot==='pants')){
+  assert(c.LeafFirstJob.equip(p,0,item.slot,model.receive(item.id).uid));
+ }
+ c.refreshCharacter();
+ assert.equal(run('StoryLedger.bonus(p,0).attackPct'),6);
+ assert.deepEqual(numbers(),['+0%']);
+ for(const id of c.LeafEquipment.allIds)model.receive(id);
+ c.refreshCharacter();
+ assert.equal(run('StoryLedger.bonus(p,0).attackPct'),9);
+ assert.deepEqual(numbers(),['+3%']);
+});
