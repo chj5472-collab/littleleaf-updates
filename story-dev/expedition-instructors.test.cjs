@@ -115,7 +115,7 @@ test('실습과 수리, 대량 구매가 공존하고 취소 시 두 목록을 �
 });
 test('원정 이외의 대장간과 교관 연결이 없는 구 버전도 보급품과 기존 수리를 유지한다',()=>{
  for(const legacy of [true,false]){
-  const {open,c,p}=camp();
+  const {open,c,p,click}=camp();
   p.story.life={guild:{introduced:true,jobs:{mine:{paid:true}},tools:{mine:1},wear:{mine:2}}};
   if(legacy)c.LeafGuild={...c.LeafGuild,visitors:undefined,visit:undefined};
   else{
@@ -123,7 +123,12 @@ test('원정 이외의 대장간과 교관 연결이 없는 구 버전도 보급
    c.MAPS[0]={storyId:'dawnwall',journey:{job:p.job,i:0}};c.LeafRoads={atSmith:()=>true};
   }
   const shop=open();
-  assert(!by(shop,'instructor','mine'));assert.equal(!!by(shop,'repair','mine'),legacy);
+  assert(!by(shop,'instructor','mine'));assert(by(shop,'repair','mine'));
   assert(shop.querySelector('.lfw-line'));assert(shop.querySelector('.lfw-tip'));
+  assert.equal(c.LeafGuild.condition('mine').left,28);
+  if(!legacy)assert(!c.LeafGuild.atTool('mine'),'repairs do not unlock instruction or purchases');
+  by(shop,'repair','mine').onclick();click(shop,'수리 확정');
+  assert.equal(c.LeafGuild.condition('mine').left,30);assert.equal(p.coins,5000);
+  assert(by(shop,'repair','mine').disabled);
  }
 });

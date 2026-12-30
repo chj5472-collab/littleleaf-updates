@@ -191,7 +191,8 @@ window.LeafGuild=(()=>{
  }
  function repair(kind){
   const {left,max,cost}=condition(kind);
-  if(!atTool(kind)||!tool(kind)||left>=max)return {ok:false,reason:'수리할 도구가 없어요.'};
+  const roadside=live()&&kinds.includes(kind)&&window.LeafRoads?.atSmith?.();
+  if(!(atTool(kind)||roadside)||!tool(kind)||left>=max)return {ok:false,reason:'수리할 도구가 없어요.'};
   if(!Number.isSafeInteger(p.coins)||p.coins<cost)return {ok:false,reason:'코인이 부족해요.'};
   const ok=LeafLife.guildChange(g=>{p.coins-=cost;g.wear[kind]=0;return true});
   return {ok,reason:ok?'수리를 마쳤어요.':'수리 내역을 저장하지 못했어요.'};

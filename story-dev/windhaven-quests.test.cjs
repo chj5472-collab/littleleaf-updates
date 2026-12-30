@@ -44,6 +44,11 @@ test('chapter through job and ridge, reverse parallel order, distinct objects, s
    if(o.kind==='enhance'||o.kind==='option'){
     assert(!a.record(0,id,e));c.p.gear.inventory[0].enhance=1;
     Object.assign(e,{uid:12,phase:'replace',before:'before',after:'after'});
+    const write=c.save,before=JSON.stringify(c.p.story);
+    for(const broken of [()=>false,()=>{throw Error('no storage')}]){
+     c.save=broken;assert(!a.record(0,id,e));assert.equal(JSON.stringify(c.p.story),before);
+    }
+    c.save=write;
    }
    for(let n=0;n<o.total;n++){
     e.objectId='node'+n;
