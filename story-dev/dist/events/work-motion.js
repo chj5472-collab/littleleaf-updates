@@ -370,6 +370,35 @@ window.LeafWorkMotion=(()=>{
   }finally{g.restore()}
   return true;
  }
+ // Follow the inscription from its root to the two leaves. Use the
+ // actual stone's artwork in the glass, counter-rotated against the handle.
+ // Only the rim is mirrored with the hand. The engraved leaf stays upright.
+ function focus(g,dir,tier,f,angle,size,ox,oy){
+  if(f<=.32||f>=.92)return;
+  const stone=window.LeafGuild?.art?.('stele');
+  if(!stone?.naturalWidth||!stone.naturalHeight)return;
+  const [cx,cy]=tier===3?[93,43]:tier===2?[94,43]:[94,42];
+  const scan=Math.max(0,Math.min(1,(f-.39)/.42));
+  g.save();
+  try{
+   g.translate((cx-ox)*size,(cy-oy)*size);
+   g.rotate(-angle);g.scale(dir,1);
+   // Three stepped spans leave the gilded bezel and setting visible.
+   g.beginPath();g.rect(-6,-10,12,20);g.rect(-8,-8,16,16);g.rect(-10,-5,20,10);g.clip();
+   g.globalAlpha*=.89*Math.min(1,(f-.32)/.11,(.92-f)/.09);
+   g.imageSmoothingEnabled=false;
+   const sx=Math.round(stone.naturalWidth*(.41+scan*.035));
+   const sy=Math.round(stone.naturalHeight*(.599-.314*scan));
+   g.drawImage(stone,sx,sy,22,22,-11,-11,22,22);
+   g.fillStyle=tier===3?'#83ff8270':'#9dfdfa59';g.fillRect(-10,-10,20,20);
+   g.fillStyle='#fffccb';g.fillRect(-6,-6,4,2);g.fillRect(-7,-4,2,2);
+   if(f>.55&&f<.68){
+    const i=Math.round(-10+(f-.55)*155);
+    g.fillStyle='#fffdd38a';
+    for(let y=-9;y<10;y+=2)g.fillRect(i-Math.floor(y/2),y,2,2);
+   }
+  }finally{g.restore()}
+ }
  function draw(g,actor,gender,map,scale=1){
   const fishing=map?.storyId==='camp'&&window.LeafLife?.fishing?.();
   if(fishing&&actor?.hp>0){
@@ -393,9 +422,14 @@ window.LeafWorkMotion=(()=>{
   const frame=owner.poses[sampleAt.pose]||owner.poses.rest;
   const u=scale*(map?.interior?.actorScale??1);
   const distance=Math.abs(node.x-actor.x)/u;
-  const settle=Math.min(1,f*6,(1-f)*7);
-  const reach=kind==='explore'?48:(owner.poses.low?.gx??21)+(kind==='mine'?32:28);
-  const offset=Math.round(settle*(Math.max(-23,Math.min(15,(distance-reach)*.78))+sampleAt.x));
+  // At zero separation a fixed swing lands beyond the object. Take a
+  // single short step back during the wind-up, keeping the planted working
+  // frames stable and leaving world position, collisions and aggro alone.
+  const stride=Math.min(1,f*5,(1-f)*7);
+  const settle=stride*stride*(3-2*stride);
+  const reach=(owner.poses.low?.gx??21)+(kind==='mine'?32:kind==='explore'?31:28);
+  const stance=Math.max(-43,Math.min(19,(distance-reach)*(.78+Math.max(0,1-distance/38)*.15)));
+  const offset=Math.round(settle*(stance+sampleAt.x));
   const [ox,oy,size,tilt]=grips[kind];
   let degrees=sampleAt.angle;
   if(kind==='mine'&&sampleAt.pose==='low'){
@@ -420,6 +454,7 @@ window.LeafWorkMotion=(()=>{
    g.imageSmoothingEnabled=true;
    g.beginPath();g.rect(-124,-124,248,248);g.rect(-3.2,-3.2,6.4,6.4);g.clip('evenodd');
    g.drawImage(toolArt,-ox*size,-oy*size,toolArt.naturalWidth*size,toolArt.naturalHeight*size);
+   if(kind==='explore')focus(g,dir,tier,f,angle,size,ox,oy);
    g.restore();
    if(toolInBack)body();
    if(kind!=='explore'){
