@@ -1,0 +1,664 @@
+{
+  "runtime": "9190ac9f",
+  "commit": "5bc23af58cc9b6da067dd31f9c60559574d313dd",
+  "recordingRuntime": "afa84d4f",
+  "files": [
+    {
+      "path": "handwork/archer.mp4",
+      "size": 1077779,
+      "sha": "4e8fa0b6cdc45aed269611aa9f1d844fa58a10d1"
+    },
+    {
+      "path": "handwork/fighter.mp4",
+      "size": 1059102,
+      "sha": "7880283b5103043b04ebea15304036a5191e4433"
+    },
+    {
+      "path": "handwork/mage.mp4",
+      "size": 987819,
+      "sha": "88f10a724ea66f3cb59ec05cd6a7292f6ee4ee81"
+    },
+    {
+      "path": "handwork/warrior.mp4",
+      "size": 1006202,
+      "sha": "b322c4172130008463bc43ad9296bec4745ad495"
+    },
+    {
+      "path": "handwork/warrior.webp",
+      "size": 3326586,
+      "sha": "4d72f83ce0952e078c96991465946da8d64bfd3c"
+    }
+  ],
+  "first": [
+    {
+      "job": "warrior",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52690182963/job/163064827572",
+      "tools": {
+        "mine": 1,
+        "gather": 1,
+        "explore": 1
+      },
+      "wear": {
+        "mine": 2,
+        "gather": 2,
+        "explore": 2
+      },
+      "coins": 1360,
+      "takes": [
+        [
+          1,
+          26
+        ],
+        [
+          2,
+          26
+        ],
+        [
+          0,
+          26
+        ],
+        [
+          3,
+          26
+        ],
+        [
+          4,
+          26
+        ]
+      ]
+    },
+    {
+      "job": "mage",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52690182963/job/163064827644",
+      "tools": {
+        "mine": 1,
+        "gather": 1,
+        "explore": 1
+      },
+      "wear": {
+        "mine": 2,
+        "gather": 2,
+        "explore": 2
+      },
+      "coins": 1360,
+      "takes": [
+        [
+          1,
+          26
+        ],
+        [
+          2,
+          26
+        ],
+        [
+          0,
+          26
+        ],
+        [
+          3,
+          26
+        ],
+        [
+          4,
+          26
+        ]
+      ]
+    },
+    {
+      "job": "archer",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52690182963/job/163064827639",
+      "tools": {
+        "mine": 1,
+        "gather": 1,
+        "explore": 1
+      },
+      "wear": {
+        "mine": 2,
+        "gather": 2,
+        "explore": 2
+      },
+      "coins": 1360,
+      "takes": [
+        [
+          1,
+          26
+        ],
+        [
+          2,
+          26
+        ],
+        [
+          0,
+          26
+        ],
+        [
+          3,
+          26
+        ],
+        [
+          4,
+          26
+        ]
+      ]
+    },
+    {
+      "job": "fighter",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52690182963/job/163064827297",
+      "tools": {
+        "mine": 1,
+        "gather": 1,
+        "explore": 1
+      },
+      "wear": {
+        "mine": 2,
+        "gather": 2,
+        "explore": 2
+      },
+      "coins": 1360,
+      "takes": [
+        [
+          1,
+          26
+        ],
+        [
+          2,
+          26
+        ],
+        [
+          0,
+          26
+        ],
+        [
+          3,
+          26
+        ],
+        [
+          4,
+          26
+        ]
+      ]
+    }
+  ],
+  "recovery": [
+    {
+      "job": "warrior",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693675889/job/163076236912",
+      "hits": [
+        {
+          "kind": "mine",
+          "enemy": "cloverRabbit",
+          "start": 100,
+          "healed": 150,
+          "hit": 149,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 0,
+            "gather": 0,
+            "explore": 0
+          }
+        },
+        {
+          "kind": "gather",
+          "enemy": "cloverRabbit",
+          "start": 100,
+          "healed": 150,
+          "hit": 149,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 2,
+            "gather": 0,
+            "explore": 0
+          }
+        },
+        {
+          "kind": "explore",
+          "enemy": "cloverRabbit",
+          "start": 100,
+          "healed": 150,
+          "hit": 149,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 2,
+            "gather": 2,
+            "explore": 0
+          }
+        }
+      ],
+      "coins": 1360
+    },
+    {
+      "job": "mage",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52692883908/job/163073624726",
+      "hits": [
+        {
+          "kind": "mine",
+          "enemy": "심지나방",
+          "start": 50,
+          "healed": 100,
+          "hit": 88,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 0,
+            "gather": 0,
+            "explore": 0
+          }
+        },
+        {
+          "kind": "gather",
+          "enemy": "잉크방울",
+          "start": 50,
+          "healed": 100,
+          "hit": 88,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 2,
+            "gather": 0,
+            "explore": 0
+          }
+        },
+        {
+          "kind": "explore",
+          "enemy": "심지나방",
+          "start": 50,
+          "healed": 100,
+          "hit": 88,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 2,
+            "gather": 2,
+            "explore": 0
+          }
+        }
+      ],
+      "coins": 1360
+    },
+    {
+      "job": "archer",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52692883908/job/163073624385",
+      "hits": [
+        {
+          "kind": "mine",
+          "enemy": "가시귀토끼",
+          "start": 75,
+          "healed": 125,
+          "hit": 113,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 0,
+            "gather": 0,
+            "explore": 0
+          }
+        },
+        {
+          "kind": "gather",
+          "enemy": "가시귀토끼",
+          "start": 75,
+          "healed": 125,
+          "hit": 113,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 2,
+            "gather": 0,
+            "explore": 0
+          }
+        },
+        {
+          "kind": "explore",
+          "enemy": "가시귀토끼",
+          "start": 75,
+          "healed": 125,
+          "hit": 113,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 2,
+            "gather": 2,
+            "explore": 0
+          }
+        }
+      ],
+      "coins": 1360
+    },
+    {
+      "job": "fighter",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52692883908/job/163073624713",
+      "hits": [
+        {
+          "kind": "mine",
+          "enemy": "황토두더지",
+          "start": 100,
+          "healed": 150,
+          "hit": 138,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 0,
+            "gather": 0,
+            "explore": 0
+          }
+        },
+        {
+          "kind": "gather",
+          "enemy": "옹기게",
+          "start": 100,
+          "healed": 150,
+          "hit": 138,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 2,
+            "gather": 0,
+            "explore": 0
+          }
+        },
+        {
+          "kind": "explore",
+          "enemy": "황토두더지",
+          "start": 100,
+          "healed": 150,
+          "hit": 138,
+          "interrupted": true,
+          "coins": 700,
+          "wear": {
+            "mine": 2,
+            "gather": 2,
+            "explore": 0
+          }
+        }
+      ],
+      "coins": 1360
+    }
+  ],
+  "lastUse": [
+    {
+      "job": "warrior",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693217007/job/163074699940",
+      "tools": {
+        "mine": 29,
+        "gather": 29,
+        "explore": 29
+      },
+      "coins": 1360
+    },
+    {
+      "job": "mage",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693217007/job/163074700355",
+      "tools": {
+        "mine": 29,
+        "gather": 29,
+        "explore": 29
+      },
+      "coins": 1360
+    }
+  ],
+  "prices": [
+    {
+      "job": "warrior",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693817973/job/163076689182",
+      "area": "caldeonCity",
+      "balance": 38990,
+      "receipts": [
+        0,
+        20,
+        120,
+        30,
+        300,
+        0,
+        20,
+        120,
+        30,
+        300,
+        0,
+        20,
+        120,
+        30,
+        300
+      ]
+    },
+    {
+      "job": "mage",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693817973/job/163076688777",
+      "area": "stillwater_market",
+      "balance": 38990,
+      "receipts": [
+        0,
+        20,
+        120,
+        30,
+        300,
+        0,
+        20,
+        120,
+        30,
+        300,
+        0,
+        20,
+        120,
+        30,
+        300
+      ]
+    },
+    {
+      "job": "archer",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693817973/job/163076689141",
+      "area": "pinewatch_market",
+      "balance": 38990,
+      "receipts": [
+        0,
+        20,
+        120,
+        30,
+        300,
+        0,
+        20,
+        120,
+        30,
+        300,
+        0,
+        20,
+        120,
+        30,
+        300
+      ]
+    },
+    {
+      "job": "fighter",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693817973/job/163076689105",
+      "area": "emberstep_market",
+      "balance": 38990,
+      "receipts": [
+        0,
+        20,
+        120,
+        30,
+        300,
+        0,
+        20,
+        120,
+        30,
+        300,
+        0,
+        20,
+        120,
+        30,
+        300
+      ]
+    }
+  ],
+  "poses": [
+    {
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689058171/job/163061168606",
+      "sex": "male",
+      "cycles": 1530,
+      "scans": 1224,
+      "frames": 16830,
+      "leastPoses": 4,
+      "leastAngles": 9
+    },
+    {
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689058171/job/163061168606",
+      "sex": "female",
+      "cycles": 1530,
+      "scans": 1224,
+      "frames": 16830,
+      "leastPoses": 4,
+      "leastAngles": 9
+    }
+  ],
+  "villages": [
+    {
+      "job": "mage",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689554654/job/163062788668",
+      "routes": [
+        "mage-3-full-1280 세라의 찻잔 640 vow:vowelspring",
+        "mage-3-old-960 세라의 찻잔 0 vow:vowelspring",
+        "mage-3-hand-960 세라의 찻잔 640 vow:vowelspring",
+        "mage-3-skip-1280 세라의 찻잔 640 vow:vowelspring"
+      ]
+    },
+    {
+      "job": "archer",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689554654/job/163062788786",
+      "routes": [
+        "archer-3-full-1280 등불 종이배 640 vow:nightpine",
+        "archer-3-old-960 등불 종이배 0 vow:nightpine",
+        "archer-3-hand-960 등불 종이배 640 vow:nightpine",
+        "archer-3-skip-1280 등불 종이배 640 vow:nightpine"
+      ]
+    },
+    {
+      "job": "fighter",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689554654/job/163062788814",
+      "routes": [
+        "fighter-3-full-1280 흙꽃 술래패 640 vow:openhand",
+        "fighter-3-old-960 흙꽃 술래패 0 vow:openhand",
+        "fighter-3-hand-960 흙꽃 술래패 640 vow:openhand",
+        "fighter-3-skip-1280 흙꽃 술래패 640 vow:openhand"
+      ]
+    }
+  ],
+  "promotion": [
+    {
+      "job": "warrior",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689554654/job/163062788788",
+      "atlas": {
+        "open": true,
+        "pins": 1,
+        "area": "finale_0_0",
+        "title": "물안개 종나루"
+      },
+      "start": 29,
+      "xp": 1062.5,
+      "reported": 2266,
+      "carry": 128.5,
+      "paid": 0,
+      "second": "paladin",
+      "area": "finale_0_0"
+    },
+    {
+      "job": "mage",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689554654/job/163062788788",
+      "atlas": {
+        "open": true,
+        "pins": 1,
+        "area": "finale_0_0",
+        "title": "물안개 종나루"
+      },
+      "start": 27,
+      "xp": 860.5,
+      "reported": 8723,
+      "carry": 478.5,
+      "paid": 4,
+      "second": "elementalMaster",
+      "area": "finale_0_0"
+    },
+    {
+      "job": "archer",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689554654/job/163062788788",
+      "atlas": {
+        "open": true,
+        "pins": 1,
+        "area": "finale_0_0",
+        "title": "물안개 종나루"
+      },
+      "start": 27,
+      "xp": 706.5,
+      "reported": 8756,
+      "carry": 357.5,
+      "paid": 4,
+      "second": "heavyArcher",
+      "area": "finale_0_0"
+    },
+    {
+      "job": "fighter",
+      "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52689554654/job/163062788788",
+      "atlas": {
+        "open": true,
+        "pins": 1,
+        "area": "finale_0_0",
+        "title": "물안개 종나루"
+      },
+      "start": 27,
+      "xp": 734.5,
+      "reported": 8756,
+      "carry": 385.5,
+      "paid": 4,
+      "second": "qigong",
+      "area": "finale_0_0"
+    }
+  ],
+  "upgrades": [
+    {
+      "from": "9b8eebb2",
+      "to": "afa84d4f",
+      "files": 9,
+      "bytes": 408573,
+      "again": 0
+    },
+    {
+      "from": "afa84d4f",
+      "to": "9190ac9f",
+      "files": 3,
+      "bytes": 305310,
+      "again": 0
+    }
+  ],
+  "previousSave": {
+    "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52694551256",
+    "log": [
+      "Portable snapshot 9b8eebb2 994",
+      "Portable snapshot 9190ac9f 997",
+      "OLD_PROFILE warrior",
+      "PROFILE_RESTORED warrior caldeonCity 1360 [ 2, 0 ] { mine: 2, gather: 2, explore: 2 }",
+      "PROFILE_PASS warrior dandelionWay 1360 {\"mine\":2,\"gather\":3,\"explore\":2}"
+    ]
+  },
+  "windows": {
+    "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693379637",
+    "count": 2346,
+    "packages": [
+      {
+        "name": "LittleLeaf-Windows-Review",
+        "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693379637/artifacts/18217487801",
+        "bytes": 1205030054,
+        "checksum": "sha256:cfa4d4d694c2af885cf80d7cc5631a41875de992882d3822ee622f5871b1c258",
+        "expiry": "2027-01-13T06:29:44Z"
+      },
+      {
+        "name": "LittleLeaf-Dev-Tester",
+        "url": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52693379637/artifacts/18218180295",
+        "bytes": 358370817,
+        "checksum": "sha256:454d20704af6acf23e5722e803d22e35d6629915a7e9d8e64777c7ece59d4174",
+        "expiry": "2027-01-13T06:29:30Z"
+      }
+    ]
+  }
+}

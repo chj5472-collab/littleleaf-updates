@@ -93,6 +93,48 @@ async function review(b,job,desktop=null){
   const first=await read(info);
   const [a,z]=job==='warrior'?areas.warrior.slice(-2):await read(()=>MAPS.filter(m=>m?.journey?.key===LeafJobChapters.paths[p.job][0]&&m.journey.hunt).slice(0,2).map(m=>m.storyId));
   assert(a&&z);
+  if(process.env.WORK_BREAK==='1'){
+   await read(()=>{p.story.life.guild.wear={mine:29,gather:29,explore:29};if(!save())throw Error('Cannot stage final use')});
+   await reload();
+   const tools=()=>read(()=>Object.fromEntries(['mine','gather','explore'].map(k=>[k,LeafLife.condition(k).left])));
+   const field=async area=>{
+    await go(area);await read(()=>{for(const m of mobs){m.alive=false;m.respawn=999}immune=90});
+   };
+   const interact=async (kind,possible)=>{
+    const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
+    const pos=await read(k=>{const m=MAPS[p.map];return (k===4?LeafGuild.monument(m):LeafRoads.gatherNodes(m).find(n=>n.kind===k)).x},kind);
+    await place(pos);const was=await tools(),before=await read(info);
+    await key();
+    if(possible){
+     await t.waitForFunction(r=>LeafGuild.motion()?.kind===r,role);await wait(375);await shot('final-'+role+'-'+was[role]);
+     await t.waitForFunction(()=>!LeafGuild.motion());await wait(150);
+     assert.deepEqual(await tools(),{...was,[role]:was[role]-1});
+    }else{
+     await wait(270);assert(!await read(()=>LeafGuild.motion()));
+     const toast=await read(()=>document.getElementById('toast').textContent);
+     console.log('BREAK_REFUSED',job,role,toast);assert(toast.includes('내구도 0'),toast);
+     assert.deepEqual(await read(info).then(x=>[x.life,x.coins,x.gear]),[before.life,before.coins,before.gear]);
+    }
+   };
+   assert.deepEqual(await tools(),{mine:1,gather:1,explore:1});await field(a);
+   for(const kind of [1,0,4])await interact(kind,true);
+   await reload();assert.deepEqual(await tools(),{mine:0,gather:0,explore:0});
+   await field(z);for(const kind of [2,3,4])await interact(kind,false);
+   await go(market);
+   for(const [i,k] of kinds.entries()){
+    const before=await tools();await place(xs[i]-41);await key();await wait(320);
+    assert.deepEqual(await tools(),{...before,[k]:30});
+   }
+   assert.equal((await read(info)).coins,first.coins+30);
+   await reload();assert.deepEqual(await tools(),{mine:30,gather:30,explore:30});
+   await field(z);for(const kind of [2,3,4])await interact(kind,true);
+   await go(market);
+   for(let i=0;i<3;i++){await place(xs[i]-54);await conversation('report-'+kinds[i]);await still()}
+   await reload();assert.deepEqual(await tools(),{mine:29,gather:29,explore:29});
+   const end=await read(info);assert.deepEqual(end.quests,['completed','completed','completed','completed']);
+   assert.equal(end.coins,first.coins+660);assert.deepEqual(errors,[]);
+   console.log('BREAK_PASS',job,JSON.stringify({tools:await tools(),coins:end.coins}));return;
+  }
   for(const id of [a,z]){
    await go(id);
    // Isolate the input, not the reward and wear transaction.
@@ -106,6 +148,45 @@ async function review(b,job,desktop=null){
      assert(!await read(()=>LeafGuild.motion()));assert.equal(await read(()=>LeafLife.condition('mine').left),30);await place(node.x-42);
     }
     const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
+    if(process.env.WORK_CONTACT==='1'&&id===a&&[1,0,4].includes(kind)){
+     // Clover rabbits return immediately to their own stretch of ground.
+     // Pick the overlapping patrol instead of dragging the first one across the field.
+     const near=job==='warrior'&&await read(x=>{
+      const candidates=mobs.filter(m=>m.touch>0&&m.base===GROUND);
+      const here=m=>m.site?Math.max(m.site.l,Math.min(m.site.h,x)):x;
+      const m=candidates.sort((a,b)=>Math.abs(x-here(a))-Math.abs(x-here(b)))[0];
+      if(!m)return null;
+      window.patrolForTool=m;
+      return {pos:x+Math.min(57,Math.max(-57,here(m)-x)),name:m.monsterId||m.name,site:[m.site?.l,m.site?.h],x};
+     },node.x);
+     if(near){console.log('PATROL',job,role,near);await place(near.pos)}
+     const start=await read(()=>{
+      p.hp=Math.min(100,maxHP()-55);p.potions=1;
+      if(controlOnKey('Digit1')!=='potion')placeOnKeyboard('potion','Digit1');
+      return {hp:p.hp,wear:JSON.stringify(p.story.life.guild.wear),coins:p.coins};
+     });
+     await key();await t.waitForFunction(()=>!!LeafGuild.motion());await key('Digit1');
+     const contact=await read(()=>{
+      const m=window.patrolForTool||mobs.find(v=>v.touch>0);delete window.patrolForTool;
+      if(!m)throw Error('No contact enemy '+JSON.stringify(mobs.map(v=>[v.name,v.base,v.touch]).slice(0,4)));
+      const result={hp:p.hp,drinks:p.potions,progress:LeafGuild.motion()?.progress,enemy:m.monsterId||m.name,touch:m.touch};
+      Object.assign(m,{x:p.x+6,y:GROUND,base:GROUND,home:p.x+6,vx:0,alive:true,respawn:0,hp:m.maxHP});
+      immune=0;window.contactEnemy=m;
+      return result;
+     });
+     console.log('LIVE_POTION',job,role,start.hp,JSON.stringify(contact));
+     assert(contact.drinks===0&&contact.hp>start.hp&&contact.progress>=0);
+     await t.waitForFunction(h=>p.hp<h,contact.hp,{timeout:1700});
+     const hit=await read(()=>{
+      const result={hp:p.hp,stopped:!LeafGuild.motion(),wear:JSON.stringify(p.story.life.guild.wear),coins:p.coins,toast:document.querySelector('#toast').innerText};
+      const m=window.contactEnemy;m.alive=false;m.respawn=999;m.x=80;immune=90;delete window.contactEnemy;
+      return result;
+     });
+     console.log('LIVE_HIT',job,role,JSON.stringify(hit));
+     assert(hit.hp>start.hp&&hit.hp<contact.hp&&hit.stopped);
+     assert.equal(hit.coins,start.coins);assert.equal(hit.wear,start.wear);
+     await wait(780);await place(node.x-42);await read(()=>{p.hp=maxHP()});
+    }
     // This sequence used to finish the job despite the hit. Isolate the
     // event from enemy AI and trigger the actual consumable and damage code.
     if(id===a&&[1,0,4].includes(kind)){
