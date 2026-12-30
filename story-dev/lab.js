@@ -123,9 +123,13 @@ window.LeafCareerLab=(()=>{
  }
  function level(n){
   if(!allowed(n))return false;
-  if(p.job&&n<10){
+  if(n<10&&(p.job||p.story.chapter&&n<MAPS[p.map]?.min)){
    if(!adventurer(n))return false;
-   loadMap(Story.ids.windhaven);return true;
+   // A Lv.1–4 adventurer cannot reload in Lv.5 Windhaven. Use the same
+   // forest the normal save loader chooses, before the first F8 save.
+   const town=Story.ids.windhaven;
+   loadMap(n<MAPS[town].min?Story.ids.wind:town);
+   return true;
   }
   if(p.secondJob&&n<30){
    if(!first(p.job,n))return false;
