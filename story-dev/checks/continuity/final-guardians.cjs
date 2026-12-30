@@ -265,6 +265,7 @@ function view({c,hot}){
     (id!=='earthBarrage'||p.y===GROUND)&&p.jobSkills[id]>0&&!(jobCooldowns[id]>0)&&p.mp>=(JOB_SKILLS[id]?.mp||0)&&controlOnKey(hot[id])==='job'+(activeJobSkills().indexOf(id)+1))};
 }
 async function duel(browser,second,c){
+ const bridge=process.env.DUSK_PORTAL==='1'&&c===5;
  const [job,weapon,skills]=plans[second],level=35+5*c,prefix=second+'-'+level,errors=[],shots=new Set(),events=[],uses={},signals=new Set();
  const page=await browser.newPage({viewport:{width:1280,height:720}});page.on('pageerror',e=>errors.push(e.stack.slice(0,600)));
  const pause=ms=>page.waitForTimeout(ms),press=(k,d=38)=>page.keyboard.press(k,{delay:d});
@@ -273,12 +274,12 @@ async function duel(browser,second,c){
  let state,last,build,startedAt,begin;
  try{
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:50000});await pause(580);
-  build=await page.evaluate(prep,{job,second,weapon,c,skills,level});const {hot}=build;
+  build=await page.evaluate(prep,{job,second,weapon,c,skills,level:bridge?59:level});const {hot}=build;
   await load();
   await page.reload({waitUntil:'domcontentloaded'});
   await page.click('#titleStart');await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await load();
   await page.waitForFunction(()=>document.getElementById('titleStart').offsetParent===null&&!document.getElementById('game').inert);
-  assert.deepEqual(await page.evaluate(()=>[p.job,p.secondJob,p.level,!!Story.god,MAPS[p.map].storyId]),[job,second,level,false,'finale_'+c+'_0']);
+  assert.deepEqual(await page.evaluate(()=>[p.job,p.secondJob,p.level,!!Story.god,MAPS[p.map].storyId]),[job,second,bridge?59:level,false,'finale_'+c+'_0']);
   const kit=await page.evaluate(()=>{
    const F=LeafFirstJob,set=F.craftPool(p,55),items=[];
    const prior=menuOpen;
@@ -295,7 +296,8 @@ async function duel(browser,second,c){
    p.hp=maxHP();p.mp=maxMP();save();hud();return {items,power:basicPower(),maxHP:maxHP(),maxMP:maxMP()}
   });
   Object.assign(build,kit);console.log('GEAR',prefix,JSON.stringify(kit));console.log('PLAN',prefix,JSON.stringify(build));
-  await page.evaluate(({c,stage})=>{
+  if(bridge)await require("./dusk-portal.cjs")(page,shot);
+  else await page.evaluate(({c,stage})=>{
    loadMap(Story.ids['finale_'+c+'_'+stage]);
   },{c,stage:4});
   await load();const read=()=>page.evaluate(view,{c,hot});
@@ -348,6 +350,7 @@ async function duel(browser,second,c){
   await load();assert.equal((await read()).step,6);
   await page.reload({waitUntil:'domcontentloaded'});await pause(650);await page.click('#titleStart');await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await load();
   const end=await read();assert.equal(end.hpLeft,state.hpLeft);assert.equal(end.mpLeft,state.mpLeft);assert.equal(end.step,6);assert.equal(end.boss,1);assert.equal(await page.evaluate(()=>!!p.story.journal.finale.ended),c===5);
+  if(bridge)assert.deepEqual(await page.evaluate(()=>p.story.journal.finale.books[5].dusk.paid),[1655,1655,1655,1655,1655,.5]);
   assert.deepEqual(errors,[]);await shot('rejoined');console.log('PASS',prefix,end.area);
  }catch(e){console.error('FAIL',prefix,e.stack,JSON.stringify(errors),JSON.stringify(state));await shot('stop').catch(()=>{});process.exitCode=1}
  finally{fs.writeFileSync(path.join(output,prefix+'.json'),JSON.stringify({job,level,c,build,state,events,errors,uses,signals:[...signals]},null,1));await page.close()}
