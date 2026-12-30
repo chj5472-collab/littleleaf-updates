@@ -1,0 +1,1847 @@
+{
+ "version": "f0af79a7",
+ "source": "ce0672ea7c62f26f0c87b0edc8d7621819afc389",
+ "ci": 52727400057,
+ "score": 2452,
+ "downloads": [
+  {
+   "id": 18231563061,
+   "name": "LittleLeaf-Windows-Review.zip",
+   "size": 1205201547,
+   "expires": "2027-01-13T10:15:14Z",
+   "digest": "sha256:1cddfb11496a9888332503341b49faabe4a55a547287eeba8e3f98bbb88e5df6"
+  },
+  {
+   "id": 18231523275,
+   "name": "LittleLeaf-Dev-Tester.zip",
+   "size": 358537936,
+   "expires": "2027-01-13T10:15:01Z",
+   "digest": "sha256:b1d80bb225c59e9c99974dc91fced34080f6c5d656ca55b098b36e5cb56048ea"
+  }
+ ],
+ "windows": [
+  "online f0af79a7 997 downloads 0",
+  "verified updater and reopen",
+  "UPGRADE 355aa190 to f0af79a7 downloads 8 bytes 388183 reopen 0",
+  "REJOIN {\"left\":5,\"basic\":0,\"high\":0,\"coins\":1000,\"rank\":8}",
+  "REJOIN {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+  "REJOIN {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+  "CHAIN_PASS mage 마법 견습생의 지팡이 8 16 16",
+  "TOOL_RETRY 2 [ 'failed', 'failed', 'ready', 'ready' ]",
+  "RECOVERY {\"map\":81,\"name\":\"잿빛 관문\",\"id\":\"ashgate\",\"level\":23,\"xp\":1068,\"place\":\"ashgate\",\"saveMap\":81,\"savePlace\":\"ashgate\",\"i\":19,\"count\":0,\"guide\":[\"dropThrough\",\"수레바퀴 고개 이동\",150,322,\"\",true],\"hud\":\"메인 퀘스트\\n타락한 수호자 아르덴\\n마지막 구름다리\\n다음 포탈 · 수레바퀴 고개\\n25레벨 달성\\n23 / 25\\n선택 · 등불 6곳 남음 · Q 확인\\n일반 퀘스트\\n세 사람의 초대\\n잿빛 관문\\n채집가 베나에게 전갈 받기\\n0 / 1\"}",
+  "RECOVERY {\"map\":209,\"name\":\"보리여울 마을\",\"id\":\"boriyeoul\",\"level\":19,\"xp\":83,\"place\":\"boriyeoul\",\"saveMap\":209,\"savePlace\":\"boriyeoul\",\"i\":23,\"count\":16,\"guide\":[\"dropThrough\",\"황금물결 보리밭 이동\",150,322,\"\",true],\"hud\":\"메인 퀘스트\\n수확제의 마지막 손님\\n늙은 참나무 골짜기\\n다음 포탈 · 황금물결 보리밭\\n숲갈기멧돼지 토벌\\n16 / 50마리\\n일반 퀘스트\\n세 사람의 초대\\n보리여울 마을\\n채집가 플로라에게 전갈 받기\\n0 / 1\"}",
+  "RECOVERY {\"map\":81,\"name\":\"잿빛 관문\",\"id\":\"ashgate\",\"level\":21,\"xp\":1017,\"place\":\"ashgate\",\"saveMap\":81,\"savePlace\":\"ashgate\",\"i\":26,\"count\":7,\"guide\":[\"dropThrough\",\"수레바퀴 고개 이동\",150,322,\"\",true],\"hud\":\"메인 퀘스트\\n주인 잃은 창\\n비탈 성벽\\n다음 포탈 · 수레바퀴 고개\\n녹슨 창병 토벌\\n7 / 50마리\\n일반 퀘스트\\n세 사람의 초대\\n잿빛 관문\\n채집가 베나에게 전갈 받기\\n0 / 1\"}",
+  "RECOVERY {\"map\":81,\"name\":\"잿빛 관문\",\"id\":\"ashgate\",\"level\":24,\"xp\":83,\"place\":\"ashgate\",\"saveMap\":81,\"savePlace\":\"ashgate\",\"i\":19,\"count\":0,\"guide\":[\"dropThrough\",\"수레바퀴 고개 이동\",150,322,\"\",true],\"hud\":\"메인 퀘스트\\n타락한 수호자 아르덴\\n마지막 구름다리\\n다음 포탈 · 수레바퀴 고개\\n25레벨 달성\\n24 / 25\\n선택 · 등불 6곳 남음 · Q 확인\\n일반 퀘스트\\n세 사람의 초대\\n잿빛 관문\\n채집가 베나에게 전갈 받기\\n0 / 1\"}",
+  "RECOVERY {\"map\":209,\"name\":\"보리여울 마을\",\"id\":\"boriyeoul\",\"level\":20,\"xp\":87,\"place\":\"boriyeoul\",\"saveMap\":209,\"savePlace\":\"boriyeoul\",\"i\":23,\"count\":32,\"guide\":[\"dropThrough\",\"황금물결 보리밭 이동\",150,322,\"\",true],\"hud\":\"메인 퀘스트\\n수확제의 마지막 손님\\n늙은 참나무 골짜기\\n다음 포탈 · 황금물결 보리밭\\n숲갈기멧돼지 토벌\\n32 / 50마리\\n일반 퀘스트\\n세 사람의 초대\\n보리여울 마을\\n채집가 플로라에게 전갈 받기\\n0 / 1\"}",
+  "RETURN_CHECKS 5",
+  "verified tester f0af79a7",
+  "Checked review build f0af79a7",
+  "Checked Tester build f0af79a7"
+ ],
+ "packages": [
+  "Verified from download Portable/resources/app 997",
+  "Verified from download Small 997",
+  "LAUNCHED LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+  "LAUNCHED LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+ ],
+ "delayedArt": {
+  "environment": {
+   "warrior": "Windows Chromium",
+   "mage": "Linux Chromium",
+   "archer": "Linux Chromium",
+   "fighter": "Linux Chromium"
+  },
+  "logs": [
+   "RECOVER_HIT mage mine 50 {\"drank\":true,\"healed\":100,\"afterUse\":true,\"shield\":true,\"hp\":80,\"interrupted\":true}",
+   "WAITED mage 1 0 0",
+   "MOTION mage 1 96 0.009222222222222425 0.9977777777777799",
+   "WAITED mage 2 0 0",
+   "MOTION mage 2 92 0.020625 0.9990625000000006",
+   "RECOVER_HIT mage gather 50 {\"drank\":true,\"healed\":100,\"afterUse\":true,\"shield\":true,\"hp\":80,\"interrupted\":true}",
+   "WAITED mage 0 0 0",
+   "MOTION mage 0 61 0.014844444444443473 0.990844444444448",
+   "WAITED mage 3 0 0",
+   "MOTION mage 3 68 0.0264 0.9981599999999972",
+   "RECOVER_HIT mage explore 50 {\"drank\":true,\"healed\":100,\"afterUse\":true,\"shield\":true,\"hp\":80,\"interrupted\":true}",
+   "WAITED mage 4 0 0",
+   "MOTION mage 4 96 0.01006060606060518 0.999333333333332",
+   "MOTION mage 4 93 0.01006060606060518 0.9987878787878768",
+   "GUILD_PASS mage {\"map\":\"stillwater_market\",\"x\":288,\"lv\":15,\"me\":\"mage\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"stillwater_market\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"stillwater_market\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"stillwater_market\",\"paid\":true,\"sites\":{\"st_shore\":true,\"st_tower\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+   "RECOVER_HIT archer mine 75 {\"drank\":true,\"healed\":125,\"afterUse\":true,\"shield\":true,\"hp\":105,\"interrupted\":true}",
+   "WAITED archer 1 0 0",
+   "MOTION archer 1 95 0.009222222222222425 0.9972777777777787",
+   "WAITED archer 2 0 0",
+   "MOTION archer 2 89 0.010437500000000455 0.9983124999999978",
+   "RECOVER_HIT archer gather 75 {\"drank\":true,\"healed\":125,\"afterUse\":true,\"shield\":true,\"hp\":105,\"interrupted\":true}",
+   "WAITED archer 0 0 0",
+   "MOTION archer 0 65 0.01475555555555426 0.9919999999999963",
+   "WAITED archer 3 0 0",
+   "MOTION archer 3 73 0.013360000000000583 0.9995199999999986",
+   "RECOVER_HIT archer explore 75 {\"drank\":true,\"healed\":125,\"afterUse\":true,\"shield\":true,\"hp\":105,\"interrupted\":true}",
+   "WAITED archer 4 0 0",
+   "MOTION archer 4 96 0.010121212121210357 0.9993333333333321",
+   "MOTION archer 4 72 0.010181818181817742 0.9943636363636394",
+   "GUILD_PASS archer {\"map\":\"pinewatch_market\",\"x\":288,\"lv\":15,\"me\":\"archer\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"pinewatch_market\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"pinewatch_market\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"pinewatch_market\",\"paid\":true,\"sites\":{\"pw_fern\":true,\"pw_ford\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+   "RECOVER_HIT fighter mine 100 {\"drank\":true,\"healed\":150,\"afterUse\":true,\"shield\":true,\"hp\":130,\"interrupted\":true}",
+   "WAITED fighter 1 0 0",
+   "MOTION fighter 1 72 0.018333333333333333 0.9931111111111123",
+   "WAITED fighter 2 0 0",
+   "MOTION fighter 2 57 0.010437500000000455 0.9919375",
+   "RECOVER_HIT fighter gather 100 {\"drank\":true,\"healed\":150,\"afterUse\":true,\"shield\":true,\"hp\":130,\"interrupted\":true}",
+   "WAITED fighter 0 0 0",
+   "MOTION fighter 0 40 0.02933333333333333 0.9846222222222294",
+   "WAITED fighter 3 0 0",
+   "MOTION fighter 3 39 0.0264 0.9903200000000014",
+   "RECOVER_HIT fighter explore 100 {\"drank\":true,\"healed\":150,\"afterUse\":true,\"shield\":true,\"hp\":130,\"interrupted\":true}",
+   "WAITED fighter 4 0 0",
+   "MOTION fighter 4 76 0.02 0.9953333333333332",
+   "MOTION fighter 4 79 0.010121212121212564 0.9859393939393895",
+   "GUILD_PASS fighter {\"map\":\"emberstep_market\",\"x\":288,\"lv\":15,\"me\":\"fighter\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"emberstep_market\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"emberstep_market\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"emberstep_market\",\"paid\":true,\"sites\":{\"es_hill\":true,\"es_yard\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+   "RECOVER_HIT warrior mine 100 {\"drank\":true,\"healed\":150,\"afterUse\":true,\"shield\":true,\"hp\":130,\"interrupted\":true}",
+   "WAITED warrior 1 0 0",
+   "MOTION warrior 1 108 0.009277777777778181 0.9999444444444464",
+   "WAITED warrior 2 0 0",
+   "MOTION warrior 2 96 0.010437500000000455 0.9999375000000016",
+   "RECOVER_HIT warrior gather 100 {\"drank\":true,\"healed\":150,\"afterUse\":true,\"shield\":true,\"hp\":130,\"interrupted\":true}",
+   "WAITED warrior 0 0 0",
+   "MOTION warrior 0 67 0.014844444444445088 0.9926222222222226",
+   "WAITED warrior 3 0 0",
+   "MOTION warrior 3 75 0.013280000000001745 0.9999200000000016",
+   "RECOVER_HIT warrior explore 100 {\"drank\":true,\"healed\":150,\"afterUse\":true,\"shield\":true,\"hp\":130,\"interrupted\":true}",
+   "WAITED warrior 4 0 0",
+   "MOTION warrior 4 99 0.010121212121210357 0.9999393939393929",
+   "MOTION warrior 4 98 0.010121212121212564 0.9898787878787897",
+   "GUILD_PASS warrior {\"map\":\"caldeonCity\",\"x\":220,\"lv\":15,\"me\":\"warrior\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"caldeonCity\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"caldeonCity\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"caldeonCity\",\"paid\":true,\"sites\":{\"cloverMeadow\":true,\"dandelionWay\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}"
+  ]
+ },
+ "poseSampling": [
+  {
+   "sex": "male",
+   "cycles": 1530,
+   "scans": 1224,
+   "frames": 16830,
+   "leastPoses": 4,
+   "leastAngles": 9
+  },
+  {
+   "sex": "female",
+   "cycles": 1530,
+   "scans": 1224,
+   "frames": 16830,
+   "leastPoses": 4,
+   "leastAngles": 9
+  }
+ ],
+ "afterCredits": {
+  "assists": [
+   "level 60 pre-report state",
+   "position",
+   "temporary damage protection"
+  ],
+  "results": [
+   {
+    "first": {
+     "job": "mage",
+     "second": "druid",
+     "weapon": "staff",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "mage",
+     "second": "druid",
+     "weapon": "staff",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "mage",
+      "second": "druid",
+      "weapon": "staff",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "fighter",
+     "second": "wildcard",
+     "weapon": "leatherFist",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "fighter",
+     "second": "wildcard",
+     "weapon": "leatherFist",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "fighter",
+      "second": "wildcard",
+      "weapon": "leatherFist",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "warrior",
+     "second": "paladin",
+     "weapon": "swordShield",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "warrior",
+     "second": "paladin",
+     "weapon": "swordShield",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "warrior",
+      "second": "paladin",
+      "weapon": "swordShield",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "warrior",
+     "second": "darkKnight",
+     "weapon": "greatsword",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "warrior",
+     "second": "darkKnight",
+     "weapon": "greatsword",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "warrior",
+      "second": "darkKnight",
+      "weapon": "greatsword",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "archer",
+     "second": "shadowArcher",
+     "weapon": "shortbow",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "archer",
+     "second": "shadowArcher",
+     "weapon": "shortbow",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "archer",
+      "second": "shadowArcher",
+      "weapon": "shortbow",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "archer",
+     "second": "mechanic",
+     "weapon": "crossbow",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "archer",
+     "second": "mechanic",
+     "weapon": "crossbow",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "archer",
+      "second": "mechanic",
+      "weapon": "crossbow",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "fighter",
+     "second": "breaker",
+     "weapon": "ironFist",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "fighter",
+     "second": "breaker",
+     "weapon": "ironFist",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "fighter",
+      "second": "breaker",
+      "weapon": "ironFist",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "fighter",
+     "second": "qigong",
+     "weapon": "handWrap",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "fighter",
+     "second": "qigong",
+     "weapon": "handWrap",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "fighter",
+      "second": "qigong",
+      "weapon": "handWrap",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "mage",
+     "second": "scholar",
+     "weapon": "broom",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "mage",
+     "second": "scholar",
+     "weapon": "broom",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "mage",
+      "second": "scholar",
+      "weapon": "broom",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "archer",
+     "second": "heavyArcher",
+     "weapon": "longbow",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "archer",
+     "second": "heavyArcher",
+     "weapon": "longbow",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "archer",
+      "second": "heavyArcher",
+      "weapon": "longbow",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "mage",
+     "second": "yokai",
+     "weapon": "orb",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "mage",
+     "second": "yokai",
+     "weapon": "orb",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "mage",
+      "second": "yokai",
+      "weapon": "orb",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "mage",
+     "second": "elementalMaster",
+     "weapon": "distanceStaff",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "mage",
+     "second": "elementalMaster",
+     "weapon": "distanceStaff",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "mage",
+      "second": "elementalMaster",
+      "weapon": "distanceStaff",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   },
+   {
+    "first": {
+     "job": "warrior",
+     "second": "bladeDancer",
+     "weapon": "dualBlades",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_5_0",
+     "response": 1,
+     "slot": 0
+    },
+    "back": {
+     "job": "warrior",
+     "second": "bladeDancer",
+     "weapon": "dualBlades",
+     "level": 60,
+     "coins": 2300,
+     "ended": true,
+     "step": 6,
+     "boss": 1,
+     "atCap": true,
+     "map": "finale_0_0",
+     "response": 1,
+     "slot": 0
+    },
+    "work": {
+     "start": {
+      "left": [
+       1,
+       1,
+       1
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": false,
+      "stones": 0,
+      "held": false,
+      "xp": 0
+     },
+     "used": {
+      "left": [
+       0,
+       0,
+       0
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "repaired": {
+      "left": [
+       30,
+       60,
+       100
+      ],
+      "tools": {
+       "mine": 1,
+       "gather": 2,
+       "explore": 3
+      },
+      "site": true,
+      "stones": 1,
+      "held": false,
+      "xp": 0
+     },
+     "final": {
+      "job": "warrior",
+      "second": "bladeDancer",
+      "weapon": "dualBlades",
+      "level": 60,
+      "coins": 1980,
+      "ended": true,
+      "step": 6,
+      "boss": 1,
+      "atCap": true,
+      "map": "finale_0_0",
+      "response": 1,
+      "slot": 0
+     }
+    }
+   }
+  ]
+ },
+ "earlier": {
+  "version": "355aa190",
+  "assists": [
+   "accelerated route",
+   "positions",
+   "quest counts",
+   "level setup",
+   "temporary damage protection",
+   "cutscene skips"
+  ],
+  "campaigns": [
+   {
+    "job": "fighter",
+    "run": 52722928157,
+    "jobId": 163172967049,
+    "created": "fighter [ '해강', 0, 1, 'homeYard' ]",
+    "port": [
+     "landing_fighter",
+     null,
+     10,
+     "fighter",
+     [
+      0,
+      "해강"
+     ]
+    ],
+    "promotion": [
+     0,
+     "해강",
+     30,
+     "fighter",
+     "qigong",
+     "finale_0_0",
+     18
+    ],
+    "reports": [
+     {
+      "at": 13233,
+      "event": "report",
+      "chapter": 1,
+      "job": "fighter",
+      "level": 35,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 26101,
+      "event": "report",
+      "chapter": 2,
+      "job": "fighter",
+      "level": 40,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 39534,
+      "event": "report",
+      "chapter": 3,
+      "job": "fighter",
+      "level": 45,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 53617,
+      "event": "report",
+      "chapter": 4,
+      "job": "fighter",
+      "level": 50,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 66834,
+      "event": "report",
+      "chapter": 5,
+      "job": "fighter",
+      "level": 55,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 101935,
+      "event": "report",
+      "chapter": 6,
+      "job": "fighter",
+      "level": 60,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     }
+    ],
+    "afterCredits": [
+     0,
+     "해강",
+     60,
+     "fighter",
+     "qigong",
+     "finale_5_0",
+     18,
+     true
+    ],
+    "assistedFinale": {
+     "event": "complete",
+     "mode": "accelerated",
+     "slot": 0,
+     "job": "fighter",
+     "level": 60,
+     "chapters": 6,
+     "creditsSeen": true,
+     "reloaded": true,
+     "portals": 35,
+     "assistCount": 24,
+     "choiceCount": 12,
+     "elapsedMs": 106655
+    }
+   },
+   {
+    "job": "mage",
+    "run": 52722928157,
+    "jobId": 163172967070,
+    "created": "mage [ '나래', 0, 1, 'homeYard' ]",
+    "port": [
+     "landing_mage",
+     null,
+     10,
+     "mage",
+     [
+      0,
+      "나래"
+     ]
+    ],
+    "promotion": [
+     0,
+     "나래",
+     30,
+     "mage",
+     "druid",
+     "finale_0_0",
+     18
+    ],
+    "reports": [
+     {
+      "at": 14145,
+      "event": "report",
+      "chapter": 1,
+      "job": "mage",
+      "level": 35,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 27759,
+      "event": "report",
+      "chapter": 2,
+      "job": "mage",
+      "level": 40,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 41879,
+      "event": "report",
+      "chapter": 3,
+      "job": "mage",
+      "level": 45,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 56830,
+      "event": "report",
+      "chapter": 4,
+      "job": "mage",
+      "level": 50,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 70445,
+      "event": "report",
+      "chapter": 5,
+      "job": "mage",
+      "level": 55,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 106702,
+      "event": "report",
+      "chapter": 6,
+      "job": "mage",
+      "level": 60,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     }
+    ],
+    "afterCredits": [
+     0,
+     "나래",
+     60,
+     "mage",
+     "druid",
+     "finale_5_0",
+     18,
+     true
+    ],
+    "assistedFinale": {
+     "event": "complete",
+     "mode": "accelerated",
+     "slot": 0,
+     "job": "mage",
+     "level": 60,
+     "chapters": 6,
+     "creditsSeen": true,
+     "reloaded": true,
+     "portals": 35,
+     "assistCount": 24,
+     "choiceCount": 12,
+     "elapsedMs": 112546
+    }
+   },
+   {
+    "job": "archer",
+    "run": 52722928157,
+    "jobId": 163172967117,
+    "created": "archer [ '이슬궁', 0, 1, 'homeYard' ]",
+    "port": [
+     "landing_archer",
+     null,
+     10,
+     "archer",
+     [
+      0,
+      "이슬궁"
+     ]
+    ],
+    "promotion": [
+     0,
+     "이슬궁",
+     30,
+     "archer",
+     "shadowArcher",
+     "finale_0_0",
+     18
+    ],
+    "reports": [
+     {
+      "at": 12963,
+      "event": "report",
+      "chapter": 1,
+      "job": "archer",
+      "level": 35,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 25749,
+      "event": "report",
+      "chapter": 2,
+      "job": "archer",
+      "level": 40,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 38930,
+      "event": "report",
+      "chapter": 3,
+      "job": "archer",
+      "level": 45,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 52947,
+      "event": "report",
+      "chapter": 4,
+      "job": "archer",
+      "level": 50,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 66063,
+      "event": "report",
+      "chapter": 5,
+      "job": "archer",
+      "level": 55,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 101216,
+      "event": "report",
+      "chapter": 6,
+      "job": "archer",
+      "level": 60,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     }
+    ],
+    "afterCredits": [
+     0,
+     "이슬궁",
+     60,
+     "archer",
+     "shadowArcher",
+     "finale_5_0",
+     18,
+     true
+    ],
+    "assistedFinale": {
+     "event": "complete",
+     "mode": "accelerated",
+     "slot": 0,
+     "job": "archer",
+     "level": 60,
+     "chapters": 6,
+     "creditsSeen": true,
+     "reloaded": true,
+     "portals": 35,
+     "assistCount": 24,
+     "choiceCount": 12,
+     "elapsedMs": 106103
+    }
+   },
+   {
+    "job": "warrior",
+    "run": 52722928157,
+    "jobId": 163172966689,
+    "created": "warrior [ '여울', 0, 1, 'homeYard' ]",
+    "port": [
+     "landing_warrior",
+     null,
+     10,
+     "warrior",
+     [
+      0,
+      "여울"
+     ]
+    ],
+    "promotion": [
+     0,
+     "여울",
+     30,
+     "warrior",
+     "darkKnight",
+     "finale_0_0",
+     18
+    ],
+    "reports": [
+     {
+      "at": 14082,
+      "event": "report",
+      "chapter": 1,
+      "job": "warrior",
+      "level": 35,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 27532,
+      "event": "report",
+      "chapter": 2,
+      "job": "warrior",
+      "level": 40,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 41664,
+      "event": "report",
+      "chapter": 3,
+      "job": "warrior",
+      "level": 45,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 56681,
+      "event": "report",
+      "chapter": 4,
+      "job": "warrior",
+      "level": 50,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 70348,
+      "event": "report",
+      "chapter": 5,
+      "job": "warrior",
+      "level": 55,
+      "posted": true,
+      "choice": 0,
+      "passage": "skip",
+      "boss": 1
+     },
+     {
+      "at": 106629,
+      "event": "report",
+      "chapter": 6,
+      "job": "warrior",
+      "level": 60,
+      "posted": true,
+      "choice": 1,
+      "passage": "skip",
+      "boss": 1
+     }
+    ],
+    "afterCredits": [
+     0,
+     "여울",
+     60,
+     "warrior",
+     "darkKnight",
+     "finale_5_0",
+     18,
+     true
+    ],
+    "assistedFinale": {
+     "event": "complete",
+     "mode": "accelerated",
+     "slot": 0,
+     "job": "warrior",
+     "level": 60,
+     "chapters": 6,
+     "creditsSeen": true,
+     "reloaded": true,
+     "portals": 35,
+     "assistCount": 24,
+     "choiceCount": 12,
+     "elapsedMs": 111725
+    }
+   }
+  ]
+ }
+}
