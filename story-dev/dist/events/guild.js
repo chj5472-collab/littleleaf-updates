@@ -139,7 +139,7 @@ window.LeafGuild=(()=>{
   if(teach&&p.job==='warrior'){
    // The commander must still accept the next patrol and story report first.
    const patrol=window.LeafChapter?.patrol?.();
-   if(patrol&&(patrol.ready||patrol.stage===0)||window.LeafHarvest?.log?.()?.some(q=>q.type==='main'&&q.map===p.map&&q.status==='ready'))return false;
+   if(patrol&&(patrol.ready||patrol.stage===0)||window.LeafHarvest?.owns?.('knightCommander'))return false;
   }
   const n=people(m).find(beside);
   if(!teach&&!n)return investigate(m);

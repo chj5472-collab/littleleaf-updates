@@ -325,3 +325,12 @@ test('보리여울 카일, 보물, 알베르트의 울타리와 묘비, 이동�
  Object.assign(c.p,{x:1300,y:245});
  assert(G.atTool('mine'));
 });
+
+test('기사단장의 침묵이 active 상태여도 15레벨 생활 편지보다 먼저 보고한다',async()=>{
+ const {c,G,guild,talk,dialogs}=world();
+ c.p.level=25;
+ c.LeafHarvest={owns:id=>id==='knightCommander'};
+ assert.equal(G.talk(),false);assert.equal(dialogs.length,0);assert(!guild()?.introduced);
+ c.LeafHarvest.owns=()=>false;
+ await talk();assert.equal(guild().introduced,true);
+});

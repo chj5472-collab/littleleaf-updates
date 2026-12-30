@@ -150,3 +150,21 @@ test('residents recall both choices and have a separate greeting for older accou
   assert.equal(replies.size,3);
  }
 });
+
+test('2차 전직 후 여는 원정문은 잿빛 관문과 보리여울의 생활 상점 앞을 비운다',()=>{
+ const w=expedition(1),{g,maps,p,f}=w;
+ for(const [storyId,width,x,locals,counters] of [
+  ['ashgate',2880,542,[990,1350,1660,2030,2360],[765,1845,2560]],
+  ['boriyeoul',3152,2180,[380,620,805,1000,1140,1840,2700,2870],[1370,2025,2335]]
+ ]){
+  const m={storyId,width,spring:{x},npcs:locals.map(x=>({x})),localLinks:[{x:150},{x:width-150}]};
+  g.LeafGuild={people:()=>counters.map(x=>({x}))};
+  p.map=maps.push(m)-1;
+  const gate=f.travelMarker();
+  assert(gate,storyId);
+  for(const pos of [...locals,...counters,x,150,width-150])assert(Math.abs(pos-gate.x)>150,storyId);
+  for(const exit of m.localLinks)assert(Math.abs(exit.x-gate.x)>=280,storyId);
+  p.x=gate.x;
+  assert(f.portal());assert.equal(maps[p.map].storyId,'finale_1_0');
+ }
+});

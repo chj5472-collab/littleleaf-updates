@@ -294,8 +294,13 @@ window.LeafFinale=(()=>{
  function gateAt(m,base){
   if(m===base)return 850;
   if(!m?.spring||m.spring.dry||m.finale||['fire','ruins'].includes(m.storyId))return null;
-  const occupied=[...(m.npcs||[]),...(m.localLinks||[]),...(m.fieldLinks||[]),m.spring];
-  for(const dx of [230,-230,410,-410,600,-600]){
+  // Guild stalls are drawn separately from m.npcs. On a return visit the new
+  // door must stay clear of them as well as the residents and local exits.
+  const stalls=window.LeafGuild?.people?.(m)||[];
+  const exits=[...(m.localLinks||[]),...(m.fieldLinks||[]),...(m.harvest?.links||[])];
+  const occupied=[...(m.npcs||[]),...exits,...stalls,m.spring];
+  for(const dx of [230,-230,410,-410,500,-500,600,-600,630,-630]){
+   if(stalls.length&&exits.some(e=>Math.abs(e.x-m.spring.x-dx)<280))continue;
    const x=m.spring.x+dx;
    if(x>290&&x<m.width-290&&occupied.every(o=>Math.abs(o.x-x)>150))return x;
   }
