@@ -271,3 +271,41 @@ test('all thirteen career weapons state the correct wearer and the introductory 
   }
  }
 });
+
+test('expedition keepsakes are a single character-bound choice using each existing report receipt',()=>{
+ const {c,p,enter}=create(),g=c.LeafFirstJob;
+ enter(0,0);
+ const {books}=p.story.journal.finale;
+ const before=JSON.stringify(p.gear);
+ assert.equal(g.keepsakes.length,6);
+ for(const it of g.keepsakes)assert(!g.hasKeepsake(p,it));
+ assert(!g.setKeepsake(p,0,'bell'));
+ c.menuOpen='character';
+ books[0].step=5;assert(!g.setKeepsake(p,0,'bell'));assert.equal(g.wornKeepsake(p),undefined);
+ books[0].step=6;assert(g.hasKeepsake(p,g.keepsakes[0]));
+ assert(!g.setKeepsake(p,0,'seal'));assert(!g.setKeepsake(p,1,'bell'));assert(!g.setKeepsake({...p},0,'bell'));
+ assert(!g.setKeepsake(p,0,'__proto__'));
+ c.save=()=>false;assert(!g.setKeepsake(p,0,'bell'));assert(!Object.hasOwn(p.story.journal.finale,'keepsake'));
+ c.save=()=>true;assert(g.setKeepsake(p,0,'bell'));
+ assert.equal(g.stat(p,'radius'),36);assert.equal(g.stat(p,'healing'),0);
+ assert(!g.setKeepsake(p,0,'bell'));
+ books[0].labPaidStep=6;books[0].step=2;assert.equal(g.stat(p,'radius'),36);
+ for(const b of books)b.step=6;
+ c.save=()=>{throw Error('disk')};assert(!g.setKeepsake(p,0,'seal'));assert.equal(g.stat(p,'radius'),36);
+ c.save=()=>true;assert(g.setKeepsake(p,0,'seal'));assert.equal(g.stat(p,'radius'),0);assert.equal(g.stat(p,'healing'),8);
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/guild.js','utf8'),c);
+ assert(g.setKeepsake(p,0,'spoke'));assert.equal(c.LeafGuild.speed({kind:1}),1.2);assert.equal(c.LeafGuild.speed({kind:3}),1.2);
+ assert(g.setKeepsake(p,0,'signal'));assert.equal(c.LeafGuild.speed({kind:1}),1);
+ assert.equal(g.hit(p,{finaleBoss:true},'basic',100),104);assert.equal(g.hit(p,{trialTarget:true,boss:true},'basic',100),100);
+ assert.equal(g.hit(p,{},'basic',100),100);
+ const base={attackFlat:1,attackPct:0,walkPct:0};
+ assert(g.setKeepsake(p,0,'hinge'));assert.equal(g.bonus(p,base).walkPct,4);
+ assert.equal(g.hit(p,{boss:true},'basic',100),100);
+ assert(g.setKeepsake(p,0,'vein'));assert.equal(g.bonus(p,base).walkPct,0);assert.equal(g.bonus(p,base).attackPct,3);
+ const loaded=JSON.parse(JSON.stringify(p));
+ assert.equal(g.wornKeepsake(loaded).id,'vein');loaded.secondJob=null;assert(!g.wornKeepsake(loaded));
+ assert.equal(JSON.stringify(p.gear),before);
+ c.save=()=>false;assert(!g.setKeepsake(p,0,null));assert.equal(g.wornKeepsake(p).id,'vein');
+ c.save=()=>true;assert(g.setKeepsake(p,0,null));assert.equal(g.bonus(p,base).attackPct,0);
+ assert(!Object.hasOwn(p.story.journal.finale,'keepsake'));
+});

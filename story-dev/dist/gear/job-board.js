@@ -177,6 +177,64 @@
    status.textContent='';status.append(trigger,el('span','',hint));
   }
   hero.append(head,stage,foot,status);
+  if(mode==='actual'&&here.secondJob&&live?.keepsakes){
+   const item=live.wornKeepsake(here.actor);
+   const trigger=btn(item?'장신구 · '+item.name:'장신구 · 미착용',()=>{
+    if(alive())openKeepsakes(trigger);
+   },'ljb-mode ljb-keepsake');
+   trigger.setAttribute('aria-haspopup','dialog');
+   trigger.title=item?item.description:'각 원정의 마지막 보고를 마치면 장신구가 열려요.';
+   if(item)trigger.setAttribute('aria-pressed','true');
+   modes.append(trigger);
+  }
+  function openKeepsakes(trigger){
+   if(details.querySelector('.ljb-dialog'))return;
+   const journal=here.actor.story?.journal?.finale;
+   const dialog=el('dialog','ljb-dialog ljb-keepsakes'),bar=el('div','ljb-dialog-head');
+   const title=el('strong','','원정 장신구'),list=el('div','ljb-keepsake-list'),note=el('p','ljb-keepsake-note');
+   const subtitle=el('small','','한 번에 하나만 착용해요. 장비 프리셋을 바꿔도 유지돼요.');
+   const old=live.wornKeepsake(here.actor);
+   const available=live.keepsakes.filter(it=>live.hasKeepsake(here.actor,it));
+   title.textContent+=' · '+available.length+'/6';
+   dialog.setAttribute('aria-label','원정 장신구');note.setAttribute('role','status');
+   function exit(){
+    dialog.close();dialog.remove();
+    if(trigger.isConnected)trigger.focus({preventScroll:true});
+   }
+   bar.append(title,btn('닫기',exit,'ljb-cancel'));
+   dialog.oncancel=e=>{e.preventDefault();exit()};
+   dialog.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.key==='Escape'){e.preventDefault();exit()}
+   };
+   const pick=item=>{
+    if(!alive()||!dialog.open||!dialog.isConnected||state.mode()!=='actual'||
+       here.actor.story?.journal?.finale!==journal||live.wornKeepsake(here.actor)!==old)return;
+    const on=old===item;
+    if(!live.setKeepsake(here.actor,here.slot,on?null:item.id)){
+     note.textContent='장신구를 저장하지 못했어요. 이전 상태를 유지해요.';return;
+    }
+    exit();refresh();
+    details.querySelector('.ljb-keepsake')?.focus({preventScroll:true});
+   };
+   for(const it of live.keepsakes){
+    const owned=available.includes(it),on=it===old;
+    const row=el('article','ljb-keepsake-row'),art=el('img'),body=el('div');
+    const chapter=it.chapter+1,place=root.LastLeaf?.rows?.[it.chapter]?.places?.[0];
+    const hint=chapter+'장 '+(place||'원정')+' 최종 보고';
+    art.src='assets/story/finale/relic-'+it.chapter+'.webp';art.alt='';
+    row.dataset.state=on?'worn':owned?'open':'locked';
+    body.append(el('strong','',it.name),el('span','',it.description),el('small','',owned?it.memory:hint));
+    const action=btn(!owned?'잠김':on?'해제':'착용',()=>pick(it),on?'ljb-cancel':'ljb-confirm');
+    action.disabled=!owned;action.dataset.keepsake=it.id;
+    action.setAttribute('aria-label',it.name+' '+action.textContent);
+    row.append(art,body,action);list.append(row);
+   }
+   note.textContent=old?'착용 중 · '+old.name+' · '+old.description:
+    available.length?'원하는 장신구의 착용 버튼을 누르세요.':'첫 원정에서 신호수 린에게 마지막 보고를 마치세요.';
+   dialog.append(bar,subtitle,list,note);details.append(dialog);dialog.showModal();
+   if(old)list.querySelector('[data-state="worn"]')?.scrollIntoView({block:'nearest'});
+  }
   function openPresets(trigger){
    if(details.querySelector('.ljb-dialog'))return;
    const dialog=el('dialog','ljb-dialog ljb-presets'),bar=el('div','ljb-dialog-head');

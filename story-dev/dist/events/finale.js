@@ -770,7 +770,9 @@ window.LeafFinale=(()=>{
    const late=window.LeafAfterword?.pending?.(c+1);
    const day=window.LeafTownDays?.journal(c,a);
    const localDay=day&&step===5&&now()===MAPS[map]&&!a.homeShift?.finished?'선택 · 마을 일손은 잡화상점 오른쪽':'';
+   const charm=window.LeafFirstJob?.keepsakes?.[c];
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
+    (charm&&(done||step===5)?'\n원정 장신구 · '+charm.name+' · '+charm.description+(done?' · 장비 창에서 착용':' · 보고 시 획득'):'')+
     (memory?'\n회상 · '+r.places[3]+' 오른쪽 검은 잎에서 '+memory.title+' '+(memory.i+1)+'/6':
      light?'\n'+light+' · '+dusk.name:'')+
     (rescue?'\n'+rescue.long:'')+
@@ -1484,7 +1486,9 @@ window.LeafFinale=(()=>{
      }
      if(!replay)gainXP(reward(c));
      else if(!final){msg('완료한 장의 보고를 다시 봤어요. 보상은 이미 받았어요.');return}
-     msg(final?'엔딩 · 내일을 고르는 사람  |  레온에게 다시 말을 걸면 거점과 심층 입구로 이동할 수 있어요.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
+     const charm=!replay&&window.LeafFirstJob?.keepsakes?.[c];
+     const rewardLine=charm?charm.name+' 획득 · 장비 창에서 착용  |  ':'';
+     msg(rewardLine+(final?'엔딩 · 내일을 고르는 사람  |  레온에게 다시 말을 걸면 거점과 심층 입구로 이동할 수 있어요.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.'));
     },final,guest).finally(()=>passage?.leave());
    }else if(a.step===6){
     const visit=LastLeaf.reunion(c,a.response,window.LeafAfterword?.help?.(c+1));
