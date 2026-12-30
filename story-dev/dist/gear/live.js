@@ -95,6 +95,10 @@ window.LeafGearUI=(()=>{
  }
  const owner=()=>({player:p,slot:activeCharacterSlot,sex:custom.gender});
  const same=o=>o&&o.player===p&&o.slot===activeCharacterSlot&&o.sex===custom.gender;
+ // The hold timer and Shift+F10 fire outside the pointer dispatch. Recognise
+ // the original floating window for inspection only. Writes still need focus.
+ const panelActive=(type,inspect)=>menuOpen===type||inspect===true&&!menuOpen&&started&&
+  !window.leafLoading&&!Story.paused&&window.LeafWindows?.has?.(type)&&!document.querySelector('dialog:modal');
  let fitting=null,binding=null,store=null,redraw=null;
  const integrated=typeof StoryLedger!=='undefined'&&typeof attachLeafGearHost==='function';
  function bound(open=false){
@@ -341,7 +345,7 @@ window.LeafGearUI=(()=>{
   else{
    const vista=el('div','ll-vista'),record=owner(),hoe=field.hoe();
    const gear=p.gear,bag=read(p).bag;
-   const current=()=>same(record)&&menuOpen==='character'&&characterTab==='Equipment'&&
+   const current=inspect=>same(record)&&panelActive('character',inspect)&&characterTab==='Equipment'&&
     p.gear===gear&&details.querySelector('.ll-board')===board;
    hero.append(head(22,custom.name||'모험가','Lv. '+p.level+' · '+(hoe?'호미 착용 중':'현재 장비')),vista);
    vista.append(portrait(true));
@@ -380,7 +384,7 @@ window.LeafGearUI=(()=>{
     }else{
      slot.append(glyph(row.i),el('small','',items[j].label));
      slot.setAttribute('aria-label',items[row.i].name+' · 착용 중');
-     info.attach(slot,()=>current()&&p.gear?.equipped?.[items[j].id]===row.uid,()=>{
+     info.attach(slot,inspect=>current(inspect)&&p.gear?.equipped?.[items[j].id]===row.uid,()=>{
       const item=info.gear(p,record.slot,row.i,row.uid);
       return enabled&&item?{...item,help:'눌러서 장비 교체 또는 해제'}:item;
      });
@@ -488,7 +492,7 @@ window.LeafGearUI=(()=>{
    }else cell.setAttribute('aria-label',cell.title);
    pressed(cell,worn);cell.setAttribute('aria-disabled',String(!action));
    cell.append(icon);grid.append(cell);
-   info.attach(cell,()=>same(record)&&menuOpen==='inventory'&&inventoryTab===tab,()=>{
+   info.attach(cell,inspect=>same(record)&&panelActive('inventory',inspect)&&inventoryTab===tab,()=>{
     const [title,...lines]=name.split(' · ');
     const specific=detail?.();
     if(specific===null)return null;
@@ -573,7 +577,7 @@ window.LeafGearUI=(()=>{
    }).concat(old);
    if(storedCount&&owned.length)acquisitionOrder(p,bag);
    if(bag.length){
-    const gear=p.gear,active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&grid.isConnected;
+    const gear=p.gear,active=inspect=>same(record)&&p.gear===gear&&panelActive('inventory',inspect)&&inventoryTab===tab&&grid.isConnected;
     managed=organizer.controls({view:organizer.sync(p,record.slot),bag,capacity,usage,items:catalog,el,btn,pressed,list,active,
      searchable:true,refresh(reset){if(reset)grid.scrollTop=0;refreshInventory()}});
     if(!managed.filtering)addDefaults();
@@ -622,7 +626,7 @@ window.LeafGearUI=(()=>{
    }
    const {read,items,ids,glyph,info}=tradeView();
    const {bag}=read(p),gear=p.gear;
-   const active=()=>same(record)&&p.gear===gear&&menuOpen==='inventory'&&inventoryTab===tab&&
+   const active=inspect=>same(record)&&p.gear===gear&&panelActive('inventory',inspect)&&inventoryTab===tab&&
     document.getElementById('inventoryDetails').querySelector('.ll-bag')===grid;
    const hat=a?.id==='veronTrade'&&a.status==='active'&&a.count===2?a.hatUid:null;
    const pair=hat?[hat]:a?.id==='gear'&&a.status==='active'&&!a.count?a.blades:null;

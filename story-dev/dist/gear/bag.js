@@ -140,7 +140,7 @@ window.LeafBag=(()=>{
   function escape(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dismiss()}}
   function context(cell,row,e){
    e.preventDefault();e.stopPropagation();
-   if(!active())return;
+   if(!cell.isConnected||!active(true))return;
    choose(row);
    cell.onmouseleave?.();
    edit.hidden=false;
