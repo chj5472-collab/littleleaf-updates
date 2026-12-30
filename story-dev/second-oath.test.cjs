@@ -55,3 +55,32 @@ for(const change of ['slot','journal','cancel','hp','room','failed-save'])test('
  assert.equal(journal.secondOath,undefined);
  assert.equal(c.menuOpen,change==='failed-save'?'secondJob':null);
 });
+
+for(const [job,motifs] of Object.entries({mage:['손바닥','씨앗'],archer:['그릇','주먹밥'],fighter:['얼굴','출석부']})){
+ test(job+' · the third witness and the first trail can differ without changing the oath or the reward',async()=>{
+  for(const mark of [{pick:0,hits:3},{pick:1,hits:3,assisted:true},{pick:0,hits:2},{pick:1,hits:0},{pick:'1',hits:3},{pick:2,hits:3},null]){
+   const {c,j,journal}=setup(job,1),key=j.paths[job].at(-1),id='vow:'+key+':6';
+   journal.witnesses={[id]:mark};
+   const prior=JSON.stringify(journal.witnesses);
+   let opening;
+   c.StoryEvents.play=async steps=>{
+    opening=steps.find(s=>s.type==='dialogue').lines;
+    steps.find(s=>s.type==='choice').select(0);
+    return 'complete';
+   };
+   assert(j.conclude());await flush();
+   const ready=mark?.hits===3&&[0,1].includes(mark.pick);
+   assert.equal(opening.length,ready?5:3);
+   if(ready){
+    assert(opening[2].line.includes(motifs[mark.pick]));
+    assert.equal(opening[2].speaker,opening[0].speaker);
+    assert.equal(opening[3].speaker,'모험가');
+    assert.equal(opening[3].expression,'neutral');
+   }
+   assert.equal(opening.at(-1).speaker,opening[0].speaker);
+   assert.equal(journal.secondOath[job],0);assert.equal(c.xp,0);
+   assert.equal(JSON.stringify(journal.witnesses),prior);
+   assert.equal(c.menuOpen,'secondJob');
+  }
+ });
+}

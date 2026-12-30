@@ -910,9 +910,22 @@ window.LeafFinale=(()=>{
   if(full<amount)m.barrier=time+1.1;
   return full+(m.deep ? .2 : m.brokenUntil>time ? .42 : .075)*(amount-full);
  }
+ const warningHeight=w=>w.k===2?28:74;
+ function combatCues(emit){
+  const f=now()?.finale;
+  if(!f||!f.stage||pending||StoryEvents.active())return;
+  if(f.passage){window.LeafPassage?.combatCues?.(emit);return}
+  for(const m of mobs){
+   if(!m.alive||!m.finale||!m.warn)continue;
+   for(const [x,r] of m.warn.zones)emit(x,m.warn.y,r,warningHeight(m.warn));
+  }
+  // Let routine packs pass through the background. Keep bosses, elite
+  // encounters and the source of a live windup distinct from the hotkeys.
+  for(const m of mobs)if(m.alive&&m.finale&&(m.finaleBoss||m.warn||m.elite))
+   emit(m.x,m.y,m.finaleBoss?112:m.elite?66:48,enemyBarHeight(m)+12);
+ }
  // Danger starts at the marked floor. Feet below that floor have left
  // the telegraph, including a drop through a platform during the windup.
- const warningHeight=w=>w.k===2?28:74;
  function warningHit(w,x,y){
   return y<=w.y&&y>w.y-warningHeight(w)&&w.zones.some(([center,r])=>Math.abs(x-center)<r);
  }
@@ -1521,5 +1534,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,guidance,nextStop,nextGate,portalHint,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,enemyBarHeight,board,log,strike,tick,killed,goal,warningHit};
+ return {debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,guidance,nextStop,nextGate,portalHint,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,enemyBarHeight,board,log,strike,tick,killed,goal,warningHit,combatCues};
 })();

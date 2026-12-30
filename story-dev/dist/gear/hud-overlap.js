@@ -6,7 +6,8 @@ window.LeafQuestOverlap=(()=>{
  const stack=document.getElementById('quickStack'),rack=document.getElementById('quickRack');
  const vitals=document.querySelector?.('#game .status.panel');
  const toast=document.getElementById('toast'),guide=document.getElementById('leaf-guide');
- const fixed=toast?[guide,document.getElementById('kingHUD'),document.querySelector?.('.topnav'),
+ const nav=document.querySelector?.('.topnav');
+ const fixed=toast?[guide,document.getElementById('kingHUD'),nav,
   document.querySelector?.('.location'),
   document.getElementById('quickBuffs')].filter(Boolean):[];
  for(const node of document.querySelectorAll('[data-leaf-overlap]'))node.removeAttribute('data-leaf-overlap');
@@ -64,18 +65,21 @@ window.LeafQuestOverlap=(()=>{
   };
   for(const panel of panels)panel.box=panel.show?bounds(panel.node):null;
   fitTracker();
+  // Leave four CSS pixels below the toolbar even on a letterboxed canvas.
+  const bar=nav&&bounds(nav);
+  update.passageY=bar?Math.max(82,Math.ceil(bar.bottom+4/zoom+1)):82;
   if(caption){
    // The previous translate is already included in getBoundingClientRect.
    // Recover the default anchor so successive measurements cannot drift.
    toastBox=bounds(toast,shift);
-   headroom=fixed.map(n=>n===guide&&!guideLane?null:bounds(n)).concat(panels.map(p=>p.box)).filter(Boolean);
+   headroom=fixed.map(n=>n===nav?bar:n===guide&&!guideLane?null:bounds(n)).concat(panels.map(p=>p.box)).filter(Boolean);
    if(medal){const rect=bounds(medal);if(rect)headroom.unshift(rect)}
    // The guardian HP bar, arrival gift and memory window share this canvas lane.
    if(typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.finale?.stage===4)
     headroom.unshift({left:W/2-258,right:W/2+258,top:80,bottom:216});
    // Passage directions are painted above play, not a DOM panel.
    if(typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.finale?.passage)
-    headroom.unshift({left:W/2-213,right:W/2+213,top:80,bottom:144});
+    headroom.unshift({left:W/2-213,right:W/2+213,top:update.passageY-2,bottom:update.passageY+62});
    // The painted road-boss HP and cast timer have no DOM rectangle.
    // Reserve the whole warning strip even on a fresh rejoin before the
    // perfect badge is visible, when an unspent-skill notice can still be up.
@@ -132,13 +136,49 @@ window.LeafQuestOverlap=(()=>{
   if(shift)style.setProperty('--leaf-notice-y',shift+'px');
   else style.removeProperty('--leaf-notice-y');
  }
+ // One cached rack rectangle covers all slot arrangements. Mask only the
+ // part of the painted cue that actually crosses it, in the same camera
+ // transform as the hero (including camera lift and skill displacement).
+ function combat(panel,box,x,y){
+  const {node}=panel,{style}=node;
+  if(!style)return;
+  const map=box&&typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map];
+  const field=map?.finale?.stage?window.LeafFinale:map?.journey?.i===6?window.LeafRoads:null;
+  let layers='';
+  if(field?.combatCues&&Number.isFinite(p.x)&&Number.isFinite(p.y)){
+   const dx=x-p.x-box.left,dy=y-p.y-box.top,w=box.right-box.left,h=box.bottom-box.top;
+   let count=0;
+   field.combatCues((wx,wy,half,height)=>{
+    if(count>=8||!(half>0&&height>0))return;
+    const l=Math.max(0,dx+wx-half),r=Math.min(w,dx+wx+half);
+    const top=Math.max(0,dy+wy-height),bottom=Math.min(h,dy+wy+5);
+    if(!(r>l&&bottom>top))return;
+    const rx=Math.ceil(((r-l)*.76+12)*zoom),ry=Math.ceil(((bottom-top)*.79+9)*zoom);
+    const cx=Math.round((r+l)*zoom/2),cy=Math.round((top+bottom)*zoom/2);
+    // Small screen-edge slivers must not blank an entire key.
+    const alpha=Math.min(.92,.16+Math.max(0,14-Math.min(r-l,bottom-top))*.05).toFixed(2);
+    if(count++)layers+=',';
+    layers+='radial-gradient(ellipse '+rx+'px '+ry+'px at '+cx+'px '+cy+'px,rgba(0,0,0,'+alpha+') 0 57%,#000 100%)';
+   });
+  }
+  if(layers===(panel.cues||''))return;
+  if(layers){
+   style.setProperty('--leaf-cues',layers);
+   if(!panel.cues)node.setAttribute('data-leaf-combat','on');
+  }else{
+   node.removeAttribute('data-leaf-combat');
+   style.removeProperty('--leaf-cues');
+  }
+  panel.cues=layers;
+ }
  function fade(panel,on){
   if(on===panel.dim)return;
   panel.dim=on;
   if(on)panel.node.setAttribute('data-leaf-overlap','player');
   else panel.node.removeAttribute('data-leaf-overlap');
  }
- return function update(x,y,scale){
+ function update(x,y,scale){
+  update.passageViewY=typeof p!=='undefined'&&Number.isFinite(p?.y)?y-p.y:0;
   let visible=false;
   const windows=window.LeafWindows;
   const editing=windows&&(windows.has('skills')||windows.has('settings')||windows.has('inventory')||windows.has('character'));
@@ -157,7 +197,7 @@ window.LeafQuestOverlap=(()=>{
     (n===board||!editing)&&(n!==rack||!stack.hidden&&stack.contains(rack));
    if(show!==panel.show){panel.show=show;invalidate()}
    if(show)visible=true;
-   else{fade(panel,false);if(panel.cutout)reveal(panel,null,x,y,scale)}
+   else{fade(panel,false);if(panel.cues)combat(panel,null);if(panel.cutout)reveal(panel,null,x,y,scale)}
   }
   // A pointer left on the slot-selection button may now be over the
   // quick keys. Do not let this passive hover obscure an entire course.
@@ -168,7 +208,9 @@ window.LeafQuestOverlap=(()=>{
    const city=!!(m?.cityDistrict||m?.storyId==='boriyeoul'||m?.storyId==='caldeonCity'||m?.storyId==='windhaven'||m?.journey?.i===0||m?.finale?.stage===0);
    rack.toggleAttribute('data-city-aim',!!(field&&training));
    if(!field||training)rack.toggleAttribute('data-leaf-work',false);
-   if(!field||!city||m!==hoveredRoom)hoveredRoom=undefined;
+   const battle=field&&(m?.finale?.stage>0||m?.journey?.i===6);
+   if(!field||!city&&!battle||m!==hoveredRoom)hoveredRoom=undefined;
+   rack.toggleAttribute('data-combat-hover',!!(battle&&hoveredRoom===m));
    rack.toggleAttribute('data-city-street',!!(field&&city&&!training));
    rack.toggleAttribute('data-city-hover',!!(field&&city&&hoveredRoom===m));
   }
@@ -186,6 +228,7 @@ window.LeafQuestOverlap=(()=>{
   const workX=x+offset*scale;
   for(const panel of panels){
    if(!panel.show)continue;
+   if(panel.node===rack)combat(panel,training||work?null:panel.box,x,y);
    if(panel.node===rack&&training){
     // All upcoming targets and marks should remain visible during an
     // exercise. Hover, keyboard focus and open windows still take priority.
@@ -211,5 +254,6 @@ window.LeafQuestOverlap=(()=>{
    }
    fade(panel,!!(coversSite||coversGate||coversPlayer));
   }
- };
+ }
+ return update;
 })();
