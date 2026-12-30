@@ -1,0 +1,81 @@
+name: LittleLeaf isolated review
+on:
+  push:
+    branches: [review/windows-finale]
+permissions:
+  contents: read
+jobs:
+  routes:
+    name: Fresh ${{ matrix.second }}
+    runs-on: windows-2022
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {"role":"warrior","card":"DarkKnight","second":"darkKnight","male":"","watch":""}
+          - {"role":"warrior","card":"BladeDancer","second":"bladeDancer","male":"1","watch":"1"}
+          - {"role":"warrior","card":"Paladin","second":"paladin","male":"","watch":""}
+          - {"role":"mage","card":"Druid","second":"druid","male":"1","watch":""}
+          - {"role":"mage","card":"Elemental","second":"elementalMaster","male":"","watch":""}
+          - {"role":"mage","card":"Scholar","second":"scholar","male":"1","watch":""}
+          - {"role":"mage","card":"Yokai","second":"yokai","male":"","watch":"1"}
+          - {"role":"fighter","card":"Qi","second":"qigong","male":"1","watch":""}
+          - {"role":"fighter","card":"Wildcard","second":"wildcard","male":"","watch":""}
+          - {"role":"fighter","card":"Breaker","second":"breaker","male":"1","watch":"1"}
+          - {"role":"archer","card":"Mechanic","second":"mechanic","male":"","watch":""}
+          - {"role":"archer","card":"ShadowArcher","second":"shadowArcher","male":"1","watch":""}
+          - {"role":"archer","card":"HeavyArcher","second":"heavyArcher","male":"","watch":"1"}
+    env:
+      LEAF_ROUTE: ${{ matrix.role }}
+      LEAF_CARD: ${{ matrix.card }}
+      LEAF_MALE: ${{ matrix.male }}
+      WATCH_FULL: ${{ matrix.watch }}
+      LEAF_RETURN: '1'
+      LEAF_FULL: '1'
+      LEAF_HTTP: '1'
+      LEAF_QUICK_ROUTE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Follow one new character through all six expeditions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
+          Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
+          if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
+          $dir = Join-Path $env:RUNNER_TEMP 'leaf675'
+          $p=Start-Process $base -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Base install failed'}
+          if (!(Test-Path "$dir/resources/dist/game.js")) {throw 'Missing runtime'}
+          npm install --no-save --ignore-scripts playwright@1.56.1 @napi-rs/canvas@0.1.100
+          node story-dev/make-snapshot.cjs
+          node -e "const fs=require('fs'),assert=require('node:assert/strict'),u=require('./story-dev/update.cjs');assert.equal(u.hash(fs.readFileSync('story-dev/snapshot.json')).slice(0,8),'f2cabd19');console.log('STORY_BUILD f2cabd19')"
+          $env:GAME="$dir/resources/dist"
+          $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
+          Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
+          node story-dev/patch.cjs $env:GAME $env:GAME
+          $env:LEAF_PROFILE=Join-Path $env:RUNNER_TEMP "isolated-profile"
+          $env:OUTPUT=Join-Path $PWD 'route'
+          $env:PATROL_OUT=$env:OUTPUT
+          node story-dev/checks/continuity/first-play.cjs
+          if ($LASTEXITCODE) {throw 'Route failed'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: First-through-credits-${{ matrix.second }}
+          path: |
+            route/*.jpg
+            route/*.png
+            route/timing.jsonl
+            route/finale.jsonl
+          retention-days: 7
+          if-no-files-found: warn
