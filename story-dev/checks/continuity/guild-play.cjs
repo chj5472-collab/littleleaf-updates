@@ -106,6 +106,45 @@ async function review(b,job,desktop=null){
      assert(!await read(()=>LeafGuild.motion()));assert.equal(await read(()=>LeafLife.condition('mine').left),30);await place(node.x-42);
     }
     const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
+    if(process.env.WORK_CONTACT==='1'&&id===a&&[1,0,4].includes(kind)){
+     // Clover rabbits return immediately to their own stretch of ground.
+     // Pick the overlapping patrol instead of dragging the first one across the field.
+     const near=await read(x=>{
+      const candidates=mobs.filter(m=>m.touch>0&&m.base===GROUND);
+      const here=m=>m.site?Math.max(m.site.l,Math.min(m.site.h,x)):x;
+      const m=candidates.sort((a,b)=>Math.abs(x-here(a))-Math.abs(x-here(b)))[0];
+      if(!m)return null;
+      window.patrolForTool=m;
+      return {pos:x+Math.min(57,Math.max(-57,here(m)-x)),name:m.monsterId||m.name,site:[m.site?.l,m.site?.h],x};
+     },node.x);
+     if(near){console.log('PATROL',job,role,near);await place(near.pos)}
+     const start=await read(()=>{
+      p.hp=Math.min(100,maxHP()-55);p.potions=1;
+      if(controlOnKey('Digit1')!=='potion')placeOnKeyboard('potion','Digit1');
+      return {hp:p.hp,wear:JSON.stringify(p.story.life.guild.wear),coins:p.coins};
+     });
+     await key();await t.waitForFunction(()=>!!LeafGuild.motion());await key('Digit1');
+     const contact=await read(()=>{
+      const m=window.patrolForTool||mobs.find(v=>v.touch>0);delete window.patrolForTool;
+      if(!m)throw Error('No contact enemy '+JSON.stringify(mobs.map(v=>[v.name,v.base,v.touch]).slice(0,4)));
+      const result={hp:p.hp,drinks:p.potions,progress:LeafGuild.motion()?.progress,enemy:m.monsterId||m.name,touch:m.touch};
+      Object.assign(m,{x:p.x+6,y:GROUND,base:GROUND,home:p.x+6,vx:0,alive:true,respawn:0,hp:m.maxHP});
+      immune=0;window.contactEnemy=m;
+      return result;
+     });
+     console.log('LIVE_POTION',job,role,start.hp,JSON.stringify(contact));
+     assert(contact.drinks===0&&contact.hp>start.hp&&contact.progress>=0);
+     await t.waitForFunction(h=>p.hp<h,contact.hp,{timeout:1700});
+     const hit=await read(()=>{
+      const result={hp:p.hp,stopped:!LeafGuild.motion(),wear:JSON.stringify(p.story.life.guild.wear),coins:p.coins,toast:document.querySelector('#toast').innerText};
+      const m=window.contactEnemy;m.alive=false;m.respawn=999;m.x=80;immune=90;delete window.contactEnemy;
+      return result;
+     });
+     console.log('LIVE_HIT',job,role,JSON.stringify(hit));
+     assert(hit.hp>start.hp&&hit.hp<contact.hp&&hit.stopped);
+     assert.equal(hit.coins,start.coins);assert.equal(hit.wear,start.wear);
+     await wait(780);await place(node.x-42);await read(()=>{p.hp=maxHP()});
+    }
     // This sequence used to finish the job despite the hit. Isolate the
     // event from enemy AI and trigger the actual consumable and damage code.
     if(id===a&&[1,0,4].includes(kind)){
