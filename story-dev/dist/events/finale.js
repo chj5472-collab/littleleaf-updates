@@ -603,6 +603,11 @@ window.LeafFinale=(()=>{
    const count=gate?p.level:step===1?a.first:step===3?a.last:step===2?a.clues.length:done?1:0;
    const total=gate?min(c,4):step===2?3:goal(c,d)||1;
    const eliteCredit=!!(a.patrols&&(step===1||step===3));
+   // At Lv.59 a first victory may consume the entire remaining EXP.
+   // Keep original quest amounts for older receipts with no partial credit.
+   const award=reward(c),beforeReport=step===4&&!a.boss?award:0;
+   const reportXP=c===5||a.reportAtCap?0:done?a.partialReportXP??award:
+    p.level<59?award:Math.min(award,Math.max(0,missingXP(60)-beforeReport));
    const label=done?'기록 복원':stepHint(c,a);
    const rescue=now()?.finale?.chapter===c&&window.LeafFieldRescue?.hint(now())||eliteCredit&&window.LeafFieldRescue?.hint(MAPS[map]);
    const awayRescues=openRescues(a).filter(i=>!rescue||now()!==MAPS[idx(c,i)]);
@@ -632,7 +637,7 @@ window.LeafFinale=(()=>{
     (rescue?'\n'+rescue.long:'')+
     awayRescues.map(i=>'\n'+r.places[i]+' · 피난길 이어가기').join('')+
     (escort?'\n선택 · '+r.places[3]+' 입구 쪽 지상에서 기록 속 아이와 대화 · '+escort+(p.level<60?' (다음 구간 '+shownXP(LeafEscort.reward(c))+' EXP)':''):'')+
-     (step===4&&c<5&&p.level<60?'\n첫 수호자 처치 시 '+reward(c)+' EXP를 따로 받아요.':'')+
+     (beforeReport&&c<5&&p.level<60?'\n첫 수호자 처치 시 '+shownXP(beforeReport)+' EXP를 따로 받아요.':'')+
     (step===2&&window.LeafTwins&&a.twins?.n!==3?'\n선택 · '+r.places[2]+'의 두 사람의 발자국에서 기억을 되찾으면 수호자전에서 체력이 한 번 회복돼요.':'')+
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
     (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
@@ -645,7 +650,7 @@ window.LeafFinale=(()=>{
    return {practice,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
-    reward:{xp:c===5||a.reportAtCap||!done&&p.level>=60?0:reward(c),coins:600+200*c,items:[]},...passage};
+    reward:{xp:reportXP,coins:600+200*c,items:[]},...passage};
   });
  }
  function extras(){
@@ -657,7 +662,7 @@ window.LeafFinale=(()=>{
    const desk=window.LeafFieldLetters,activity=desk?.has(a)&&desk.rows[c];
    const each=Math.round(xpToNextLevel(r.level+2)*.15),payment=Math.round(xpToNextLevel(r.level+2)*.2);
    // Remaining clues pay before a resident can accept a report.
-   const reportXP=done?(a.postAtCap?0:payment):p.level<59?payment:
+   const reportXP=done?(a.postAtCap?0:a.partialPostXP??payment):p.level<59?payment:
     Math.min(payment,Math.max(0,missingXP(60)-(3-(a.seals?.length||0))*each));
    const detail=!a.seals||done?'':ready?'\n'+npc+'에게 돌아가 보고하세요.':
     '\n'+r.places[2]+'의 낮은 발판 세 곳에서 '+keyLabel('talk','SPACE')+' · '+(activity?activity.action+'\n'+activity.goal+' H로 힌트, Esc로 나간 뒤 이어 할 수 있어요.':item+' 조사');
@@ -1246,7 +1251,12 @@ window.LeafFinale=(()=>{
      }
      if(a.posted)return;
      a.posted=true;p.coins+=400+c*100;
-     if(p.level>=60)a.postAtCap=true;else gainXP(Math.round(xpToNextLevel(r.level+2)*.2));
+     if(p.level>=60)a.postAtCap=true;
+     else{
+      const payment=Math.round(xpToNextLevel(r.level+2)*.2),shown=shownXP(payment);
+      if(shown<payment)a.partialPostXP=shown;
+      gainXP(payment);
+     }
      msg(title+' · 의뢰 완료');
     });return true;
    }
@@ -1276,7 +1286,11 @@ window.LeafFinale=(()=>{
      // During an F8 replay keep the original report receipt. Returning to
      // an older book never strands a completed save on another closed book.
      const replay=a.labPaidStep===6;
-     if(!replay&&p.level>=60)a.reportAtCap=true;
+     if(!replay){
+      const shown=shownXP(reward(c));
+      if(p.level>=60)a.reportAtCap=true;
+      else if(shown<reward(c))a.partialReportXP=shown;
+     }
      a.step=6;
      if(!replay)p.coins+=600+c*200;
      if(final)s.ended=true;else{

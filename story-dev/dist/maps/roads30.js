@@ -193,14 +193,14 @@ window.LeafRoads=(()=>{
  }
  // Harvest chapters award 20% of each recommended level on report.
  // Size the remaining combat budget by the monster's level, including free hunts.
- function harvestXP(level,boss,credit=false){
+ function harvestXP(level,boss,credit=false,hero=p){
   if(boss)return Math.round(xpToNextLevel(level)*.1);
-  if(level===p.level&&level>=15&&level<25){
-   const exact=window.LeafChapter?.fieldXP?.(level,credit);
+  if(level===hero.level&&level>=15&&level<25){
+   const exact=window.LeafChapter?.fieldXP?.(level,credit,hero);
    if(exact!=null)return exact;
   }
   const base=Math.round(xpToNextLevel(level)/(level<20?230:310));
-  return Math.max(1,Math.round(base*(p.level>level+4 ? .1 : 1)));
+  return Math.max(1,Math.round(base*(hero.level>level+4 ? .1 : 1)));
  }
  const rematchSeconds=24;
  function respawnDelay(m,j,questTarget){
@@ -2032,6 +2032,24 @@ window.LeafRoads=(()=>{
   const goal=150+80*Math.max(0,Math.floor((n-10)/5));
   return xpToNextLevel(n)/goal*(hero>level+4?.1:1);
  }
+ // Replay the real payout on a private copy of the fractional ledger, never on the slot.
+ // Called only when opening the details of a warrior's level objective.
+ function academyHunt(field,target,bonus=0){
+  const m=MAPS[field],slot=m?.journey?.hunt?.slots?.[0];
+  const level=slot?.level??m?.min,mob=m?.mob||window.LeafHarvestCombat?.spec?.[slot?.monsterId]?.name;
+  if(!mob||!Number.isInteger(level)||!Number.isFinite(bonus)||bonus<0||p.job!=='warrior'||
+     ![13,15,20,25].includes(target)||p.level>=target||p.level<10||!p.story)return;
+  const hero={job:p.job,level:p.level,story:{...p.story}};
+  let xp=(p.xp||0)+bonus,kills=0;
+  while(hero.level<target){
+   const cap=xpToNextLevel(hero.level);
+   if(xp>=cap){xp-=cap;hero.level++;continue}
+   const amount=m.harvest?harvestXP(level,false,true,hero):window.LeafChapter?.fieldXP?.(level,true,hero);
+   if(!(amount>0)||++kills>10000)return;
+   xp+=amount;
+  }
+  return {mob,kills};
+ }
  function trainingKills(field,bonus=0){
   const map=MAPS[field],j=map?.journey,slots=j?.hunt?.slots,book=books.get(j?.key);
   if(!slots?.length||!book||!Number.isFinite(bonus))return null;
@@ -3179,5 +3197,5 @@ window.LeafRoads=(()=>{
   const a=gathering;
   if(a&&p===a.hero&&current()===a.map&&activeCharacterSlot===a.slot)return {node:a.node,dir:a.dir,progress:Math.min(1,a.elapsed/a.seconds)};
  }
- return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt});
+ return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,academyHunt,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt});
 })();

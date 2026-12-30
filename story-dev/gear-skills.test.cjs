@@ -470,10 +470,10 @@ test('druid rain reflects its rank and gear cooldown without changing key bindin
  }
 });
 
-for(const [job,id,existing] of [['mage','lightningChain','magicBolt'],['archer','fanShot','twinShot']]){
+for(const [job,id,existing] of [['warrior','crescentSlash','doubleAttack'],['mage','lightningChain','magicBolt'],['archer','fanShot','twinShot']]){
  test(job+' · recover a rank from a full first-job save and learn the new Lv.22 skill without deleting any old skill',()=>{
   const {p,c,$,tab,run,get}=setup();
-  run(read('dist/gear/volley.js'));
+  run(read(job==='warrior'?'dist/gear/crescent.js':'dist/gear/volley.js'));
   p.job=job;p.level=30;
   for(const k of run('JOBS[p.job].skills'))p.jobSkills[k]=k===id?0:run('JOB_SKILLS.'+k+'.max');
   tab('job');c.refreshMenus();
@@ -509,4 +509,17 @@ test('failed first-job refund restores the rank and MP',()=>{
  tab('job');c.refreshMenus();$('jobcard-magicBolt').querySelector('h3').click();
  const rank=p.jobSkills.magicBolt;c.save=()=>false;get('refund').click();
  assert.equal(p.jobSkills.magicBolt,rank);assert.equal(p.mp,65);assert.equal(run('jobPoints()'),0);
+});
+
+test('warrior · recovering vitality clamps HP and rolls back the rank and HP together if saving fails',()=>{
+ const {p,c,$,tab,run,get}=setup();
+ run(read('dist/gear/crescent.js'));
+ p.job='warrior';p.level=30;p.jobSkills.vitality=4;
+ run('maxHP=()=>100+p.jobSkills.vitality*30');p.hp=220;
+ tab('job');c.refreshMenus();$('jobcard-vitality').querySelector('h3').click();
+ const write=c.save;c.save=()=>false;get('refund').click();
+ assert.equal(p.jobSkills.vitality,4);assert.equal(p.hp,220);
+ c.save=write;get('refund').click();
+ assert.equal(p.jobSkills.vitality,3);assert.equal(p.hp,190);
+ p.hp=7;get('refund').click();assert.equal(p.hp,7);
 });

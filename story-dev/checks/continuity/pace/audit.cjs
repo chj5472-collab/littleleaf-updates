@@ -25,6 +25,7 @@ if(process.env.ESCORT==='1'){
 const base=path.resolve(__dirname,'../../..');
 assert(process.env.LEAF_TEST_DIST,'Set LEAF_TEST_DIST to the verified v1.0.675 resources/dist directory');
 const read=f=>fs.readFileSync(f,'utf8'), ev=f=>read(base+'/dist/events/'+f+'.js');
+const rescueCredit=require('./rescue-credit.cjs');
 const {world,nativeXP,journey,flush}=require(base+'/second-sim.cjs');
 const {prev,hist,motion:routes,bands}=require('./inputs.json'),prior=require(base+'/checks/f77e843a/evidence.json');
 const field=require(base+'/checks/e1d208ea/evidence.json');
@@ -206,7 +207,7 @@ async function late(job,carry,sideKills=40){
   StoryEvents:{active:()=>false,play:async()=> 'complete'},started:true,activeCharacterSlot:0,menuOpen:false,
   spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),loadMap(i){p.map=i;p.story.place=c.MAPS[i].storyId;c.LeafFinale.enter()}});
  Object.assign(p,{level:30,hp:150,coins:0,xp:carry,job,secondJob:'advanced',story:{journal:{}}});
- for(const name of ['last-leaf','finale'])vm.runInContext(ev(name).replace('return {absorb,extras,install','return {patrolCredit,absorb,extras,install'),c);
+ for(const name of ['last-leaf','finale'])vm.runInContext(ev(name),c);
  const api=c.LeafFinale;api.install(c.MAPS,c.Story.ids);assert(api.begin());
  const go=(i,k)=>c.loadMap(c.Story.ids['finale_'+i+'_'+k]);
  const talk=async(x,y=574)=>{Object.assign(p,{x,y});assert(api.talk());await flush()};
@@ -223,7 +224,7 @@ async function late(job,carry,sideKills=40){
    m.alive=false;api.killed(m);m.t=0;api.tick(.02);
   };
   startField(1);const baseHP=c.mobs[0].maxHP,xp=c.mobs[0].xp;
-  if(!main)api.patrolCredit(arc,i,book,1,20);
+  if(!main)rescueCredit(c,20);
   while(book.step===1){assert(kills[0]<200);kill(1)}
   assert.equal(book.step,2);startField(2);
   for(let n=0;n<sideKills;n++)kill(2);
@@ -247,7 +248,7 @@ async function late(job,carry,sideKills=40){
    const reward=Math.round(c.xpToNextLevel(33+i*5)*.2);
    for(let board=0;board<3&&p.level<60;board++)c.gainXP(reward);
   }
-  if(!main)api.patrolCredit(arc,i,book,3,30);
+  if(!main)rescueCredit(c,30);
   while(book.step===3){assert(kills[2]<230);kill(3)}
   assert.equal(book.step,4);let extra=0;
   while(p.level<35+i*5){assert(++extra<500);kill(3)}

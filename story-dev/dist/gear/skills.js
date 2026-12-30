@@ -37,7 +37,7 @@
   if(p.level<requirement(row))return '캐릭터 Lv.'+requirement(row)+'부터 가능';
   if(row.base&&row.id!=='rock'&&typeof rockReserved==='function'&&rockReserved())return '돌 던지기를 위한 마지막 1 SP예요.';
   if(!row.def.freeSP&&points()<1){
-   if(skillTab==='job'&&['lightningChain','fanShot'].includes(row.id))return '기존 1차 스킬을 선택하면 Lv.2부터 1 SP씩 회수할 수 있어요.';
+   if(skillTab==='job'&&['crescentSlash','lightningChain','fanShot'].includes(row.id))return '기존 1차 스킬을 선택하면 Lv.2부터 1 SP씩 회수할 수 있어요.';
    return '남은 SP가 없어요.';
   }
   if(row.node.disabled)return '습득 조건을 확인하세요.';
@@ -160,13 +160,14 @@
   actions.append(learn);
   // Older characters may already have spent the entire first-job budget.
   // Let them choose an existing rank to recover. Never unlearn a binding.
-  if(skillTab==='job'&&p.level>=22&&['mage','archer'].includes(p.job)&&rank>1&&!def.freeSP&&!def.questOnly){
+  if(skillTab==='job'&&p.level>=22&&['warrior','mage','archer'].includes(p.job)&&rank>1&&!def.freeSP&&!def.questOnly){
    actions.append(button('ls-refund','1 SP 회수',event=>{
     if(event.detail>1||!available(row)||state.selected!==id||p.jobSkills[id]!==rank||skillTab!=='job')return;
-    const mp=p.mp;
+    const {hp,mp}=p;
     p.jobSkills[id]=rank-1;
+    p.hp=Math.min(hp,maxHP());
     p.mp=Math.min(p.mp,maxMP());
-    if(save()===false){p.jobSkills[id]=rank;p.mp=mp}
+    if(save()===false){p.jobSkills[id]=rank;p.hp=hp;p.mp=mp}
     refreshMenus();hud();
    }));
   }

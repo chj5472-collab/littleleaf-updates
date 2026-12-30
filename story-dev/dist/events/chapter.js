@@ -35,7 +35,21 @@ window.LeafChapter=(()=>{
    w.destinationJob===j&&w.passageJob===j&&w.farewellJob===j;
  }
  const completed=()=>(!p.job||promoted()||passage())&&!!p.story?.chapter&&state()?.index>=3;
+ // Before taking up the sword, a returning passenger has no job yet.
+ function paidCadet(){
+  const w=state();
+  return !p.job&&!p.secondJob&&p.level>=10&&p.story?.chapter&&w?.index===rows.length&&
+   ['arrivedJob','destinationJob','farewellJob','passageJob'].every(k=>w[k]==='warrior');
+ }
+ function returningCadet(){
+  return paidCadet()&&(place()==='windhaven'||place()==='leafHarbor');
+ }
+ function cadetArrival(){
+  const w=state();
+  return paidCadet()&&!w.cityIntro&&!w.palaceStep&&['landing_warrior','caldeonGate','caldeonCity'].includes(place());
+ }
  function passageHint(){
+  if(returningCadet())return place()==='windhaven'?'오른쪽 포탈 → 바람잎 항구':'미라와 대화 · 칼데온 재출항';
   if(p.secondJob||!passage()||!completed())return '';
   if(place()==='windhaven')return '오른쪽 포탈 → 바람잎 항구';
   if(place()==='leafHarbor')return '미라와 대화 · '+api.paths[p.job].town+' 재출항';
@@ -71,18 +85,18 @@ window.LeafChapter=(()=>{
  }
  // Previewing a spawn never spends the slot's fractional XP. Each five-level
  // band stores its own fraction. Untagged saves used 150, 200 and 250 kills.
- function fieldXP(level,credit=true){
-  if(!p.job||!p.story||p.level<10||p.level>=25||level<10||level>=25)return;
-  const band=Math.floor((p.level-10)/5);
-  if(band===0 ? level>15 : level!==p.level)return;
+ function fieldXP(level,credit=true,hero=p){
+  if(!hero.job||!hero.story||hero.level<10||hero.level>=25||level<10||level>=25)return;
+  const band=Math.floor((hero.level-10)/5);
+  if(band===0 ? level>15 : level!==hero.level)return;
   const kills=150+80*band;
   const key=band===0?'fieldXPRemainder':band===1?'barleyXPRemainder':'ashgateXPRemainder';
-  const oldGoal=p.story[key+'Goal']||150+50*band;
-  const carry=Math.floor((p.story[key]||0)*kills/oldGoal);
-  const units=xpToNextLevel(p.level)+carry;
+  const oldGoal=hero.story[key+'Goal']||150+50*band;
+  const carry=Math.floor((hero.story[key]||0)*kills/oldGoal);
+  const units=xpToNextLevel(hero.level)+carry;
   if(credit){
-   p.story[key]=units%kills;
-   if(band)p.story[key+'Goal']=kills;
+   hero.story[key]=units%kills;
+   if(band)hero.story[key+'Goal']=kills;
   }
   return Math.floor(units/kills);
  }
@@ -320,11 +334,11 @@ window.LeafChapter=(()=>{
  function patrolLog(quests){
   const j=state().patrol,stage=j?.stage??0,home=Story.ids.caldeonAcademy;
   function push(id,title,description,map,objective,done,xp=0){
-   const hunt=objective.kind==='kill',report=hunt&&map===home&&!done;
+   const hunt=objective.kind==='kill',report=map===home&&!done&&(hunt||id==='patrolLevel'||id==='training15');
    quests.push({id:'caldeon:'+id,title,description,map,requestMap:home,region:MAPS[map].name,
     npc:'기사단장',npcId:'knightCommander',targetNpcId:map===home?'knightCommander':undefined,
     reportNpcId:hunt?'knightCommander':undefined,monsterId:hunt&&!done&&!report?objective.monsterId:null,
-    level:10,type:'main',status:done?'completed':report?'ready':'active',claimed:done,
+    level:id==='patrolLevel'?12:id==='barleyOrders'?13:10,type:'main',status:done?'completed':report?'ready':'active',claimed:done,
     reward:xp?{xp,coins:0,items:[]}:null,objectives:[objective]});
   }
   push('patrolOrders','전사의 첫 임무','훈련소의 기사단장에게 첫 임무를 받자.',home,
@@ -339,8 +353,8 @@ window.LeafChapter=(()=>{
    quests.at(-1).level=10+i;
   }
   if(j.levelOrder)push('patrolLevel','다음 임무를 위한 수련','13레벨을 달성하고 기사단장에게 돌아가자.',
-   p.level>=13?home:Story.ids.dandelionWay,{kind:'level',label:p.level>=13?'기사단장에게 보고하기':'13레벨 달성',
-    count:Math.min(13,p.level),total:13},stage>=4);
+   p.level>=13?home:Story.ids.dandelionWay,p.level>=13?{kind:'talk',label:'기사단장에게 보고하기',count:Number(stage>=4),total:1}:
+    {kind:'level',label:'13레벨 달성',count:p.level,total:13},stage>=4);
   if(stage===4)push('barleyOrders','보리여울의 전갈','기사단장에게 다음 임무를 받자.',home,
    {kind:'talk',label:'기사단장과 대화',count:0,total:1},false);
   for(let i=0;i<3&&stage>=5+i;i++){
@@ -977,7 +991,9 @@ window.LeafChapter=(()=>{
  }
  function palaceQuests(preview=false){
   const step=preview?16:state()?.palaceStep||0;
-  if(!step||!preview&&!cityRegistered())return [];
+  // Imported and lab characters can have a valid academy record without a Caldeon
+  // spring. The quest log must not change their actual respawn point.
+  if(!step||!preview&&!cityRegistered()&&!promoted())return [];
   const armorer=MAPS[Story.ids.caldeonCity]?.npcs?.find(n=>n.npcId==='armorMerchant')?.npcName||'방어구 상인';
   const quests=[
    ['armorMerchant','어디로 가야 하지?','caldeonCity',armorer,'생명의 샘 왼쪽 방어구 상점의 '+armorer+'에게 전사가 되는 길을 물어보자.'],
@@ -990,7 +1006,7 @@ window.LeafChapter=(()=>{
     objectives:[{kind:'talk',label:MAPS[map].name+' · '+npc+'과 대화',count:Number(done),total:1}]};
   });
   if(step>=4){
-   const count=dustTotal(state()?.dustCleared||0),done=count===dustCount,inside=place()==='caldeonBarracks';
+   const count=step>=5?dustCount:dustTotal(state()?.dustCleared||0),done=count===dustCount,inside=place()==='caldeonBarracks';
    const label=done?'먼지구름 청소 완료':!inside?'기사단 생활관으로 이동':!broomWorn()?
     '인벤토리 장비 탭에서 빗자루 장착':'빗자루 기본 공격으로 먼지구름 제거';
    quests.push({
@@ -1015,7 +1031,7 @@ window.LeafChapter=(()=>{
     if(step>=6)add('morning','오늘은 검을 잡을 수 있을까?',training,'기사단장 찾아가기',
      '아침이 밝았다. 훈련소로 나가 기사단장을 만나자.',step>=7,'knightCommander');
     const sweepQuest=(id,title,map,key,total,finished)=>{
-     const count=dustTotal(state()?.[key]||0);
+     const count=finished?total:dustTotal(state()?.[key]||0);
      const label=p.map!==map?MAPS[map].name+' 이동':count===total?'먼지구름 제거 완료':
       broomWorn()?'빗자루로 먼지구름 제거':'인벤토리 장비 탭에서 빗자루 장착';
      add(id,title,map,label,'빗자루를 장착하고 '+MAPS[map].name+'의 먼지구름을 쓸어 내자.',finished);
@@ -1042,7 +1058,7 @@ window.LeafChapter=(()=>{
     '동쪽 성벽 왼쪽 끝 포탈을 지나 야영지에서 상단장 마리엔이나 마부 로웬에게 사정을 듣자.',
     [{kind:'talk',label:'교역마차 야영지에서 의뢰 받기',count:Number(step>10),total:1}],step>10);
    if(step>=11){
-    const kills=state()?.rabbitKills||{};
+    const kills=step>11?{clover:15,fluff:15}:state()?.rabbitKills||{};
     task('rabbits','평원에 길을 열어라',state()?.rabbitScene==="last"&&MAPS[p.map]?.rabbit?p.map:kills.clover>=15?ids.dandelionWay:ids.cloverMeadow,ids.eastCaravan,'마리엔','caravanMaster',
      '보리여울로 가는 교역마차가 지나갈 수 있도록 두 평원의 토끼 몬스터를 토벌하자.',[
       {kind:'kill',label:'클로버 토끼',monsterId:'cloverRabbit',map:ids.cloverMeadow,count:kills.clover||0,total:15},
@@ -1135,23 +1151,36 @@ window.LeafChapter=(()=>{
   return true;
  }
  // Bridge the time between Leon handing out a ticket and the arrival scene.
- function departureTask(){
+ function departureTask(returning=false){
   const s=state(),job=s?.destinationJob;
   if(p.job||p.secondJob||p.level<10||!p.story?.chapter||!job||s.index!==rows.length||
-     s.arrivedJob||s.palaceStep||s.cityIntro||!Object.hasOwn(api.paths||{},job))return;
+     (!returning&&s.arrivedJob)||s.palaceStep||s.cityIntro||!Object.hasOwn(api.paths||{},job))return;
   const map=Story.ids?.leafHarbor;if(!MAPS[map])return;
   const path=api.paths[job],bye=s.farewellJob===job,paid=s.passageJob===job;
   if(!(s.items?.[path.ticket]>0||paid))return;
   const npc=bye?'미라':'레온',npcId=bye?'miraHarbor':'leon';
   const action=!bye?'레온과 작별 인사하기':paid?'미라에게 다시 출항 요청하기':'미라에게 승선권 건네기';
   const label=place()==='leafHarbor'?action:'바람잎 항구 · '+action;
-  return {id:'departure:'+job,type:'main',level:10,title:path.town+'행 배',status:'active',
+  return {id:'departure:'+job+(returning?':return':''),type:'main',level:10,title:returning?path.town+'으로 돌아가기':path.town+'행 배',status:'active',
    map,requestMap:Story.ids.windhaven,region:MAPS[map].name,npc,npcId,targetNpcId:npcId,
    description:'바람결 마을 오른쪽 포탈을 지나 바람잎 항구로 가자. '+(!bye?'배에 오르기 전에 입구에서 레온과 인사를 나누자.':paid?'승선권은 이미 건넸다. 미라에게 다시 출항을 부탁하자.':'선착장의 미라에게 승선권을 건네자.'),
    objectives:[{kind:'talk',label,count:0,total:1}],reward:null,claimed:false};
  }
+ function arrivalTask(){
+  if(!cadetArrival())return;
+  const checked=!!state().gatePermit,dock=place()==='landing_warrior';
+  const map=checked?Story.ids.caldeonCity:Story.ids.caldeonGate;
+  if(!MAPS[map])return;
+  const label=dock?'왼쪽 포탈로 성벽 입구 이동':checked?'성문을 지나 칼데온 시가지로':'성문 앞 포탈에서 검문 받기';
+  return {id:checked?'caldeon:arrival':'caldeon:gate',type:'main',level:10,
+   title:checked?'시가지 첫 입장':'성벽 입구 검문',map,requestMap:Story.ids.landing_warrior,
+   region:MAPS[map].name,npc:'모험가',npcId:'player',status:'active',claimed:false,reward:null,
+   description:checked?'검문을 마쳤다. 다시 성문 앞으로 다가가 시가지에 들어가자.':
+    '선착장 왼쪽으로 나가 성벽 입구에 있는 성문 포탈을 이용하자. 수호병이 길을 막으면 검문을 받아야 한다.',
+   objectives:[{kind:'visit',label,count:0,total:1}]};
+ }
  function capitalTask(){
-  const trip=departureTask();if(trip)return trip;
+  const trip=departureTask()||arrivalTask();if(trip)return trip;
   return state()?.palaceStep?palaceQuests().find(q=>q.status==='active'||q.status==='ready'):cityQuest();
  }
  let cityScene=null;
@@ -1236,12 +1265,15 @@ window.LeafChapter=(()=>{
     objectives:done?rows[i].objectives.map(o=>({...o,count:o.total})):q.objectives,claimed:done,
     reward:done?(state()?.huntReports?.[r.id]||p.story.history[r.id]||reward(i)):reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
-  const city=cityQuest(),trip=departureTask();
+  const city=cityQuest(),trip=departureTask(returningCadet())||arrivalTask();
   if(trip)list.push(trip);
-  else if(city)list.push(city,...palaceQuests());
+  else if(city){
+   if(city.claimed||!promoted())list.push(city);
+   list.push(...palaceQuests());
+  }
   if(window.LeafHarvest)list.push(...LeafHarvest.log());
   return list;
  }
  return {fieldXP,patrol,debugPatrols,finishPatrol,debugRoutes,debugRouteId,debugRouteStart,hasBroom,needsBroom,broomWorn,toggleBroom,populateDust,sweep,dustTotal,cityQuest,capitalTask,huntXP,bossGreeting,respawn,awaitingScroll,total:rows.length,arrive,on,travel,handlesPortal,cross,escortToAcademy,number,current,restore,changed,record,route,portal,open,spawnInfo,kill,focus,instruction,guide,marker,talk,replay,debugStages,debugNear,debugStart,debugSkip,debugFinishPatrol,tick,log,reward,
-  passageHint,destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
+  passageHint,returningCadet,cadetArrival,destination:()=>index(current()?.targetMapId),bind:()=>Windhaven.bind({talk:id=>on()&&talk(id),isOpen:e=>travel()?open(e):Story.exit()===index(e.to)})};
 })();

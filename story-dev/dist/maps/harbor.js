@@ -73,7 +73,10 @@ const LeafHarbor=(()=>{
   }
   g.restore();
  }
- function draw(g,view,span,time,cinematic=false){
+ function draw(g,view,span,time,mode){
+  // The field renderer supplies the story object in the fifth argument.
+  // Only the scripted boarding shot passes true to hide names and markers.
+  const cinematic=mode===true;
   const [sea,ship,pier,mira]=images();
   if(!art.every(i=>i.naturalWidth))return false;
   const t=quiet?0:time,b=pose(t);
@@ -259,7 +262,9 @@ const LeafHarbor=(()=>{
  function target(){
   const job=destination();
   if(!job)return null;
-  if(journal().arrivedJob===job)return (p.job===job||!p.job&&job!=='warrior')&&journal().passageJob===job?officer:null;
+  // A return scroll can bring an unpromoted traveller back from Caldeon,
+  // just as it can from the other three docks. Mira still owns the passage.
+  if(journal().arrivedJob===job)return (p.job===job||!p.job)&&journal().passageJob===job?officer:null;
   return journal().farewellJob===job?officer:leon;
  }
  function focus(){

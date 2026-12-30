@@ -597,8 +597,17 @@ window.LeafJobChapters=(()=>{
   const next=hunt?null:suggestion;
   const huntOnly=window.LeafRoads?.trainingKills?.(fieldMap)??null;
   const kills=immediate+local?window.LeafRoads?.trainingKills?.(fieldMap,immediate+local)??null:huntOnly;
-  const earlier=pending.find(r=>mapKey(r)!==hub&&allowed(r))?.id||null;
-  aim.oathPlan={target:30,left,immediate,local,other,earlier,area,fieldMap,kills,huntOnly,tasks,suggestion,next};
+  // Offer a comparison only. A visit to an earlier town is never forced
+  // and never counts toward the local estimate or the automatic route.
+  const towns=paths[p.job],here=map()?.journey?.key;
+  const origin=towns.includes(here)?here:hub;
+  const distance=r=>Math.abs(towns.indexOf(mapKey(r))-towns.indexOf(origin));
+  const old=pending.filter(r=>mapKey(r)!==hub&&allowed(r));
+  old.sort((a,b)=>distance(a)-distance(b)||b.reward.xp-a.reward.xp);
+  const earlier=old[0]?.id||null;
+  const withEarlier=earlier&&!hunt&&left>immediate+local?
+   window.LeafRoads?.trainingKills?.(fieldMap,immediate+local+other)??null:null;
+  aim.oathPlan={target:30,left,immediate,local,other,earlier,withEarlier,area,fieldMap,kills,huntOnly,tasks,suggestion,next};
   if(next){aim.map=next.map;aim.region=MAPS[next.map].name}
   adviceCache={owner:p,story:p.story,map:p.map,level:p.level,xp:p.xp,fieldMap,hunt,next,time:Date.now()};
  }

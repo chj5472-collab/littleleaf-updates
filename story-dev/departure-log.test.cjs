@@ -50,3 +50,21 @@ for(const job of ['warrior','mage','archer','fighter']){
   assert.equal(snapshot().completedIds.includes(id),false);
  });
 }
+
+test('검문 전 귀환한 전사는 승선권을 다시 받지 않고 미라와 성문으로 안내된다',()=>{
+ const {g,p,w}=fixture('warrior'),L=g.LeafChapter;
+ g.Story.ids={...g.Story.ids,landing_warrior:2,caldeonGate:3,caldeonCity:4};
+ for(const id of ['landing_warrior','caldeonGate','caldeonCity'])g.MAPS.push({storyId:id,name:id});
+ const main=()=>g.LeafQuestLog.snapshot().quests.filter(q=>q.status==='active'&&q.type==='main');
+ w.items={};w.arrivedJob=w.farewellJob='warrior';assert.equal(main().length,0);
+ w.passageJob='warrior';const before=JSON.stringify(p.story);
+ assert.match(L.passageHint(),/오른쪽 포탈/);
+ const [ticket]=main();assert.equal(ticket.id,'departure:warrior:return');
+ assert.equal(ticket.reward,null);assert.equal(ticket.targetNpcId,'miraHarbor');
+ p.map=1;assert.match(main()[0].objectives[0].label,/미라에게 다시/);
+ p.map=2;assert.equal(main()[0].id,'caldeon:gate');assert.equal(main()[0].map,3);
+ p.map=3;assert.match(main()[0].objectives[0].label,/검문/);
+ assert.equal(JSON.stringify(p.story),before);
+ w.gatePermit=true;assert.equal(main()[0].id,'caldeon:arrival');assert.equal(main()[0].map,4);
+ p.map=4;w.cityIntro=true;assert.deepEqual([...main()].map(q=>q.id),['caldeon:spring']);
+});

@@ -1,5 +1,13 @@
 # 리틀리프 개발판 진행 검수
 
+## 2026-12-30 · 개발판 84ff5272 · 전직 전후 길 안내와 성장 기록
+
+[개발자 모드 사용법](F8-GUIDE.md) · [F8 퀘스트 513개 목록](checks/continuity/lab-99390ce2.json)
+
+격리된 브라우저 슬롯으로 전사 수련 구간 네 곳에서 직접 Q를 열어 수치와 의뢰 연결을 확인했다. [수련 안내 검사](checks/continuity/academy-play.cjs)는 F8로 구간을 선택하고 남은 경험치를 지급해 전환을 확인한다. 칼데온 샘 미등록 상태에서 다른 샘의 부활 기록도 유지해야 한다. [항구 검사](checks/continuity/reboarding.cjs)는 귀환서를 사용한 뒤 슬롯을 다시 열어 포탈과 미라의 대화로 재출항한다. 구간 이동 거리를 단축하고 출항 영상은 건너뛴다.
+
+[스킬 검사](checks/continuity/skill-progression.cjs)는 29레벨부터 지급 경험치로 성장 속도를 높이고 직업 선택, 2차 직업 SP 투자, 단축키 배치와 재접속을 검사한다. 교관 수련은 실제 필드의 공격 판정을 가속한다. [이전 지역 조사](checks/continuity/earlier-surveys.cjs)와 [만렙 직전 전갈](checks/continuity/finale-receipt-play.cjs)은 진행 조건을 설정한 뒤 화면과 보상 상태를 대조한다. 이 검사의 소요 시간은 일반 플레이 시간에 더하지 않는다.
+
 ## 2026-12-30 · 개발판 99390ce2 · F8 캐릭터와 퀘스트
 
 [Windows 다운로드 및 검증 결과](checks/continuity/LAB.md) · [F8 사용법과 전체 단계 목록](F8-GUIDE.md)

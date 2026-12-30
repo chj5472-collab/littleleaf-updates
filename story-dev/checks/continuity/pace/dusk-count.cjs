@@ -6,6 +6,7 @@
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
 const vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(process.env.PACE_ROOT||path.join(__dirname,'../../..'));
+const rescueCredit=require('./rescue-credit.cjs');
 const {world,nativeXP,flush}=require(path.join(root,'second-sim.cjs'));
 const source=id=>fs.readFileSync(path.join(root,'dist/events',id+'.js'),'utf8');
 const jobNames={warrior:'darkKnight',mage:'druid',archer:'shadowArcher',fighter:'qigong'};
@@ -34,7 +35,7 @@ function game(job){
   spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),
   loadMap(map){ctx.p.map=map;ctx.p.story.place=ctx.MAPS[map].storyId;ctx.LeafFinale.enter()}});
  for(const name of ['last-leaf','finale','escort','dusk']){
-  const code=source(name).replace('return {absorb,extras,install','return {patrolCredit,absorb,extras,install');
+  const code=source(name);
   vm.runInContext(code,ctx,{filename:name+'.js'});
  }
  ctx.LeafFinale.install(ctx.MAPS,ctx.Story.ids);return ctx;
@@ -60,7 +61,7 @@ async function run(ctx,job,carry,{study=0,letters='none',rescue=false,escort=fal
  }
  function patrol(k,credit){
   slots.clear();const before=p.kills;
-  if(rescue)f.patrolCredit(arc,5,a,k,credit);
+  if(rescue)rescueCredit(ctx,credit);
   while(a.step===k)kill();
   assert.equal(a.step,k+1);
   return p.kills-before;
