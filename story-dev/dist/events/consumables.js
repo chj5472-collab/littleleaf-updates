@@ -220,7 +220,10 @@ window.LeafConsumables=(()=>{
  function prepare(id,slot,preview){
   id=canonical(id);
   const invalid=check(id,slot);if(invalid)return invalid;
-  if(Story.paused||menuOpen&&menuOpen!=='inventory'||typeof StoryEvents!=='undefined'&&StoryEvents.active()||
+  // The journal may show the inventory route before the player closes it.
+  // Consuming a scroll still requires gameplay or the inventory.
+  const reading=preview&&menuOpen==='questLog';
+  if(Story.paused||menuOpen&&menuOpen!=='inventory'&&!reading||typeof StoryEvents!=='undefined'&&StoryEvents.active()||
     typeof StoryDialogue!=='undefined'&&StoryDialogue.active())return fail('busy','지금은 사용할 수 없어요.');
   const item=catalog[id];
   if(preview&&!item.town)return fail('unknown','귀환 주문서를 선택하세요.');

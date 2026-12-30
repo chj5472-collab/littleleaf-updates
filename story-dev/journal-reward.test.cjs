@@ -11,7 +11,7 @@ function open(q){
   find:s=>s==='.rewards'?row:s==='.jrpin'?(detail.innerHTML.includes('class="jrpin"')?pin:null):element(),
   q:{id:'demo',type:'main',description:'',status:'active',objectives:[],...q}
  };
- vm.runInNewContext(section('fillReward','locationOf')+section('opportunities','draw')+'showDetail(q,{tracked:[],split:true})',ctx);
+ vm.runInNewContext(section('fillReward','locationOf')+section('opportunities','draw')+section('returnScroll','academyGoal')+'showDetail(q,{tracked:[],split:true})',ctx);
  return {info:detail.innerHTML,reward:row.children.flatMap(entry=>entry.children.filter(s=>typeof s==='string')).join(' ')||row.textContent,pin:pin.onclick};
 }
 test('수락 전 일반 의뢰에는 추적 버튼과 핸들러가 없다',()=>{

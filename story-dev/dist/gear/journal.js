@@ -381,12 +381,13 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const issuedOnAccept=(q.id==='knife'||q.id==='gear')&&q.reward?.items?.length;
   const description=escape(q.description);
   const offers=q.oathPlan?[]:opportunities(q,v).filter(o=>!q.fieldPlan?.tasks.some(t=>t.offer===o.id));
-  const training=academyPreparation(q,offers);
+  const training=academyPreparation(q,offers),scroll=returnScroll(q,v.slot);
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section>'+training+preparation(q,training)+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
    '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+((q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('vow:')||(q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'))||q.id.startsWith('survey:'))?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
    (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+reportLine(q)+
+   (scroll?'<p class="jrscroll">인벤토리 → 소비 → <b>'+escape(scroll)+'</b> 더블 클릭</p>':'')+
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
    (offers.length?'<h3>함께 할 수 있는 일반 퀘스트</h3>'+offers.map(o=>
     '<button class="jroffer" data-offer="'+escape(o.id)+'">'+ico('book',16)+'<span>'+escape(o.detail)+'</span> ›</button>').join(''):'')+
@@ -517,7 +518,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const harvest=late||localRequest||oath||q.id.startsWith('side:albert-')||q.id.startsWith('caldeon:')||
     ['side:milly-bracelet','side:rowen-lunch','side:tomas-letters','side:rose-barley'].includes(q.id)||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const vow=q.id.startsWith('vow:');
-   const academy=academyGoal(q);
+   const academy=academyGoal(q),scroll=returnScroll(q,v?.slot);
    const lamps=academy&&q.fieldPlan?.beacons?.preparing?q.fieldPlan:null;
    const passage=!side&&window.LeafChapter?.passageHint?.();
    const road=(oath||localRequest||vow||q.id.startsWith('survey:'))&&window.LeafRoads?.routeGate?.(MAPS[q.map]);
@@ -555,8 +556,23 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
      number(tip.n)+'/'+number(tip.next)+'마리 · <b>+'+number(tip.xp)+' EXP</b>'+(tip.recommend?' · 누적 '+number(tip.recommend)+'마리 추천':'')+'</span>':'')+
     (q.trek&&!gate&&!ready?'<span class="jrturn">'+escape(q.description.split('\n')[0])+'</span>':'')+
     (localFinish?'<span class="jrturn">'+(q.trek?'발판이나 바닥에서 ':'바닥에서 ')+escape(Story.control('talk'))+' · 조사 마무리</span>':
-     report?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+'</button>';
+     report?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+
+    (scroll?'<span class="jrguide jrscroll">소비 · '+escape(scroll)+'</span>':'')+'</button>';
   }).join('');
+ }
+ // Match the inventory preview, including blocked rooms and which towns
+ // this slot has visited. A nearby town isn't necessarily the reporter's.
+ function returnScroll(q,slot){
+  const supplies=window.LeafConsumables;
+  if(!Number.isInteger(slot)||!supplies?.previewReturn||q?.status!=='ready'||!Number.isInteger(q.map)||q.map===p.map)return '';
+  const target=MAPS[q.map];
+  if(!target||!(target.journey?.i===0||target.finale?.stage===0||['boriyeoul','ashgate','caldeonCity'].includes(target.storyId)))return '';
+  const named=target.storyId==='boriyeoul'?'return_boriyeoul':target.storyId==='caldeonCity'?'return_caldeon':null;
+  for(const id of named?['return_nearest',named]:['return_nearest']){
+   const route=supplies.previewReturn(id,slot);
+   if(route?.ok&&route.map===q.map)return supplies.catalog()[id].name;
+  }
+  return '';
  }
  function academyGoal(q){
   if(q?.type!=='main'||q.status!=='active'||!['caldeon:patrolLevel','caldeon:training15','harvest:12','harvest:20'].includes(q.id))return;
@@ -661,7 +677,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    v.tracked.length>0&&!$('questTitle').textContent);
   board.classList.toggle('jr-live',customHud);
   const training=v.split&&v.quests.some(q=>q.type==='main'&&q.status==='active'&&q.objectives[0]?.kind==='level');
-  const signature=JSON.stringify([v,customHud,direction,key,p.map,training?p.xp:null,board.classList.contains('la-hunt')]);
+  // Refresh once when the shared cooldown expires or a scroll becomes available.
+  const returns=split?v.quests.filter(q=>v.tracked.includes(q.id)||dialog.open&&q.id===selected).map(q=>returnScroll(q,v.slot)):null;
+  const signature=JSON.stringify([v,customHud,direction,key,p.map,training?p.xp:null,returns,board.classList.contains('la-hunt')]);
   if(last===signature&&!force)return;
   last=signature;
   if(customHud)renderHud(v,key,direction);else hud.replaceChildren();

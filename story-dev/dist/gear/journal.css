@@ -322,3 +322,17 @@
 #jrwin .jrprep .jrplain small,#jrwin .jrprep .jrstep small{display:block;color:#685032;font-size:12px;font-weight:500}
 #jrwin .jrprep button .jrstep{text-align:right;font-variant-numeric:tabular-nums}
 #jrwin .jrprep button .jrstep small:first-child{color:#285639;font-weight:700}
+
+/* Keep the route and tracking buttons reachable above the bottom edge.
+   The whole quest still scrolls if details exceed the available space. */
+@media (min-height:501px) and (min-width:561px){
+ #jrwin article{scroll-padding-bottom:74px}
+ #jrwin article footer{position:sticky;bottom:0;z-index:2;background:linear-gradient(110deg,#f5dfb5,#edd3a5)}
+}
+#jrwin article .jrscroll{font-size:14px;line-height:1.45;margin:6px 0 7px;word-break:keep-all}
+@media (min-height:581px) and (min-width:951px){
+ #jrwin article:has(.jrscroll) .jrhero{min-height:0;padding-block:8px}
+ #jrwin article:has(.jrscroll) h1{margin-block:1px}
+ #jrwin article:has(.jrscroll) .speech{margin-bottom:8px}
+ #jrwin article:has(.jrscroll) section{padding-block:10px}
+}
