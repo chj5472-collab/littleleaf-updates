@@ -1,0 +1,1235 @@
+{
+ "version": "9b8eebb2",
+ "source": "fe66f01262c7aad428def54eab21d547b9491825",
+ "parent": "22e3f1a59bea528348f7405eaa74abdc786b1efd",
+ "runs": {
+  "win68": 52683136851,
+  "journey68": 52683520046,
+  "bridge68": 52684252061,
+  "rest68": 52685054762,
+  "scholar68": 52686184691,
+  "landing68": 52687007608
+ },
+ "windows": [
+  "ℹ tests 2337",
+  "ℹ pass 2337",
+  "ℹ fail 0",
+  "ℹ cancelled 0",
+  "ℹ skipped 0",
+  "offline 9b8eebb2",
+  "online 9b8eebb2 994 downloads 0",
+  "UPGRADE 148932a7 to 9b8eebb2 downloads 5 bytes 281216 reopen 0",
+  "리틀리프 2.0 · 스토리 개발판",
+  "DUSK XP warrior 267>39 211>0 154>0 152>0 183>0 146>0 70>0 32>0 0>0 [1655,1655,1655,1655,1655,869.5]",
+  "DUSK XP mage 267>39 211>0 154>0 152>0 183>0 146>0 70>0 32>0 0>0 [1655,1655,1655,1655,1655,872.5]",
+  "DUSK XP archer 267>39 211>0 154>0 152>0 183>0 146>0 70>0 32>0 0>0 [1655,1655,1655,1655,1655,868.5]",
+  "DUSK XP fighter 267>39 211>0 154>0 152>0 183>0 146>0 70>0 32>0 0>0 [1655,1655,1655,1655,1655,867.5]",
+  "GUILD_PASS fighter {\"map\":\"emberstep_market\",\"x\":288,\"lv\":15,\"me\":\"fighter\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"emberstep_market\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"emberstep_market\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"emberstep_market\",\"paid\":true,\"sites\":{\"es_hill\":true,\"es_yard\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+  "EXPEDITION PASS warrior",
+  "DUSK old-slot Lv.58 0 0",
+  "DUSK in-progress Lv.58 0 0",
+  "DUSK resume Lv.58 0 0",
+  "DUSK practice-1 Lv.58 1655 1655",
+  "DUSK practice-2 Lv.58 3310 3310",
+  "DUSK practice-3 Lv.58 4965 4965",
+  "DUSK practice-4 Lv.58 6620 6620",
+  "DUSK practice-5 Lv.59 0 8275",
+  "DUSK practice-6 Lv.59 1655 9930",
+  "DUSK finished Lv.59 1655 9930",
+  "DUSK PASS 29 steps, restored +9930 EXP",
+  "verified tester 9b8eebb2"
+ ],
+ "motion": [
+  "WORK_FRAMES {\"sex\":\"male\",\"cycles\":390,\"frames\":4290,\"leastPoses\":4,\"leastAngles\":9}",
+  "WORK_FRAMES {\"sex\":\"female\",\"cycles\":390,\"frames\":4290,\"leastPoses\":4,\"leastAngles\":9}",
+  "female darkKnight bladeDancer paladin druid elementalMaster scholar yokai shadowArcher heavyArcher mechanic qigong wildcard breaker",
+  "male darkKnight bladeDancer paladin druid elementalMaster scholar yokai shadowArcher heavyArcher mechanic qigong wildcard breaker"
+ ],
+ "atlas": [
+  "960 study issues [] visibleBottom 55",
+  "960 after20 issues [] visibleBottom 55",
+  "960 three issues [] visibleBottom -28",
+  "960 long issues [] visibleBottom -158",
+  "960 done issues [] visibleBottom 409",
+  "1280 study issues [] visibleBottom 85",
+  "1280 after20 issues [] visibleBottom 85",
+  "1280 three issues [] visibleBottom 2",
+  "1280 long issues [] visibleBottom -157",
+  "1280 done issues [] visibleBottom 463"
+ ],
+ "progression": {
+  "archer": {
+   "label": "progress (archer)",
+   "conclusion": "success",
+   "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52683520046/job/163043058146",
+   "entry": [
+    0,
+    "이슬궁",
+    30,
+    "archer",
+    "mechanic",
+    "finale_0_0",
+    18
+   ],
+   "end": [
+    0,
+    "이슬궁",
+    60,
+    "archer",
+    "mechanic",
+    "finale_5_0",
+    18,
+    true
+   ],
+   "extra": {
+    "job": "archer",
+    "career": "mechanic",
+    "skill": "fanShot",
+    "delta": 218.42399999999907,
+    "errors": []
+   },
+   "saved": {
+    "job": "archer",
+    "slot": 0,
+    "name": "이슬궁",
+    "career": "mechanic",
+    "level": 60,
+    "area": "finale_5_0",
+    "x": 520,
+    "y": 574,
+    "dir": 1,
+    "ended": true,
+    "books": [
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ],
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ],
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ]
+    ],
+    "skill": "fanShot",
+    "rank": 1,
+    "key": "job6",
+    "target": "job6",
+    "weapon": "crossbow",
+    "hp": 310,
+    "mp": 645,
+    "god": false,
+    "cd": 0,
+    "paused": false
+   },
+   "destinations": [
+    "finale_0_0",
+    "finale_1_0",
+    "finale_2_0",
+    "finale_3_0",
+    "finale_4_0",
+    "finale_5_0"
+   ],
+   "verified": true
+  },
+  "mage": {
+   "label": "progress (mage)",
+   "conclusion": "success",
+   "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52683520046/job/163043058500",
+   "entry": [
+    0,
+    "나래",
+    30,
+    "mage",
+    "scholar",
+    "finale_0_0",
+    18
+   ],
+   "end": [
+    0,
+    "나래",
+    60,
+    "mage",
+    "scholar",
+    "finale_5_0",
+    18,
+    true
+   ],
+   "extra": {
+    "job": "mage",
+    "career": "scholar",
+    "skill": "lightningChain",
+    "delta": 188.0240000000049,
+    "errors": []
+   },
+   "saved": {
+    "job": "mage",
+    "slot": 0,
+    "name": "나래",
+    "career": "scholar",
+    "level": 60,
+    "area": "finale_5_0",
+    "x": 520,
+    "y": 574,
+    "dir": 1,
+    "ended": true,
+    "books": [
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ],
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ],
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ]
+    ],
+    "skill": "lightningChain",
+    "rank": 1,
+    "key": "job5",
+    "target": "job5",
+    "weapon": "broom",
+    "hp": 240,
+    "mp": 685,
+    "god": false,
+    "cd": 0,
+    "paused": false
+   },
+   "destinations": [
+    "finale_0_0",
+    "finale_1_0",
+    "finale_2_0",
+    "finale_3_0",
+    "finale_4_0",
+    "finale_5_0"
+   ],
+   "verified": true
+  },
+  "fighter": {
+   "label": "progress (fighter)",
+   "conclusion": "success",
+   "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52683520046/job/163043058579",
+   "entry": [
+    0,
+    "해강",
+    30,
+    "fighter",
+    "breaker",
+    "finale_0_0",
+    18
+   ],
+   "end": [
+    0,
+    "해강",
+    60,
+    "fighter",
+    "breaker",
+    "finale_5_0",
+    18,
+    true
+   ],
+   "extra": {
+    "job": "fighter",
+    "career": "breaker",
+    "delta": 58.48000000001048,
+    "errors": []
+   },
+   "saved": {
+    "job": "fighter",
+    "slot": 0,
+    "name": "해강",
+    "career": "breaker",
+    "level": 60,
+    "area": "finale_5_0",
+    "x": 520,
+    "y": 574,
+    "dir": 1,
+    "ended": true,
+    "books": [
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ],
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ],
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ]
+    ],
+    "key": null,
+    "target": null,
+    "weapon": "ironFist",
+    "hp": 380,
+    "mp": 645,
+    "god": false,
+    "cd": 0,
+    "paused": false
+   },
+   "destinations": [
+    "finale_0_0",
+    "finale_1_0",
+    "finale_2_0",
+    "finale_3_0",
+    "finale_4_0",
+    "finale_5_0"
+   ],
+   "verified": true
+  },
+  "warrior": {
+   "label": "progress (warrior)",
+   "conclusion": "success",
+   "link": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52683520046/job/163043058514",
+   "entry": [
+    0,
+    "여울",
+    30,
+    "warrior",
+    "paladin",
+    "finale_0_0",
+    18
+   ],
+   "end": [
+    0,
+    "여울",
+    60,
+    "warrior",
+    "paladin",
+    "finale_5_0",
+    18,
+    true
+   ],
+   "extra": {
+    "job": "warrior",
+    "career": "paladin",
+    "delta": 104.95999999999185,
+    "errors": []
+   },
+   "saved": {
+    "job": "warrior",
+    "slot": 0,
+    "name": "여울",
+    "career": "paladin",
+    "level": 60,
+    "area": "finale_5_0",
+    "x": 520,
+    "y": 574,
+    "dir": 1,
+    "ended": true,
+    "books": [
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ],
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ],
+     [
+      6,
+      true,
+      1,
+      0
+     ],
+     [
+      6,
+      true,
+      1,
+      1
+     ]
+    ],
+    "key": null,
+    "target": null,
+    "weapon": "swordShield",
+    "hp": 400,
+    "mp": 645,
+    "god": false,
+    "cd": 0,
+    "paused": false
+   },
+   "destinations": [
+    "finale_0_0",
+    "finale_1_0",
+    "finale_2_0",
+    "finale_3_0",
+    "finale_4_0",
+    "finale_5_0"
+   ],
+   "verified": true
+  }
+ },
+ "bridgeToEnding": {
+  "druid": {
+   "label": "드루이드",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "druid",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 지팡이",
+    "sp": 3,
+    "sp2": 27,
+    "power": 296.7,
+    "maxHP": 1097,
+    "maxMP": 847
+   },
+   "combat": {
+    "seconds": 69,
+    "usedHP": 0,
+    "usedMP": 8,
+    "price": 80,
+    "mp": 334.04699999994637,
+    "hp": 1100,
+    "abilities": {
+     "lightningChain": 10,
+     "druidLinkBeam": 10,
+     "druidThorn": 8,
+     "druidSun": 3,
+     "druidRain": 5,
+     "fireball": 5,
+     "magicBolt": 3,
+     "basic": 1
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ]
+   },
+   "job": "progress (druid)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52684252061/job/163045465964"
+  },
+  "shadowArcher": {
+   "label": "그림자궁수",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "shadowArcher",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 단궁",
+    "sp": 3,
+    "sp2": 27,
+    "power": 249.33,
+    "maxHP": 666,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 73,
+    "usedHP": 8,
+    "usedMP": 10,
+    "price": 180,
+    "mp": 271.5564999999568,
+    "hp": 560,
+    "abilities": {
+     "fanShot": 13,
+     "shadowEnchant": 5,
+     "spiralVolley": 8,
+     "crowStrike": 5,
+     "moonHunt": 4,
+     "piercingShot": 16,
+     "keenEye": 4,
+     "twinShot": 20,
+     "basic": 19
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ]
+   },
+   "job": "progress (shadowArcher)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52684252061/job/163045466224"
+  },
+  "qigong": {
+   "label": "기공사",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "qigong",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 권갑 붕대",
+    "sp": 8,
+    "sp2": 22,
+    "power": 263.61,
+    "maxHP": 1035,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 63,
+    "usedHP": 10,
+    "usedMP": 7,
+    "price": 170,
+    "mp": 359.75599999997314,
+    "hp": 705,
+    "abilities": {
+     "energyPalm": 3,
+     "qiWave": 23,
+     "qiVolley": 7,
+     "qiVortex": 4,
+     "fistChain": 19,
+     "skybreaker": 7
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ]
+   },
+   "job": "progress (qigong)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52684252061/job/163045466163"
+  },
+  "darkKnight": {
+   "label": "다크나이트",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "darkKnight",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 대검",
+    "sp": 4,
+    "sp2": 27,
+    "power": 269.56,
+    "maxHP": 875,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 98,
+    "usedHP": 15,
+    "usedMP": 16,
+    "price": 310,
+    "mp": 354.0934999999485,
+    "hp": 657,
+    "abilities": {
+     "crossfire": 28,
+     "shadowBlade": 11,
+     "deathRoar": 4,
+     "abyssGrasp": 11,
+     "ironGuard": 6,
+     "doubleAttack": 36
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ]
+   },
+   "job": "progress (darkKnight)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52684252061/job/163045466567"
+  },
+  "breaker": {
+   "label": "브레이커",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "breaker",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 철제 권갑",
+    "sp": 8,
+    "sp2": 8,
+    "power": 313.53,
+    "maxHP": 1152,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 69,
+    "usedHP": 10,
+    "usedMP": 9,
+    "price": 190,
+    "mp": 353.7589999999637,
+    "hp": 823,
+    "abilities": {
+     "deadBolt": 28,
+     "groundUpper": 10,
+     "homingMissile": 7
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ]
+   },
+   "job": "progress (last)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52685054762/job/163048073756"
+  },
+  "mechanic": {
+   "label": "기계공",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "mechanic",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 쇠뇌",
+    "sp": 3,
+    "sp2": 0,
+    "power": 287.76,
+    "maxHP": 666,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 53,
+    "usedHP": 5,
+    "usedMP": 8,
+    "price": 130,
+    "mp": 305.1224999999703,
+    "hp": 560,
+    "abilities": {
+     "fanShot": 10,
+     "laserArm": 5,
+     "clockNest": 4,
+     "steamWalker": 3,
+     "airship": 2,
+     "royalTitan": 2,
+     "piercingShot": 13,
+     "keenEye": 3,
+     "twinShot": 16,
+     "basic": 7
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2
+    ]
+   },
+   "job": "progress (forge)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52685054762/job/163048073443"
+  },
+  "wildcard": {
+   "label": "와일드카드",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "wildcard",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 가죽 권갑",
+    "sp": 8,
+    "sp2": 0,
+    "power": 287.81,
+    "maxHP": 735,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 53,
+    "usedHP": 6,
+    "usedMP": 5,
+    "price": 110,
+    "mp": 237.8339999999742,
+    "hp": 630,
+    "abilities": {
+     "cardOrbit": 8,
+     "cardSnap": 12,
+     "cardSpin": 10,
+     "cardCyclone": 5,
+     "deadHand": 5,
+     "fistChain": 9,
+     "skybreaker": 1,
+     "basic": 1
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2,
+     1
+    ]
+   },
+   "job": "progress (forge)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52685054762/job/163048073443"
+  },
+  "yokai": {
+   "label": "요괴술사",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "yokai",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 마력 보주",
+    "sp": 3,
+    "sp2": 0,
+    "power": 295.42,
+    "maxHP": 597,
+    "maxMP": 1436
+   },
+   "combat": {
+    "seconds": 63,
+    "usedHP": 7,
+    "usedMP": 14,
+    "price": 210,
+    "mp": 519.7774999999991,
+    "hp": 550,
+    "abilities": {
+     "lightningChain": 12,
+     "forwardCast": 12,
+     "samgwi": 2,
+     "fireball": 1
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ]
+   },
+   "job": "progress (shadow)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52685054762/job/163048073738"
+  },
+  "heavyArcher": {
+   "label": "헤비아쳐",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "heavyArcher",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 장궁",
+    "sp": 3,
+    "sp2": 0,
+    "power": 271.37,
+    "maxHP": 666,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 71,
+    "usedHP": 13,
+    "usedMP": 22,
+    "price": 350,
+    "mp": 345.48699999996586,
+    "hp": 560,
+    "abilities": {
+     "fanShot": 13,
+     "fiveVolley": 15,
+     "lockOn": 8,
+     "skyBomb": 3,
+     "fragmentBloom": 7,
+     "chargeShot": 9,
+     "piercingShot": 16,
+     "keenEye": 4,
+     "twinShot": 11,
+     "basic": 6
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ]
+   },
+   "job": "progress (shadow)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52685054762/job/163048073738"
+  },
+  "elementalMaster": {
+   "label": "엘리멘탈 마스터",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "elementalMaster",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 디스턴스 스태프",
+    "sp": 3,
+    "sp2": 0,
+    "power": 284.8,
+    "maxHP": 597,
+    "maxMP": 1397
+   },
+   "combat": {
+    "seconds": 56,
+    "usedHP": 6,
+    "usedMP": 7,
+    "price": 130,
+    "mp": 520.719500000003,
+    "hp": 476,
+    "abilities": {
+     "glacierRain": 6,
+     "emberBloom": 7,
+     "earthBarrage": 5,
+     "lightningJudgment": 4,
+     "lightningChain": 6,
+     "elementBurst": 9,
+     "fireball": 3,
+     "magicBolt": 3,
+     "basic": 2
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2,
+     1
+    ]
+   },
+   "job": "progress (sun)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52685054762/job/163048073832"
+  },
+  "scholar": {
+   "label": "마도학자",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "scholar",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 마법 빗자루",
+    "sp": 3,
+    "sp2": 0,
+    "power": 285.28,
+    "maxHP": 597,
+    "maxMP": 1397
+   },
+   "combat": {
+    "seconds": 63,
+    "usedHP": 9,
+    "usedMP": 10,
+    "price": 190,
+    "mp": 556.5500000000003,
+    "hp": 546,
+    "abilities": {
+     "lightningChain": 8,
+     "giantStar": 5,
+     "meteorChalk": 5,
+     "starWhale": 4,
+     "constellation": 12,
+     "scholarFairy": 8,
+     "fireball": 11,
+     "magicBolt": 14
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2,
+     1
+    ]
+   },
+   "job": "progress (scholar)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52687007608/job/163054463429"
+  },
+  "bladeDancer": {
+   "label": "블레이드 댄서",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "bladeDancer",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 쌍검",
+    "sp": 4,
+    "sp2": 0,
+    "power": 268.37,
+    "maxHP": 875,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 72,
+    "usedHP": 8,
+    "usedMP": 6,
+    "price": 140,
+    "mp": 291.16699999996007,
+    "hp": 736,
+    "abilities": {
+     "bladeFlurry": 17,
+     "bladeRing": 6,
+     "bladeStep": 6,
+     "moonGlaive": 4,
+     "spiralDash": 5
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     1,
+     2
+    ]
+   },
+   "job": "progress (guard)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52685054762/job/163048073834"
+  },
+  "paladin": {
+   "label": "성기사",
+   "entered": true,
+   "reloaded": true,
+   "plan": {
+    "second": "paladin",
+    "gear": 7,
+    "weapon": "새벽의 불꽃 검과 방패",
+    "sp": 4,
+    "sp2": 0,
+    "power": 277.37,
+    "maxHP": 1375,
+    "maxMP": 630
+   },
+   "combat": {
+    "seconds": 64,
+    "usedHP": 0,
+    "usedMP": 10,
+    "price": 100,
+    "mp": 326.27949999997793,
+    "hp": 1380,
+    "abilities": {
+     "holySword": 25,
+     "holyShield": 5,
+     "holyOrb": 4,
+     "gungnir": 3,
+     "holyRevelation": 2,
+     "doubleAttack": 27,
+     "ironGuard": 2,
+     "holyRevelationGather": 2,
+     "holyRevelationSlam": 2,
+     "earthQuake": 1
+    },
+    "signals": [
+     3,
+     5,
+     6,
+     4,
+     2,
+     1
+    ]
+   },
+   "job": "progress (guard)",
+   "check": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52685054762/job/163048073834"
+  }
+ },
+ "initialScholar": {
+  "reason": "0 HP potions remaining, returned to windhaven",
+  "log": "FAIL scholar-60 Error: Fight interrupted {\"hpLeft\":0,\"mpLeft\":28,\"x\":2700,\"y\":574,\"dir\":-1,\"ground\":574,\"hp\":600,\"mp\":1408,\"pots\":0,\"step\":4,\"boss\":0,\"area\":\"windhaven\",\"cool\":0,\"paused\":false,\"loading\":true,\"seconds\":123.27510000001467,\"actions\":[\"scholarFairy\",\"meteorChalk\",\"giantStar\",\"starWhale\",\"fireball\",\"magicBolt\"]}"
+ },
+ "scholarTrials": [
+  {
+   "run": 52686184691,
+   "key": "progress (cycle)",
+   "job": 163051740482,
+   "result": "failure",
+   "log": [
+    "PLAN scholar-60 {\"hot\":{\"lightningChain\":\"KeyA\",\"constellation\":\"KeyS\",\"scholarFairy\":\"KeyD\",\"meteorChalk\":\"KeyF\",\"giantStar\":\"KeyG\",\"starWhale\":\"KeyH\",\"fireball\":\"KeyJ\",\"magicBolt\":\"KeyL\"},\"keys\":[[\"lightningChain\",\"KeyA\",\"job5\",5],[\"constellation\",\"KeyS\",\"job7\",17],[\"scholarFairy\",\"KeyD\",\"job10\",15],[\"meteorChalk\",\"KeyF\",\"job8\",20],[\"giantStar\",\"KeyG\",\"job9\",20],[\"starWhale\",\"KeyH\",\"job11\",12],[\"fireball\",\"KeyJ\",\"job2\",4],[\"magicBolt\",\"KeyL\",\"job1\",5]],\"stats\":{\"strength\":0,\"dexterity\":0,\"intelligence\":105,\"vigor\":42,\"spirit\":0},\"power\":292.72496,\"maxHP\":597,\"maxMP\":1397,\"second\":\"scholar\",\"sp\":3,\"sp2\":0,\"items\":[{\"slot\":\"hat\",\"name\":\"새벽의 불꽃 화관\",\"grade\":2},{\"slot\":\"shirt\",\"name\":\"새벽의 불꽃 상의\",\"grade\":2},{\"slot\":\"pants\",\"name\":\"새벽의 불꽃 하의\",\"grade\":2},{\"slot\":\"gloves\",\"name\":\"새벽의 불꽃 장갑\",\"grade\":2},{\"slot\":\"boots\",\"name\":\"새벽의 불꽃 신발\",\"grade\":2},{\"slot\":\"cape\",\"name\":\"새벽의 불꽃 망토\",\"grade\":2},{\"slot\":\"weapon\",\"name\":\"새벽의 불꽃 마법 빗자루\",\"grade\":2}]}",
+    "DUSK_PORTAL scholar {\"area\":\"finale_5_3\",\"remaining\":1010,\"onFloor\":true,\"hp\":600,\"level\":60,\"xp\":0,\"paid\":[1655,1655,1655,1655,1655,0.5],\"active\":false,\"invulnerable\":false}",
+    "DUEL scholar 0 {\"x\":310,\"foe\":1122,\"hp\":564,\"left\":152000,\"pots\":22,\"mp\":1408,\"phase\":0,\"uses\":{},\"presses\":{}}",
+    "DUEL scholar 12 {\"x\":1211,\"foe\":1095,\"hp\":412,\"left\":115202,\"pots\":22,\"mp\":1023,\"phase\":0,\"uses\":{\"lightningChain\":2,\"giantStar\":1,\"meteorChalk\":1,\"starWhale\":1,\"constellation\":2,\"scholarFairy\":1,\"fireball\":1,\"magicBolt\":2},\"presses\":{\"lightningChain\":2,\"giantStar\":1,\"meteorChalk\":1,\"starWhale\":1,\"constellation\":2,\"scholarFairy\":2,\"fireball\":1,\"magicBolt\":2}}",
+    "DUEL scholar 24 {\"x\":931,\"foe\":1102,\"hp\":410,\"left\":87365,\"pots\":21,\"mp\":538,\"phase\":1,\"uses\":{\"lightningChain\":3,\"giantStar\":2,\"meteorChalk\":2,\"starWhale\":2,\"constellation\":4,\"scholarFairy\":2,\"fireball\":3,\"magicBolt\":4},\"presses\":{\"lightningChain\":3,\"giantStar\":2,\"meteorChalk\":2,\"starWhale\":2,\"constellation\":4,\"scholarFairy\":4,\"fireball\":3,\"magicBolt\":4}}",
+    "DUEL scholar 36 {\"x\":1225,\"foe\":1087,\"hp\":482,\"left\":58386,\"pots\":19,\"mp\":462,\"phase\":1,\"uses\":{\"lightningChain\":5,\"giantStar\":3,\"meteorChalk\":3,\"starWhale\":2,\"constellation\":6,\"scholarFairy\":4,\"fireball\":6,\"magicBolt\":8},\"presses\":{\"lightningChain\":5,\"giantStar\":3,\"meteorChalk\":3,\"starWhale\":2,\"constellation\":6,\"scholarFairy\":8,\"fireball\":6,\"magicBolt\":8}}",
+    "DUEL scholar 48 {\"x\":1225,\"foe\":1199,\"hp\":552,\"left\":32918,\"pots\":16,\"mp\":503,\"phase\":2,\"uses\":{\"lightningChain\":7,\"giantStar\":4,\"meteorChalk\":4,\"starWhale\":3,\"constellation\":9,\"scholarFairy\":6,\"fireball\":7,\"magicBolt\":10},\"presses\":{\"lightningChain\":7,\"giantStar\":4,\"meteorChalk\":4,\"starWhale\":3,\"constellation\":9,\"scholarFairy\":11,\"fireball\":7,\"magicBolt\":10}}",
+    "DUEL scholar 60 {\"x\":1265,\"foe\":1197,\"hp\":472,\"left\":2698,\"pots\":14,\"mp\":576,\"phase\":2,\"uses\":{\"lightningChain\":9,\"giantStar\":5,\"meteorChalk\":5,\"starWhale\":4,\"constellation\":11,\"scholarFairy\":7,\"fireball\":10,\"magicBolt\":14},\"presses\":{\"lightningChain\":9,\"giantStar\":5,\"meteorChalk\":5,\"starWhale\":4,\"constellation\":11,\"scholarFairy\":14,\"fireball\":10,\"magicBolt\":14}}",
+    "WIN scholar-60 {\"seconds\":62,\"usedHP\":8,\"usedMP\":9,\"price\":170,\"mp\":527.5649999999993,\"hp\":472,\"abilities\":{\"lightningChain\":9,\"giantStar\":5,\"meteorChalk\":5,\"starWhale\":4,\"constellation\":12,\"scholarFairy\":8,\"fireball\":11,\"magicBolt\":14},\"signals\":[3,5,6,4,2,1]}",
+    "FAIL scholar-60 Error: Travel to 760"
+   ]
+  },
+  {
+   "run": 52686184691,
+   "key": "progress (priority)",
+   "job": 163051740874,
+   "result": "failure",
+   "log": [
+    "PLAN scholar-60 {\"hot\":{\"lightningChain\":\"KeyA\",\"constellation\":\"KeyS\",\"scholarFairy\":\"KeyD\",\"meteorChalk\":\"KeyF\",\"giantStar\":\"KeyG\",\"starWhale\":\"KeyH\",\"fireball\":\"KeyJ\",\"magicBolt\":\"KeyL\"},\"keys\":[[\"lightningChain\",\"KeyA\",\"job5\",5],[\"constellation\",\"KeyS\",\"job7\",17],[\"scholarFairy\",\"KeyD\",\"job10\",15],[\"meteorChalk\",\"KeyF\",\"job8\",20],[\"giantStar\",\"KeyG\",\"job9\",20],[\"starWhale\",\"KeyH\",\"job11\",12],[\"fireball\",\"KeyJ\",\"job2\",4],[\"magicBolt\",\"KeyL\",\"job1\",5]],\"stats\":{\"strength\":0,\"dexterity\":0,\"intelligence\":105,\"vigor\":42,\"spirit\":0},\"power\":292.72496,\"maxHP\":597,\"maxMP\":1397,\"second\":\"scholar\",\"sp\":3,\"sp2\":0,\"items\":[{\"slot\":\"hat\",\"name\":\"새벽의 불꽃 화관\",\"grade\":2},{\"slot\":\"shirt\",\"name\":\"새벽의 불꽃 상의\",\"grade\":2},{\"slot\":\"pants\",\"name\":\"새벽의 불꽃 하의\",\"grade\":2},{\"slot\":\"gloves\",\"name\":\"새벽의 불꽃 장갑\",\"grade\":2},{\"slot\":\"boots\",\"name\":\"새벽의 불꽃 신발\",\"grade\":2},{\"slot\":\"cape\",\"name\":\"새벽의 불꽃 망토\",\"grade\":2},{\"slot\":\"weapon\",\"name\":\"새벽의 불꽃 마법 빗자루\",\"grade\":2}]}",
+    "DUSK_PORTAL scholar {\"area\":\"finale_5_3\",\"remaining\":1010,\"onFloor\":true,\"hp\":600,\"level\":60,\"xp\":0,\"paid\":[1655,1655,1655,1655,1655,0.5],\"active\":false,\"invulnerable\":false}",
+    "DUEL scholar 0 {\"x\":310,\"foe\":1111,\"hp\":564,\"left\":152000,\"pots\":22,\"mp\":1408,\"phase\":0,\"uses\":{},\"presses\":{}}",
+    "DUEL scholar 12 {\"x\":980,\"foe\":1153,\"hp\":488,\"left\":143672,\"pots\":22,\"mp\":1281,\"phase\":0,\"uses\":{\"lightningChain\":2,\"constellation\":4,\"scholarFairy\":6},\"presses\":{\"lightningChain\":2,\"constellation\":4,\"scholarFairy\":12}}",
+    "DUEL scholar 24 {\"x\":1019,\"foe\":1007,\"hp\":410,\"left\":135629,\"pots\":21,\"mp\":1182,\"phase\":0,\"uses\":{\"lightningChain\":5,\"constellation\":7,\"scholarFairy\":13},\"presses\":{\"lightningChain\":5,\"constellation\":7,\"scholarFairy\":26}}",
+    "DUEL scholar 36 {\"x\":1019,\"foe\":941,\"hp\":480,\"left\":126486,\"pots\":18,\"mp\":1066,\"phase\":0,\"uses\":{\"lightningChain\":7,\"constellation\":11,\"scholarFairy\":21},\"presses\":{\"lightningChain\":7,\"constellation\":11,\"scholarFairy\":41}}",
+    "DUEL scholar 48 {\"x\":1040,\"foe\":1114,\"hp\":548,\"left\":117181,\"pots\":14,\"mp\":933,\"phase\":0,\"uses\":{\"lightningChain\":10,\"constellation\":15,\"scholarFairy\":28},\"presses\":{\"lightningChain\":10,\"constellation\":15,\"scholarFairy\":56}}",
+    "DUEL scholar 60 {\"x\":1040,\"foe\":1065,\"hp\":468,\"left\":111215,\"pots\":12,\"mp\":853,\"phase\":0,\"uses\":{\"lightningChain\":12,\"constellation\":18,\"scholarFairy\":36},\"presses\":{\"lightningChain\":12,\"constellation\":18,\"scholarFairy\":72}}",
+    "DUEL scholar 72 {\"x\":1021,\"foe\":906,\"hp\":536,\"left\":105092,\"pots\":8,\"mp\":737,\"phase\":0,\"uses\":{\"lightningChain\":14,\"constellation\":22,\"scholarFairy\":44},\"presses\":{\"lightningChain\":14,\"constellation\":22,\"scholarFairy\":87}}",
+    "DUEL scholar 84 {\"x\":1021,\"foe\":987,\"hp\":458,\"left\":94815,\"pots\":7,\"mp\":603,\"phase\":1,\"uses\":{\"lightningChain\":17,\"constellation\":26,\"scholarFairy\":51},\"presses\":{\"lightningChain\":17,\"constellation\":26,\"scholarFairy\":101}}",
+    "DUEL scholar 97 {\"x\":1040,\"foe\":1016,\"hp\":452,\"left\":86487,\"pots\":4,\"mp\":522,\"phase\":1,\"uses\":{\"lightningChain\":19,\"constellation\":29,\"scholarFairy\":59},\"presses\":{\"lightningChain\":19,\"constellation\":29,\"scholarFairy\":117}}",
+    "DUEL scholar 109 {\"x\":1023,\"foe\":983,\"hp\":522,\"left\":77343,\"pots\":1,\"mp\":556,\"phase\":1,\"uses\":{\"lightningChain\":21,\"constellation\":33,\"scholarFairy\":66},\"presses\":{\"lightningChain\":21,\"constellation\":33,\"scholarFairy\":132}}",
+    "DUEL scholar 121 {\"x\":1042,\"foe\":1192,\"hp\":368,\"left\":65966,\"pots\":0,\"mp\":572,\"phase\":1,\"uses\":{\"lightningChain\":24,\"constellation\":37,\"scholarFairy\":74},\"presses\":{\"lightningChain\":24,\"constellation\":37,\"scholarFairy\":147}}",
+    "DUEL scholar 133 {\"x\":1042,\"foe\":1043,\"hp\":140,\"left\":56980,\"pots\":0,\"mp\":607,\"phase\":1,\"uses\":{\"lightningChain\":26,\"constellation\":41,\"scholarFairy\":81},\"presses\":{\"lightningChain\":26,\"constellation\":41,\"scholarFairy\":162}}",
+    "FAIL scholar-60 Error: Fight interrupted {\"hpLeft\":0,\"mpLeft\":27,\"x\":2700,\"y\":574,\"dir\":-1,\"ground\":574,\"hp\":600,\"mp\":1408,\"pots\":0,\"step\":4,\"boss\":0,\"area\":\"windhaven\",\"cool\":0,\"paused\":false,\"loading\":true,\"seconds\":139.2411000000181,\"actions\":[\"constellation\",\"scholarFairy\",\"meteorChalk\",\"giantStar\",\"starWhale\",\"fireball\",\"magicBolt\"]}"
+   ]
+  },
+  {
+   "run": 52687007608,
+   "key": "progress (scholar)",
+   "job": 163054463429,
+   "result": "success",
+   "log": [
+    "PLAN scholar-60 {\"hot\":{\"lightningChain\":\"KeyA\",\"constellation\":\"KeyS\",\"scholarFairy\":\"KeyD\",\"meteorChalk\":\"KeyF\",\"giantStar\":\"KeyG\",\"starWhale\":\"KeyH\",\"fireball\":\"KeyJ\",\"magicBolt\":\"KeyL\"},\"keys\":[[\"lightningChain\",\"KeyA\",\"job5\",5],[\"constellation\",\"KeyS\",\"job7\",17],[\"scholarFairy\",\"KeyD\",\"job10\",15],[\"meteorChalk\",\"KeyF\",\"job8\",20],[\"giantStar\",\"KeyG\",\"job9\",20],[\"starWhale\",\"KeyH\",\"job11\",12],[\"fireball\",\"KeyJ\",\"job2\",4],[\"magicBolt\",\"KeyL\",\"job1\",5]],\"stats\":{\"strength\":0,\"dexterity\":0,\"intelligence\":105,\"vigor\":42,\"spirit\":0},\"power\":285.28279999999995,\"maxHP\":597,\"maxMP\":1397,\"second\":\"scholar\",\"sp\":3,\"sp2\":0,\"items\":[{\"slot\":\"hat\",\"name\":\"새벽의 불꽃 화관\",\"grade\":2},{\"slot\":\"shirt\",\"name\":\"새벽의 불꽃 상의\",\"grade\":2},{\"slot\":\"pants\",\"name\":\"새벽의 불꽃 하의\",\"grade\":2},{\"slot\":\"gloves\",\"name\":\"새벽의 불꽃 장갑\",\"grade\":2},{\"slot\":\"boots\",\"name\":\"새벽의 불꽃 신발\",\"grade\":2},{\"slot\":\"cape\",\"name\":\"새벽의 불꽃 망토\",\"grade\":2},{\"slot\":\"weapon\",\"name\":\"새벽의 불꽃 마법 빗자루\",\"grade\":2}]}",
+    "DUSK_PORTAL scholar {\"area\":\"finale_5_3\",\"remaining\":1010,\"onFloor\":true,\"hp\":600,\"level\":60,\"xp\":0,\"paid\":[1655,1655,1655,1655,1655,0.5],\"active\":false,\"invulnerable\":false}",
+    "DUEL scholar 0 {\"x\":310,\"foe\":1117,\"hp\":564,\"left\":152000,\"pots\":22,\"mp\":1408,\"phase\":0,\"uses\":{},\"presses\":{}}",
+    "DUEL scholar 12 {\"x\":1222,\"foe\":1094,\"hp\":412,\"left\":115587,\"pots\":22,\"mp\":1023,\"phase\":0,\"uses\":{\"lightningChain\":2,\"giantStar\":1,\"meteorChalk\":1,\"starWhale\":1,\"constellation\":2,\"scholarFairy\":1,\"fireball\":1,\"magicBolt\":2},\"presses\":{\"lightningChain\":2,\"giantStar\":1,\"meteorChalk\":1,\"starWhale\":1,\"constellation\":2,\"scholarFairy\":2,\"fireball\":1,\"magicBolt\":2}}",
+    "DUEL scholar 24 {\"x\":915,\"foe\":1101,\"hp\":410,\"left\":84882,\"pots\":21,\"mp\":617,\"phase\":1,\"uses\":{\"lightningChain\":3,\"giantStar\":2,\"meteorChalk\":2,\"starWhale\":1,\"constellation\":4,\"scholarFairy\":3,\"fireball\":4,\"magicBolt\":5},\"presses\":{\"lightningChain\":3,\"giantStar\":2,\"meteorChalk\":2,\"starWhale\":1,\"constellation\":4,\"scholarFairy\":5,\"fireball\":4,\"magicBolt\":5}}",
+    "DUEL scholar 36 {\"x\":1247,\"foe\":1038,\"hp\":406,\"left\":60866,\"pots\":19,\"mp\":540,\"phase\":1,\"uses\":{\"lightningChain\":5,\"giantStar\":3,\"meteorChalk\":3,\"starWhale\":2,\"constellation\":6,\"scholarFairy\":4,\"fireball\":6,\"magicBolt\":7},\"presses\":{\"lightningChain\":5,\"giantStar\":3,\"meteorChalk\":3,\"starWhale\":2,\"constellation\":6,\"scholarFairy\":7,\"fireball\":6,\"magicBolt\":7}}",
+    "DUEL scholar 48 {\"x\":1144,\"foe\":1119,\"hp\":552,\"left\":29932,\"pots\":16,\"mp\":504,\"phase\":2,\"uses\":{\"lightningChain\":6,\"giantStar\":4,\"meteorChalk\":4,\"starWhale\":3,\"constellation\":9,\"scholarFairy\":5,\"fireball\":8,\"magicBolt\":10},\"presses\":{\"lightningChain\":6,\"giantStar\":4,\"meteorChalk\":4,\"starWhale\":3,\"constellation\":9,\"scholarFairy\":10,\"fireball\":8,\"magicBolt\":10}}",
+    "DUEL scholar 60 {\"x\":1144,\"foe\":1065,\"hp\":472,\"left\":1688,\"pots\":14,\"mp\":603,\"phase\":2,\"uses\":{\"lightningChain\":8,\"giantStar\":5,\"meteorChalk\":5,\"starWhale\":4,\"constellation\":11,\"scholarFairy\":7,\"fireball\":11,\"magicBolt\":14},\"presses\":{\"lightningChain\":8,\"giantStar\":5,\"meteorChalk\":5,\"starWhale\":4,\"constellation\":11,\"scholarFairy\":14,\"fireball\":11,\"magicBolt\":14}}",
+    "WIN scholar-60 {\"seconds\":63,\"usedHP\":9,\"usedMP\":10,\"price\":190,\"mp\":556.5500000000003,\"hp\":546,\"abilities\":{\"lightningChain\":8,\"giantStar\":5,\"meteorChalk\":5,\"starWhale\":4,\"constellation\":12,\"scholarFairy\":8,\"fireball\":11,\"magicBolt\":14},\"signals\":[3,5,6,4,2,1]}",
+    "PASS scholar-60 finale_5_0"
+   ]
+  }
+ ],
+ "estimate": [
+  {
+   "job": "warrior",
+   "health": {
+    "main": 1194895,
+    "skipped": 3005047,
+    "withLeon": 1453773
+   },
+   "lines": 33,
+   "characters": 980,
+   "steps": 29,
+   "readSeconds": 158.15,
+   "scene": [
+    4.09,
+    6.5
+   ],
+   "controls": [
+    {
+     "sample": "initial",
+     "base": 554.82,
+     "before": 20.46,
+     "after": 2.93,
+     "saved": 17.54,
+     "total": [
+      541.37,
+      543.78
+     ]
+    },
+    {
+     "sample": "same-ledge",
+     "base": 546.34,
+     "before": 15.36,
+     "after": 2.2,
+     "saved": 13.16,
+     "total": [
+      537.27,
+      539.68
+     ]
+    }
+   ]
+  },
+  {
+   "job": "mage",
+   "health": {
+    "main": 1194895,
+    "skipped": 3005047,
+    "withLeon": 1453773
+   },
+   "lines": 33,
+   "characters": 983,
+   "steps": 29,
+   "readSeconds": 158.58,
+   "scene": [
+    4.09,
+    6.51
+   ],
+   "controls": [
+    {
+     "sample": "initial",
+     "base": 499.65,
+     "before": 12.21,
+     "after": 1.75,
+     "saved": 10.47,
+     "total": [
+      493.27,
+      495.69
+     ]
+    },
+    {
+     "sample": "same-ledge",
+     "base": 508.3,
+     "before": 17.43,
+     "after": 2.49,
+     "saved": 14.93,
+     "total": [
+      497.46,
+      499.88
+     ]
+    }
+   ]
+  },
+  {
+   "job": "archer",
+   "health": {
+    "main": 1194895,
+    "skipped": 3005047,
+    "withLeon": 1453773
+   },
+   "lines": 33,
+   "characters": 982,
+   "steps": 29,
+   "readSeconds": 158.44,
+   "scene": [
+    4.09,
+    6.51
+   ],
+   "controls": [
+    {
+     "sample": "initial",
+     "base": 500.73,
+     "before": 8.11,
+     "after": 1.16,
+     "saved": 6.95,
+     "total": [
+      497.87,
+      500.29
+     ]
+    },
+    {
+     "sample": "same-ledge",
+     "base": 505.71,
+     "before": 11.11,
+     "after": 1.59,
+     "saved": 9.52,
+     "total": [
+      500.28,
+      502.7
+     ]
+    }
+   ]
+  },
+  {
+   "job": "fighter",
+   "health": {
+    "main": 1194895,
+    "skipped": 3005047,
+    "withLeon": 1453773
+   },
+   "lines": 33,
+   "characters": 977,
+   "steps": 29,
+   "readSeconds": 157.72,
+   "scene": [
+    4.08,
+    6.5
+   ],
+   "controls": [
+    {
+     "sample": "initial",
+     "base": 468.09,
+     "before": 6.79,
+     "after": 0.97,
+     "saved": 5.82,
+     "total": [
+      466.35,
+      468.77
+     ]
+    },
+    {
+     "sample": "same-ledge",
+     "base": 472.41,
+     "before": 9.39,
+     "after": 1.34,
+     "saved": 8.05,
+     "total": [
+      468.44,
+      470.86
+     ]
+    }
+   ]
+  }
+ ]
+}
