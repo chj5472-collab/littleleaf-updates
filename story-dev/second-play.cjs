@@ -11,7 +11,7 @@ const promotions={
  fighter:{Qi:'qigong',Wildcard:'wildcard',Breaker:'breaker'},
  archer:{Mechanic:'mechanic',ShadowArcher:'shadowArcher',HeavyArcher:'heavyArcher'}
 };
-async function checkpoint(job,segment,card,afterPromotion){
+async function checkpoint(job,segment,card,afterPromotion,checkControls=false){
 if(!['mage','archer','fighter','warrior'].includes(job)||!['dock','10','15','20','25','promote'].includes(segment))throw Error('Invalid checkpoint');
 
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files']});
@@ -20,7 +20,7 @@ try{
  const errors=[];t.on('pageerror',err=>{if(!errors.length)console.log(err.stack.slice(0,350));errors.push(err.message)});
  await t.goto(pathToFileURL(path.resolve(process.env.GAME||'.','index.html')).href);await wait(900);
  // Only the start fixture writes state. The rest of this test uses read-only observations and physical inputs.
- await t.evaluate(({job,segment})=>{
+ await t.evaluate(({job,segment,checkControls})=>{
   started=true;characterCreated=true;activeCharacterSlot=0;custom.name='여정확인';
   p.story={id:'patrol',items:[],history:{},status:'done',chapter:1,journal:{windhaven:{},pins:[],entries:{},muted:[]}};
   p.level=10;p.xp=0;LeafChapter.debugRouteStart({job,map:Story.ids['landing_'+job]});
@@ -47,12 +47,19 @@ try{
    }
    if(segment==='promote'){
     p.level=30;p.story.journal.pilgrimage={};
+    if(checkControls){
+     p.directKeys=true;
+     if(job==='fighter')p.equipment.weapon=null;
+     // A player's first job can already own the preferred promotion key.
+     bindings.job1='KeyE';
+     p.jobSkills[activeJobSkills()[0]]=1;
+    }
     for(let k of LeafJobChapters.paths[job])p.story.journal.pilgrimage[k]={step:13,count:0,seen:[]};
     id=LeafJobChapters.paths[job].at(-1);
    }
   }
   delete p.story.journal.windhaven.debugReplay; p.map=Story.ids[id];p.story.place=id;initializeStats();p.hp=maxHP();p.mp=maxMP();loadMap(p.map);save();
- },{job,segment});await wait(650);await t.reload();await wait(900);
+ },{job,segment,checkControls});await wait(650);await t.reload();await wait(900);
  await click('#titleStart');await wait(400);
  await t.waitForFunction(()=>!window.leafLoading);await click('.save-slot:not(.empty-slot)');await click('#enterSlot');await wait(1300);
  await continueJob(t,job,segment,card);

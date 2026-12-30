@@ -487,3 +487,26 @@ for(const [job,id,existing] of [['mage','lightningChain','magicBolt'],['archer',
   assert.ok(!get('refund'));
  });
 }
+
+test('promotion keys only fill a learned, unused control on the original promotion screen',()=>{
+ const {p,c,run}=setup();
+ p.job='mage';p.secondJob='elementalMaster';p.level=30;p.jobSkills={elementBurst:1,emberBloom:1};
+ const control=run("keyboardControl('emberBloom')"),old=run("keyboardControl('elementBurst')");
+ c.DEFAULT_BINDINGS[control]=null;c.DEFAULT_BINDINGS[old]='KeyR';
+ Object.assign(c.bindings,{[control]:null,[old]:null,job1:'KeyE',job2:'KeyW'});
+ c.LeafStarterKeys();assert.equal(c.bindings[control],null);
+ c.menuOpen='secondJob';p.directKeys=false;c.LeafStarterKeys();assert.equal(c.bindings[control],null);
+ p.directKeys=true;c.LeafStarterKeys();assert(c.bindings[control]);
+ assert.equal(c.bindings.job1,'KeyE');assert.equal(c.bindings.job2,'KeyW');assert.equal(c.bindings[old],null);
+ assert.equal(new Set(Object.values(c.bindings).filter(Boolean)).size,4);
+ c.bindings[control]='KeyL';c.LeafStarterKeys();assert.equal(c.bindings[control],'KeyL');
+ p.jobSkills.emberBloom=0;c.bindings[control]=null;c.LeafStarterKeys();assert.equal(c.bindings[control],null);
+});
+test('failed first-job refund restores the rank and MP',()=>{
+ const {p,c,$,run,get,tab}=setup();
+ run(read('dist/gear/volley.js'));p.job='mage';p.level=30;p.mp=65;
+ for(const id of run('JOBS.mage.skills'))p.jobSkills[id]=id==='lightningChain'?0:run('JOB_SKILLS.'+id+'.max');
+ tab('job');c.refreshMenus();$('jobcard-magicBolt').querySelector('h3').click();
+ const rank=p.jobSkills.magicBolt;c.save=()=>false;get('refund').click();
+ assert.equal(p.jobSkills.magicBolt,rank);assert.equal(p.mp,65);assert.equal(run('jobPoints()'),0);
+});

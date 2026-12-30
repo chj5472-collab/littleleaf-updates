@@ -294,10 +294,23 @@
      else msg.textContent='현재 장비와 수집 기록을 다시 확인해 주세요.';
      return;
     }
-    if(fitting){if(!state.select(slot,selected.item))return;close();refresh()}
-    else if(selected.first){
-     close();live.equip(here.actor,here.slot,slot,selected.uid);
-    }else{const value=selected.value;close();changeNative(slot==='shirt'?'armor':'weapon',value);refresh()}
+    if(fitting){if(!state.select(slot,selected.item))return;close();refresh();return}
+    // Closing a modal focuses its opener. LeafWindows releases menuOpen at
+    // the end of that nested focusin, so validate and equip on this click.
+    const ok=selected.first?live.equip(here.actor,here.slot,slot,selected.uid):
+     changeNative(slot==='shirt'?'armor':'weapon',selected.value);
+    if(ok===false){
+     msg.textContent='장비를 변경하지 못했어요. 장비와 착용 조건을 확인해 주세요.';
+     msg.scrollTop=0;return;
+    }
+    if(alive())refresh();
+    close();
+    // The commit can redraw both inventory and equipment. Restore keyboard
+    // focus to the new slot only if nothing else has taken focus.
+    root.queueMicrotask?.(()=>{
+     if(details.isConnected&&same(owner,context())&&root.document.activeElement===root.document.body&&!details.closest('[hidden]'))
+      details.querySelector('.ljb-slot[data-slot="'+slot+'"]')?.focus({preventScroll:true});
+    });
    },'ljb-confirm');confirm.disabled=true;
    actions.append(btn('취소',close,'ljb-cancel'),confirm);
    dialog.append(toolbar,list,msg,actions);details.append(dialog);
@@ -347,9 +360,14 @@
      }
      if(slot!=='weapon'&&slot!=='shirt'&&!list.children.length)msg.textContent='보유한 '+label+' 장비가 없어요. 장비 도감에서 획득처를 확인하세요.';
     }
-    if(slot==='weapon'&&!here.secondJob){
-    if(!owned.weapon)add({name:'무기 해제',value:null,remove:true},null,'맨손',!here.kit);
-    for(const [id,item] of Object.entries(weaponItems))add({name:item.name,value:id,info:weaponInfo?()=>weaponInfo(item,here.kit===id,id):null},icon(id),nativeDetail?nativeDetail(item):'기존 직업 무기',!owned.weapon&&here.kit===id);
+    if(slot==='weapon'){
+    if(!here.secondJob&&!owned.weapon)add({name:'무기 해제',value:null,remove:true},null,'맨손',!here.kit);
+    // Older saves can have no native weapon even after advancement. Offer
+    // just the specialist's kit. Removing a real UID also returns to this kit.
+    for(const [id,item] of Object.entries(weaponItems)){
+     if(here.secondJob&&(owned.weapon||id!==live?.kitFor?.(here.actor)))continue;
+     add({name:item.name,value:id,info:weaponInfo?()=>weaponInfo(item,here.kit===id,id):null},icon(id),nativeDetail?nativeDetail(item):'기존 직업 무기',!owned.weapon&&here.kit===id);
+    }
    }else if(slot==='shirt'){
     if(!owned.shirt)add({name:'수련복 해제',value:false,remove:true},null,'기본 복장',!here.armor);
     if(uniform)add({name:uniform,value:true,info:armorInfo?()=>armorInfo(!!here.armor):null},icon('armor-'+here.job),'기존 수련복 · 방어력 +2',!!here.armor);

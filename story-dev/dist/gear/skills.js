@@ -65,6 +65,20 @@
   else if(Number.isFinite(cd))labels.push(cd?'재사용 '+cd+'초':'재사용 대기 없음');
   return labels;
  }
+ // Once, on the promotion screen. Only fill unused slots with no default.
+ // Preserve player assignments, explicit removal of a default and old quick bars.
+ globalThis.LeafStarterKeys=()=>{
+  if(menuOpen!=='secondJob'||!p.secondJob||!p.directKeys)return;
+  const taken=new Set(Object.values(bindings));
+  for(const id of advancementSkills()){
+   if(!(p.jobSkills[id]>0)||JOB_SKILLS[id]?.type!=='active')continue;
+   const control=keyboardControl(id);
+   if(DEFAULT_BINDINGS[control]!==null||bindings[control])continue;
+   const free=['KeyE','KeyW','KeyH','KeyC'].find(code=>!taken.has(code)&&validKey(code));
+   if(!free)break;
+   bindings[control]=free;taken.add(free);
+  }
+ };
  function shortcut(row){
   if(row.passive||!row.rank)return '';
   const control=keyboardControl(row.id);
@@ -113,6 +127,8 @@
   const current=describe(row,rank);
   const effects=el('div','ls-effects');
   effects.append(compare(rank?'현재 Lv. '+rank:'현재','ls-now',current));
+  if(rank&&id==='cardSnap')effects.children[0].append(el('div','ls-combo','먼저 기본 공격으로 적에게 카드를 꽂으세요.'));
+  if(rank&&id==='elementBurst')effects.children[0].append(el('div','ls-combo','익스플로젼으로 불을 붙인 뒤 그 적을 바라보고 사용하세요.'));
   if(!full){
    const after=describe(row,next);
    effects.append(compare(rank?'다음 Lv. '+next:'습득 시 Lv. 1','ls-next',after,rank?current:null));
@@ -147,9 +163,11 @@
   if(skillTab==='job'&&p.level>=22&&['mage','archer'].includes(p.job)&&rank>1&&!def.freeSP&&!def.questOnly){
    actions.append(button('ls-refund','1 SP 회수',event=>{
     if(event.detail>1||!available(row)||state.selected!==id||p.jobSkills[id]!==rank||skillTab!=='job')return;
+    const mp=p.mp;
     p.jobSkills[id]=rank-1;
     p.mp=Math.min(p.mp,maxMP());
-    save();refreshMenus();hud();
+    if(save()===false){p.jobSkills[id]=rank;p.mp=mp}
+    refreshMenus();hud();
    }));
   }
   if(!passive&&rank){
@@ -159,7 +177,7 @@
    });
    if(!(id==='rock'&&p.story?.id==='stone')&&shortcut(row)==='미지정'){
     bind.classList.add('leaf-focus');
-    footer.append(el('strong','ls-place-tip','퀵슬롯 배치를 누르고 아래 키보드에서 빈 키를 선택하세요.'));
+    footer.append(el('strong','ls-place-tip',row.base?'퀵슬롯 배치를 누르고 아래 키보드에서 빈 키를 선택하세요.':'퀵슬롯 배치를 누른 뒤 빈 키를 직접 누르거나 화면에서 선택하세요.'));
    }
    actions.append(bind);
   }
@@ -216,6 +234,11 @@
    const full=row.rank>=def.max;
    flag.textContent=(id==='rock'&&lesson())?'수업':row.passive?'패시브':def.questOnly?'퀘스트':'액티브';
    flag.dataset.kind=row.passive?'passive':def.questOnly?'quest':'active';
+   if(!base&&!row.passive&&row.rank){
+    const key=shortcut(row);
+    if(key==='미지정'){flag.textContent='키 미지정';flag.dataset.kind='unbound'}
+    else if(key)flag.textContent+=' · '+key;
+   }
    bar.style.setProperty('--progress',Math.min(100,100*row.rank/def.max)+'%');
    card.dataset.master=String(full);
    const why=reason(row);
@@ -285,12 +308,19 @@
  // Route an empty physical slot through its existing click handler. Floating
  // windows temporarily release menuOpen, so verify the keyboard's owner too.
  window.addEventListener?.('keydown',e=>{
-  if((selectedQuickSkill!=='rock'&&selectedQuickSkill!=='punch')||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||
+  if(!selectedQuickSkill||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||
      !started||window.leafLoading||Story.paused||p.hp<=0||capturing||menuOpen&&menuOpen!=='skills'||
      !(window.LeafWindows?.has('skills')??(menuOpen==='skills'))||document.querySelector('dialog:modal')||
      e.target?.closest?.('input,select,textarea,[contenteditable="true"]'))return;
   const board=$('bindingRows');
-  if(!panel.contains(board)||controlOnKey(e.code)||!canEquipQuick(selectedQuickSkill))return;
+  if(!panel.contains(board)||controlOnKey(e.code))return;
+  // Job icons select the stable jobN control. Check its current skill ID
+  // before using canEquipQuick, which only accepts learned skill IDs.
+  const jobControl=/^job[1-9]\d*$/.test(selectedQuickSkill);
+  const id=jobControl?activeJobSkills()[Number(selectedQuickSkill.slice(3))-1]:selectedQuickSkill;
+  if(!id||(!jobControl&&id!=='rock'&&id!=='punch')||!canEquipQuick(id))return;
+  if(jobControl&&(!page||page.player!==p||page.slot!==activeCharacterSlot||page.tab!==skillTab||
+     !page.rows.some(row=>row.id===id&&row.rank&&!row.passive&&!row.card.hidden)))return;
   const key=Array.from(board.querySelectorAll('.key-cap')).find(k=>k.dataset.code===e.code&&!k.disabled);
   if(!key)return;
   e.preventDefault();e.stopImmediatePropagation();

@@ -166,6 +166,9 @@ window.LeafPassage=(()=>{
   const f=current()?.finale,c=f?.chapter;
   if(!f||current()===target)return;
   if(f.passage)return target?.finale?.chapter===c&&target.finale.stage===2?target.name:datum(c).places[0];
+  // A spring in a later town can put the traveler beyond the entrance.
+  // The passage's stage (6) is not its position along the main road.
+  if(f.stage>=2&&f.stage<=4&&target===byId(key(c))&&receipt(c))return byId(road(c,f.stage-1))?.name;
   if(f.stage===1&&receipt(c)&&(target===byId(key(c))||
    target?.finale?.chapter===c&&target.finale.stage>=2))return byId(key(c))?.name;
  }
@@ -284,11 +287,19 @@ window.LeafPassage=(()=>{
   }
  }
  const finishing=a=>a?.status==='open'&&a.room===3&&a.wave===3;
- function talk(play){
+ // Investigating from the far side must not silently invalidate the receipt.
+ // Only a live, unclaimed passage participates. Older and finished saves
+ // with existing clues continue through the usual investigation.
+ function beforeClue(c,play){
+  if(current()!==byId(road(c,2))||!receipt(c))return false;
+  talk(play,true);
+  return true;
+ }
+ function talk(play,fromClue=false){
   const f=current()?.finale,c=f?.chapter;
   if(!f||!ready())return false;
   const a=receipt(c),inRoom=f.passage;
-  if(!inRoom&&!(f.stage===0&&at(650,98)&&a?.status==='open'))return false;
+  if(!inRoom&&!fromClue&&!(f.stage===0&&at(650,98)&&a?.status==='open'))return false;
   if(inRoom&&!active(room)){jump(road(clamp(arc()?.chapter||0,0,5),0),520);return true}
   if(inRoom&&room.locked)return true;
   // A confirmed final takedown is irrevocable, including the interval
@@ -325,18 +336,24 @@ window.LeafPassage=(()=>{
   const step={type:'choice',title:row(c).title,image:'assets/story/finale/horizon-'+c+'.webp',
    prompt:inRoom?'건너뛴 던전은 엔딩 후 다시 열려요. 계속 싸우려면 창을 닫으세요.':'멈춰 둔 곳부터 이어 갈까요? 건너뛰면 엔딩 후에 다시 열려요.',
    options:[inRoom?'거점에서 정비하기':a.room+'번째 방으로 돌아가기','협력 던전 건너뛰기'],select:i=>{decision=i}};
+  if(fromClue){
+   step.prompt='조사에 앞서 동료와 함께 갈까요? 건너뛴 던전은 엔딩 후 다시 열려요.';
+   step.options[0]=a.status==='new'?'함께 출발하기':a.room+'번째 방부터 이어 가기';
+  }
   if(inRoom&&before.phase==='guide'){
    step.prompt='마친 곳까지 저장했어요. 동료와 계속하려면 창을 닫으세요.';
    step.options.push('전투로 돌아가기');
   }
   void play([step],()=>{
    if(a!==receipt(c)||finishing(a)||inRoom&&!active(before)||p.hp<=0)return;
+   if(fromClue&&typeof immune==='number')immune=Math.max(immune,1.2);
    if(decision===0){
     if(inRoom)jump(road(c,0),520);else jump(key(c));
    }else if(decision===2&&inRoom&&before.phase==='guide'){
     returnToFight(before);
    }else if(decision===1){
     a.status='skip';
+    if(fromClue){msg('협력 던전을 건너뛰었어요. 표식을 한 번 더 살펴보세요.');return}
     if(!jump(road(c,2),310))a.status='open';
    }
   });
@@ -810,5 +827,5 @@ window.LeafPassage=(()=>{
    guide:r.phase==='guide'?{...guideSpot(r),echo:!!r.echo}:null,
    surge:r.surge,locked:r.locked};
  }
- return Object.freeze({recover,install,enter,portal,gateName,talk,scene,fresh,nextStop,canResume,hint,log,tick,killed,absorb,strike,draw,state});
+ return Object.freeze({recover,install,enter,portal,gateName,talk,beforeClue,scene,fresh,nextStop,canResume,hint,log,tick,killed,absorb,strike,draw,state});
 })();

@@ -31,3 +31,10 @@ test('warrior choices fill the same active shortcut as on reload, only at promot
   assert.deepEqual(prepare(p,skills,[id]),[]);
  }
 });
+
+test('new Qi masters equip the starter wraps before saving and old empty saves stay empty', {skip:!full},()=>{
+ const who={secondJob:'qigong',equipment:{weapon:null,armor:false},jobSkills:{qiWave:1}};
+ const defs={qiWave:active};
+ prepare(who,defs,['qiWave'],null);assert.equal(who.equipment.weapon,null);
+ prepare(who,defs,['qiWave']);assert.equal(who.equipment.weapon,'handWrap');
+});

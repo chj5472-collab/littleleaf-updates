@@ -65,14 +65,26 @@ window.LeafDusk=(()=>{
  function offer(c,a){
   const i=progress(a);
   if(c!==5||a?.step!==4||a.boss||i<0||i>=pages.length)return;
-  return {i,title,name:pages[i][0],reward:reward(),xp:p.level>=60?0:(6-i)*reward()};
+  const unit=reward(),left=p.level>=60?0:remaining();
+  return {i,title,name:pages[i][0],reward:unit,next:Math.min(unit,left),xp:Math.min((6-i)*unit,left)};
+ }
+ // A victory ends the live rehearsal, not the story. The bridge can
+ // recall the remaining scenes, even for a save predating this encounter.
+ // Keep the original checkpoint and record zero for each new receipt.
+ function memory(c,a){
+  if(c!==5||!a||![5,6].includes(a.step)||!(a.boss>=1))return;
+  const i=progress(a);
+  if(i<0||i>=pages.length)return;
+  return {i,title,name:pages[i][0],memory:true,reward:0,next:0,xp:0};
  }
  function marker(map){
   if(map?.storyId!=='finale_5_3'||!p.secondJob)return;
   const s=p.story?.journal?.finale;
-  if(s?.chapter!==5||s.ended)return;
-  const page=offer(5,s.books?.[5]);
-  if(page)return {x:2560,y:GROUND,label:title+' '+(page.i+1)+'/6',...page};
+  if(s?.chapter!==5)return;
+  const a=s.books?.[5];
+  if(!!s.ended!==(a?.step===6))return;
+  const page=offer(5,a)||memory(5,a);
+  if(page)return {x:2560,y:GROUND,label:(page.memory?'회상 · ':'')+title+' '+(page.i+1)+'/6',...page};
  }
  const near=m=>Math.abs(p.x-m.x)<84&&Math.abs(p.y-m.y)<20;
  const hints=['붉은 점 사이를 걸어요.','양쪽 파도 사이의 잎을 찾아요.','반대편 발자국도 함께 살펴요.','빛이 비치는 한 칸을 찾아요.','높은 잎은 뛰고, 낮은 잎은 걸어요.'];
@@ -233,8 +245,8 @@ window.LeafDusk=(()=>{
    if(!valid(i,r.episode.state)||Boolean(r.episode.won)!==r.episode.state.done)r.episode={};
    const mark=r.episode,check=()=>live()&&r.episode===mark;
    const bg=art(i,'horizon'),assets={...sprites(),floor:typeof trainingFieldImage==='function'?trainingFieldImage(map.finale.field,'floor'):null};
-   const field={scene:scene(i,assets),area:title+'  '+(i+1)+'/6  ·  첫 잎의 다리',
-    reward:'계속을 누르면 이야기가 이어져요.',
+   const field={scene:scene(i,assets),area:title+'  '+(i+1)+'/6  ·  '+(m.memory?'다리 위의 회상':'첫 잎의 다리'),
+    reward:m.memory?'이날의 기억을 따라갑니다. 경험치는 오르지 않아요.':'계속을 누르면 이야기가 이어져요.',
     icon:g=>leaf(g,assets.dark,52,52,94,false),
     draw:g=>{
      if(!bg?.naturalWidth)return;
@@ -246,7 +258,7 @@ window.LeafDusk=(()=>{
    const reply=i===5&&replies[p.job];
    await play(dialogue(reply?reply+'|'+end:end),()=>{
     if(!check())return;
-    const xp=p.level>=60?0:Math.min(reward(),remaining());
+    const xp=m.memory||p.level>=60?0:Math.min(reward(),remaining());
     // gainXP can save immediately. Put the receipt into the very same snapshot.
     const before={level:p.level,xp:p.xp,hp:p.hp,mp:p.mp};
     const pending=typeof levelUpPending!=='undefined'&&levelUpPending;
@@ -270,5 +282,5 @@ window.LeafDusk=(()=>{
   let n=-(p.xp||0);for(let l=p.level;l<60;l++)n+=xpToNextLevel(l);
   return Math.max(0,n);
  }
- return Object.freeze({marker,scene,talk,draw,offer,reward,progress});
+ return Object.freeze({marker,scene,talk,draw,offer,memory,reward,progress});
 })();
