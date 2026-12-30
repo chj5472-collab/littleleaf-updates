@@ -275,6 +275,14 @@ window.LeafGuild=(()=>{
   if(ok)leafSound.play('questDone');
   msg(ok?s.m.name+' 길돌 기록 · '+coins+'코인'+wearText('explore'):'기록을 저장하지 못했어요.');
  }
+ // A potion can hide a hit from the starting-HP guard. Use the same
+ // positive damage event as the hit indicator, including lethal hits.
+ function interruptOnHit(){
+  if(!survey&&!window.LeafRoads?.work?.())return;
+  survey=null;
+  window.LeafRoads?.cancelGather?.();
+  msg('공격을 받아 작업이 중단됐어요.');
+ }
  function motion(){
   const w=window.LeafRoads?.work?.();
   if(w){const kind=profession(w.node.kind);return {...w,kind,tier:tool(kind)||1}}
@@ -394,5 +402,5 @@ window.LeafGuild=(()=>{
   }
   return rows;
  }
- return Object.freeze({tools,tool,buyTool,atTool,condition,repair,visitors,visit,tick,advance,draw,markers,motion,log,canUse,profession,wearText,harvest,speed,art,people,monument,talk});
+ return Object.freeze({tools,tool,buyTool,atTool,condition,repair,visitors,visit,tick,advance,draw,markers,motion,interruptOnHit,log,canUse,profession,wearText,harvest,speed,art,people,monument,talk});
 })();
