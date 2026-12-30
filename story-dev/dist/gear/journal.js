@@ -162,9 +162,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    if(r.type!=='side'||r.claimed||r.status==='completed'||p.story?.journal?.muted?.includes(r.id))continue;
    const [kind,k]=r.id.split(':');
    if(kind!=='survey'&&kind!=='dispatch')continue;
-   const local=here?.key===k&&here.i===0;
+   const local=here?.i===0&&here.key===(r.reportAt||k);
    if(!local&&(!training||r.status!=='ready'&&!r.reportAt&&!(kind==='dispatch'&&k===q.id.split(':')[1])))continue;
-   const tag=kind+':'+(training&&r.reportAt||k);
+   const tag=kind+':'+(r.reportAt||k);
    if(!groups.has(tag))groups.set(tag,[]);
    groups.get(tag).push(r);
   }
@@ -184,11 +184,13 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const place=here?.i===0&&here.key===(r.reportAt||r.id.split(':')[1])?'':area+' · ';
    if((bundle||!ready.length)&&credited.length){
     const sum=credited.reduce((n,x)=>n+(x.reward?.xp||0),0);
-    notes.push({id:(finished[0]||r).id,priority:1,line:place+'마렌 · 기존 기록 '+credited.length+'건',
+    notes.push({id:(finished[0]||r).id,priority:1,line:place+'마렌 · 기존 기록 '+credited.length+'건 +'+number(sum)+' EXP',
      detail:area+' · 마렌에게 수락 후 '+credited.length+'건 보고  +'+number(sum)+' EXP',tracked:false});
     continue;
    }
-   notes.push({id:r.id,priority:(ready.length?0:2)+(place?1:0),line:place+line,
+   // Take the local request before leaving. Old unsigned pages travel with Maren.
+   const localOffer=!training&&r.id.startsWith('dispatch:')&&!place;
+   notes.push({id:r.id,priority:(ready.length?0:localOffer?0.5:2)+(place?1:0),line:place+line+(ready.length&&earned?' +'+number(earned)+' EXP':''),
     detail:area+' · '+line+(ready.length?'  +'+number(earned)+' EXP':'  ('+rows.length+'건 완료 시 '+number(earned)+' EXP)'),
     tracked:rows.length===1&&v.tracked.includes(r.id)});
   }
@@ -216,6 +218,14 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
      '<span><b>'+escape(t.name)+'</b> · '+escape(t.area)+'<small>'+escape(t.hint)+'</small></span>'+
      '<strong>'+escape(t.value)+'</strong></button>';
    });
+   const lamps=q.fieldPlan.beacons;
+   if(lamps){
+    const {done,count,total,left,preparing}=lamps;
+    const note=preparing?'Lv. 25까지 '+number(left)+' EXP 남음 · 남은 등불 '+number(total)+' EXP':
+     '금빛 밧줄을 올라 구조대가 돌아올 길을 밝혀 주세요.';
+    return '<div class="jrprep jrfield"><div><b>선택 · 구조대의 등불 '+done+'/'+count+'</b><span>눌러서 지도 보기</span></div>'+
+     '<div class="jrplan">'+escape(note)+'</div>'+buttons.join('')+'</div>';
+   }
    return '<div class="jrprep jrfield"><div><b>가는 길에 할 일</b><span>선택 활동</span></div>'+buttons.join('')+'</div>';
   }
   const data=q.preparation;if(!data)return '';
@@ -262,6 +272,29 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    (map?'<div class="jrroute">'+map+toggle+'</div>':'')+'</div>'+
    (tasks?'<div class="jrchoices">선택 활동 · 눌러서 의뢰 보기</div>'+tasks:'')+'</div>';
  }
+ // Keep the HUD at a single side quest. In the notebook, opening a line
+ // only switches the detail page. It never accepts, pays, or pins a quest.
+ function notebook(q,v){
+  if(!q.id.startsWith('survey:')||q.claimed||p.secondJob||p.level>=30)return '';
+  const desk=q.reportAt||q.id.split(':')[1];
+  const rows=v.quests.filter(r=>r.id.startsWith('survey:')&&!r.claimed&&!p.story?.journal?.muted?.includes(r.id)&&
+   (r.reportAt||r.id.split(':')[1])===desk);
+  if(!rows.length)return '';
+  const done=r=>r.objectives[0].count>=r.objectives[0].total;
+  const complete=rows.filter(done);
+  const value=complete.reduce((sum,r)=>sum+r.reward.xp,0);
+  const tip=complete.length?(complete.some(r=>r.status==='available')?'수락 후 다시 말을 걸어 보고하세요.':'마렌에게 보고하세요.'):
+   '수락 전의 사냥과 채집, 탁본도 기록돼요.';
+  const head='<div class="jrprep jroath jrnotes"><div><b>마렌의 조사 수첩</b><span>'+
+   (value?'보고 시 +'+number(value)+' EXP':'선택 활동')+'</span></div><div class="jrplan">'+tip+'</div>';
+  return head+rows.map(r=>{
+   const o=r.objectives[0],state=done(r)?(r.status==='ready'?'보고 가능':'기록 있음'):number(o.count)+' / '+number(o.total);
+   const title=r.id.split(':')[1]===desk?r.title.split(' · ').at(-1):r.title;
+   return '<button type="button" data-offer="'+escape(r.id)+'"'+(q.id===r.id?' aria-current="true"':'')+'>'+
+    ico(done(r)?'book':'pin',15)+'<span><b>'+escape(title)+'</b> · '+state+
+    (done(r)?'':'<small>'+escape(r.fieldNote||o.label)+'</small>')+'</span><strong>+'+number(r.reward.xp)+' EXP</strong> ›</button>';
+  }).join('')+'</div>';
+ }
  function showDetail(q,v){
   if(!q){detail.innerHTML='<div class="blank">'+ico('book',46)+'표시할 퀘스트가 없어요.</div>';return}
   const pinned=v.tracked.includes(q.id),complete=q.status==='completed',area=locationOf(q);
@@ -279,7 +312,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
    (offers.length?'<h3>함께 할 수 있는 일반 퀘스트</h3>'+offers.map(o=>
     '<button class="jroffer" data-offer="'+escape(o.id)+'">'+ico('book',16)+'<span>'+escape(o.detail)+'</span> ›</button>').join(''):'')+
-   (issuedOnAccept?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
+   notebook(q,v)+(issuedOnAccept?'<small>장비는 수락할 때 지급돼요.</small>':'')+'</section>'+
    '<footer><small role="status">'+escape(notice||(full&&!complete?'최대 3개까지 추적할 수 있어요.':''))+'</small>'+
    '<button class="jrwhere">'+ico('pin',19)+'위치 확인</button>'+
    (!canPin?'':'<button class="jrpin" '+(full?'disabled':'')+'>'+ico('flag',17)+(pinned?'추적 해제':'퀘스트 추적')+'</button>')+'</footer>';
@@ -400,6 +433,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (passage?'<span class="jrturn">'+escape(passage)+'</span>':harvest&&q.region?'<span class="jrturn">'+escape(gate&&via===q.region?place:q.region)+'</span>'+
      (gate&&via!==q.region?'<span class="jrturn">'+escape(place)+'</span>':
       via&&via!==q.region?'<span class="jrturn">'+(interact?escape(Story.control('talk')):'다음 포탈')+' · '+escape(via)+'</span>':''):'')+goals+
+    (q.fieldPlan?.beacons?.preparing?'<span class="jrguide jrsurvey">선택 · 등불 '+q.fieldPlan.tasks.length+'곳 남음 · '+escape(key||'퀘스트')+' 확인</span>':'')+
     (q.preparation?'<span class="jrturn">'+number(q.preparation.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 수호자 준비</span>':'')+
     (plan?'<span class="jrturn">'+number(plan.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 전직 준비</span>':'')+
     (side&&q.fieldNote?'<span class="jrturn">'+escape(q.fieldNote)+'</span>':'')+

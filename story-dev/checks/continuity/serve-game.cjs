@@ -5,7 +5,7 @@ const path=require('node:path'),fs=require('node:fs');
 module.exports=async function openGame(root=process.env.GAME){
  if(!root)throw Error('Set GAME to the assembled development runtime');
  root=path.resolve(root);
- const mime={'.bin':'application/octet-stream','.js':'text/javascript','.html':'text/html','.css':'text/css','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg','.mp4':'video/mp4','.json':'application/json'};
+ const mime={'.svg':'image/svg+xml','.woff2':'font/woff2','.jpg':'image/jpeg','.bin':'application/octet-stream','.js':'text/javascript','.html':'text/html','.css':'text/css','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg','.mp4':'video/mp4','.json':'application/json'};
  const server=require('node:http').createServer((req,res)=>{
   let file;
   try{file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname))}

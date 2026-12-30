@@ -730,7 +730,7 @@
   ["index.html","<script src=\"game.js?v=yokai-478\"></script>","<script src=\"gear/expedition-shop.js\"></script><script src=\"events/last-leaf.js\"></script><script src=\"events/memory-groves.js\"></script><script src=\"events/finale.js\"></script><script src=\"game.js?v=yokai-478\"></script>"],
   ["index.html","<script src=\"gear/materials.js\"></script>","<script src=\"gear/materials.js\"></script><link rel=\"stylesheet\" href=\"events/life.css\"><script src=\"events/guild.js\"></script><script src=\"events/life.js\"></script>"],
   ["game.js","function welcomeSelectionReady(){return inAdvancementRoom()&&kingExitUnlocked();}","function welcomeSelectionReady(){return window.LeafJobChapters?.promotionReady?.()||(inAdvancementRoom()&&kingExitUnlocked());}"],
-  ["game.js","if(p.level<MAPS[p.map].min&&!MAPS[p.map].job","if(p.level<MAPS[p.map].min&&!MAPS[p.map].finale&&!MAPS[p.map].job&&!(MAPS[p.map].journey?.job===p.job&&MAPS[p.map].journey&&window.LeafJobChapters?.eligible?.(MAPS[p.map].journey.key))"],
+  ["game.js","if(p.level<MAPS[p.map].min&&!MAPS[p.map].job","if(p.level<MAPS[p.map].min&&!MAPS[p.map].finale&&!MAPS[p.map].job&&!(MAPS[p.map].journey?.job===p.job&&MAPS[p.map].journey&&window.LeafJobChapters?.eligible?.(MAPS[p.map].journey.key))&&!(p.job==='warrior'&&MAPS[p.map].harvest&&window.LeafHarvest?.unlocked?.())"],
   ["game.js","isQiMaster()?70:characterLevelCap()","characterLevelCap()"],
   ["game.js","StoryPrologue.connect(ElinaYard.site);","StoryPrologue.connect(ElinaYard.site);window.LeafFinale?.install(MAPS,Story.ids);window.LeafRoads?.installCities?.();"],
   ["game.js","Story.restore();","Story.restore();window.LeafFinale?.restore();"],

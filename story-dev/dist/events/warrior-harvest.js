@@ -414,6 +414,7 @@ window.LeafHarvest=(()=>{
     }
    }else add('talk',names[q.npc]+'에게 '+(q.start?'말 걸기':'보고'),0,1);
    return {id:'harvest:'+(i+1),level:q.level,title:q.title,type:'main',npcId:q.npc,npc:names[q.npc],
+    fieldPlan:done?undefined:signalPlan(s,q),
     requestMap:index(q.base),map,region:MAPS[map]?.name||'',targetNpcId:target===q.base?q.npc:undefined,
     description:!done&&blocked(q)?instruction():report?names[q.npc]+'에게 보고':q.order||objectives[0].label,objectives,
     status:done?'completed':report?'ready':'active',claimed:done,reward:{xp:done?s.paid[i]:xp(q),coins:0,items:i===10?['보리 기사단의 훈장']:[]}};
@@ -514,10 +515,10 @@ window.LeafHarvest=(()=>{
   ag_span:{quest:18,rope:2,offset:326,actions:['다리 건너로 신호 보내기','답신을 받고 길 밝히기'],reply:'사슬을 따라 불빛이 이어진다.'}
  };
  const beaconIds=Object.keys(beacons);
- function signal(){
-  const id=location(),b=beacons[id],j=journal();
+ function signalAt(id){
+  const b=beacons[id],j=journal();
   if(!b||!j||p.job!=='warrior'||p.level<20)return;
-  const rope=MAPS[p.map]?.traversal?.climbs?.find(r=>r.id===id+'-rope-'+b.rope&&r.bottom===GROUND);
+  const rope=MAPS[index(id)]?.traversal?.climbs?.find(r=>r.id===id+'-rope-'+b.rope&&r.bottom===GROUND);
   if(!rope)return;
   const q=rows[b.quest],monster=ids[q.target][0],s=j.harvest,book=j.ashgateSignals,record=book?.[id];
   const step=record?.started?1:0,done=record?.paid!=null;
@@ -529,8 +530,38 @@ window.LeafHarvest=(()=>{
    window.LeafRoads?.knowledge?.(p,gate+'/'+monster)?.kills>0);
   const x=rope.x+(step&&b.to!=null?b.to:b.offset),y=rope.top;
   return {id,x,y,rope:rope.x,dir:b.dir,step,done,ready,target:q.target,action:b.actions[step],
-   near:Math.abs(p.x-x)<=58&&Math.abs(p.y-y)<1&&Math.abs(p.vy??0)<.01,
+   near:id===location()&&Math.abs(p.x-x)<=58&&Math.abs(p.y-y)<1&&Math.abs(p.vy??0)<.01,
    count:beaconIds.filter(k=>book?.[k]?.paid!=null).length,award:xp(q)};
+ }
+ function signal(){return signalAt(location())}
+ // While on patrol, show the detour for the current order only. Before
+ // Arden, list every remaining light without ever moving the main target.
+ function signalPlan(s,q){
+  if(p.level<20||p.level>=25||p.secondJob)return;
+  const preparing=s.i===19&&blocked(q);
+  if(!preparing&&!(s.accepted&&beacons[q.field]?.quest===s.i))return;
+  const tasks=[];
+  let total=0;
+  for(const id of preparing?beaconIds:[q.field]){
+   const a=signalAt(id);
+   if(!a||a.done)continue;
+   const map=index(id),b=beacons[id];
+   const face=a.dir===1?'오른쪽을 보고 ':a.dir===-1?'왼쪽을 보고 ':'';
+   const next=b.actions[a.step+1];
+   const hint=!a.ready?a.target+' 처치 후 금빛 밧줄 오르기':
+    '금빛 밧줄 위 · '+(next?'이어서 '+next:face+'대화 키 누르기');
+   tasks.push({map,area:MAPS[map].name,name:(a.step?'이어서 · ':'')+a.action,
+    hint,value:'+'+a.award+' EXP'});
+   total+=a.award;
+  }
+  if(!tasks.length)return;
+  const done=beaconIds.filter(id=>journal().ashgateSignals?.[id]?.paid!=null).length;
+  let left=0;
+  if(preparing){
+   for(let n=p.level;n<25;n++)left+=xpToNextLevel(n);
+   left=Math.max(0,Math.ceil(left-(p.xp||0)));
+  }
+  return {tasks,beacons:{done,count:beaconIds.length,total,left,preparing}};
  }
  function signalTalk(){
   const a=signal();

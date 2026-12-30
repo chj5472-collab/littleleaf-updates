@@ -308,3 +308,7 @@
  #jrwin .jroath .jrtotals,#jrwin .jroath .jrplan{padding-block:4px}
  #jrwin .jroath>div:first-child{padding-block:5px}
 }
+
+#jrwin .jrnotes{margin-top:12px}
+#jrwin .jrnotes button[aria-current=true]{background:#e5efd4;box-shadow:inset 4px 0 #3a774a}
+#jrwin .jrnotes button:last-child{border-bottom:0}

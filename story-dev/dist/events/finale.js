@@ -400,7 +400,7 @@ window.LeafFinale=(()=>{
   // An optional route back to an unfinished survey must not move the main quest pin.
   const showArea=gate||a.step===3&&local===2&&p.level<min(c,4);
   const area=showArea?rows[c].places[k]:'',n=tally(k),next=n<20?20:40;
-  const xp=Math.round(xpToNextLevel(MAPS[idx(c,k)].min)*.2);
+  const xp=shownXP(Math.round(xpToNextLevel(MAPS[idx(c,k)].min)*.2));
   const line='선택 · '+(area?area+' ':'')+'생태 조사 '+n+'/'+next+'마리 · +'+xp.toLocaleString('ko-KR')+' EXP';
   return {line,area,n,next,xp};
  }
@@ -410,6 +410,54 @@ window.LeafFinale=(()=>{
   return Math.max(0,left);
  }
  const remainingXP=target=>missingXP(target).toLocaleString('ko-KR');
+ // The optional route is advice only. Keep the main destination, pins and
+ // journal intact. A clue pays on its own, before the separate town report.
+ // Show each option on its own, limited to the space before the level cap.
+ // Keep the face value and all previously paid receipts intact.
+ const shownXP=xp=>p.level<59?xp:Math.min(xp,missingXP(60));
+ const prize=xp=>'+'+xp.toLocaleString('ko-KR')+' EXP';
+ function nearbyHelp(c,a,gate,escort,dusk){
+  const map=now(),f=map?.finale,k=f?.stage;
+  if(!f||f.chapter!==c||map!==MAPS[idx(c,k)]||k>4||!gate&&a.step!==3||
+     p.level>=min(c,4)||!Number.isFinite(p.x)||!Number.isFinite(p.y))return '';
+  const target=min(c,4),left=missingXP(target),reached='Lv.'+target;
+  const here=(x,y=GROUND,rx=80,ry=14)=>{
+   if(Math.abs(x-p.x)>rx)return p.x<x?'→ ':'← ';
+   if(Math.abs(y-p.y)>ry)return p.y>y?'↑ ':'↓ ';
+   return (Story.control?.('talk')||keyLabel('talk','SPACE'))+' ';
+  };
+  const resident=!a.posted&&!skipLetter(c),n=a.seals?.length||0;
+  const unit=xpToNextLevel(rows[c].level+2),report=Math.round(unit*.2);
+  if(k===2&&resident&&a.seals&&n<3){
+   // The player can leave the moment the last main clue is read.
+   // Distinguish the nearby low platforms from those three ground sites.
+   const [closest]=sites(map).filter((_,i)=>!a.seals.includes(i))
+    .sort(([x],[u])=>Math.abs(x-p.x)-Math.abs(u-p.x));
+   if(closest){
+    const xp=Math.round(unit*.15),count=Math.ceil(left/xp);
+    return here(...closest)+'낮은 발판 '+(count<=3-n?count+'곳이면 '+reached:n+'/3 · '+prize(xp));
+   }
+  }
+  if(!gate||k!==3)return '';
+  const local=[];
+  function offer(marker,who,number,xp,label,radius){
+   if(!marker||!number||!xp)return;
+   const count=Math.ceil(left/xp),enough=count<=number;
+   const text=enough?count+label+'이면 '+reached:prize(xp);
+   local.push({enough,distance:Math.abs(p.x-marker.x),cue:here(marker.x,GROUND,radius,19)+who+' · '+text});
+  }
+  if(escort&&window.LeafEscort?.reward)
+   offer(LeafEscort.marker?.(map),'기록 속 아이',3-(a.escort?.i||0),LeafEscort.reward(c),'구간',94);
+  if(dusk)offer(LeafDusk.marker?.(map),'검은 잎',6-dusk.i,dusk.reward,'장면',83);
+  // Finish a conversation within reach. Otherwise prefer the nearest
+  // activity that alone covers the gap, before suggesting a return trip.
+  local.sort((x,y)=>Number(y.distance<=80)-Number(x.distance<=80)||
+   Number(y.enough)-Number(x.enough)||x.distance-y.distance);
+  if(local.length)return local[0].cue;
+  if(resident&&n===3&&left<=report)return rows[c].places[0]+' · '+letters[c][1]+'에게 보고하면 '+reached;
+  if(resident&&a.seals&&n<3)return '← '+rows[c].places[2]+' · 낮은 발판 '+n+'/3';
+  return '';
+ }
  // Only sources still payable BEFORE the guardian. Count field-three milestones
  // once, as part of the hunt. Do not assume kills or elite spawns in other fields.
  function preparation(c,a,escort){
@@ -417,12 +465,17 @@ window.LeafFinale=(()=>{
   const add=(stage,name,hint,xp)=>tasks.push({map:idx(c,stage),area:r.places[stage],name,hint,xp});
   if(!a.posted&&!skipLetter(c)){
    const n=a.seals?.length||0,report=n===3,value=xpToNextLevel(r.level+2);
-   add(!a.seals||report?0:2,letters[c][1],report?'의뢰 보고':!a.seals?'부탁 받기 · 단서 3개와 보고':'단서 '+n+'/3 · 나머지 조사와 보고',
-    (3-n)*Math.round(value*.15)+Math.round(value*.2));
+   const each=Math.round(value*.15),xp=(3-n)*each+Math.round(value*.2);
+   const count=Math.ceil(left/each),finish='Lv.'+target+' 달성';
+   const hint=report?(xp>=left?'보고하면 '+finish:'의뢰 보고'):
+    (!a.seals?'부탁 받기 → ':'')+'낮은 발판 '+n+'/3 · '+
+    (count<=3-n?count+'곳 조사하면 '+finish:xp>=left?'조사 후 보고하면 '+finish:'나머지 조사와 보고');
+   add(!a.seals||report?0:2,letters[c][1],hint,xp);
   }
   if(escort&&window.LeafEscort?.reward){
-   const n=a.escort?.i||0;
-   add(3,'기록 속 아이','입구 쪽 지상 · 남은 '+(3-n)+'구간',(3-n)*LeafEscort.reward(c));
+   const remaining=3-(a.escort?.i||0),each=LeafEscort.reward(c),count=Math.ceil(left/each);
+   add(3,'기록 속 아이','입구 쪽 지상 · '+(count<=remaining?count+'구간이면 Lv.'+target+' 달성':
+    '남은 '+remaining+'구간 · 구간마다 '+prize(each)),remaining*each);
   }
   const optional=tasks.reduce((sum,t)=>sum+t.xp,0);
   const tally=k=>a.trail?.[k]||0;
@@ -431,6 +484,7 @@ window.LeafFinale=(()=>{
    const n=tally(k);if(n>=40)continue;
    add(k,'생태 조사',n+'/'+(n<20?20:40)+'마리 · 다음 보상',bonus(k));
   }
+  if(target===60)for(const t of tasks)t.xp=Math.min(t.xp,left);
   const mob=MAPS[idx(c,3)],each=fieldXP(mob.min,c,a.patrols);
   function finish(gap){
    let kills=0;
@@ -506,7 +560,7 @@ window.LeafFinale=(()=>{
   if(step<1||step>3||p.level>=60||f?.chapter!==c||now()!==MAPS[idx(c,f.stage)]||f.stage>3)return;
   const here=f.stage,r=rows[c],tasks=[],letter='lastleaf:post:'+c;
   const add=(k,name,hint,value,offer)=>tasks.push({map:idx(c,k),area:r.places[k],name,hint,value,offer});
-  const exp=n=>'+'+n.toLocaleString('ko-KR')+' EXP';
+  const exp=n=>prize(shownXP(n));
   const n=a.seals?.length||0,local=here===2||step===2;
   const resident=!a.posted&&!skipLetter(c);
   const [,who,title]=letters[c];
@@ -516,7 +570,9 @@ window.LeafFinale=(()=>{
     '합계 '+exp(3*Math.round(unit*.15)+Math.round(unit*.2)),letter);
   }else if(resident&&a.seals&&n<3&&(!here||local)){
    add(2,title,'낮은 발판 '+n+'/3 · '+keyLabel('talk','SPACE')+'로 다음 단서 조사',exp(Math.round(unit*.15)),letter);
-  }else if(resident&&n===3&&(!here||c===5)){
+  }else if(resident&&n===3&&(!here||c===5&&!(here===3&&step===3&&rescue?.points>0&&escort))){
+   // A remote report also has its own quest card. Keep both local
+   // activities on the last bridge when only two buttons fit.
    add(0,title,who+'에게 보고'+(c===5?' · 60레벨부터는 코인만 지급':''),exp(Math.round(unit*.2)),letter);
   }
   if(rescue?.points>0&&here===step){
@@ -564,6 +620,7 @@ window.LeafFinale=(()=>{
    const light=memory&&atLeaf?'회상 · '+memory.title+' '+(memory.i+1)+'/6 · 오른쪽 검은 잎':
     dusk&&(gate||atLeaf)?'선택 · '+dusk.title+' '+(dusk.i+1)+'/6 · 오른쪽 검은 잎':'';
    const atLetter=errand&&!visitor&&Math.abs(p.x-(now().width-280))<=55&&Math.abs(p.y-GROUND)<=20;
+   const help=nearbyHelp(c,a,gate,escort,dusk);
    const practice=c===0?window.LeafPractice?.hint():undefined;
    const grove=window.LeafGroves?.guide?.(p,MAPS[idx(c,0)]);
    const late=window.LeafAfterword?.pending?.(c+1);
@@ -574,7 +631,7 @@ window.LeafFinale=(()=>{
      light?'\n'+light+' · '+dusk.name:'')+
     (rescue?'\n'+rescue.long:'')+
     awayRescues.map(i=>'\n'+r.places[i]+' · 피난길 이어가기').join('')+
-    (escort?'\n선택 · '+r.places[3]+' 입구 쪽 지상에서 기록 속 아이와 대화 · '+escort+(p.level<60?' (구간마다 '+LeafEscort.reward(c)+' EXP)':''):'')+
+    (escort?'\n선택 · '+r.places[3]+' 입구 쪽 지상에서 기록 속 아이와 대화 · '+escort+(p.level<60?' (다음 구간 '+shownXP(LeafEscort.reward(c))+' EXP)':''):'')+
      (step===4&&c<5&&p.level<60?'\n첫 수호자 처치 시 '+reward(c)+' EXP를 따로 받아요.':'')+
     (step===2&&window.LeafTwins&&a.twins?.n!==3?'\n선택 · '+r.places[2]+'의 두 사람의 발자국에서 기억을 되찾으면 수호자전에서 체력이 한 번 회복돼요.':'')+
     (survey?'\n'+survey+'\n사냥터마다 20마리와 40마리를 잡을 때 각각 경험치를 받아요. 조사에서는 무리 대장도 한 마리로 세요.':'')+location+
@@ -587,7 +644,7 @@ window.LeafFinale=(()=>{
    const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort):undefined;
    return {practice,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
-    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:c===5||a.reportAtCap||!done&&p.level>=60?0:reward(c),coins:600+200*c,items:[]},...passage};
   });
  }
@@ -598,14 +655,18 @@ window.LeafFinale=(()=>{
    const [npcId,npc,title,item]=letters[c],done=!!a.posted,ready=a.seals?.length===3;
    const k=done||ready||!a.seals?0:2,map=idx(c,k);
    const desk=window.LeafFieldLetters,activity=desk?.has(a)&&desk.rows[c];
+   const each=Math.round(xpToNextLevel(r.level+2)*.15),payment=Math.round(xpToNextLevel(r.level+2)*.2);
+   // Remaining clues pay before a resident can accept a report.
+   const reportXP=done?(a.postAtCap?0:payment):p.level<59?payment:
+    Math.min(payment,Math.max(0,missingXP(60)-(3-(a.seals?.length||0))*each));
    const detail=!a.seals||done?'':ready?'\n'+npc+'에게 돌아가 보고하세요.':
     '\n'+r.places[2]+'의 낮은 발판 세 곳에서 '+keyLabel('talk','SPACE')+' · '+(activity?activity.action+'\n'+activity.goal+' H로 힌트, Esc로 나간 뒤 이어 할 수 있어요.':item+' 조사');
    return [{id:'lastleaf:post:'+c,type:'side',title,level:r.level+2,npc,npcId,map,requestMap:idx(c,0),region:MAPS[map].name,
     status:done?'completed':ready?'ready':a.seals?'active':'available',claimed:done,description:done?letters[c][5]:letters[c][4]+detail+
-     (p.level<60&&!ready?'\n낮은 발판에서 단서를 하나씩 찾을 때마다 '+Math.round(xpToNextLevel(r.level+2)*.15)+' EXP를 받아요.':'')+
-     (p.level>=60?'\n최고 레벨에서는 코인만 받아요.':c===5?'\n60레벨 전에 보고하면 경험치도 받을 수 있어요.':''),
+     (p.level<60&&!ready?'\n낮은 발판에서 다음 단서를 찾으면 '+shownXP(each)+' EXP를 받아요.':'')+
+     (p.level>=60?'\n최고 레벨에서는 코인만 받아요.':!reportXP?'\n단서를 모으면 최고 레벨이 되어 보고할 때는 코인만 받아요.':c===5?'\n60레벨 전에 보고하면 경험치도 받을 수 있어요.':''),
     objectives:[{kind:'inspect',label:done||ready?item:activity?activity.action:item+' · 발판 위에서 '+keyLabel('talk','SPACE'),count:a.seals?.length||0,total:3}],
-    reward:{xp:(!done&&p.level>=60||done&&a.postAtCap)?0:Math.round(xpToNextLevel(r.level+2)*.2),coins:400+c*100,items:[]}}]
+    reward:{xp:reportXP,coins:400+c*100,items:[]}}]
   }).concat(window.LeafTwins?.log()||[]);
  }
  const reward=c=>Math.round(xpToNextLevel(min(c,4))*.2);
@@ -623,7 +684,9 @@ window.LeafFinale=(()=>{
   if(a.step>=6)return;
   a.step++;if(xp)gainXP(xp);save();hud();
   if(a.step===4&&p.level<min(c,4)){
-   msg(min(c,4)+'레벨까지 '+remainingXP(min(c,4))+' EXP 남음 · Q에서 조사와 의뢰 확인');
+   const help=nearbyHelp(c,a,true,window.LeafEscort?.tip?.(c,a),window.LeafDusk?.offer(c,a));
+   const notice=help?'선택 · '+help:keyLabel('questLog','Q')+'에서 조사와 의뢰 확인';
+   msg(min(c,4)+'레벨까지 '+remainingXP(min(c,4))+' EXP 남음 · '+notice);
   }else if(a.step<6)msg((window.LeafPassage?.log(c)?.region||rows[c].places[dest(c,a)])+' · '+stepHint(c,a));
  }
  // Only actual kills can trigger the ecology bonus, captain, or loot.

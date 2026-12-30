@@ -364,7 +364,9 @@ window.LeafJobChapters=(()=>{
   const visited=fields.filter(id=>gathered&&LeafRoads.gatherNodes(MAPS[Story.ids[id]]).some(node=>gathered[node.id]));
   const clue=plan.rows.find(q=>q.kind==='inspect'&&q.total===3);
   const missed=fields.find(id=>id!==clue.map&&!visited.includes(id));
-  const unrecorded=fields.find(id=>MAPS[Story.ids[id]]?.journey?.hunt?.slots.some(slot=>!kills(slot.monsterId)));
+  const unseen=id=>MAPS[Story.ids[id]]?.journey?.hunt?.slots.find(slot=>!kills(slot.monsterId))?.monsterId;
+  const unrecorded=fields.includes(map()?.storyId)&&unseen(map().storyId)?map().storyId:fields.find(unseen);
+  const animal=unrecorded&&plan.enemies[unseen(unrecorded)];
   const here=map()?.journey,local=here?.key===key&&!!here.i&&!p.secondJob&&p.level<30;
   const canCollect=local&&here.hunt&&fields.includes(map().storyId)&&!visited.includes(map().storyId)&&LeafRoads.gatherNodes(map()).length>0;
   // Old slots can predate the bestiary. Only an exact guardian objective is evidence.
@@ -381,12 +383,15 @@ window.LeafJobChapters=(()=>{
    const id='survey:'+key+':'+i,claimed=!!s?.paid?.[i];
    if(claimed)count=total;
    const status=claimed?'completed':!s?'available':count===total?'ready':'active';
-   const note=count<total&&local&&(i===1&&canCollect?'채집하기 · 서로 다른 사냥터 '+count+'/2곳':i===2&&here.story?'왼쪽 끝 푸른 탁본 조사':'')||'';
+   const watch=i===0&&animal&&count<total;
+   const note=count<total&&local&&(watch&&s&&unrecorded===MAPS[p.map].storyId&&(!canCollect||visited.length>=2)?'첫 관찰 · '+animal+' 처치':i===1&&canCollect?'채집하기 · 서로 다른 사냥터 '+count+'/2곳':i===2&&here.story?'왼쪽 끝 푸른 탁본 조사':'')||'';
    const map=note&&status==='active'?p.map:Story.ids[status==='active'?dest:key],lv=level+[0,1,2,4][i];
-   const task=i===0?'일반 몬스터 네 종류의 처치 기록이 필요해요. 같은 몬스터를 여러 번 잡아도 한 종류예요.':
+   if(watch)label+=' · '+plan.places[unrecorded]+'의 '+animal;
+   const task=i===0?'일반 몬스터 네 종류의 처치 기록이 필요해요. 같은 몬스터를 여러 번 잡아도 한 종류예요.'+
+    (watch?' 다음 관찰 대상은 '+plan.places[unrecorded]+'의 '+animal+'입니다.':''):
     i===1?'사냥터 두 곳에서 재료를 한 번씩 채집하세요. 같은 장소에서 채집을 반복해도 한 곳으로 세요.':
     i===2?plan.places[clue.map]+' 왼쪽 끝의 푸른 탁본 앞에서 대화 키를 누르세요.':
-    '이 지역 수호자의 처치 기록이 필요해요. 도감에 기록이 남아 있다면 다시 싸울 필요가 없어요.';
+    plan.places[dest]+'에서 '+plan.enemies[guardian]+' 처치 기록을 남기세요. 도감에 기록이 있다면 다시 싸울 필요가 없어요.';
    const detail=note?task+' 기록은 의뢰를 받기 전에도 남아요. '+plan.places[key]+'의 마렌에게 보고하세요.':claimed?'마렌에게 보고한 조사예요.':status==='ready'?'조사를 마쳤어요. 마렌에게 보고하세요.':
     !s&&count===total?'이미 기록이 있어요. 마렌에게 의뢰를 받고 한 번 더 말을 걸어 보고하세요.':task+(!s?' 먼저 마렌에게 의뢰를 받으세요.':' 조사를 마치면 마렌에게 보고하세요.');
    return {id,type:'side',fieldNote:note,title:plan.places[key]+' · '+title,npc:archivist,level:lv,map,requestMap:Story.ids[key],region:MAPS[map]?.name,
@@ -394,8 +399,15 @@ window.LeafJobChapters=(()=>{
     objectives:[{kind:status==='ready'?'talk':'inspect',label:status==='ready'?archivist+'에게 보고':label,count,total}]};
   });
  }
- // A survey keeps its original town's four receipt keys. While the last
- // oath awaits Lv.30, Maren also has the notebooks from earlier towns.
+ // The ledger always belongs to the original town. Before the last oath
+ // Maren carries finished records forward, without pulling the player back
+ // to an unfinished hunt. The oath desk accepts all remaining notebooks.
+ const documented=r=>!r.claimed&&r.objectives[0].count>=r.objectives[0].total;
+ function travellingNotes(key){
+  if(p.secondJob||p.level>=30||!eligible(key))return [];
+  const towns=paths[p.job];
+  return towns.slice(0,towns.indexOf(key)).flatMap(k=>(survey(k)||[]).filter(documented));
+ }
  const trainingTown=()=>{
   if(!p.job||p.secondJob||p.level>=30||!valid())return;
   const k=paths[p.job]?.at(-1);
@@ -409,7 +421,7 @@ window.LeafJobChapters=(()=>{
  function reportDesk(key){
   if(!key||!eligible(key))return;
   const across=key===trainingTown()&&paths[p.job].length>1;
-  const rows=across?paths[p.job].flatMap(k=>survey(k)||[]):survey(key);
+  const rows=across?paths[p.job].flatMap(k=>survey(k)||[]):survey(key).concat(travellingNotes(key));
   if(!rows?.length)return;
   const ready=rows.filter(q=>q.status==='ready');
   const offered=rows.filter(q=>q.status==='available');
@@ -448,7 +460,17 @@ window.LeafJobChapters=(()=>{
   const complete=ready.concat(offered.filter(q=>q.objectives[0].count===q.objectives[0].total));
   const value=list=>list.reduce((n,r)=>n+r.reward.xp,0);
   const pages=[...new Set(offered.map(q=>q.id.split(':')[1]))];
-  const lines=accept?[
+  const old=complete.filter(r=>mapKey(r)!==key);
+  const collect=old.length&&!across;
+  const rowsHere=offered.filter(r=>mapKey(r)===key);
+  const signing=collect&&accept&&offered.some(r=>mapKey(r)!==key);
+  const lines=signing?[
+   [archivist,'잠깐만요. 이 지도 여백에 적힌 글씨, 모험가님 글씨 맞죠? 지난 마을에서 챙겨 왔어요.'],
+   ['모험가','거기까지 다시 다녀와야 하나 했는데, 여기서도 받아 주시나요?'],
+   [archivist,rowsHere.length?'그럼요. 지난 기록이랑 '+town+' 조사도 한 수첩에 묶어 드릴게요.':
+    '물론이죠. 빠뜨린 의뢰를 지금 수첩에 옮겨 드릴게요.'],
+   [archivist,'다시 말을 걸어 '+complete.length+'건을 보고해 주세요. 다녀온 길을 다시 걸을 필요는 없어요.']
+  ]:accept?[
    [archivist,across?'마침 잘 왔어요. 그동안 지나온 마을의 지도도 챙겨 왔거든요. 아직 맡지 않은 조사 '+offered.length+'건을 같이 해 볼래요?':
     '요즘 '+town+' 근처에서 길을 잃는 여행자가 많아요. 지도를 한 장 만들려고 하는데 도와주실래요?'],
    [archivist,'마을마다 네 종류의 몬스터를 살피고, 서로 다른 사냥터 두 곳에서 채집해 주세요. 푸른 탁본과 가장 깊은 곳의 적을 무찌른 기록도 필요해요.'],
@@ -456,7 +478,7 @@ window.LeafJobChapters=(()=>{
    [archivist,complete.length?'그럼요. 지금 보니 '+complete.length+'건은 벌써 다 하셨네요. 다시 말을 걸어 보고해 주세요.':
     '물론이죠. 하나라도 끝냈다면 제게 보고해 주세요. 다음 여행자가 그대로 따라갈 수 있게 그려 둘게요.']
   ]:[
-   [archivist,across?'그동안 모은 기록을 마을별로 펼쳐 볼까요? 한 장씩 따로 있을 땐 몰랐는데 길이 전부 이어지네요.':'여기 좀 봐요. 비워 뒀던 자리에 이제 길을 그릴 수 있어요.'],
+   [archivist,collect?'이게 지난 마을에서 이어지는 길이군요. 길이 끊겼던 자리에 다리를 하나 그려 넣을게요.':across?'그동안 모은 기록을 마을별로 펼쳐 볼까요? 한 장씩 따로 있을 땐 몰랐는데 길이 전부 이어지네요.':'여기 좀 봐요. 비워 뒀던 자리에 이제 길을 그릴 수 있어요.'],
    [archivist,ready.length+'건을 기록했어요. 다음 여행자는 덕분에 길을 잃지 않겠네요.']
   ];
   const owner=journal(),chosen=new Set(ready.map(q=>q.id));
@@ -512,8 +534,11 @@ window.LeafJobChapters=(()=>{
     const node=window.LeafRoads?.gatherNodes(target)?.at(-1);
     if(node)return {...base,x:node.x,radius:65,label:'이곳에서 재료 채집'};
    }else if(row.id.endsWith(':2'))return {...base,x:310,label:'푸른 탁본 조사'};
+   else if(row.id.endsWith(':0'))return {...base,label:row.fieldNote||base.label};
   };
   const stops=rows.map(stop).filter(Boolean);
+  // On the same map finish gathering before highlighting the next animal.
+  stops.sort((a,b)=>Number(a.id.endsWith(':0'))-Number(b.id.endsWith(':0')));
   const here=stops.find(t=>t.map===p.map);
   if(here)return here;
   if(!j.i&&desktop)return;
@@ -595,9 +620,21 @@ window.LeafJobChapters=(()=>{
   }
   rows.push(...(window.LeafDispatch?.log()||[]));
   const hub=trainingTown();
+  const visiting=map()?.journey;
+  const deskKey=!hub&&visiting?.i===0&&eligible(visiting.key)?visiting.key:null;
+  const carried=new Map();
+  if(deskKey)for(const row of travellingNotes(deskKey)){
+   const key=mapKey(row);
+   row.map=Story.ids[deskKey];row.region=MAPS[row.map].name;row.reportAt=deskKey;
+   row.description+='\n'+row.region+'의 마렌이 지난 마을의 기록도 받아 줍니다.';
+   if(!carried.has(key))carried.set(key,[]);
+   carried.get(key).push(row);
+  }
   for(const key of paths[job()]){
+   if(carried.has(key))rows.push(...carried.get(key));
    if(!hub&&!journal().surveys?.[key]&&!at(key)&&(!map()?.journey||map().journey.key!==key||p.secondJob||p.level>=30))continue;
    for(const row of survey(key)||[]){
+    if(carried.has(key)&&documented(row))continue;
     if(hub&&!row.claimed&&['available','ready'].includes(row.status)){
      const desk=map()?.journey?.key===key?key:hub;
      row.map=Story.ids[desk];row.region=MAPS[row.map].name;
@@ -693,6 +730,17 @@ window.LeafJobChapters=(()=>{
    if(paths[job()].at(-1)===api.key)lines.push(...memory(api.key));
    const echo=window.LeafFirstTrails?.recall(api.key);
    if(echo)lines.push(['모험가',echo]);
+   if(p.level<30&&paths[job()].at(-1)!==api.key){
+    const records=reportDesk(api.key)?.rows.filter(r=>documented(r)&&!journal().muted?.includes(r.id))||[];
+    if(records.length){
+     const note={
+      mage:'잉크가 다 마르기도 전에 몇 줄을 더 적었어요.',
+      archer:'갈림길마다 남긴 표시를 수첩에 옮겨 뒀어요.',
+      fighter:'길에서 본 걸 적다 보니 수첩이 벌써 이만큼 찼네요.'
+     }[job()];
+     lines.push(['모험가',note+' 마렌에게 보여 줘야겠어요.'],[name,'기록관이라면 다음 마을에서도 만날 수 있어요. 오던 길을 되짚을 필요는 없어요.']);
+    }
+   }
   }
   if(serial(api.key)===6)lines.push(...exchange('middle'));
   const credit=result=>{

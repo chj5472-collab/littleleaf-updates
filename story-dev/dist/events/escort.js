@@ -365,9 +365,10 @@ window.LeafEscort=(()=>{
    await play(line(t.end),()=>{
     if(!check())return;
     const amount=p.level<60?reward(c):0;
+    const shown=p.level===59?Math.min(amount,Math.max(0,xpToNextLevel(59)-(p.xp||0))):amount;
     a.escort={v:1,i:k+1,paid:[...r.paid,amount]};
     if(amount)gainXP(amount);
-    msg('두 길, 한 걸음 '+(k+1)+'/3'+(amount?'  +'+amount+' EXP':'')+(k<2?' · 다시 말을 걸어 이어가기':' · 마지막 배웅'));
+    msg('두 길, 한 걸음 '+(k+1)+'/3'+(shown?'  +'+shown+' EXP':'')+(k<2?' · 다시 말을 걸어 이어가기':' · 마지막 배웅'));
    });
   }finally{
    busy=false;
