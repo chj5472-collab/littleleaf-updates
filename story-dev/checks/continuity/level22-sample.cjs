@@ -8,7 +8,7 @@ const url=process.env.LEAF_TEST_URL||pathToFileURL(path.join(game,'index.html'))
 const chrome=process.env.CHROME||[chromium.executablePath(),path.resolve(__dirname,'../../review-asset-18058902187/chromium')].find(f=>fs.existsSync(f));
 const cfgs=[
  {job:'warrior',weapon:'swordShield',id:'crescentSlash',lateOnly:true},
- {job:'fighter',weapon:'handWrap',id:'skybreaker',lateOnly:true,max:4},
+ {job:'fighter',weapon:'handWrap',id:'thunderStomp',icon:'stomp',last:'skybreaker'},
  {job:'mage',weapon:'staff',id:'lightningChain',icon:'chain',last:'meteor'},
  {job:'archer',weapon:'shortbow',id:'fanShot',icon:'fan',last:'arrowRain'}
 ];
@@ -27,7 +27,7 @@ function prep({job,weapon,id,maxRank}){
  j.pilgrimage={};j.windhaven.arrivedJob=job;
  delete j.windhaven.debugReplay;delete j.windhaven.farewellJob;delete j.windhaven.passageJob;
  p.equipment={weapon,armor:false};
- for(const [i,k] of JOBS[job].skills.entries())p.jobSkills[k]=k===id?(maxRank?JOB_SKILLS[k].max:1):Math.min(JOB_SKILLS[k].max,[4,4,4,0,0,0][i]||0);
+ for(const [i,k] of JOBS[job].skills.entries())p.jobSkills[k]=maxRank?JOB_SKILLS[k].max:k===id?1:Math.min(JOB_SKILLS[k].max,[8,10,10,0,0,0][i]||0);
  initJobState();initializeStats();
  p.stats[mainStat()]=(p.stats[mainStat()]||0)+Math.floor(availableStats()*.75);
  p.stats.vigor=(p.stats.vigor||0)+availableStats();
@@ -68,7 +68,7 @@ function stageField({job,id,maxRank}){
     const all=JOBS[job].skills.filter(k=>k!==id&&JOB_SKILLS[k].min<=22&&!JOB_SKILLS[k].freeSP&&!JOB_SKILLS[k].questOnly);
     p.jobSkills[id]=0;
     for(const k of all)p.jobSkills[k]=0;
-    for(const k of all)while(jobPoints()>0&&p.jobSkills[k]<Math.min(JOB_SKILLS[k].max,23-JOB_SKILLS[k].min))p.jobSkills[k]++;
+    for(const k of all)while(jobPoints()>0&&p.jobSkills[k]<JOB_SKILLS[k].max)p.jobSkills[k]++;
     const donor=all.find(k=>p.jobSkills[k]>1);
     if(!donor)throw Error('missing donor');
     const rank=p.jobSkills[donor];
@@ -99,7 +99,7 @@ function stageField({job,id,maxRank}){
    assert(await learn.isEnabled());
    await learn.click();await t.waitForTimeout(300);
    const data=await t.evaluate(({id,donor})=>[p.jobSkills[id],p.jobSkills[donor],jobPoints(),JOB_SKILLS[id].min,JOB_SKILLS[id].max],{id:cfg.id,donor:profile.donor});
-   assert.deepEqual(data,[1,profile.rank-1,0,22,5]);
+   assert.deepEqual(data,[1,profile.rank-1,0,22,10]);
    console.log('LEARN',cfg.job,profile.skill,data);
    if(process.env.SKILL_VIEWPORTS==='1'){
     for(const [width,height]of [[960,540],[1024,600],[1280,720],[1366,768],[1440,900]]){
@@ -163,7 +163,7 @@ function stageField({job,id,maxRank}){
     return {name:MAPS[p.map].name,level:p.level,xp:p.xp,mp:p.mp,hp:p.hp,rank:p.jobSkills[id],potions:p.potions,power:basicPower(),weapon:p.equipment?.weapon};
   },cfg);
   console.log('begin',begin);
-  assert.equal(begin.name,field.field);assert.equal(begin.level,cfg.maxRank?29:22);assert.equal(begin.rank,cfg.maxRank?(cfg.max||5):1);
+  assert.equal(begin.name,field.field);assert.equal(begin.level,cfg.maxRank?29:22);assert.equal(begin.rank,cfg.maxRank?10:1);
   let walk='',dir=1,next=30,shot=false;
   const history=[],limit=Number(process.env.SAMPLE_SECONDS||300);
   const walkTo=async key=>{if(walk===key)return;if(walk)await t.keyboard.up(walk);if(key)await t.keyboard.down(key);walk=key};
@@ -189,7 +189,7 @@ function stageField({job,id,maxRank}){
     const ahead=v.around.some(dx=>dx*dir>-25&&dx*dir<reach);
     const line=v.near.some(dx=>dx*dir>=0&&dx*dir<530);
     const face=v.d===dir;
-    const use=v.ready&&(cfg.job==='fighter'?v.around.some(dx=>dx*dir>0&&dx*dir<390)&&v.mp>=36:line&&v.mp>=18);
+    const use=v.ready&&(cfg.job==='fighter'?v.around.some(dx=>Math.abs(dx)<310)&&v.mp>=18:line&&v.mp>=18);
     await walkTo(face&&(ahead||use)?'':dir>0?'ArrowRight':'ArrowLeft');
     if(v.hp<start.hp*.58||v.mp<22)await t.keyboard.press(start.potion,{delay:22});
     if(face&&!v.act&&(use||ahead)){
@@ -207,7 +207,7 @@ function stageField({job,id,maxRank}){
   fs.writeFileSync(path.join(process.env.OUTPUT,cfg.job+'.json'),JSON.stringify({field,start,begin,history,totals,perMinute,errors},null,2)+'\n');
   assert.deepEqual(errors,[]);assert(last.xp>0&&last.hits>0);assert(last.wall>=limit);
   // Skybreaker hits all monsters within the impact radius.
-  const bound={warrior:8,mage:6,archer:5,fighter:start.targets.length}[cfg.job];
+  const bound={warrior:8,mage:6,archer:5,fighter:6}[cfg.job];
   assert(totals.bursts.length>0&&totals.bursts.every(n=>n<=bound));
  }finally{await b.close()}
 })().catch(e=>{console.log(e.stack);process.exitCode=1});

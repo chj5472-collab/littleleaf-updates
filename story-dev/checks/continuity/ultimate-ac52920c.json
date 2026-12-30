@@ -1,0 +1,2858 @@
+{
+  "build": "ac52920c",
+  "commit": "b03c14f3fdca66025fa99dc8b62a4a7c8bf18442",
+  "lab": "746a2f504823845a1cdf7a1dcdaa82f3d5164de6",
+  "previous": "fe04452c",
+  "previousSource": "0f6b1e5b7ece692f17c30bb0f017c7d495e1cd76",
+  "changedRuntimeFiles": [
+    "lab.js"
+  ],
+  "local": {
+    "regression": [
+      "ℹ tests 2519",
+      "ℹ suites 0",
+      "ℹ pass 2519",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 82044.270054"
+    ],
+    "browser": "Chromium, independent test slots, keyboard and click automation. Field and mentor cases use isolated fixtures except fresh. No 1-60 wall-clock claim.",
+    "ultimate": [
+      "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+      "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+      "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+      "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+      "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+      "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+      "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}"
+    ],
+    "first": {
+      "fighter": {
+        "job": "fighter",
+        "levels": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            3,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            3
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            0,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            3,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            6,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            9,
+            9,
+            9
+          ],
+          [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        "down": {
+          "job": "fighter",
+          "second": null,
+          "level": 10,
+          "budget": 3,
+          "points": 3,
+          "version": 2,
+          "ids": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "active": [
+            "fistChain",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "ranks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "restored": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          0
+        ],
+        "mastered": {
+          "job": "fighter",
+          "second": null,
+          "level": 29,
+          "budget": 60,
+          "points": 0,
+          "version": 2,
+          "ids": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "active": [
+            "fistChain",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "thunderStomp",
+            "skybreaker"
+          ],
+          "fit": true,
+          "key": "KeyG"
+        },
+        "loaded": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "casts": [
+          {
+            "dir": 1,
+            "elapsed": 0.41300000000000103,
+            "hits": [
+              {
+                "dx": -115,
+                "kind": "thunderStomp",
+                "damage": 218.19279999999708
+              },
+              {
+                "dx": 115,
+                "kind": "thunderStomp",
+                "damage": 218.19279999999708
+              },
+              {
+                "dx": -255,
+                "kind": "thunderStomp",
+                "damage": 218.19279999999708
+              },
+              {
+                "dx": 255,
+                "kind": "thunderStomp",
+                "damage": 218.19279999999708
+              }
+            ],
+            "remaining": 4.371299999999993
+          },
+          {
+            "dir": -1,
+            "elapsed": 0.4145999999999967,
+            "hits": [
+              {
+                "dx": -115,
+                "kind": "thunderStomp",
+                "damage": 218.19279999999708
+              },
+              {
+                "dx": 115,
+                "kind": "thunderStomp",
+                "damage": 272.7410000000018
+              },
+              {
+                "dx": -255,
+                "kind": "thunderStomp",
+                "damage": 218.19279999999708
+              },
+              {
+                "dx": 255,
+                "kind": "thunderStomp",
+                "damage": 218.19279999999708
+              }
+            ],
+            "remaining": 4.353299999999995
+          }
+        ],
+        "cap": {
+          "job": "fighter",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 0,
+          "version": 2,
+          "ids": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "active": [
+            "fistChain",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "fit": true,
+          "key": "KeyH"
+        },
+        "old": {
+          "coins": 0,
+          "oldRanks": [
+            5,
+            4,
+            4,
+            4,
+            4
+          ],
+          "expected": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            0
+          ]
+        },
+        "converted": {
+          "job": "fighter",
+          "second": "qigong",
+          "level": 30,
+          "budget": 60,
+          "points": 10,
+          "version": 2,
+          "ids": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "active": [
+            "fistChain",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp",
+            "qiWave",
+            "qiVolley",
+            "qiVortex",
+            "energyPalm",
+            "qiDragon",
+            "spiritBomb"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            0
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "qiWave",
+            "qiVolley",
+            "innerQi",
+            "qiVortex",
+            "qiCycle",
+            "energyPalm",
+            "qiDragon",
+            "spiritBomb"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "persisted": {
+          "job": "fighter",
+          "second": "qigong",
+          "level": 30,
+          "budget": 60,
+          "points": 10,
+          "version": 2,
+          "ids": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "active": [
+            "fistChain",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp",
+            "qiWave",
+            "qiVolley",
+            "qiVortex",
+            "energyPalm",
+            "qiDragon",
+            "spiritBomb"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            0
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "fistChain",
+            "solidBody",
+            "galeKick",
+            "flashStep",
+            "skybreaker",
+            "thunderStomp"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "errors": []
+      },
+      "mage": {
+        "job": "mage",
+        "levels": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            3,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            3
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            0,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            3,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            6,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            9,
+            9,
+            9
+          ],
+          [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        "down": {
+          "job": "mage",
+          "second": null,
+          "level": 10,
+          "budget": 3,
+          "points": 3,
+          "version": 2,
+          "ids": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "active": [
+            "magicBolt",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "ranks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "restored": [
+          8,
+          1,
+          4,
+          7,
+          10,
+          10
+        ],
+        "mastered": {
+          "job": "mage",
+          "second": null,
+          "level": 29,
+          "budget": 60,
+          "points": 0,
+          "version": 2,
+          "ids": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "active": [
+            "magicBolt",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "lightningChain",
+            "meteor"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "loaded": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "casts": [],
+        "cap": {
+          "job": "mage",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 0,
+          "version": 2,
+          "ids": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "active": [
+            "magicBolt",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "old": {
+          "coins": 0,
+          "oldRanks": [
+            4,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "expected": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ]
+        },
+        "converted": {
+          "job": "mage",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 20,
+          "version": 2,
+          "ids": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "active": [
+            "magicBolt",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "ranks": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "persisted": {
+          "job": "mage",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 20,
+          "version": 2,
+          "ids": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "active": [
+            "magicBolt",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "ranks": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "magicBolt",
+            "wisdom",
+            "fireball",
+            "frostNova",
+            "meteor",
+            "lightningChain"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "errors": []
+      },
+      "archer": {
+        "job": "archer",
+        "levels": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            3,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            3
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            0,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            3,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            6,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            9,
+            9,
+            9
+          ],
+          [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        "down": {
+          "job": "archer",
+          "second": null,
+          "level": 10,
+          "budget": 3,
+          "points": 3,
+          "version": 2,
+          "ids": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "active": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "ranks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "restored": [
+          8,
+          1,
+          4,
+          7,
+          10,
+          10
+        ],
+        "mastered": {
+          "job": "archer",
+          "second": null,
+          "level": 29,
+          "budget": 60,
+          "points": 0,
+          "version": 2,
+          "ids": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "active": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "fanShot",
+            "arrowRain"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "loaded": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "casts": [],
+        "cap": {
+          "job": "archer",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 0,
+          "version": 2,
+          "ids": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "active": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "old": {
+          "coins": 0,
+          "oldRanks": [
+            4,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "expected": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ]
+        },
+        "converted": {
+          "job": "archer",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 20,
+          "version": 2,
+          "ids": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "active": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "ranks": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "persisted": {
+          "job": "archer",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 20,
+          "version": 2,
+          "ids": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "active": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "ranks": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "twinShot",
+            "keenEye",
+            "piercingShot",
+            "windStep",
+            "arrowRain",
+            "fanShot"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "errors": []
+      },
+      "warrior": {
+        "job": "warrior",
+        "levels": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            6,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            6,
+            0,
+            0,
+            0
+          ],
+          [
+            9,
+            9,
+            9,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            3,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            0
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            3
+          ],
+          [
+            10,
+            10,
+            10,
+            6,
+            0,
+            6
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            0,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            3,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            6,
+            7
+          ],
+          [
+            10,
+            10,
+            10,
+            8,
+            8,
+            8
+          ],
+          [
+            10,
+            10,
+            10,
+            9,
+            9,
+            9
+          ],
+          [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        ],
+        "down": {
+          "job": "warrior",
+          "second": null,
+          "level": 10,
+          "budget": 3,
+          "points": 3,
+          "version": 2,
+          "ids": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "active": [
+            "doubleAttack",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "ranks": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "restored": [
+          8,
+          1,
+          4,
+          7,
+          10,
+          10
+        ],
+        "mastered": {
+          "job": "warrior",
+          "second": null,
+          "level": 29,
+          "budget": 60,
+          "points": 0,
+          "version": 2,
+          "ids": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "active": [
+            "doubleAttack",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "crescentSlash",
+            "earthQuake"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "loaded": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "casts": [],
+        "cap": {
+          "job": "warrior",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 0,
+          "version": 2,
+          "ids": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "active": [
+            "doubleAttack",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "ranks": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "old": {
+          "coins": 0,
+          "oldRanks": [
+            4,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "expected": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ]
+        },
+        "converted": {
+          "job": "warrior",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 20,
+          "version": 2,
+          "ids": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "active": [
+            "doubleAttack",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "ranks": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "persisted": {
+          "job": "warrior",
+          "second": null,
+          "level": 30,
+          "budget": 60,
+          "points": 20,
+          "version": 2,
+          "ids": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "active": [
+            "doubleAttack",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "ranks": [
+            8,
+            1,
+            4,
+            7,
+            10,
+            10
+          ],
+          "caps": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "coins": 0,
+          "cards": [
+            "doubleAttack",
+            "vitality",
+            "megaSlash",
+            "ironGuard",
+            "earthQuake",
+            "crescentSlash"
+          ],
+          "fit": true,
+          "key": null
+        },
+        "errors": []
+      }
+    },
+    "fresh": {
+      "darkKnight": [
+        "darkKnight arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "Grant [50,\"warrior\",\"darkKnight\",1,true,\"KeyH\",540,0,0]",
+        "darkKnight learned {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "SHOP blacksmith 9975",
+        "darkKnight speak {\"name\":\"finale_0_0\",\"x\":611.0000000000007,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+        "SHOP vendor 9950",
+        "darkKnight portal {\"name\":\"finale_0_0\",\"x\":2025.4419999999857,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+        "darkKnight hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · R · 흑염십자참\\n줄지은 적을 검기로 꿰뚫어요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "CAST [50,\"warrior\",\"darkKnight\",1,true,\"KeyH\",340,59.95,9950]",
+        "AFTER [50,\"warrior\",\"darkKnight\",1,true,\"KeyH\",363.6445000000013,52.188299999999984,9950] {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n7 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "darkKnight return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n7 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+        "SCORE 7",
+        "RESTORED [1,null,null,0,true,null,50,0,0]"
+      ],
+      "heavyArcher": [
+        "heavyArcher arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"heavyArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "Grant [50,\"archer\",\"heavyArcher\",1,true,\"KeyH\",540,0,0]",
+        "heavyArcher learned {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "SHOP blacksmith 9975",
+        "heavyArcher speak {\"name\":\"finale_0_0\",\"x\":610.7400000000007,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+        "SHOP vendor 9950",
+        "heavyArcher portal {\"name\":\"finale_0_0\",\"x\":2024.4799999999875,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+        "heavyArcher hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · E · 시즈모드\\n안전한 땅에 활을 고정해 피해를 높여요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "CAST [50,\"archer\",\"heavyArcher\",1,true,\"KeyH\",480,74.917,9950]",
+        "AFTER [50,\"archer\",\"heavyArcher\",1,true,\"KeyH\",509.07400000000115,66.03600000000037,9950] {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n10 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "heavyArcher return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n10 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+        "SCORE 10",
+        "RESTORED [1,null,null,0,true,null,50,0,0]"
+      ],
+      "druid": [
+        "druid arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "Grant [50,\"mage\",\"druid\",1,true,\"KeyH\",580,0,0]",
+        "druid learned {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "SHOP blacksmith 9975",
+        "druid speak {\"name\":\"finale_0_0\",\"x\":610.7660000000005,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+        "SHOP vendor 9950",
+        "druid portal {\"name\":\"finale_0_0\",\"x\":2024.6619999999857,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+        "druid hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · R · 태양꽃 광선\\n지상에서 두 적을 광선으로 이어요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "CAST [50,\"mage\",\"druid\",1,true,\"KeyH\",330,74.917,9950]",
+        "AFTER [50,\"mage\",\"druid\",1,true,\"KeyH\",341.35500000000053,69.64750000000018,9950] {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n1 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "druid return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n1 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+        "SCORE 1",
+        "RESTORED [1,null,null,0,true,null,50,0,0]"
+      ],
+      "shadowArcher": [
+        "shadowArcher arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"shadowArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "Grant [50,\"archer\",\"shadowArcher\",1,true,\"KeyH\",540,0,0]",
+        "shadowArcher learned {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "SHOP blacksmith 9975",
+        "shadowArcher speak {\"name\":\"finale_0_0\",\"x\":610.9740000000006,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+        "SHOP vendor 9950",
+        "shadowArcher portal {\"name\":\"finale_0_0\",\"x\":2027.4959999999871,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+        "shadowArcher hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · E · 그림자 화살\\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "CAST [50,\"archer\",\"shadowArcher\",1,true,\"KeyH\",290,74.9169,9950]",
+        "AFTER [50,\"archer\",\"shadowArcher\",1,true,\"KeyH\",360.23550000000193,57.8202000000003,9950] {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n7 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "shadowArcher return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n7 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+        "SCORE 7",
+        "RESTORED [1,null,null,0,true,null,50,0,0]"
+      ]
+    },
+    "previous": {
+      "market": [
+        "Fixture [ 'g1', '마지막 잎새의 투구', 885 ]",
+        "SHOP 5 400 [ 9000, [ 'g1' ], 1, 1 ] [ 8884, [ 'g1' ], 1, 6 ]",
+        "SHOP 5 1530 [ 8884, [ 'g1' ], 1, 6 ] [ 8859, [ 'g1' ], 1, 11 ]",
+        "SHOP 4 400 [ 8859, [ 'g1' ], 1, 11 ] [ 8834, [ 'g1' ], 1, 16 ]",
+        "SHOP 4 1530 [ 8834, [ 'g1' ], 1, 16 ] [ 8809, [ 'g1' ], 1, 21 ]",
+        "SHOP 3 400 [ 8809, [ 'g1' ], 1, 21 ] [ 8784, [ 'g1' ], 1, 26 ]",
+        "SHOP 3 1530 [ 8784, [ 'g1' ], 1, 26 ] [ 8759, [ 'g1' ], 1, 31 ]",
+        "SHOP 2 400 [ 8759, [ 'g1' ], 1, 31 ] [ 8734, [ 'g1' ], 1, 36 ]",
+        "SHOP 2 1530 [ 8734, [ 'g1' ], 1, 36 ] [ 8709, [ 'g1' ], 1, 41 ]",
+        "SHOP 1 400 [ 8709, [ 'g1' ], 1, 41 ] [ 8684, [ 'g1' ], 1, 46 ]",
+        "SHOP 1 1530 [ 8684, [ 'g1' ], 1, 46 ] [ 8659, [ 'g1' ], 1, 51 ]",
+        "SHOP 0 400 [ 8659, [ 'g1' ], 1, 51 ] [ 8634, [ 'g1' ], 1, 56 ]",
+        "SHOP 0 1530 [ 8634, [ 'g1' ], 1, 56 ] [ 8609, [ 'g1' ], 1, 61 ]",
+        "RELOAD_OK [ 8609, [ 'g1' ], 1, 61 ]"
+      ],
+      "guide": [
+        "druid arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "druid rejoin {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "druid speak {\"name\":\"finale_0_0\",\"x\":610.6360000000005,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+        "druid accept {\"name\":\"finale_0_0\",\"x\":556,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+        "druid portal {\"name\":\"finale_0_0\",\"x\":2024.5059999999908,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+        "druid hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · R · 태양꽃 광선\\n지상에서 두 적을 광선으로 이어요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "druid return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+        "darkKnight arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "darkKnight rejoin {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+        "darkKnight speak {\"name\":\"finale_0_0\",\"x\":615.2119999999999,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+        "darkKnight accept {\"name\":\"finale_0_0\",\"x\":556,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+        "darkKnight portal {\"name\":\"finale_0_0\",\"x\":2024.3239999999919,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+        "darkKnight hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · R · 흑염십자참\\n줄지은 적을 검기로 꿰뚫어요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+        "darkKnight return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}"
+      ],
+      "oath": [
+        "SECOND_OATH_OK warrior 0 darkKnight finale_0_0",
+        "SECOND_OATH_OK warrior 1 bladeDancer finale_0_0",
+        "SECOND_OATH_OK warrior prompt paladin finale_0_0",
+        "SECOND_OATH_OK mage 0 druid finale_0_0",
+        "SECOND_OATH_OK mage 1 elementalMaster finale_0_0",
+        "SECOND_OATH_OK mage prompt scholar finale_0_0",
+        "SECOND_OATH_OK mage opening yokai finale_0_0",
+        "SECOND_OATH_OK fighter 0 qigong finale_0_0",
+        "SECOND_OATH_OK fighter 1 wildcard finale_0_0",
+        "SECOND_OATH_OK fighter prompt breaker finale_0_0",
+        "SECOND_OATH_OK archer 0 mechanic finale_0_0",
+        "SECOND_OATH_OK archer 1 shadowArcher finale_0_0",
+        "SECOND_OATH_OK archer prompt heavyArcher finale_0_0"
+      ],
+      "echo": [
+        "ECHO mage 0 arrival 아까 아이가 쓴 제 이름도 물결에 저렇게 흔들렸어요.",
+        "ECHO mage 0 home 물가에 내 이름도 생겼어. 저번에 네 글씨를 따라 쓰던 그 애가 적었더라.",
+        "ECHO mage 1 arrival 여긴 물가까지 밥 냄새가 나네요. 선생님도 한 그릇 다 드셨을까요?",
+        "ECHO mage 1 home 그날 네가 밥 먹자고 해 준 거 기억나니? 오늘은 내 차례야. 국 식겠다. 어서 오렴.",
+        "ECHO archer 0 arrival 저 배에도 조개가 달렸네요. 두 번씩 부딪치고 있어요.",
+        "ECHO archer 0 home 그 조개 소리가 이젠 아침 인사래. 부두에 가면 누구든 두 번씩 답해 줘.",
+        "ECHO archer 1 arrival 배에서 이쪽을 보네요. 잠깐만요, 저도 두 손을 비울게요.",
+        "ECHO archer 1 home 이젠 배가 들어올 때마다 부둣사람들이 두 팔을 번쩍 든대. 나도 덕분에 어깨가 다 풀렸어.",
+        "ECHO warrior 0 arrival 저기 저 작은 불도 성문에 걸어 둔 것처럼 아이 키에 딱 맞네요.",
+        "ECHO warrior 0 home 그 아이가 이젠 제 손으로 심지를 갈아 끼운다네. 등불은 여전히 거기 걸려 있지.",
+        "ECHO warrior 1 arrival 저 굽이에서도 나루가 보일까요? 등불을 들고 앞까지 가 볼게요.",
+        "ECHO warrior 1 home 구부러진 길 끝에서 자네가 불을 흔들었을 때, 성문에 있던 녀석들이 모조리 뛰어나왔다네.",
+        "ECHO fighter 0 arrival 첫 수련 때 길잡이를 맡은 애도 저렇게 손을 번쩍 들었는데.",
+        "ECHO fighter 0 home 그 애가 이젠 날마다 달릴 길을 그려 온다. 이 늙은이 쉬어 가라고 중간에 의자도 그렸더구나.",
+        "ECHO fighter 1 arrival 하나, 둘. 옆 사람과 발을 맞추니 여기까지 금방이네요.",
+        "ECHO fighter 1 home 이젠 누구 하나 짝이 없으면 다들 내 옆자리를 비워 둔다. 아침마다 뛰려니 고되구나, 허허."
+      ],
+      "promotions": [
+        "REFUND darkKnight 9 360 360",
+        "REFUND bladeDancer 9 360 360",
+        "FIELD darkKnight [ 20, 27, 50 ]",
+        "PASS bladeDancer hundredFlash KeyH dualBlades",
+        "PASS darkKnight abyssJudgment KeyH greatsword",
+        "REFUND paladin 9 360 360",
+        "PASS paladin archangel KeyH swordShield",
+        "PASS elementalMaster elementalVortex KeyH distanceStaff",
+        "FIELD druid [ 20, 27, 50 ]",
+        "PASS scholar lastWish KeyH broom",
+        "PASS druid druidWorldTree KeyH staff",
+        "PASS yokai nightParade KeyH orb",
+        "FIELD shadowArcher [ 20, 27, 50 ]",
+        "PASS shadowArcher shadowLegion KeyH shortbow",
+        "FIELD heavyArcher [ 20, 27, 50 ]",
+        "PASS heavyArcher siegeMarch KeyH longbow",
+        "PASS mechanic ragnarok KeyH crossbow",
+        "PASS qigong spiritBomb KeyH handWrap",
+        "PASS wildcard cardBarrage KeyH leatherFist",
+        "PASS breaker zeroImpact KeyH ironFist"
+      ],
+      "pace": {
+        "notes": [
+          "Two isolated Chromium pages in parallel. Driver used actual key presses only after staging the player, powers, map, supplied potion bag and seven grade-2 life-craft pieces. No clock speed or invincibility changes.",
+          "The level 58 account starts at zero XP. Quest checkpoints and gear are prepared. Craft materials, shop and travel costs are not timed. Gear options rolled normally. All six first job ranks are 10, with zero first job SP left. Unspent second job SP and keyboard priorities match the old sampling policy, not necessarily an optimized build.",
+          "Native XP and ecology awards are reconciled using the actual level thresholds. Elites, captains and ordinary kills are separate. The time projection is the reference 215-kill field HP workload divided by observed throughput, only a sensitivity calculation."
+        ],
+        "result": [
+          {
+            "job": "warrior",
+            "c": 5,
+            "stage": 3,
+            "region": {
+              "map": "첫 잎의 다리",
+              "role": "fly",
+              "name": "새벽감시학",
+              "base": 6238,
+              "slots": 32,
+              "min": 58
+            },
+            "taken": 769150,
+            "follow": true,
+            "elite": 10,
+            "echo": 4,
+            "upper": 94,
+            "start": 58,
+            "hpLost": 2948,
+            "mpLost": 6449.031499999992,
+            "hp": 15,
+            "mp": 30,
+            "coins": 984,
+            "cost": 522,
+            "net": 462,
+            "finalHP": 617,
+            "finalMP": 78.67750000006318,
+            "maxHP": 865,
+            "maxMP": 620,
+            "seconds": 240.1623999999976,
+            "wall": 316.993,
+            "xp": 4930,
+            "total": 8240,
+            "bonus": 3310,
+            "kills": 112,
+            "points": 120,
+            "level": 58,
+            "mixed": 9,
+            "uses": {
+              "crossfire": 62,
+              "basic": 24,
+              "shadowBlade": 25,
+              "deathRoar": 9,
+              "abyssGrasp": 25,
+              "ironGuard": 15,
+              "doubleAttack": 42
+            },
+            "role": "darkKnight",
+            "power": 261.9396,
+            "first": [
+              [
+                "doubleAttack",
+                10,
+                10,
+                5
+              ],
+              [
+                "vitality",
+                10,
+                10,
+                4
+              ],
+              [
+                "megaSlash",
+                10,
+                10,
+                4
+              ],
+              [
+                "ironGuard",
+                10,
+                10,
+                4
+              ],
+              [
+                "earthQuake",
+                10,
+                10,
+                4
+              ],
+              [
+                "crescentSlash",
+                10,
+                10,
+                5
+              ]
+            ],
+            "unspentSP": [
+              0,
+              24
+            ],
+            "lv59": null,
+            "stage4": null,
+            "remainingTo60": 8485,
+            "game": {
+              "killsPerMin": 27.98,
+              "mobXpPerMin": 1231.67,
+              "totalXpPerMin": 2058.61,
+              "hpPerMin": 192157.47
+            },
+            "real": {
+              "killsPerMin": 21.2,
+              "mobXpPerMin": 933.14,
+              "totalXpPerMin": 1559.66,
+              "hpPerMin": 145583.66
+            },
+            "minutes": [
+              {
+                "seconds": 60,
+                "kills": 27,
+                "xp": 1053,
+                "echo": 0,
+                "upper": 21
+              },
+              {
+                "seconds": 60,
+                "kills": 36,
+                "xp": 1560,
+                "echo": 2,
+                "upper": 28
+              },
+              {
+                "seconds": 60,
+                "kills": 21,
+                "xp": 972,
+                "echo": 1,
+                "upper": 17
+              },
+              {
+                "seconds": 60,
+                "kills": 28,
+                "xp": 1345,
+                "echo": 1,
+                "upper": 28
+              }
+            ],
+            "atStart25Sec": 7,
+            "longestKillGapSec": 12.92,
+            "projectionFor1453773HPGameMinutes": 7.57
+          },
+          {
+            "job": "fighter",
+            "c": 5,
+            "stage": 3,
+            "region": {
+              "map": "첫 잎의 다리",
+              "role": "fly",
+              "name": "새벽감시학",
+              "base": 6238,
+              "slots": 32,
+              "min": 58
+            },
+            "taken": 1476292,
+            "follow": true,
+            "elite": 8,
+            "echo": 8,
+            "upper": 108,
+            "start": 58,
+            "hpLost": 3045,
+            "mpLost": 4485.112999999991,
+            "hp": 17,
+            "mp": 19,
+            "coins": 1764,
+            "cost": 360,
+            "net": 1404,
+            "finalHP": 725,
+            "finalMP": 340.7825000000297,
+            "maxHP": 1025,
+            "maxMP": 620,
+            "seconds": 240.19079999999073,
+            "wall": 325.682,
+            "xp": 9365,
+            "total": 14330,
+            "bonus": 4965,
+            "kills": 219,
+            "points": 190,
+            "level": 59,
+            "mixed": 0,
+            "uses": {
+              "energyPalm": 12,
+              "qiWave": 76,
+              "qiVolley": 24,
+              "basic": 37,
+              "qiVortex": 13,
+              "fistChain": 34,
+              "skybreaker": 9
+            },
+            "role": "qigong",
+            "power": 253.90079999999998,
+            "first": [
+              [
+                "fistChain",
+                10,
+                10,
+                5
+              ],
+              [
+                "solidBody",
+                10,
+                10,
+                4
+              ],
+              [
+                "galeKick",
+                10,
+                10,
+                4
+              ],
+              [
+                "flashStep",
+                10,
+                10,
+                4
+              ],
+              [
+                "skybreaker",
+                10,
+                10,
+                4
+              ],
+              [
+                "thunderStomp",
+                10,
+                10,
+                10
+              ]
+            ],
+            "unspentSP": [
+              0,
+              19
+            ],
+            "lv59": {
+              "killIndex": 118,
+              "sec": 124.54
+            },
+            "stage4": {
+              "killIndex": 176,
+              "sec": 190.04
+            },
+            "remainingTo60": 2395,
+            "game": {
+              "killsPerMin": 54.71,
+              "mobXpPerMin": 2339.39,
+              "totalXpPerMin": 3579.65,
+              "hpPerMin": 368779.82
+            },
+            "real": {
+              "killsPerMin": 40.35,
+              "mobXpPerMin": 1725.3,
+              "totalXpPerMin": 2640,
+              "hpPerMin": 271975.49
+            },
+            "minutes": [
+              {
+                "seconds": 60,
+                "kills": 57,
+                "xp": 2404,
+                "echo": 2,
+                "upper": 29
+              },
+              {
+                "seconds": 60,
+                "kills": 51,
+                "xp": 2170,
+                "echo": 2,
+                "upper": 24
+              },
+              {
+                "seconds": 60,
+                "kills": 59,
+                "xp": 2479,
+                "echo": 1,
+                "upper": 30
+              },
+              {
+                "seconds": 60,
+                "kills": 52,
+                "xp": 2312,
+                "echo": 3,
+                "upper": 25
+              }
+            ],
+            "atStart25Sec": 20,
+            "longestKillGapSec": 5.7,
+            "projectionFor1453773HPGameMinutes": 3.94
+          }
+        ]
+      },
+      "level22": {
+        "mage": {
+          "views": [
+            {
+              "width": 960,
+              "height": 540,
+              "visible": true,
+              "n": 2,
+              "lastCard": 488,
+              "scroll": 0,
+              "panel": 503,
+              "actions": 398,
+              "clips": false
+            },
+            {
+              "width": 1024,
+              "height": 600,
+              "visible": true,
+              "n": 2,
+              "lastCard": 488,
+              "scroll": 0,
+              "panel": 563,
+              "actions": 398,
+              "clips": false
+            },
+            {
+              "width": 1280,
+              "height": 720,
+              "visible": true,
+              "n": 2,
+              "lastCard": 637,
+              "scroll": 0,
+              "panel": 683,
+              "actions": 628,
+              "clips": false
+            },
+            {
+              "width": 1366,
+              "height": 768,
+              "visible": true,
+              "n": 2,
+              "lastCard": 637,
+              "scroll": 0,
+              "panel": 731,
+              "actions": 628,
+              "clips": false
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "visible": true,
+              "n": 2,
+              "lastCard": 644,
+              "scroll": 0,
+              "panel": 863,
+              "actions": 717,
+              "clips": false
+            }
+          ],
+          "field": {
+            "map": "unbound_4",
+            "field": "책등 미로",
+            "control": "job5",
+            "rank": 1,
+            "level": 22,
+            "skill": "라이트닝 체인"
+          },
+          "last": {
+            "wall": 22.05,
+            "elapsed": 17.03,
+            "x": 1793,
+            "d": 1,
+            "act": "lightningChain",
+            "ready": false,
+            "mp": 383.32950000000005,
+            "hp": 123,
+            "potions": 65,
+            "kills": 6,
+            "hits": 12,
+            "casts": 4,
+            "basic": 19,
+            "xp": 41,
+            "level": 22,
+            "menu": null,
+            "stop": false
+          },
+          "totals": {
+            "bursts": [
+              1,
+              6,
+              4,
+              1
+            ],
+            "charges": [
+              [
+                0.53,
+                18
+              ],
+              [
+                6.653,
+                18
+              ],
+              [
+                11.701,
+                18
+              ],
+              [
+                16.767,
+                18
+              ]
+            ]
+          },
+          "errors": []
+        },
+        "archer": {
+          "views": [
+            {
+              "width": 960,
+              "height": 540,
+              "visible": true,
+              "n": 2,
+              "lastCard": 488,
+              "scroll": 0,
+              "panel": 503,
+              "actions": 398,
+              "clips": false
+            },
+            {
+              "width": 1024,
+              "height": 600,
+              "visible": true,
+              "n": 2,
+              "lastCard": 488,
+              "scroll": 0,
+              "panel": 563,
+              "actions": 398,
+              "clips": false
+            },
+            {
+              "width": 1280,
+              "height": 720,
+              "visible": true,
+              "n": 2,
+              "lastCard": 637,
+              "scroll": 0,
+              "panel": 683,
+              "actions": 628,
+              "clips": false
+            },
+            {
+              "width": 1366,
+              "height": 768,
+              "visible": true,
+              "n": 2,
+              "lastCard": 637,
+              "scroll": 0,
+              "panel": 731,
+              "actions": 628,
+              "clips": false
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "visible": true,
+              "n": 2,
+              "lastCard": 644,
+              "scroll": 0,
+              "panel": 863,
+              "actions": 717,
+              "clips": false
+            }
+          ],
+          "field": {
+            "map": "saltflight_4",
+            "field": "말린 돛 언덕",
+            "control": "job6",
+            "rank": 1,
+            "level": 22,
+            "skill": "부채살 사격"
+          },
+          "last": {
+            "wall": 22.05,
+            "elapsed": 21.23,
+            "x": 1630,
+            "d": 1,
+            "act": "basic",
+            "ready": false,
+            "mp": 260,
+            "hp": 154,
+            "potions": 65,
+            "kills": 5,
+            "hits": 9,
+            "casts": 4,
+            "basic": 40,
+            "xp": 34,
+            "level": 22,
+            "menu": null,
+            "stop": false
+          },
+          "totals": {
+            "bursts": [
+              1,
+              4,
+              3,
+              1
+            ],
+            "charges": [
+              [
+                0.265,
+                18
+              ],
+              [
+                6.21,
+                18
+              ],
+              [
+                11.3,
+                18
+              ],
+              [
+                16.389,
+                18
+              ]
+            ]
+          },
+          "errors": []
+        },
+        "fighter": {
+          "views": [
+            {
+              "width": 960,
+              "height": 540,
+              "visible": true,
+              "n": 2,
+              "lastCard": 488,
+              "scroll": 0,
+              "panel": 503,
+              "actions": 398,
+              "clips": false
+            },
+            {
+              "width": 1024,
+              "height": 600,
+              "visible": true,
+              "n": 2,
+              "lastCard": 488,
+              "scroll": 0,
+              "panel": 563,
+              "actions": 398,
+              "clips": false
+            },
+            {
+              "width": 1280,
+              "height": 720,
+              "visible": true,
+              "n": 2,
+              "lastCard": 637,
+              "scroll": 0,
+              "panel": 683,
+              "actions": 628,
+              "clips": false
+            },
+            {
+              "width": 1366,
+              "height": 768,
+              "visible": true,
+              "n": 2,
+              "lastCard": 637,
+              "scroll": 0,
+              "panel": 731,
+              "actions": 628,
+              "clips": false
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "visible": true,
+              "n": 2,
+              "lastCard": 644,
+              "scroll": 0,
+              "panel": 863,
+              "actions": 717,
+              "clips": false
+            }
+          ],
+          "field": {
+            "map": "cinderpit_4",
+            "field": "붉은 탈의실",
+            "control": "job5",
+            "rank": 1,
+            "level": 22,
+            "skill": "진각파"
+          },
+          "last": {
+            "wall": 25.09,
+            "elapsed": 21.71,
+            "x": 2879,
+            "d": 1,
+            "act": "basic",
+            "ready": false,
+            "mp": 260,
+            "hp": 185,
+            "potions": 65,
+            "kills": 5,
+            "hits": 4,
+            "casts": 4,
+            "basic": 36,
+            "xp": 34,
+            "level": 22,
+            "menu": null,
+            "stop": false
+          },
+          "totals": {
+            "bursts": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "charges": [
+              [
+                1.44,
+                18
+              ],
+              [
+                6.652,
+                18
+              ],
+              [
+                11.779,
+                18
+              ],
+              [
+                16.952,
+                18
+              ]
+            ]
+          },
+          "errors": []
+        }
+      }
+    },
+    "quickExit": [
+      "CAST [50,\"archer\",\"shadowArcher\",1,true,\"KeyH\",290,74.9332,9950]",
+      "SCORE 0",
+      "RESTORED [1,null,null,0,true,null,50,0,0]"
+    ]
+  },
+  "previousWindows": {
+    "build": "fe04452c",
+    "source": "0f6b1e5b7ece692f17c30bb0f017c7d495e1cd76",
+    "ci": 52746788962,
+    "jobs": [
+      [
+        163253409570,
+        "success"
+      ],
+      [
+        163259650825,
+        "success"
+      ]
+    ],
+    "review": [
+      "ℹ tests 2512",
+      "ℹ pass 2512",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "online fe04452c 1003 downloads 0",
+      "UPGRADE f782839e to fe04452c downloads 29 bytes 1090580 reopen 0",
+      "UPGRADE 99390ce2 to fe04452c downloads 32 bytes 1347340 reopen 0",
+      "CHAIN_PASS mage 마법 견습생의 지팡이 8 16 16",
+      "CREATED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+      "LEVEL_OK [0,\"전직가\",60,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",30,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",29,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",10,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",9,null,null,\"patrol\",\"windhaven\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",5,null,null,\"patrol\",\"windhaven\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",4,null,null,\"patrol\",\"wind\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",1,null,null,\"patrol\",\"wind\",18,0,0]",
+      "RESTORED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+      "FRESH_PASS",
+      "SLOT [25,\"warrior\",null,\"greatsword\",\"dawnwall\",700,0,null]",
+      "STAGE side:milly-bracelet [25,\"warrior\",null,\"greatsword\",\"caldeonCity\",700,0,null] [null,18,null,\"칼데온 시가지\"] side:milly-bracelet",
+      "STAGE caldeon:cloverPatrol [11,\"warrior\",null,\"greatsword\",\"cloverMeadow\",700,0,null] [null,18,null,\"네잎풀 초원\"] caldeon:cloverPatrol",
+      "STAGE side:albert-1 [18,\"warrior\",null,\"greatsword\",\"boriyeoul\",700,0,null] [null,18,null,\"보리여울 마을\"] side:albert-1",
+      "STAGE oath:archer:0 [10,null,null,null,\"landing_archer\",700,0,null] [null,18,0,\"솔바람 숲 부두\"] oath:archer:0",
+      "STAGE vow:pinewatch:0 [10,\"archer\",null,\"shortbow\",\"pinewatch\",700,0,null] [null,18,7,\"솔바람 초소\"] vow:pinewatch:0",
+      "STAGE vow:vowelspring:7 [28,\"mage\",null,\"staff\",\"vowelspring_4\",700,0,null] [null,18,7,\"무음 극장\"] vow:vowelspring:7",
+      "STAGE vow:openhand [30,\"fighter\",null,\"handWrap\",\"openhand\",700,0,null] [null,18,7,\"흙꽃 수련원\"] vow:openhand",
+      "STAGE late:0:grove [30,\"fighter\",\"qigong\",\"handWrap\",\"memory_grove_0\",700,0,null] [\"late:0:grove\",18,7,\"종소리 여울\"] late:0:grove",
+      "STAGE late:5:main:5 [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_0\",700,0,null] [\"late:5:main:5\",18,7,\"마지막 샘\"] late:5:main:5",
+      "STAGE late:5:routes [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_0\",700,0,null] [\"late:5:routes\",18,7,\"마지막 샘\"] late:5:routes",
+      "STAGE late:5:deep [60,\"fighter\",\"qigong\",\"handWrap\",\"finale_5_4\",700,0,null] [\"late:5:deep\",18,7,\"세계수의 심장\"] late:5:deep",
+      "LAB_PASS",
+      "{\"n\":505,\"summary\":{\"common\":32,\"warrior\":94,\"mage\":90,\"archer\":91,\"fighter\":89,\"guild\":4,\"finale\":105},\"bad\":[],\"drift\":[],\"consoleErr\":[]}",
+      "verified tester fe04452c",
+      "Checked review build fe04452c",
+      "Checked Tester build fe04452c"
+    ],
+    "installed": [
+      "Verified from download Portable/resources/app 1003",
+      "Verified from download Small 1003",
+      "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+      "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+    ],
+    "artifacts": [
+      {
+        "id": 18239826697,
+        "name": "LittleLeaf-Windows-Review.zip",
+        "size": 1205355869,
+        "digest": "sha256:dbcd140eed6c343f125e8e63c183225b804bad9dd817860d70df655cc2a2c719",
+        "expires": "2027-01-13T12:19:07Z"
+      },
+      {
+        "id": 18239339450,
+        "name": "LittleLeaf-Dev-Tester.zip",
+        "size": 358689653,
+        "digest": "sha256:ec8f0a12a9ed0289e35d47710e597c695b25f8589d7f25c1f79b93375d4900a3",
+        "expires": "2027-01-13T12:18:51Z"
+      }
+    ]
+  },
+  "windows": {
+    "build": "ac52920c",
+    "source": "b03c14f3fdca66025fa99dc8b62a4a7c8bf18442",
+    "ci": 52748791979,
+    "jobs": [
+      [
+        163260196315,
+        "success"
+      ],
+      [
+        163264963381,
+        "success"
+      ]
+    ],
+    "review": [
+      "ℹ tests 2519",
+      "ℹ pass 2519",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "online ac52920c 1003 downloads 0",
+      "UPGRADE fe04452c to ac52920c downloads 1 bytes 75062 reopen 0",
+      "UPGRADE f782839e to ac52920c downloads 30 bytes 1165642 reopen 0",
+      "CREATED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+      "LEVEL_OK [0,\"전직가\",60,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",30,\"mage\",\"yokai\",\"patrol\",\"finale_0_0\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",29,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",10,\"mage\",null,\"patrol\",\"stillwater\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",9,null,null,\"patrol\",\"windhaven\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",5,null,null,\"patrol\",\"windhaven\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",4,null,null,\"patrol\",\"wind\",18,0,0]",
+      "LEVEL_OK [0,\"전직가\",1,null,null,\"patrol\",\"wind\",18,0,0]",
+      "RESTORED [0,\"전직가\",1,null,null,\"dream\",\"homeYard\",null,0,0]",
+      "FRESH_PASS",
+      "SLOT [25,\"warrior\",null,\"greatsword\",\"dawnwall\",700,0,null]",
+      "{\"n\":505,\"summary\":{\"common\":32,\"warrior\":94,\"mage\":90,\"archer\":91,\"fighter\":89,\"guild\":4,\"finale\":105},\"bad\":[],\"drift\":[],\"consoleErr\":[]}",
+      "LAB_PASS",
+      "verified tester ac52920c",
+      "Checked review build ac52920c",
+      "Checked Tester build ac52920c"
+    ],
+    "installed": [
+      "Verified from download Portable/resources/app 1003",
+      "Verified from download Small 1003",
+      "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+      "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+    ],
+    "artifacts": [
+      {
+        "id": 18240792375,
+        "name": "LittleLeaf-Windows-Review.zip",
+        "size": 1205358117,
+        "digest": "sha256:b2d769bf0190d9c7e46bd9a83678162d9a129df2a8bb1b52d76b8b8505ad297f",
+        "expires": "2027-01-13T12:28:56Z"
+      },
+      {
+        "id": 18240403773,
+        "name": "LittleLeaf-Dev-Tester.zip",
+        "size": 358691719,
+        "digest": "sha256:35d12e9db797c38c46d80f6661cbeec2a70e0437cb3b10568f1841186aca22fc",
+        "expires": "2027-01-13T12:28:42Z"
+      }
+    ],
+    "ultimates": [
+      "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+      "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+      "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+      "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+      "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+      "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+      "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}"
+    ]
+  }
+}
