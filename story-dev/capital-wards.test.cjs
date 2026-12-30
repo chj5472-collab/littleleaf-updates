@@ -46,7 +46,13 @@ for(const [job,key] of Object.entries({mage:'stillwater',archer:'pinewatch',figh
     }
    }
   }
-  walk(MAPS[road[0].to].storyId);walk(key);
+  walk(MAPS[road[0].to].storyId);
+  for(const id of [market,hall]){
+   const gate=r.routeGate(MAPS[c.Story.ids[id]]);
+   assert.equal(gate.to,center);
+   assert.equal(gate.x,MAPS[p.map].width-150);
+  }
+  walk(key);
   assert.equal(j.active().current().id,first);
  });
 }

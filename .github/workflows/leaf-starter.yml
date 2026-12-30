@@ -1,0 +1,56 @@
+name: LittleLeaf first field keys and XP samples
+on:
+  push:
+    branches: [review/starter-578708c3]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [warrior, archer, fighter, mage]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare the base game and apply the candidate locally
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
+          Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
+          if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
+          $dir = Join-Path $env:RUNNER_TEMP 'leaf675'
+          $p=Start-Process $base -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Base install failed'}
+          if (!(Test-Path "$dir/resources/dist/game.js")) {throw 'Missing runtime'}
+          npm install --no-save --ignore-scripts playwright@1.56.1 @napi-rs/canvas@0.1.100
+          $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
+          $env:GAME="$dir/resources/dist"
+          $env:LEAF_TEST_DIST=$env:GAME
+          $env:OUTPUT=Join-Path $PWD "evidence"
+          $env:PATROL_OUT=$env:OUTPUT
+          New-Item -ItemType Directory -Path $env:OUTPUT -Force | Out-Null
+          Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
+          node story-dev/patch.cjs $env:GAME $env:GAME
+          $job='${{ matrix.job }}'
+          node story-dev/checks/continuity/first-field.cjs $job
+          if($LASTEXITCODE){throw 'Field checks'}
+          if($job -ne 'warrior'){node story-dev/checks/continuity/second-play.cjs $job dock}
+          if($LASTEXITCODE){throw 'Oath or arrival issue'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leaf-starter-${{ matrix.job }}
+          path: evidence/
+          retention-days: 5
+          if-no-files-found: warn

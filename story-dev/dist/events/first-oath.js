@@ -157,6 +157,20 @@ window.LeafFirstOath=(()=>{
    '광장 한가운데의 '+resident+'에게 가자.','광장 오른쪽 선착장 옆 문으로 들어가 교관에게 말을 걸자.'][stage]??teacher+'에게 겪은 일을 이야기하고 첫 맹세를 하자.';
   return {id:'oath:'+job,job,title:scenes[job].title,stage,place,town,dock,hall,map,teacher,resident,npc,x,trial,label,detail};
  }
+ // A return scroll pauses the local interactions, not the adventurer's oath.
+ // This row is for the journal only. Mira still handles the voyage herself.
+ function returnTrip(){
+  const job=currentJob();if(!job)return;
+  const here=MAPS[p.map]?.storyId;
+  if(!['windhaven','leafHarbor'].includes(here))return;
+  const {windhaven:w,firstOath:s}=p.story.journal;
+  if(w.destinationJob!==job||w.farewellJob!==job||w.passageJob!==job||Story.ids.leafHarbor==null)return;
+  const stage=s?.job===job&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=6?s.stage:0;
+  const town=MAPS[Story.ids[LeafJobChapters.paths[job][0]]]?.name;
+  const label=here==='windhaven'?'오른쪽 포탈로 항구 이동':'미라에게 다시 출항 요청';
+  const detail='바람잎 항구의 미라에게 '+(town?town+'행 ':'')+'배를 부탁하자. 승선권은 다시 내지 않아도 된다.';
+  return {id:'oath:'+job,title:scenes[job].title,map:'leafHarbor',npc:'미라',stage,label,detail};
+ }
  function log(a){
   const map=Story.ids[a.map];
   return {id:a.id,level:10,type:'main',title:a.title,npc:a.npc,map,region:MAPS[map]?.name,description:a.detail,
@@ -236,5 +250,5 @@ window.LeafFirstOath=(()=>{
   const x=px+(result?.x??a.x)-p.x,y=py+GROUND-p.y;
   return {x,y,left:x-135,right:x+135,top:y-202,bottom:y+4};
  }
- return Object.freeze({plan,owns,log,doors,route,guidance,talk,bounds,memory});
+ return Object.freeze({plan,returnTrip,owns,log,doors,route,guidance,talk,bounds,memory});
 })();
