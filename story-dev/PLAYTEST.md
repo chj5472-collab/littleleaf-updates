@@ -6,7 +6,7 @@
 
 첫 원정 진행 검사는 35레벨 2차 전직을 준비한 뒤 수호자 HP를 1로 맞춘다. 나머지 공격과 획득, 착용, 린에게 보고, 기억의 길, 다음 의뢰와 포탈, 사냥터 처치와 저장은 게임의 입력 경로로 실행한다. 제작 검사는 광석·수정·마른 가지를 준비해 메뉴와 단축키를 시험한다. 정신 미리보기는 같은 레벨의 원정 장비 네 부위를 준비해 한 포인트를 투자한 결과와 비교한다. 실제 성장 시간이나 수호자 전체 전투 난이도를 추정하는 데 이 검사의 실행 시간은 쓰지 않는다.
 
-[Windows 다운로드와 검수 결과](checks/continuity/KEEPER.md) · [교관 보고와 상점 기록](checks/continuity/keeper-f8c88002/chromium.json)
+[Windows 실행 파일과 검증 결과](checks/continuity/SMITH.md) · [재료 없이 시작한 그림자궁수](checks/continuity/smith-d274f144/forage.json) · [직업별 입력 기록](checks/continuity/smith-d274f144/careers.json) · [교관과 물약](checks/continuity/smith-d274f144/town.json)
 
 ## 2026-12-30 · 개발판 f8c88002 · 수호자 장비와 미뤄 둔 답
 

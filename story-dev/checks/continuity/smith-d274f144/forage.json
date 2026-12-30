@@ -1,0 +1,344 @@
+{
+  "build": "d274f144",
+  "career": "shadowArcher",
+  "environment": "Chromium, disposable F8 Lv.31, no gear or materials. Real-time fighting, collecting, crafting and rejoining with keyboard/mouse automation. Variable combat, input timing and movement. Earlier attempts did not clear the crystal site.",
+  "rows": [
+    [
+      "BEGIN",
+      {
+        "x": 520,
+        "hp": 284,
+        "kills": 0,
+        "score": 0,
+        "step": 0,
+        "map": "finale_0_0",
+        "stage": 4,
+        "pick": "gear/trail_archer_31_shortbow",
+        "recipe": "gear/trail_archer_31_shortbow",
+        "bag": [],
+        "power": 84.19999999999999,
+        "kit": "shortbow",
+        "first": 7,
+        "panel": "진행 중인 퀘스트\nQ\n메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1\n일반 퀘스트\n세 사람의 초대\n물안개 종나루\n대장간 보급품 · 전갈 읽기\n0 / 1"
+      }
+    ],
+    [
+      "DESK",
+      {
+        "visible": true,
+        "width": true,
+        "selected": "4"
+      }
+    ],
+    [
+      "TOWN",
+      {
+        "x": 520,
+        "hp": 284,
+        "kills": 0,
+        "score": 0,
+        "step": 1,
+        "hint": {
+          "line": "→ 물잠긴 이정표 · 바람 수정",
+          "count": "0/3",
+          "title": "Lv.31 길잡이의 단궁",
+          "ready": false,
+          "key": "gear/trail_archer_31_shortbow",
+          "part": 4
+        },
+        "map": "finale_0_0",
+        "stage": 4,
+        "pick": "gear/trail_archer_31_shortbow",
+        "recipe": "gear/trail_archer_31_shortbow",
+        "pin": "gear/trail_archer_31_shortbow",
+        "materials": {},
+        "bag": [],
+        "power": 84.19999999999999,
+        "kit": "shortbow",
+        "paid": {},
+        "first": 7,
+        "panel": "진행 중인 퀘스트\nQ\n제작 · Lv.31 길잡이의 단궁\n0/3\n→ 물잠긴 이정표 · 바람 수정 ›\n메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›\n일반 퀘스트\n세 사람의 초대\n물안개 종나루\n대장간 보급품 · 전갈 읽기\n0 / 1"
+      }
+    ],
+    [
+      "PLAN",
+      {
+        "x": 310,
+        "hp": 284,
+        "kills": 0,
+        "score": 0,
+        "step": 1,
+        "hint": {
+          "line": "오른쪽 → · 바람 수정 0/1",
+          "count": "0/3",
+          "title": "Lv.31 길잡이의 단궁",
+          "ready": false,
+          "key": "gear/trail_archer_31_shortbow",
+          "part": 4
+        },
+        "target": {
+          "id": "finale_0_1:g0",
+          "mapId": "finale_0_1",
+          "x": 588,
+          "y": 574,
+          "kind": 2,
+          "part": 4,
+          "itemId": "gather_4_crystal",
+          "seconds": 1.6
+        },
+        "map": "finale_0_1",
+        "stage": 4,
+        "pick": "gear/trail_archer_31_shortbow",
+        "recipe": "gear/trail_archer_31_shortbow",
+        "pin": "gear/trail_archer_31_shortbow",
+        "materials": {},
+        "bag": [],
+        "power": 84.19999999999999,
+        "kit": "shortbow",
+        "paid": {},
+        "first": 7,
+        "panel": "진행 중인 퀘스트\nQ\n제작 · Lv.31 길잡이의 단궁\n0/3\n오른쪽 → · 바람 수정 0/1 ›\n메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · E · 그림자 화살\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최"
+      }
+    ],
+    [
+      "DONE",
+      {
+        "x": 550.8120000000021,
+        "hp": 242,
+        "kills": 4,
+        "score": 4,
+        "step": 1,
+        "hint": {
+          "line": "오른쪽 → · 녹휘석 0/1",
+          "count": "1/3",
+          "title": "Lv.31 길잡이의 단궁",
+          "ready": false,
+          "key": "gear/trail_archer_31_shortbow",
+          "part": 4
+        },
+        "target": {
+          "id": "finale_0_1:g2",
+          "mapId": "finale_0_1",
+          "x": 2076,
+          "y": 574,
+          "kind": 1,
+          "part": 4,
+          "itemId": "gather_4_ore",
+          "seconds": 1.8
+        },
+        "map": "finale_0_1",
+        "stage": 4,
+        "pick": "gear/trail_archer_31_shortbow",
+        "recipe": "gear/trail_archer_31_shortbow",
+        "pin": "gear/trail_archer_31_shortbow",
+        "materials": {
+          "gather_4_crystal": 1
+        },
+        "bag": [],
+        "power": 84.19999999999999,
+        "kit": "shortbow",
+        "paid": {},
+        "first": 7,
+        "panel": "진행 중인 퀘스트\nQ\n제작 · Lv.31 길잡이의 단궁\n0/3\n바람 수정 0/1 · 채광 중 ›\n메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n4 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · E · 그림자 화살\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최대"
+      }
+    ],
+    [
+      "PLAN",
+      {
+        "x": 550.8120000000021,
+        "hp": 242,
+        "kills": 4,
+        "score": 4,
+        "step": 1,
+        "hint": {
+          "line": "오른쪽 → · 녹휘석 0/1",
+          "count": "1/3",
+          "title": "Lv.31 길잡이의 단궁",
+          "ready": false,
+          "key": "gear/trail_archer_31_shortbow",
+          "part": 4
+        },
+        "target": {
+          "id": "finale_0_1:g2",
+          "mapId": "finale_0_1",
+          "x": 2076,
+          "y": 574,
+          "kind": 1,
+          "part": 4,
+          "itemId": "gather_4_ore",
+          "seconds": 1.8
+        },
+        "map": "finale_0_1",
+        "stage": 4,
+        "pick": "gear/trail_archer_31_shortbow",
+        "recipe": "gear/trail_archer_31_shortbow",
+        "pin": "gear/trail_archer_31_shortbow",
+        "materials": {
+          "gather_4_crystal": 1
+        },
+        "bag": [],
+        "power": 84.19999999999999,
+        "kit": "shortbow",
+        "paid": {},
+        "first": 7,
+        "panel": "진행 중인 퀘스트\nQ\n제작 · Lv.31 길잡이의 단궁\n0/3\n바람 수정 0/1 · 채광 중 ›\n메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n4 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · E · 그림자 화살\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최대"
+      }
+    ],
+    [
+      "DONE",
+      {
+        "x": 2038.4799999999902,
+        "hp": 195,
+        "kills": 9,
+        "score": 9,
+        "step": 1,
+        "hint": {
+          "line": "오른쪽 → · 마른 가지 0/1",
+          "count": "2/3",
+          "title": "Lv.31 길잡이의 단궁",
+          "ready": false,
+          "key": "gear/trail_archer_31_shortbow",
+          "part": 4
+        },
+        "target": {
+          "id": "finale_0_1:g3",
+          "mapId": "finale_0_1",
+          "x": 2872,
+          "y": 574,
+          "kind": 3,
+          "part": 4,
+          "itemId": "gather_wood",
+          "seconds": 1.5
+        },
+        "map": "finale_0_1",
+        "stage": 4,
+        "pick": "gear/trail_archer_31_shortbow",
+        "recipe": "gear/trail_archer_31_shortbow",
+        "pin": "gear/trail_archer_31_shortbow",
+        "materials": {
+          "gather_4_crystal": 1,
+          "gather_4_ore": 1
+        },
+        "bag": [],
+        "power": 84.19999999999999,
+        "kit": "shortbow",
+        "paid": {},
+        "first": 7,
+        "panel": "진행 중인 퀘스트\nQ\n제작 · Lv.31 길잡이의 단궁\n2/3\n오른쪽 → · 마른 가지 0/1 ›\n메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n9 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · E · 그림자 화살\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\n선택 보상 · 혼합 물약 8개\n선택 · 생태 조사 9/20마리 ·"
+      }
+    ],
+    [
+      "PLAN",
+      {
+        "x": 2038.4799999999902,
+        "hp": 195,
+        "kills": 9,
+        "score": 9,
+        "step": 1,
+        "hint": {
+          "line": "오른쪽 → · 마른 가지 0/1",
+          "count": "2/3",
+          "title": "Lv.31 길잡이의 단궁",
+          "ready": false,
+          "key": "gear/trail_archer_31_shortbow",
+          "part": 4
+        },
+        "target": {
+          "id": "finale_0_1:g3",
+          "mapId": "finale_0_1",
+          "x": 2872,
+          "y": 574,
+          "kind": 3,
+          "part": 4,
+          "itemId": "gather_wood",
+          "seconds": 1.5
+        },
+        "map": "finale_0_1",
+        "stage": 4,
+        "pick": "gear/trail_archer_31_shortbow",
+        "recipe": "gear/trail_archer_31_shortbow",
+        "pin": "gear/trail_archer_31_shortbow",
+        "materials": {
+          "gather_4_crystal": 1,
+          "gather_4_ore": 1
+        },
+        "bag": [],
+        "power": 84.19999999999999,
+        "kit": "shortbow",
+        "paid": {},
+        "first": 7,
+        "panel": "진행 중인 퀘스트\nQ\n제작 · Lv.31 길잡이의 단궁\n2/3\n오른쪽 → · 마른 가지 0/1 ›\n메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n9 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · E · 그림자 화살\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\n선택 보상 · 혼합 물약 8개\n선택 · 생태 조사 9/20마리 ·"
+      }
+    ],
+    [
+      "DONE",
+      {
+        "x": 2831.583999999985,
+        "hp": 156,
+        "kills": 11,
+        "score": 11,
+        "step": 1,
+        "hint": {
+          "line": "재료 준비 완료 · 제작 열기",
+          "count": "3/3",
+          "title": "Lv.31 길잡이의 단궁",
+          "ready": true,
+          "key": "gear/trail_archer_31_shortbow",
+          "part": 4
+        },
+        "map": "finale_0_1",
+        "stage": 4,
+        "pick": "gear/trail_archer_31_shortbow",
+        "recipe": "gear/trail_archer_31_shortbow",
+        "pin": "gear/trail_archer_31_shortbow",
+        "materials": {
+          "gather_4_crystal": 1,
+          "gather_4_ore": 1,
+          "gather_wood": 1,
+          "hedgehog_burr": 1
+        },
+        "bag": [],
+        "power": 84.19999999999999,
+        "kit": "shortbow",
+        "paid": {},
+        "first": 7,
+        "panel": "진행 중인 퀘스트\nQ\n제작 · Lv.31 길잡이의 단궁\n3/3\n재료 준비 완료 · 제작 열기 ›\n메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n11 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · E · 그림자 화살\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\n선택 보상 · 혼합 물약 8개\n선택 · 생태 조사 11/20마리 "
+      }
+    ],
+    [
+      "FORAGE_PASS",
+      {
+        "powerBefore": 84.19999999999999,
+        "x": 520,
+        "hp": 9,
+        "kills": 11,
+        "score": 11,
+        "step": 1,
+        "map": "finale_0_0",
+        "stage": 4,
+        "recipe": "gear/trail_archer_31_hat",
+        "materials": {
+          "gather_4_crystal": 0,
+          "gather_4_ore": 0,
+          "gather_wood": 0,
+          "hedgehog_burr": 1
+        },
+        "bag": [
+          "trail_archer_31_shortbow"
+        ],
+        "power": 105.19999999999999,
+        "kit": "shortbow",
+        "paid": {
+          "gear/trail_archer_31_shortbow": 1
+        },
+        "first": 0,
+        "panel": "진행 중인 퀘스트\nQ\n메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n11 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›\n일반 퀘스트\n세 사람의 초대\n물안개 종나루\n대장간 보급품 · 전갈 읽기\n0 / 1",
+        "layout": {
+          "visible": true,
+          "width": true,
+          "selected": "4"
+        }
+      }
+    ]
+  ]
+}

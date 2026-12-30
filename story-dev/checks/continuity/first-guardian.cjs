@@ -65,7 +65,7 @@ async function run(browser,url,role){
   await move(900);await key('KeyD');
   await t.waitForFunction(()=>p.story.journal.finale.books[0].step===5);
   await t.waitForFunction(()=>!action&&Story.keeperLoot()?.length);
-  const win=await mark('drop');assert.equal(win.boss,1);assert.equal(win.loot.lines,3);assert.equal(win.kills,1);
+  const win=await mark('drop');assert.equal(win.boss,1);assert(Number.isInteger(win.loot.lines)&&win.loot.lines>=3&&win.loot.lines<=5);assert.equal(win.kills,1);
   await move(win.guide[2]-28);await t.waitForFunction(()=>Story.keeperLoot()?.[0]==='pickup');await shot('drop');
   await key('KeyZ');await t.waitForFunction(()=>p.gear.inventory.length===1&&!p.story.journal.finale.books[0].keeperDrop);
   await pause(400);const got=await mark('picked');
@@ -74,7 +74,7 @@ async function run(browser,url,role){
    const r=p.gear.inventory[0],a=LeafFirstJob.get(r.itemId);
    return {name:a.name,id:a.id,slot:a.slot,level:a.level,kit:a.kit,grade:LeafEquipment.gradeOf(r),options:r.options,usable:LeafFirstJob.usable(p,a),collection:p.gear.collection.includes(r.itemId)};
   });
-  assert.equal(item.level,35);assert(item.usable&&item.collection);assert.equal(item.options.length,3);
+  assert.equal(item.level,35);assert(item.usable&&item.collection);assert.equal(item.options.length,win.loot.lines);
   await key('KeyI');const cell=t.locator('.ll-bag[data-tab="장비"] .ll-cell[aria-label^="'+item.name+' ·"]');
   await cell.waitFor({state:'visible'});await cell.dblclick({delay:65});await t.waitForFunction(()=>LeafFirstJob.equipped(p,p.gear.inventory[0]));
   await cell.hover();await pause(290);await shot('worn');await key('Escape');await idle();

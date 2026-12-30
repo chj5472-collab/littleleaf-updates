@@ -1,5 +1,7 @@
 # 퀘스트와 저장을 이어서 확인한 기록
 
+[d274f144 Windows 개발판, 첫 장비 제작과 교관 수련 확인](SMITH.md)
+
 [f8c88002 Windows 개발판, 수호자 장비와 궁극기](KEEPER.md)
 
 [c15967dd 원정 전투, 수련길, Windows 패키지](GARDEN.md)

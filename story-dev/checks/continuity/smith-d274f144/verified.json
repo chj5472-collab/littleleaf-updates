@@ -1,0 +1,79 @@
+{
+  "build": "d274f144",
+  "source": "fccec5cbbce073fb6cb3d5de457db83d1f162a1e",
+  "ci": 52854294698,
+  "jobs": [
+    [
+      163619466635,
+      "success"
+    ],
+    [
+      163624178300,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2680",
+    "ℹ suites 0",
+    "ℹ pass 2680",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 82580.6834",
+    "ℹ pass 2680",
+    "ℹ fail 0",
+    "ℹ skipped 0",
+    "online d274f144 1007 downloads 0",
+    "UPGRADE f8c88002 to d274f144 downloads 10 bytes 507853 reopen 0",
+    "UPGRADE c15967dd to d274f144 downloads 17 bytes 797294 reopen 0",
+    "DESK scholar {\"visible\":true,\"width\":true,\"selected\":\"5\"}",
+    "CRAFT_PASS scholar {\"powerBefore\":62.96,\"x\":520,\"map\":\"finale_1_0\",\"stage\":5,\"recipe\":\"gear/trail_mage_35_hat\",\"materials\":{\"gather_5_ore\":0,\"gather_5_crystal\":0,\"gather_wood\":0},\"bag\":[\"trail_mage_35_broom\"],\"power\":88.8396,\"kit\":\"broom\",\"paid\":{\"gear/trail_mage_35_broom\":1},\"first\":0,\"panel\":\"진행 중인 퀘스트\\nQ\\n메인 퀘스트\\n빈칸의 우체국\\n오른쪽 → 포탈 · 넘치는 잉크 골목\\n먹물항아리 토벌\\n0 / 105점\\n일반 1점 · 무리 대장 3점\\n일반 퀘스트\\n세 사람의 초대\\n유리등 거리\\n대장간 보급품 · 전갈 읽기\\n0 / 1\",\"layout\":{\"visible\":true,\"width\":true,\"selected\":\"5\"}}",
+    "DESK qigong {\"visible\":true,\"width\":true,\"selected\":\"5\"}",
+    "CRAFT_PASS qigong {\"powerBefore\":62.96,\"x\":520,\"map\":\"finale_1_0\",\"stage\":5,\"recipe\":\"gear/trail_fighter_35_hat\",\"materials\":{\"gather_5_ore\":0,\"gather_5_crystal\":0,\"gather_wood\":0},\"bag\":[\"trail_fighter_35_handWrap\"],\"power\":88.8396,\"kit\":\"handWrap\",\"paid\":{\"gear/trail_fighter_35_handWrap\":1},\"first\":0,\"panel\":\"진행 중인 퀘스트\\nQ\\n메인 퀘스트\\n빈칸의 우체국\\n오른쪽 → 포탈 · 넘치는 잉크 골목\\n먹물항아리 토벌\\n0 / 105점\\n일반 1점 · 무리 대장 3점\\n일반 퀘스트\\n세 사람의 초대\\n유리등 거리\\n대장간 보급품 · 전갈 읽기\\n0 / 1\",\"layout\":{\"visible\":true,\"width\":true,\"selected\":\"5\"}}",
+    "REPLAY [null,\"신호수 린에게 보고\\n다시 보기 · 이미 보고한 장은 보상을 다시 받지 않아요.\\n선택 · 마른 수문 입구 쪽 지상에서 기록 속 아이와 대화 · 두 길, 한 걸음 1/3 · 두 손에 뜬 물 (다음 구간 780 EXP)\\n탐험 · 물잠긴 이정표 · 왼쪽 위층 꽃에서 ↓ · 숨은 쉼터\\n선택 · 마을 일손 · 린이 타는 막배 (잡화상점 오른쪽)\",null,true]",
+    "IN_GAME_PASS",
+    "RESULT druid {\"job\":\"druid\",\"mp\":476,\"preview\":\"최대 MP 476 → 480\",\"spirit\":1,\"attack\":100.65760000000002,\"set\":{\"trail_mage_35\":4},\"weapon\":\"staff\",\"book\":\"+0%\",\"bonus\":{\"attackFlat\":25,\"attackPct\":6,\"walkPct\":4,\"book\":0,\"registered\":0,\"owned\":4,\"pending\":0,\"knife\":false},\"level\":35} {\"job\":\"druid\",\"mp\":480,\"preview\":\"최대 MP 480 → 483\",\"spirit\":2,\"attack\":100.65760000000002,\"set\":{\"trail_mage_35\":4},\"weapon\":\"staff\",\"book\":\"+0%\",\"bonus\":{\"attackFlat\":25,\"attackPct\":6,\"walkPct\":4,\"book\":0,\"registered\":0,\"owned\":4,\"pending\":0,\"knife\":false},\"level\":35} []",
+    "RESULT scholar {\"job\":\"scholar\",\"mp\":476,\"preview\":\"최대 MP 476 → 480\",\"spirit\":1,\"attack\":93.2376,\"set\":{\"trail_mage_35\":4},\"weapon\":\"broom\",\"book\":\"+0%\",\"bonus\":{\"attackFlat\":25,\"attackPct\":6,\"walkPct\":4,\"book\":0,\"registered\":0,\"owned\":4,\"pending\":0,\"knife\":false},\"level\":35} {\"job\":\"scholar\",\"mp\":480,\"preview\":\"최대 MP 480 → 483\",\"spirit\":2,\"attack\":93.2376,\"set\":{\"trail_mage_35\":4},\"weapon\":\"broom\",\"book\":\"+0%\",\"bonus\":{\"attackFlat\":25,\"attackPct\":6,\"walkPct\":4,\"book\":0,\"registered\":0,\"owned\":4,\"pending\":0,\"knife\":false},\"level\":35} []",
+    "RESULT yokai {\"job\":\"yokai\",\"mp\":515,\"preview\":\"최대 MP 515 → 518\",\"spirit\":1,\"attack\":99.59760000000001,\"set\":{\"trail_mage_35\":4},\"weapon\":\"orb\",\"book\":\"+0%\",\"bonus\":{\"attackFlat\":25,\"attackPct\":6,\"walkPct\":4,\"book\":0,\"registered\":0,\"owned\":4,\"pending\":0,\"knife\":false},\"level\":35} {\"job\":\"yokai\",\"mp\":518,\"preview\":\"최대 MP 518 → 521\",\"spirit\":2,\"attack\":99.59760000000001,\"set\":{\"trail_mage_35\":4},\"weapon\":\"orb\",\"book\":\"+0%\",\"bonus\":{\"attackFlat\":25,\"attackPct\":6,\"walkPct\":4,\"book\":0,\"registered\":0,\"owned\":4,\"pending\":0,\"knife\":false},\"level\":35} []",
+    "RESULT elementalMaster {\"job\":\"elementalMaster\",\"mp\":476,\"preview\":\"최대 MP 476 → 480\",\"spirit\":1,\"attack\":114.43760000000002,\"set\":{\"trail_mage_35\":4},\"weapon\":\"distanceStaff\",\"book\":\"+0%\",\"bonus\":{\"attackFlat\":25,\"attackPct\":6,\"walkPct\":4,\"book\":0,\"registered\":0,\"owned\":4,\"pending\":0,\"knife\":false},\"level\":35} {\"job\":\"elementalMaster\",\"mp\":480,\"preview\":\"최대 MP 480 → 483\",\"spirit\":2,\"attack\":114.43760000000002,\"set\":{\"trail_mage_35\":4},\"weapon\":\"distanceStaff\",\"book\":\"+0%\",\"bonus\":{\"attackFlat\":25,\"attackPct\":6,\"walkPct\":4,\"book\":0,\"registered\":0,\"owned\":4,\"pending\":0,\"knife\":false},\"level\":35} []",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "REWARD_PASS heavyArcher 20 공성 행진",
+    "REWARD_PASS shadowArcher 7 그림자 군단",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PATH_PASS 4-19 {\"inside\":{\"map\":\"passage_4\",\"x\":310,\"y\":574,\"count\":19,\"state\":\"active\",\"track\":[\"lastleaf:4\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트세계수 강림 수련\\n← 왼쪽 포탈 · 기울어진 과수원\\n협력 던전 밖 토벌\\n19 / 20마리\",\"visible\":true,\"stage\":\"battle\"},\"rendered\":{\"top\":195.375,\"bottom\":269.75,\"height\":74.375,\"title\":false,\"client\":540,\"countBottom\":257.75,\"panelBottom\":270.75,\"logTop\":305.15625},\"after\":{\"map\":\"finale_4_1\",\"x\":3410,\"y\":574,\"count\":19,\"state\":\"active\",\"track\":[\"lastleaf:4\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트세계수 강림 수련\\n기울어진 과수원\\n원정지 몬스터 토벌\\n19 / 20마리\",\"visible\":true}}",
+    "PATH_PASS 4-20 {\"inside\":{\"map\":\"passage_4\",\"x\":310,\"y\":574,\"count\":20,\"state\":\"ready\",\"track\":[\"lastleaf:4\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트세계수 강림 수련\\n새벽지기 야영지\\n← 왼쪽 포탈 · 기울어진 과수원\\n세라 교관에게 보고\\n20 / 20마리\",\"visible\":true,\"stage\":\"battle\"},\"rendered\":{\"top\":195.375,\"bottom\":287.109375,\"height\":91.734375,\"title\":false,\"client\":540,\"countBottom\":275.109375,\"panelBottom\":288.109375,\"logTop\":305.15625},\"after\":{\"map\":\"finale_4_1\",\"x\":3410,\"y\":574,\"count\":20,\"state\":\"ready\",\"track\":[\"lastleaf:4\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트세계수 강림 수련\\n← 왼쪽 포탈 · 새벽지기 야영지\\n세라 교관에게 보고\\n20 / 20마리\",\"visible\":true}}",
+    "PATH_PASS 5-19 {\"inside\":{\"map\":\"passage_5\",\"x\":310,\"y\":574,\"count\":19,\"state\":\"active\",\"track\":[\"lastleaf:5\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트\\n세계수 강림 수련\\n← 왼쪽 포탈 · 이름 없는 정원\\n협력 던전 밖 토벌\\n19 / 20마리\",\"visible\":true,\"stage\":\"battle\"},\"rendered\":{\"top\":236.390625,\"bottom\":351.78125,\"height\":115.390625,\"title\":false,\"client\":720,\"countBottom\":333.78125,\"panelBottom\":352.78125,\"logTop\":476.21875},\"after\":{\"map\":\"finale_5_1\",\"x\":2890,\"y\":574,\"count\":19,\"state\":\"active\",\"track\":[\"lastleaf:5\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트\\n세계수 강림 수련\\n이름 없는 정원\\n원정지 몬스터 토벌\\n19 / 20마리\",\"visible\":true}}",
+    "PATH_PASS 5-20 {\"inside\":{\"map\":\"passage_5\",\"x\":310,\"y\":574,\"count\":20,\"state\":\"ready\",\"track\":[\"lastleaf:5\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트\\n세계수 강림 수련\\n마지막 샘\\n← 왼쪽 포탈 · 이름 없는 정원\\n세라 교관에게 보고\\n20 / 20마리\",\"visible\":true,\"stage\":\"battle\"},\"rendered\":{\"top\":236.390625,\"bottom\":374.671875,\"height\":138.28125,\"title\":false,\"client\":720,\"countBottom\":356.671875,\"panelBottom\":375.671875,\"logTop\":476.21875},\"after\":{\"map\":\"finale_5_1\",\"x\":2890,\"y\":574,\"count\":20,\"state\":\"ready\",\"track\":[\"lastleaf:5\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트\\n세계수 강림 수련\\n← 왼쪽 포탈 · 마지막 샘\\n세라 교관에게 보고\\n20 / 20마리\",\"visible\":true}}",
+    "verified tester d274f144",
+    "Checked review build d274f144",
+    "Checked Tester build d274f144"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1007",
+    "Verified from download Small 1007",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18284056804,
+      "name": "LittleLeaf-Dev-Tester",
+      "size": 387660981,
+      "digest": "sha256:00e97e756cba49c531eef210e0919552dd42c5adc2c6e70c58f98df5cbcf9b0e",
+      "expires": "2027-01-13T22:44:09Z"
+    },
+    {
+      "id": 18283998776,
+      "name": "LittleLeaf-Windows-Review",
+      "size": 1234335375,
+      "digest": "sha256:48e3be4151544309f14f2cbdc8c455bc0aa5c467930fe3015132f991fb3a03b4",
+      "expires": "2027-01-13T22:44:24Z"
+    }
+  ]
+}

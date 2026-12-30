@@ -1,0 +1,886 @@
+{
+  "source": "1460af9e649c96c47349777fe04bd055d7381089",
+  "model": "Conditional sensitivity only. Replace ONLY two ordinary fields with one 35-second HP sample per completed seven-piece previous and matched-tier loadout. Do not add these corrections to alt96 or field-estimate outputs. No equipped-set acquisition time, character-level DPS inference, manual timing claim or confidence interval.",
+  "notes": [
+    "Tested full crafted tier gear with prepared skill allocations. Unspent SP vary by career. Druid garden and rain skill logic subsequently changed.",
+    "Ordinary HP estimates count co-op passage and boss time separately. The sample includes movement and waiting while hunting. XP bonuses at kills 20 and 40 are already in the quest ledger.",
+    "Increment for six sets of gathered components is gathering action time only, and only if all three materials are separately collected once per region. Do not charge equipment time twice."
+  ],
+  "sample": {
+    "build": "6b4a8893",
+    "n": 16,
+    "seconds": 564.55,
+    "wall": 594.488
+  },
+  "included": {
+    "portalSec": 13.998000000000001,
+    "managePerStop": 30.388155844155847,
+    "latePrepMinutes": 6.078,
+    "allPrepMinutes": 12.155
+  },
+  "optional": {
+    "oneSetSeconds": 4.9,
+    "sixSetsSeconds": 29.4,
+    "sixSetsWithGatherTool1Seconds": 27.9
+  },
+  "rows": [
+    {
+      "job": "warrior",
+      "career": "darkKnight",
+      "route": "main",
+      "baseline": 551.87,
+      "oldBaseline": 551.87,
+      "originalFieldMinutes": 23.602,
+      "matched": {
+        "delta": -2.469,
+        "minutes": 549.401,
+        "cooperation": 554.785,
+        "wallScenario": 550.648
+      },
+      "prior": {
+        "delta": -1.106,
+        "minutes": 550.764,
+        "cooperation": 556.148,
+        "wallScenario": 552.289
+      },
+      "parts": [
+        {
+          "level": 48,
+          "hp": 1433213,
+          "count": 387,
+          "oldMinutes": 10.185113095443562,
+          "matched": {
+            "gear": 45,
+            "kills": 30,
+            "minutes": 7.670960030494086,
+            "wall": 8.175119440871708,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "crossfire": 9,
+              "shadowBlade": 4,
+              "deathRoar": 2,
+              "abyssGrasp": 4,
+              "ironGuard": 1,
+              "doubleAttack": 3,
+              "basic": 1
+            }
+          },
+          "prior": {
+            "gear": 35,
+            "kills": 27,
+            "minutes": 8.980443770352498,
+            "wall": 9.523422270959317,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "crossfire": 9,
+              "shadowBlade": 4,
+              "deathRoar": 2,
+              "abyssGrasp": 3,
+              "ironGuard": 1,
+              "basic": 2,
+              "doubleAttack": 2
+            }
+          }
+        },
+        {
+          "level": 58,
+          "hp": 3005047,
+          "count": 443,
+          "oldMinutes": 13.417300676824722,
+          "matched": {
+            "gear": 55,
+            "kills": 21,
+            "minutes": 13.462777866443252,
+            "wall": 14.205754583021623,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "crossfire": 10,
+              "shadowBlade": 4,
+              "deathRoar": 2,
+              "abyssGrasp": 4,
+              "ironGuard": 2,
+              "doubleAttack": 5,
+              "basic": 1
+            }
+          },
+          "prior": {
+            "gear": 45,
+            "kills": 21,
+            "minutes": 13.516036064672711,
+            "wall": 14.497852669506406,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "crossfire": 10,
+              "basic": 2,
+              "shadowBlade": 4,
+              "deathRoar": 2,
+              "abyssGrasp": 3,
+              "ironGuard": 1,
+              "doubleAttack": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "job": "warrior",
+      "career": "darkKnight",
+      "route": "regional",
+      "baseline": 554.999,
+      "oldBaseline": 554.999,
+      "originalFieldMinutes": 7.748,
+      "matched": {
+        "delta": -0.785,
+        "minutes": 554.214,
+        "cooperation": 559.598,
+        "wallScenario": 554.625
+      },
+      "prior": {
+        "delta": -0.35,
+        "minutes": 554.649,
+        "cooperation": 560.033,
+        "wallScenario": 555.152
+      },
+      "parts": [
+        {
+          "level": 48,
+          "hp": 455921,
+          "count": 122,
+          "oldMinutes": 3.239997786503279,
+          "matched": {
+            "gear": 45,
+            "kills": 30,
+            "minutes": 2.4402177262297333,
+            "wall": 2.600596443516539,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "crossfire": 9,
+              "shadowBlade": 4,
+              "deathRoar": 2,
+              "abyssGrasp": 4,
+              "ironGuard": 1,
+              "doubleAttack": 3,
+              "basic": 1
+            }
+          },
+          "prior": {
+            "gear": 35,
+            "kills": 27,
+            "minutes": 2.8567790720729445,
+            "wall": 3.0295065738296,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "crossfire": 9,
+              "shadowBlade": 4,
+              "deathRoar": 2,
+              "abyssGrasp": 3,
+              "ironGuard": 1,
+              "basic": 2,
+              "doubleAttack": 2
+            }
+          }
+        },
+        {
+          "level": 58,
+          "hp": 1009625,
+          "count": 150,
+          "oldMinutes": 4.507896946649806,
+          "matched": {
+            "gear": 55,
+            "kills": 21,
+            "minutes": 4.523176211023578,
+            "wall": 4.772798884970254,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "crossfire": 10,
+              "shadowBlade": 4,
+              "deathRoar": 2,
+              "abyssGrasp": 4,
+              "ironGuard": 2,
+              "doubleAttack": 5,
+              "basic": 1
+            }
+          },
+          "prior": {
+            "gear": 45,
+            "kills": 21,
+            "minutes": 4.541069710987943,
+            "wall": 4.870936960869631,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "crossfire": 10,
+              "basic": 2,
+              "shadowBlade": 4,
+              "deathRoar": 2,
+              "abyssGrasp": 3,
+              "ironGuard": 1,
+              "doubleAttack": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "job": "mage",
+      "career": "druid",
+      "route": "main",
+      "baseline": 508.278,
+      "oldBaseline": 508.259,
+      "originalFieldMinutes": 37.021,
+      "matched": {
+        "delta": -3.98,
+        "minutes": 504.298,
+        "cooperation": 509.284,
+        "wallScenario": 504.439
+      },
+      "prior": {
+        "delta": 10.404,
+        "minutes": 518.682,
+        "cooperation": 523.668,
+        "wallScenario": 518.88
+      },
+      "parts": [
+        {
+          "level": 48,
+          "hp": 1436610,
+          "count": 388,
+          "oldMinutes": 17.354580341732824,
+          "matched": {
+            "gear": 45,
+            "kills": 17,
+            "minutes": 14.200374784015427,
+            "wall": 14.23679439774509,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "lightningChain": 6,
+              "basic": 8,
+              "druidLinkBeam": 4,
+              "druidThorn": 2
+            }
+          },
+          "prior": {
+            "gear": 35,
+            "kills": 13,
+            "minutes": 19.133437850139213,
+            "wall": 19.230814553565367,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "lightningChain": 6,
+              "basic": 8,
+              "druidLinkBeam": 4,
+              "druidThorn": 2
+            }
+          }
+        },
+        {
+          "level": 58,
+          "hp": 3005047,
+          "count": 443,
+          "oldMinutes": 19.666294292543558,
+          "matched": {
+            "gear": 55,
+            "kills": 15,
+            "minutes": 18.84050244884393,
+            "wall": 18.944931338035694,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "lightningChain": 6,
+              "basic": 10,
+              "druidLinkBeam": 5,
+              "druidThorn": 1
+            }
+          },
+          "prior": {
+            "gear": 45,
+            "kills": 10,
+            "minutes": 28.291825416052088,
+            "wall": 28.392507497328204,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "lightningChain": 5,
+              "basic": 8,
+              "druidLinkBeam": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "job": "mage",
+      "career": "druid",
+      "route": "regional",
+      "baseline": 504.287,
+      "oldBaseline": 504.268,
+      "originalFieldMinutes": 12.115,
+      "matched": {
+        "delta": -1.278,
+        "minutes": 503.009,
+        "cooperation": 507.995,
+        "wallScenario": 503.055
+      },
+      "prior": {
+        "delta": 3.463,
+        "minutes": 507.75,
+        "cooperation": 512.736,
+        "wallScenario": 507.814
+      },
+      "parts": [
+        {
+          "level": 48,
+          "hp": 455921,
+          "count": 122,
+          "oldMinutes": 5.507630897726711,
+          "matched": {
+            "gear": 45,
+            "kills": 17,
+            "minutes": 4.506615624214712,
+            "wall": 4.518173713543926,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "lightningChain": 6,
+              "basic": 8,
+              "druidLinkBeam": 4,
+              "druidThorn": 2
+            }
+          },
+          "prior": {
+            "gear": 35,
+            "kills": 13,
+            "minutes": 6.07216719782914,
+            "wall": 6.103070563393039,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "lightningChain": 6,
+              "basic": 8,
+              "druidLinkBeam": 4,
+              "druidThorn": 2
+            }
+          }
+        },
+        {
+          "level": 58,
+          "hp": 1009625,
+          "count": 150,
+          "oldMinutes": 6.607411589605517,
+          "matched": {
+            "gear": 55,
+            "kills": 15,
+            "minutes": 6.329964983880137,
+            "wall": 6.365050630543978,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "lightningChain": 6,
+              "basic": 10,
+              "druidLinkBeam": 5,
+              "druidThorn": 1
+            }
+          },
+          "prior": {
+            "gear": 45,
+            "kills": 10,
+            "minutes": 9.505386849417528,
+            "wall": 9.53921365688789,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "lightningChain": 5,
+              "basic": 8,
+              "druidLinkBeam": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "job": "archer",
+      "career": "shadowArcher",
+      "route": "main",
+      "baseline": 496.94,
+      "oldBaseline": 496.94,
+      "originalFieldMinutes": 27.256,
+      "matched": {
+        "delta": -6.452,
+        "minutes": 490.488,
+        "cooperation": 495.87,
+        "wallScenario": 492.157
+      },
+      "prior": {
+        "delta": 0.297,
+        "minutes": 497.237,
+        "cooperation": 502.619,
+        "wallScenario": 499.576
+      },
+      "parts": [
+        {
+          "level": 48,
+          "hp": 1436610,
+          "count": 388,
+          "oldMinutes": 13.195710884300373,
+          "matched": {
+            "gear": 45,
+            "kills": 28,
+            "minutes": 8.468100103482287,
+            "wall": 9.276801233749271,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "fanShot": 6,
+              "basic": 22,
+              "shadowEnchant": 3,
+              "spiralVolley": 3,
+              "crowStrike": 2,
+              "moonHunt": 2,
+              "piercingShot": 4
+            }
+          },
+          "prior": {
+            "gear": 35,
+            "kills": 28,
+            "minutes": 8.662712787053758,
+            "wall": 9.395594230670435,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "fanShot": 6,
+              "shadowEnchant": 3,
+              "basic": 15,
+              "spiralVolley": 3,
+              "crowStrike": 2,
+              "moonHunt": 2,
+              "piercingShot": 4,
+              "keenEye": 1,
+              "twinShot": 1
+            }
+          }
+        },
+        {
+          "level": 58,
+          "hp": 3011285,
+          "count": 444,
+          "oldMinutes": 14.060742654763212,
+          "matched": {
+            "gear": 55,
+            "kills": 23,
+            "minutes": 12.336822335521893,
+            "wall": 13.197135508291861,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "fanShot": 6,
+              "shadowEnchant": 3,
+              "spiralVolley": 4,
+              "crowStrike": 2,
+              "moonHunt": 2,
+              "piercingShot": 5,
+              "keenEye": 2,
+              "twinShot": 2,
+              "basic": 14
+            }
+          },
+          "prior": {
+            "gear": 45,
+            "kills": 15,
+            "minutes": 18.890286088489905,
+            "wall": 20.49681966976595,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "fanShot": 6,
+              "basic": 21,
+              "shadowEnchant": 2,
+              "spiralVolley": 3,
+              "crowStrike": 2,
+              "moonHunt": 2,
+              "piercingShot": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "job": "archer",
+      "career": "shadowArcher",
+      "route": "regional",
+      "baseline": 500.084,
+      "oldBaseline": 500.084,
+      "originalFieldMinutes": 8.902,
+      "matched": {
+        "delta": -2.078,
+        "minutes": 498.006,
+        "cooperation": 503.387,
+        "wallScenario": 498.551
+      },
+      "prior": {
+        "delta": 0.181,
+        "minutes": 500.265,
+        "cooperation": 505.646,
+        "wallScenario": 501.036
+      },
+      "parts": [
+        {
+          "level": 48,
+          "hp": 455921,
+          "count": 122,
+          "oldMinutes": 4.187776572682294,
+          "matched": {
+            "gear": 45,
+            "kills": 28,
+            "minutes": 2.687427114721287,
+            "wall": 2.944075633116992,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "fanShot": 6,
+              "basic": 22,
+              "shadowEnchant": 3,
+              "spiralVolley": 3,
+              "crowStrike": 2,
+              "moonHunt": 2,
+              "piercingShot": 4
+            }
+          },
+          "prior": {
+            "gear": 35,
+            "kills": 28,
+            "minutes": 2.7491891860604736,
+            "wall": 2.9817756504837747,
+            "unspent": [
+              20,
+              0
+            ],
+            "uses": {
+              "fanShot": 6,
+              "shadowEnchant": 3,
+              "basic": 15,
+              "spiralVolley": 3,
+              "crowStrike": 2,
+              "moonHunt": 2,
+              "piercingShot": 4,
+              "keenEye": 1,
+              "twinShot": 1
+            }
+          }
+        },
+        {
+          "level": 58,
+          "hp": 1009625,
+          "count": 150,
+          "oldMinutes": 4.7142921718851944,
+          "matched": {
+            "gear": 55,
+            "kills": 23,
+            "minutes": 4.1362953856912545,
+            "wall": 4.424741576290246,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "fanShot": 6,
+              "shadowEnchant": 3,
+              "spiralVolley": 4,
+              "crowStrike": 2,
+              "moonHunt": 2,
+              "piercingShot": 5,
+              "keenEye": 2,
+              "twinShot": 2,
+              "basic": 14
+            }
+          },
+          "prior": {
+            "gear": 45,
+            "kills": 15,
+            "minutes": 6.333543683873038,
+            "wall": 6.872182991343379,
+            "unspent": [
+              20,
+              24
+            ],
+            "uses": {
+              "fanShot": 6,
+              "basic": 21,
+              "shadowEnchant": 2,
+              "spiralVolley": 3,
+              "crowStrike": 2,
+              "moonHunt": 2,
+              "piercingShot": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "job": "fighter",
+      "career": "qigong",
+      "route": "main",
+      "baseline": 452.295,
+      "oldBaseline": 448.721,
+      "originalFieldMinutes": 19.552,
+      "matched": {
+        "delta": -3.006,
+        "minutes": 449.289,
+        "cooperation": 455.562,
+        "wallScenario": 450.321
+      },
+      "prior": {
+        "delta": -2.74,
+        "minutes": 449.555,
+        "cooperation": 455.828,
+        "wallScenario": 450.552
+      },
+      "parts": [
+        {
+          "level": 48,
+          "hp": 1436610,
+          "count": 388,
+          "oldMinutes": 9.766882418960934,
+          "matched": {
+            "gear": 45,
+            "kills": 31,
+            "minutes": 7.994619305934044,
+            "wall": 8.385124792274018,
+            "unspent": [
+              30,
+              0
+            ],
+            "uses": {
+              "energyPalm": 2,
+              "basic": 6,
+              "qiWave": 12,
+              "qiVolley": 3,
+              "qiVortex": 2,
+              "fistChain": 6
+            }
+          },
+          "prior": {
+            "gear": 35,
+            "kills": 30,
+            "minutes": 7.657782088511322,
+            "wall": 8.142880642911487,
+            "unspent": [
+              30,
+              0
+            ],
+            "uses": {
+              "energyPalm": 2,
+              "basic": 10,
+              "qiWave": 11,
+              "qiVolley": 4,
+              "qiVortex": 2,
+              "fistChain": 3
+            }
+          }
+        },
+        {
+          "level": 58,
+          "hp": 3011285,
+          "count": 444,
+          "oldMinutes": 9.785103159166571,
+          "matched": {
+            "gear": 55,
+            "kills": 32,
+            "minutes": 8.551496682109955,
+            "wall": 9.1929819183301,
+            "unspent": [
+              30,
+              19
+            ],
+            "uses": {
+              "energyPalm": 2,
+              "basic": 4,
+              "qiWave": 10,
+              "qiVolley": 4,
+              "qiVortex": 2,
+              "fistChain": 5,
+              "skybreaker": 1
+            }
+          },
+          "prior": {
+            "gear": 45,
+            "kills": 31,
+            "minutes": 9.154216289943365,
+            "wall": 9.666327936735305,
+            "unspent": [
+              30,
+              19
+            ],
+            "uses": {
+              "energyPalm": 2,
+              "basic": 6,
+              "qiWave": 11,
+              "qiVolley": 3,
+              "qiVortex": 2,
+              "fistChain": 3,
+              "skybreaker": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "job": "fighter",
+      "career": "qigong",
+      "route": "regional",
+      "baseline": 471.671,
+      "oldBaseline": 468.098,
+      "originalFieldMinutes": 6.38,
+      "matched": {
+        "delta": -0.976,
+        "minutes": 470.695,
+        "cooperation": 476.968,
+        "wallScenario": 471.034
+      },
+      "prior": {
+        "delta": -0.881,
+        "minutes": 470.79,
+        "cooperation": 477.063,
+        "wallScenario": 471.116
+      },
+      "parts": [
+        {
+          "level": 48,
+          "hp": 455921,
+          "count": 122,
+          "oldMinutes": 3.099607269429482,
+          "matched": {
+            "gear": 45,
+            "kills": 31,
+            "minutes": 2.5371637595316443,
+            "wall": 2.6610941594575857,
+            "unspent": [
+              30,
+              0
+            ],
+            "uses": {
+              "energyPalm": 2,
+              "basic": 6,
+              "qiWave": 12,
+              "qiVolley": 3,
+              "qiVortex": 2,
+              "fistChain": 6
+            }
+          },
+          "prior": {
+            "gear": 35,
+            "kills": 30,
+            "minutes": 2.43026546353998,
+            "wall": 2.5842158175126504,
+            "unspent": [
+              30,
+              0
+            ],
+            "uses": {
+              "energyPalm": 2,
+              "basic": 10,
+              "qiWave": 11,
+              "qiVolley": 4,
+              "qiVortex": 2,
+              "fistChain": 3
+            }
+          }
+        },
+        {
+          "level": 58,
+          "hp": 1009625,
+          "count": 150,
+          "oldMinutes": 3.2807538233921894,
+          "matched": {
+            "gear": 55,
+            "kills": 32,
+            "minutes": 2.867149684495245,
+            "wall": 3.0822271453196977,
+            "unspent": [
+              30,
+              19
+            ],
+            "uses": {
+              "energyPalm": 2,
+              "basic": 4,
+              "qiWave": 10,
+              "qiVolley": 4,
+              "qiVortex": 2,
+              "fistChain": 5,
+              "skybreaker": 1
+            }
+          },
+          "prior": {
+            "gear": 45,
+            "kills": 31,
+            "minutes": 3.0692297878593586,
+            "wall": 3.240930812967349,
+            "unspent": [
+              30,
+              19
+            ],
+            "uses": {
+              "energyPalm": 2,
+              "basic": 6,
+              "qiWave": 11,
+              "qiVolley": 3,
+              "qiVortex": 2,
+              "fistChain": 3,
+              "skybreaker": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

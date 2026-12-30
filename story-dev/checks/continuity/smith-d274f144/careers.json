@@ -1,0 +1,2335 @@
+{
+ "build": "d274f144",
+ "source": "fccec5cbbce073fb6cb3d5de457db83d1f162a1e",
+ "environment": "Chromium, GAME overlay. Disposable slots at level 35. The first keeper is stunned and set to 1 HP before a real last hit. Subsequent input covers pickup, equipment, offer, exit, field kill, return and reload.",
+ "rows": [
+  {
+   "role": "darkKnight",
+   "item": {
+    "name": "안개 너머의 신발",
+    "id": "trail_warrior_35_boots",
+    "slot": "boots",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "walkPct": 1
+     },
+     {
+      "attackPct": 2
+     },
+     {
+      "critChancePct": 8
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "crescentSlash",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 500,
+     "max": 500,
+     "atk": 112.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 500,
+     "atk": 112.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1109.3389586148419,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_warrior_35_boots",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 500,
+     "atk": 112.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 500,
+     "atk": 114.6072,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 500,
+     "atk": 114.6072,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 500,
+     "atk": 114.6072,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 500,
+     "atk": 114.6072,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 2,
+     "xp": 1754,
+     "hp": 422,
+     "max": 500,
+     "atk": 114.6072,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 2,
+     "xp": 1754,
+     "hp": 422,
+     "max": 500,
+     "atk": 114.6072,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "druid",
+   "item": {
+    "name": "안개 너머의 신발",
+    "id": "trail_mage_35_boots",
+    "slot": "boots",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "attackPct": 1
+     },
+     {
+      "walkPct": 1
+     },
+     {
+      "critChancePct": 5
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "lightningChain",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 270,
+     "max": 270,
+     "atk": 118.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 118.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1115.5069964424017,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_mage_35_boots",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 118.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 119.5436,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 119.5436,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 119.5436,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 119.5436,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 186,
+     "max": 270,
+     "atk": 119.5436,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 2,
+     "xp": 1754,
+     "hp": 186,
+     "max": 270,
+     "atk": 119.5436,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "shadowArcher",
+   "item": {
+    "name": "안개 너머의 신발",
+    "id": "trail_archer_35_boots",
+    "slot": "boots",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "attackPct": 1
+     },
+     {
+      "walkPct": 2
+     },
+     {
+      "critChancePct": 5
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "fanShot",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 315,
+     "max": 315,
+     "atk": 95.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 315,
+     "atk": 95.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1111.2243143852018,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_archer_35_boots",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 315,
+     "atk": 95.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 315,
+     "atk": 96.3136,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 315,
+     "atk": 96.3136,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 315,
+     "atk": 96.3136,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 315,
+     "atk": 96.3136,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 141,
+     "max": 315,
+     "atk": 96.3136,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 141,
+     "max": 315,
+     "atk": 96.3136,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "qigong",
+   "item": {
+    "name": "안개 너머의 장갑",
+    "id": "trail_fighter_35_gloves",
+    "slot": "gloves",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "attackPct": 2
+     },
+     {
+      "walkPct": 1
+     },
+     {
+      "critChancePct": 5
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "thunderStomp",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 360,
+     "max": 360,
+     "atk": 107.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 107.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1128.9122901281244,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_fighter_35_gloves",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 107.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 113.80160000000001,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 113.80160000000001,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 113.80160000000001,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 113.80160000000001,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 240,
+     "max": 360,
+     "atk": 113.80160000000001,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 240,
+     "max": 360,
+     "atk": 113.80160000000001,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "bladeDancer",
+   "item": {
+    "name": "안개 너머의 상의",
+    "id": "trail_warrior_35_shirt",
+    "slot": "shirt",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "critChancePct": 5
+     },
+     {
+      "attackPct": 1
+     },
+     {
+      "walkPct": 1
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "crescentSlash",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 500,
+     "max": 500,
+     "atk": 94.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 500,
+     "atk": 94.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1126.432423038673,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_warrior_35_shirt",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 500,
+     "atk": 94.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 500,
+     "atk": 95.3036,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 500,
+     "atk": 95.3036,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 500,
+     "atk": 95.3036,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 500,
+     "atk": 95.3036,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 470,
+     "max": 500,
+     "atk": 95.3036,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 470,
+     "max": 500,
+     "atk": 95.3036,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "paladin",
+   "item": {
+    "name": "안개 너머의 하의",
+    "id": "trail_warrior_35_pants",
+    "slot": "pants",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "walkPct": 1
+     },
+     {
+      "attackPct": 3
+     },
+     {
+      "critChancePct": 8
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "crescentSlash",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 500,
+     "max": 500,
+     "atk": 101.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 500,
+     "atk": 101.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1128.0264734483626,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_warrior_35_pants",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 500,
+     "atk": 101.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 500,
+     "max": 585,
+     "atk": 104.4008,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 585,
+     "atk": 104.4008,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 585,
+     "atk": 104.4008,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 500,
+     "max": 585,
+     "atk": 104.4008,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 416,
+     "max": 585,
+     "atk": 104.4008,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 416,
+     "max": 585,
+     "atk": 104.4008,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "elementalMaster",
+   "item": {
+    "name": "안개 너머의 상의",
+    "id": "trail_mage_35_shirt",
+    "slot": "shirt",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "walkPct": 2
+     },
+     {
+      "attackPct": 1
+     },
+     {
+      "critChancePct": 8
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "lightningChain",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 270,
+     "max": 270,
+     "atk": 131.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 131.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1126.4996716534688,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_mage_35_shirt",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 131.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 132.67360000000002,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 132.67360000000002,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 132.67360000000002,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 132.67360000000002,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 219,
+     "max": 270,
+     "atk": 132.67360000000002,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 219,
+     "max": 270,
+     "atk": 132.67360000000002,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "scholar",
+   "item": {
+    "name": "안개 너머의 마법 빗자루",
+    "id": "trail_mage_35_broom",
+    "slot": "weapon",
+    "level": 35,
+    "kit": "broom",
+    "grade": 3,
+    "options": [
+     {
+      "walkPct": 1
+     },
+     {
+      "attackPct": 1
+     },
+     {
+      "critChancePct": 5
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "lightningChain",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 270,
+     "max": 270,
+     "atk": 111.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 111.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1107.9878336887389,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_mage_35_broom",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 111.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 137.7236,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 137.7236,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 137.7236,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 270,
+     "atk": 137.7236,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 214,
+     "max": 270,
+     "atk": 137.7236,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 214,
+     "max": 270,
+     "atk": 137.7236,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "yokai",
+   "item": {
+    "name": "안개 너머의 하의",
+    "id": "trail_mage_35_pants",
+    "slot": "pants",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "walkPct": 1
+     },
+     {
+      "attackPct": 1
+     },
+     {
+      "critChancePct": 5
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "lightningChain",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 270,
+     "max": 270,
+     "atk": 117.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 117.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1125.1513406803604,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_mage_35_pants",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 270,
+     "atk": 117.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 270,
+     "max": 355,
+     "atk": 118.5336,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 355,
+     "atk": 118.5336,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 355,
+     "atk": 118.5336,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 270,
+     "max": 355,
+     "atk": 118.5336,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 186,
+     "max": 355,
+     "atk": 118.5336,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 186,
+     "max": 355,
+     "atk": 118.5336,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "heavyArcher",
+   "item": {
+    "name": "안개 너머의 하의",
+    "id": "trail_archer_35_pants",
+    "slot": "pants",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "walkPct": 1
+     },
+     {
+      "critChancePct": 8
+     },
+     {
+      "attackPct": 1
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "fanShot",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 315,
+     "max": 315,
+     "atk": 100.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 315,
+     "atk": 100.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1113.3882970759425,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_archer_35_pants",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 315,
+     "atk": 100.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 400,
+     "atk": 101.3636,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 400,
+     "atk": 101.3636,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 400,
+     "atk": 101.3636,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 400,
+     "atk": 101.3636,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 114,
+     "max": 400,
+     "atk": 101.3636,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 114,
+     "max": 400,
+     "atk": 101.3636,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "mechanic",
+   "item": {
+    "name": "안개 너머의 상의",
+    "id": "trail_archer_35_shirt",
+    "slot": "shirt",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "critChancePct": 5
+     },
+     {
+      "attackPct": 1
+     },
+     {
+      "walkPct": 2
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "fanShot",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 315,
+     "max": 315,
+     "atk": 111.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 315,
+     "atk": 111.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1125.4641448470704,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_archer_35_shirt",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 315,
+     "atk": 111.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 276,
+     "max": 315,
+     "atk": 112.4736,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 315,
+     "atk": 112.4736,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 315,
+     "atk": 112.4736,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 276,
+     "max": 315,
+     "atk": 112.4736,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 212,
+     "max": 315,
+     "atk": 112.4736,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 212,
+     "max": 315,
+     "atk": 112.4736,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "wildcard",
+   "item": {
+    "name": "안개 너머의 머리띠",
+    "id": "trail_fighter_35_hat",
+    "slot": "hat",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "walkPct": 1
+     },
+     {
+      "critChancePct": 5
+     },
+     {
+      "attackPct": 1
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "thunderStomp",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 360,
+     "max": 360,
+     "atk": 113.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 113.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1109.6763264919302,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_fighter_35_hat",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 113.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 114.4936,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 114.4936,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 114.4936,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 114.4936,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 240,
+     "max": 360,
+     "atk": 114.4936,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 240,
+     "max": 360,
+     "atk": 114.4936,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  },
+  {
+   "role": "breaker",
+   "item": {
+    "name": "안개 너머의 신발",
+    "id": "trail_fighter_35_boots",
+    "slot": "boots",
+    "level": 35,
+    "grade": 3,
+    "options": [
+     {
+      "critChancePct": 5
+     },
+     {
+      "walkPct": 2
+     },
+     {
+      "attackPct": 2
+     }
+    ],
+    "usable": true,
+    "collection": true
+   },
+   "skill": "thunderStomp",
+   "events": [
+    {
+     "tag": "start",
+     "map": "finale_0_4",
+     "step": 4,
+     "xp": 0,
+     "hp": 360,
+     "max": 360,
+     "atk": 125.36,
+     "guide": []
+    },
+    {
+     "tag": "drop",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 125.36,
+     "guide": [
+      "right",
+      "수호자 장비 가까이 이동",
+      1114.1031228860804,
+      439,
+      "",
+      true
+     ],
+     "loot": {
+      "itemId": "trail_fighter_35_boots",
+      "lines": 3
+     }
+    },
+    {
+     "tag": "picked",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 125.36,
+     "equipped": false,
+     "guide": [
+      "left",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "rejoin",
+     "map": "finale_0_4",
+     "step": 5,
+     "xp": 850,
+     "hp": 321,
+     "max": 360,
+     "atk": 127.8672,
+     "equipped": true,
+     "guide": [
+      "right",
+      "거점으로 귀환 · 신호수 린에게 보고",
+      760,
+      312,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "report",
+     "map": "finale_0_0",
+     "step": 6,
+     "next": 0,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 127.8672,
+     "equipped": true,
+     "guide": [
+      "right",
+      "기억의 길 · 유리등 거리",
+      1340,
+      287,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "accepted",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 127.8672,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    },
+    {
+     "tag": "field",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 0,
+     "xp": 1700,
+     "hp": 321,
+     "max": 360,
+     "atk": 127.8672,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "kill",
+     "map": "finale_1_1",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 186,
+     "max": 360,
+     "atk": 127.8672,
+     "equipped": true,
+     "guide": []
+    },
+    {
+     "tag": "saved",
+     "map": "finale_1_0",
+     "step": 6,
+     "next": 1,
+     "score": 1,
+     "xp": 1727,
+     "hp": 186,
+     "max": 360,
+     "atk": 127.8672,
+     "equipped": true,
+     "guide": [
+      "right",
+      "넘치는 잉크 골목 이동",
+      2070,
+      308,
+      "",
+      true
+     ]
+    }
+   ]
+  }
+ ]
+}

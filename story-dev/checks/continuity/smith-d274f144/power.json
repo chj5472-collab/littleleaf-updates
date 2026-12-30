@@ -1,0 +1,1874 @@
+[
+  {
+    "job": "warrior",
+    "second": "darkKnight",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 112.36,
+      "def": 3,
+      "hp": 680,
+      "hit": 38
+    },
+    "armed": {
+      "power": 133.36,
+      "def": 3,
+      "hp": 680,
+      "hit": 38
+    },
+    "set": {
+      "power": 136.0272,
+      "def": 12,
+      "hp": 750,
+      "hit": 29
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "darkKnight",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 125.56,
+      "def": 3,
+      "hp": 730,
+      "hit": 47
+    },
+    "armed": {
+      "power": 150.56,
+      "def": 3,
+      "hp": 730,
+      "hit": 47
+    },
+    "set": {
+      "power": 153.5712,
+      "def": 14,
+      "hp": 815,
+      "hit": 36
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "darkKnight",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 139.35999999999999,
+      "def": 3,
+      "hp": 775,
+      "hit": 58
+    },
+    "armed": {
+      "power": 169.35999999999999,
+      "def": 3,
+      "hp": 775,
+      "hit": 58
+    },
+    "set": {
+      "power": 174.4408,
+      "def": 16,
+      "hp": 875,
+      "hit": 45
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "darkKnight",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 153.16,
+      "def": 3,
+      "hp": 820,
+      "hit": 68
+    },
+    "armed": {
+      "power": 189.16,
+      "def": 3,
+      "hp": 820,
+      "hit": 68
+    },
+    "set": {
+      "power": 194.83479999999997,
+      "def": 18,
+      "hp": 935,
+      "hit": 53
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "darkKnight",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 166.95999999999998,
+      "def": 3,
+      "hp": 865,
+      "hit": 80
+    },
+    "armed": {
+      "power": 208.95999999999998,
+      "def": 3,
+      "hp": 865,
+      "hit": 80
+    },
+    "set": {
+      "power": 217.3184,
+      "def": 20,
+      "hp": 995,
+      "hit": 63
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "darkKnight",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 180.76,
+      "def": 3,
+      "hp": 910,
+      "hit": 93
+    },
+    "armed": {
+      "power": 229.76,
+      "def": 3,
+      "hp": 910,
+      "hit": 93
+    },
+    "set": {
+      "power": 238.9504,
+      "def": 22,
+      "hp": 1060,
+      "hit": 74
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "bladeDancer",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 94.36,
+      "def": 3,
+      "hp": 680,
+      "hit": 38
+    },
+    "armed": {
+      "power": 115.36,
+      "def": 3,
+      "hp": 680,
+      "hit": 38
+    },
+    "set": {
+      "power": 117.66720000000001,
+      "def": 12,
+      "hp": 750,
+      "hit": 29
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "bladeDancer",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 107.56,
+      "def": 3,
+      "hp": 730,
+      "hit": 47
+    },
+    "armed": {
+      "power": 132.56,
+      "def": 3,
+      "hp": 730,
+      "hit": 47
+    },
+    "set": {
+      "power": 135.21120000000002,
+      "def": 14,
+      "hp": 815,
+      "hit": 36
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "bladeDancer",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 121.35999999999999,
+      "def": 3,
+      "hp": 775,
+      "hit": 58
+    },
+    "armed": {
+      "power": 151.35999999999999,
+      "def": 3,
+      "hp": 775,
+      "hit": 58
+    },
+    "set": {
+      "power": 155.90079999999998,
+      "def": 16,
+      "hp": 875,
+      "hit": 45
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "bladeDancer",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 135.16,
+      "def": 3,
+      "hp": 820,
+      "hit": 68
+    },
+    "armed": {
+      "power": 171.16,
+      "def": 3,
+      "hp": 820,
+      "hit": 68
+    },
+    "set": {
+      "power": 176.2948,
+      "def": 18,
+      "hp": 935,
+      "hit": 53
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "bladeDancer",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 148.95999999999998,
+      "def": 3,
+      "hp": 865,
+      "hit": 80
+    },
+    "armed": {
+      "power": 190.95999999999998,
+      "def": 3,
+      "hp": 865,
+      "hit": 80
+    },
+    "set": {
+      "power": 198.5984,
+      "def": 20,
+      "hp": 995,
+      "hit": 63
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "bladeDancer",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 162.76,
+      "def": 3,
+      "hp": 910,
+      "hit": 93
+    },
+    "armed": {
+      "power": 211.76,
+      "def": 3,
+      "hp": 910,
+      "hit": 93
+    },
+    "set": {
+      "power": 220.2304,
+      "def": 22,
+      "hp": 1060,
+      "hit": 74
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "paladin",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 101.36,
+      "def": 8,
+      "hp": 680,
+      "hit": 33
+    },
+    "armed": {
+      "power": 122.36,
+      "def": 8,
+      "hp": 680,
+      "hit": 33
+    },
+    "set": {
+      "power": 124.80720000000001,
+      "def": 17,
+      "hp": 750,
+      "hit": 24
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "paladin",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 114.56,
+      "def": 8,
+      "hp": 730,
+      "hit": 42
+    },
+    "armed": {
+      "power": 139.56,
+      "def": 8,
+      "hp": 730,
+      "hit": 42
+    },
+    "set": {
+      "power": 142.3512,
+      "def": 19,
+      "hp": 815,
+      "hit": 31
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "paladin",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 128.35999999999999,
+      "def": 8,
+      "hp": 775,
+      "hit": 53
+    },
+    "armed": {
+      "power": 158.35999999999999,
+      "def": 8,
+      "hp": 775,
+      "hit": 53
+    },
+    "set": {
+      "power": 163.11079999999998,
+      "def": 21,
+      "hp": 875,
+      "hit": 40
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "paladin",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 142.16,
+      "def": 8,
+      "hp": 820,
+      "hit": 63
+    },
+    "armed": {
+      "power": 178.16,
+      "def": 8,
+      "hp": 820,
+      "hit": 63
+    },
+    "set": {
+      "power": 183.5048,
+      "def": 23,
+      "hp": 935,
+      "hit": 48
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "paladin",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 155.95999999999998,
+      "def": 8,
+      "hp": 865,
+      "hit": 75
+    },
+    "armed": {
+      "power": 197.95999999999998,
+      "def": 8,
+      "hp": 865,
+      "hit": 75
+    },
+    "set": {
+      "power": 205.8784,
+      "def": 25,
+      "hp": 995,
+      "hit": 58
+    }
+  },
+  {
+    "job": "warrior",
+    "second": "paladin",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 169.76,
+      "def": 8,
+      "hp": 910,
+      "hit": 88
+    },
+    "armed": {
+      "power": 218.76,
+      "def": 8,
+      "hp": 910,
+      "hit": 88
+    },
+    "set": {
+      "power": 227.5104,
+      "def": 27,
+      "hp": 1060,
+      "hit": 69
+    }
+  },
+  {
+    "job": "mage",
+    "second": "druid",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 142.36,
+      "def": 1,
+      "hp": 270,
+      "hit": 40
+    },
+    "armed": {
+      "power": 163.36,
+      "def": 1,
+      "hp": 270,
+      "hit": 40
+    },
+    "set": {
+      "power": 166.62720000000002,
+      "def": 10,
+      "hp": 340,
+      "hit": 31
+    }
+  },
+  {
+    "job": "mage",
+    "second": "druid",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 155.56,
+      "def": 1,
+      "hp": 310,
+      "hit": 49
+    },
+    "armed": {
+      "power": 180.56,
+      "def": 1,
+      "hp": 310,
+      "hit": 49
+    },
+    "set": {
+      "power": 184.1712,
+      "def": 12,
+      "hp": 395,
+      "hit": 38
+    }
+  },
+  {
+    "job": "mage",
+    "second": "druid",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 169.35999999999999,
+      "def": 1,
+      "hp": 345,
+      "hit": 60
+    },
+    "armed": {
+      "power": 199.35999999999999,
+      "def": 1,
+      "hp": 345,
+      "hit": 60
+    },
+    "set": {
+      "power": 205.3408,
+      "def": 14,
+      "hp": 445,
+      "hit": 47
+    }
+  },
+  {
+    "job": "mage",
+    "second": "druid",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 183.16,
+      "def": 1,
+      "hp": 380,
+      "hit": 70
+    },
+    "armed": {
+      "power": 219.16,
+      "def": 1,
+      "hp": 380,
+      "hit": 70
+    },
+    "set": {
+      "power": 225.7348,
+      "def": 16,
+      "hp": 495,
+      "hit": 55
+    }
+  },
+  {
+    "job": "mage",
+    "second": "druid",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 196.95999999999998,
+      "def": 1,
+      "hp": 415,
+      "hit": 82
+    },
+    "armed": {
+      "power": 238.95999999999998,
+      "def": 1,
+      "hp": 415,
+      "hit": 82
+    },
+    "set": {
+      "power": 248.51839999999999,
+      "def": 18,
+      "hp": 545,
+      "hit": 65
+    }
+  },
+  {
+    "job": "mage",
+    "second": "druid",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 210.76,
+      "def": 1,
+      "hp": 450,
+      "hit": 95
+    },
+    "armed": {
+      "power": 259.76,
+      "def": 1,
+      "hp": 450,
+      "hit": 95
+    },
+    "set": {
+      "power": 270.1504,
+      "def": 20,
+      "hp": 600,
+      "hit": 76
+    }
+  },
+  {
+    "job": "mage",
+    "second": "elementalMaster",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 155.36,
+      "def": 1,
+      "hp": 270,
+      "hit": 40
+    },
+    "armed": {
+      "power": 176.36,
+      "def": 1,
+      "hp": 270,
+      "hit": 40
+    },
+    "set": {
+      "power": 179.8872,
+      "def": 10,
+      "hp": 340,
+      "hit": 31
+    }
+  },
+  {
+    "job": "mage",
+    "second": "elementalMaster",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 168.56,
+      "def": 1,
+      "hp": 310,
+      "hit": 49
+    },
+    "armed": {
+      "power": 193.56,
+      "def": 1,
+      "hp": 310,
+      "hit": 49
+    },
+    "set": {
+      "power": 197.43120000000002,
+      "def": 12,
+      "hp": 395,
+      "hit": 38
+    }
+  },
+  {
+    "job": "mage",
+    "second": "elementalMaster",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 182.35999999999999,
+      "def": 1,
+      "hp": 345,
+      "hit": 60
+    },
+    "armed": {
+      "power": 212.35999999999999,
+      "def": 1,
+      "hp": 345,
+      "hit": 60
+    },
+    "set": {
+      "power": 218.7308,
+      "def": 14,
+      "hp": 445,
+      "hit": 47
+    }
+  },
+  {
+    "job": "mage",
+    "second": "elementalMaster",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 196.16,
+      "def": 1,
+      "hp": 380,
+      "hit": 70
+    },
+    "armed": {
+      "power": 232.16,
+      "def": 1,
+      "hp": 380,
+      "hit": 70
+    },
+    "set": {
+      "power": 239.1248,
+      "def": 16,
+      "hp": 495,
+      "hit": 55
+    }
+  },
+  {
+    "job": "mage",
+    "second": "elementalMaster",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 209.95999999999998,
+      "def": 1,
+      "hp": 415,
+      "hit": 82
+    },
+    "armed": {
+      "power": 251.95999999999998,
+      "def": 1,
+      "hp": 415,
+      "hit": 82
+    },
+    "set": {
+      "power": 262.03839999999997,
+      "def": 18,
+      "hp": 545,
+      "hit": 65
+    }
+  },
+  {
+    "job": "mage",
+    "second": "elementalMaster",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 223.76,
+      "def": 1,
+      "hp": 450,
+      "hit": 95
+    },
+    "armed": {
+      "power": 272.76,
+      "def": 1,
+      "hp": 450,
+      "hit": 95
+    },
+    "set": {
+      "power": 283.6704,
+      "def": 20,
+      "hp": 600,
+      "hit": 76
+    }
+  },
+  {
+    "job": "mage",
+    "second": "scholar",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 135.36,
+      "def": 1,
+      "hp": 270,
+      "hit": 40
+    },
+    "armed": {
+      "power": 156.36,
+      "def": 1,
+      "hp": 270,
+      "hit": 40
+    },
+    "set": {
+      "power": 159.48720000000003,
+      "def": 10,
+      "hp": 340,
+      "hit": 31
+    }
+  },
+  {
+    "job": "mage",
+    "second": "scholar",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 148.56,
+      "def": 1,
+      "hp": 310,
+      "hit": 49
+    },
+    "armed": {
+      "power": 173.56,
+      "def": 1,
+      "hp": 310,
+      "hit": 49
+    },
+    "set": {
+      "power": 177.0312,
+      "def": 12,
+      "hp": 395,
+      "hit": 38
+    }
+  },
+  {
+    "job": "mage",
+    "second": "scholar",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 162.35999999999999,
+      "def": 1,
+      "hp": 345,
+      "hit": 60
+    },
+    "armed": {
+      "power": 192.35999999999999,
+      "def": 1,
+      "hp": 345,
+      "hit": 60
+    },
+    "set": {
+      "power": 198.1308,
+      "def": 14,
+      "hp": 445,
+      "hit": 47
+    }
+  },
+  {
+    "job": "mage",
+    "second": "scholar",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 176.16,
+      "def": 1,
+      "hp": 380,
+      "hit": 70
+    },
+    "armed": {
+      "power": 212.16,
+      "def": 1,
+      "hp": 380,
+      "hit": 70
+    },
+    "set": {
+      "power": 218.52480000000003,
+      "def": 16,
+      "hp": 495,
+      "hit": 55
+    }
+  },
+  {
+    "job": "mage",
+    "second": "scholar",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 189.95999999999998,
+      "def": 1,
+      "hp": 415,
+      "hit": 82
+    },
+    "armed": {
+      "power": 231.95999999999998,
+      "def": 1,
+      "hp": 415,
+      "hit": 82
+    },
+    "set": {
+      "power": 241.23839999999998,
+      "def": 18,
+      "hp": 545,
+      "hit": 65
+    }
+  },
+  {
+    "job": "mage",
+    "second": "scholar",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 203.76,
+      "def": 1,
+      "hp": 450,
+      "hit": 95
+    },
+    "armed": {
+      "power": 252.76,
+      "def": 1,
+      "hp": 450,
+      "hit": 95
+    },
+    "set": {
+      "power": 262.8704,
+      "def": 20,
+      "hp": 600,
+      "hit": 76
+    }
+  },
+  {
+    "job": "mage",
+    "second": "yokai",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 141.36,
+      "def": 1,
+      "hp": 270,
+      "hit": 40
+    },
+    "armed": {
+      "power": 162.36,
+      "def": 1,
+      "hp": 270,
+      "hit": 40
+    },
+    "set": {
+      "power": 165.60720000000003,
+      "def": 10,
+      "hp": 340,
+      "hit": 31
+    }
+  },
+  {
+    "job": "mage",
+    "second": "yokai",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 154.56,
+      "def": 1,
+      "hp": 310,
+      "hit": 49
+    },
+    "armed": {
+      "power": 179.56,
+      "def": 1,
+      "hp": 310,
+      "hit": 49
+    },
+    "set": {
+      "power": 183.15120000000002,
+      "def": 12,
+      "hp": 395,
+      "hit": 38
+    }
+  },
+  {
+    "job": "mage",
+    "second": "yokai",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 168.35999999999999,
+      "def": 1,
+      "hp": 345,
+      "hit": 60
+    },
+    "armed": {
+      "power": 198.35999999999999,
+      "def": 1,
+      "hp": 345,
+      "hit": 60
+    },
+    "set": {
+      "power": 204.3108,
+      "def": 14,
+      "hp": 445,
+      "hit": 47
+    }
+  },
+  {
+    "job": "mage",
+    "second": "yokai",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 182.16,
+      "def": 1,
+      "hp": 380,
+      "hit": 70
+    },
+    "armed": {
+      "power": 218.16,
+      "def": 1,
+      "hp": 380,
+      "hit": 70
+    },
+    "set": {
+      "power": 224.70479999999998,
+      "def": 16,
+      "hp": 495,
+      "hit": 55
+    }
+  },
+  {
+    "job": "mage",
+    "second": "yokai",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 195.95999999999998,
+      "def": 1,
+      "hp": 415,
+      "hit": 82
+    },
+    "armed": {
+      "power": 237.95999999999998,
+      "def": 1,
+      "hp": 415,
+      "hit": 82
+    },
+    "set": {
+      "power": 247.4784,
+      "def": 18,
+      "hp": 545,
+      "hit": 65
+    }
+  },
+  {
+    "job": "mage",
+    "second": "yokai",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 209.76,
+      "def": 1,
+      "hp": 450,
+      "hit": 95
+    },
+    "armed": {
+      "power": 258.76,
+      "def": 1,
+      "hp": 450,
+      "hit": 95
+    },
+    "set": {
+      "power": 269.11039999999997,
+      "def": 20,
+      "hp": 600,
+      "hit": 76
+    }
+  },
+  {
+    "job": "archer",
+    "second": "shadowArcher",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 95.36,
+      "def": 2,
+      "hp": 315,
+      "hit": 39
+    },
+    "armed": {
+      "power": 116.36,
+      "def": 2,
+      "hp": 315,
+      "hit": 39
+    },
+    "set": {
+      "power": 118.6872,
+      "def": 11,
+      "hp": 385,
+      "hit": 30
+    }
+  },
+  {
+    "job": "archer",
+    "second": "shadowArcher",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 108.56,
+      "def": 2,
+      "hp": 360,
+      "hit": 48
+    },
+    "armed": {
+      "power": 133.56,
+      "def": 2,
+      "hp": 360,
+      "hit": 48
+    },
+    "set": {
+      "power": 136.2312,
+      "def": 13,
+      "hp": 445,
+      "hit": 37
+    }
+  },
+  {
+    "job": "archer",
+    "second": "shadowArcher",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 122.35999999999999,
+      "def": 2,
+      "hp": 400,
+      "hit": 59
+    },
+    "armed": {
+      "power": 152.35999999999999,
+      "def": 2,
+      "hp": 400,
+      "hit": 59
+    },
+    "set": {
+      "power": 156.93079999999998,
+      "def": 15,
+      "hp": 500,
+      "hit": 46
+    }
+  },
+  {
+    "job": "archer",
+    "second": "shadowArcher",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 136.16,
+      "def": 2,
+      "hp": 440,
+      "hit": 69
+    },
+    "armed": {
+      "power": 172.16,
+      "def": 2,
+      "hp": 440,
+      "hit": 69
+    },
+    "set": {
+      "power": 177.32479999999998,
+      "def": 17,
+      "hp": 555,
+      "hit": 54
+    }
+  },
+  {
+    "job": "archer",
+    "second": "shadowArcher",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 149.95999999999998,
+      "def": 2,
+      "hp": 480,
+      "hit": 81
+    },
+    "armed": {
+      "power": 191.95999999999998,
+      "def": 2,
+      "hp": 480,
+      "hit": 81
+    },
+    "set": {
+      "power": 199.6384,
+      "def": 19,
+      "hp": 610,
+      "hit": 64
+    }
+  },
+  {
+    "job": "archer",
+    "second": "shadowArcher",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 163.76,
+      "def": 2,
+      "hp": 520,
+      "hit": 94
+    },
+    "armed": {
+      "power": 212.76,
+      "def": 2,
+      "hp": 520,
+      "hit": 94
+    },
+    "set": {
+      "power": 221.2704,
+      "def": 21,
+      "hp": 670,
+      "hit": 75
+    }
+  },
+  {
+    "job": "archer",
+    "second": "heavyArcher",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 100.36,
+      "def": 2,
+      "hp": 315,
+      "hit": 39
+    },
+    "armed": {
+      "power": 121.36,
+      "def": 2,
+      "hp": 315,
+      "hit": 39
+    },
+    "set": {
+      "power": 123.7872,
+      "def": 11,
+      "hp": 385,
+      "hit": 30
+    }
+  },
+  {
+    "job": "archer",
+    "second": "heavyArcher",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 113.56,
+      "def": 2,
+      "hp": 360,
+      "hit": 48
+    },
+    "armed": {
+      "power": 138.56,
+      "def": 2,
+      "hp": 360,
+      "hit": 48
+    },
+    "set": {
+      "power": 141.33120000000002,
+      "def": 13,
+      "hp": 445,
+      "hit": 37
+    }
+  },
+  {
+    "job": "archer",
+    "second": "heavyArcher",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 127.35999999999999,
+      "def": 2,
+      "hp": 400,
+      "hit": 59
+    },
+    "armed": {
+      "power": 157.35999999999999,
+      "def": 2,
+      "hp": 400,
+      "hit": 59
+    },
+    "set": {
+      "power": 162.08079999999998,
+      "def": 15,
+      "hp": 500,
+      "hit": 46
+    }
+  },
+  {
+    "job": "archer",
+    "second": "heavyArcher",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 141.16,
+      "def": 2,
+      "hp": 440,
+      "hit": 69
+    },
+    "armed": {
+      "power": 177.16,
+      "def": 2,
+      "hp": 440,
+      "hit": 69
+    },
+    "set": {
+      "power": 182.47480000000002,
+      "def": 17,
+      "hp": 555,
+      "hit": 54
+    }
+  },
+  {
+    "job": "archer",
+    "second": "heavyArcher",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 154.95999999999998,
+      "def": 2,
+      "hp": 480,
+      "hit": 81
+    },
+    "armed": {
+      "power": 196.95999999999998,
+      "def": 2,
+      "hp": 480,
+      "hit": 81
+    },
+    "set": {
+      "power": 204.83839999999998,
+      "def": 19,
+      "hp": 610,
+      "hit": 64
+    }
+  },
+  {
+    "job": "archer",
+    "second": "heavyArcher",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 168.76,
+      "def": 2,
+      "hp": 520,
+      "hit": 94
+    },
+    "armed": {
+      "power": 217.76,
+      "def": 2,
+      "hp": 520,
+      "hit": 94
+    },
+    "set": {
+      "power": 226.4704,
+      "def": 21,
+      "hp": 670,
+      "hit": 75
+    }
+  },
+  {
+    "job": "archer",
+    "second": "mechanic",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 111.36,
+      "def": 2,
+      "hp": 315,
+      "hit": 39
+    },
+    "armed": {
+      "power": 132.36,
+      "def": 2,
+      "hp": 315,
+      "hit": 39
+    },
+    "set": {
+      "power": 135.0072,
+      "def": 11,
+      "hp": 385,
+      "hit": 30
+    }
+  },
+  {
+    "job": "archer",
+    "second": "mechanic",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 124.56,
+      "def": 2,
+      "hp": 360,
+      "hit": 48
+    },
+    "armed": {
+      "power": 149.56,
+      "def": 2,
+      "hp": 360,
+      "hit": 48
+    },
+    "set": {
+      "power": 152.5512,
+      "def": 13,
+      "hp": 445,
+      "hit": 37
+    }
+  },
+  {
+    "job": "archer",
+    "second": "mechanic",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 138.35999999999999,
+      "def": 2,
+      "hp": 400,
+      "hit": 59
+    },
+    "armed": {
+      "power": 168.35999999999999,
+      "def": 2,
+      "hp": 400,
+      "hit": 59
+    },
+    "set": {
+      "power": 173.4108,
+      "def": 15,
+      "hp": 500,
+      "hit": 46
+    }
+  },
+  {
+    "job": "archer",
+    "second": "mechanic",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 152.16,
+      "def": 2,
+      "hp": 440,
+      "hit": 69
+    },
+    "armed": {
+      "power": 188.16,
+      "def": 2,
+      "hp": 440,
+      "hit": 69
+    },
+    "set": {
+      "power": 193.8048,
+      "def": 17,
+      "hp": 555,
+      "hit": 54
+    }
+  },
+  {
+    "job": "archer",
+    "second": "mechanic",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 165.95999999999998,
+      "def": 2,
+      "hp": 480,
+      "hit": 81
+    },
+    "armed": {
+      "power": 207.95999999999998,
+      "def": 2,
+      "hp": 480,
+      "hit": 81
+    },
+    "set": {
+      "power": 216.2784,
+      "def": 19,
+      "hp": 610,
+      "hit": 64
+    }
+  },
+  {
+    "job": "archer",
+    "second": "mechanic",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 179.76,
+      "def": 2,
+      "hp": 520,
+      "hit": 94
+    },
+    "armed": {
+      "power": 228.76,
+      "def": 2,
+      "hp": 520,
+      "hit": 94
+    },
+    "set": {
+      "power": 237.9104,
+      "def": 21,
+      "hp": 670,
+      "hit": 75
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "qigong",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 125.36,
+      "def": 2,
+      "hp": 360,
+      "hit": 39
+    },
+    "armed": {
+      "power": 146.36,
+      "def": 2,
+      "hp": 360,
+      "hit": 39
+    },
+    "set": {
+      "power": 149.28719999999998,
+      "def": 11,
+      "hp": 430,
+      "hit": 30
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "qigong",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 138.56,
+      "def": 2,
+      "hp": 410,
+      "hit": 48
+    },
+    "armed": {
+      "power": 163.56,
+      "def": 2,
+      "hp": 410,
+      "hit": 48
+    },
+    "set": {
+      "power": 166.8312,
+      "def": 13,
+      "hp": 495,
+      "hit": 37
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "qigong",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 152.35999999999999,
+      "def": 2,
+      "hp": 455,
+      "hit": 59
+    },
+    "armed": {
+      "power": 182.35999999999999,
+      "def": 2,
+      "hp": 455,
+      "hit": 59
+    },
+    "set": {
+      "power": 187.83079999999998,
+      "def": 15,
+      "hp": 555,
+      "hit": 46
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "qigong",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 166.16,
+      "def": 2,
+      "hp": 500,
+      "hit": 69
+    },
+    "armed": {
+      "power": 202.16,
+      "def": 2,
+      "hp": 500,
+      "hit": 69
+    },
+    "set": {
+      "power": 208.22480000000002,
+      "def": 17,
+      "hp": 615,
+      "hit": 54
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "qigong",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 179.95999999999998,
+      "def": 2,
+      "hp": 545,
+      "hit": 81
+    },
+    "armed": {
+      "power": 221.95999999999998,
+      "def": 2,
+      "hp": 545,
+      "hit": 81
+    },
+    "set": {
+      "power": 230.83839999999998,
+      "def": 19,
+      "hp": 675,
+      "hit": 64
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "qigong",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 193.76,
+      "def": 2,
+      "hp": 590,
+      "hit": 94
+    },
+    "armed": {
+      "power": 242.76,
+      "def": 2,
+      "hp": 590,
+      "hit": 94
+    },
+    "set": {
+      "power": 252.4704,
+      "def": 21,
+      "hp": 740,
+      "hit": 75
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "wildcard",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 131.36,
+      "def": 2,
+      "hp": 360,
+      "hit": 39
+    },
+    "armed": {
+      "power": 152.36,
+      "def": 2,
+      "hp": 360,
+      "hit": 39
+    },
+    "set": {
+      "power": 155.40720000000005,
+      "def": 11,
+      "hp": 430,
+      "hit": 30
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "wildcard",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 144.56,
+      "def": 2,
+      "hp": 410,
+      "hit": 48
+    },
+    "armed": {
+      "power": 169.56,
+      "def": 2,
+      "hp": 410,
+      "hit": 48
+    },
+    "set": {
+      "power": 172.9512,
+      "def": 13,
+      "hp": 495,
+      "hit": 37
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "wildcard",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 158.35999999999999,
+      "def": 2,
+      "hp": 455,
+      "hit": 59
+    },
+    "armed": {
+      "power": 188.35999999999999,
+      "def": 2,
+      "hp": 455,
+      "hit": 59
+    },
+    "set": {
+      "power": 194.0108,
+      "def": 15,
+      "hp": 555,
+      "hit": 46
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "wildcard",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 172.16,
+      "def": 2,
+      "hp": 500,
+      "hit": 69
+    },
+    "armed": {
+      "power": 208.16,
+      "def": 2,
+      "hp": 500,
+      "hit": 69
+    },
+    "set": {
+      "power": 214.40480000000002,
+      "def": 17,
+      "hp": 615,
+      "hit": 54
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "wildcard",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 185.95999999999998,
+      "def": 2,
+      "hp": 545,
+      "hit": 81
+    },
+    "armed": {
+      "power": 227.95999999999998,
+      "def": 2,
+      "hp": 545,
+      "hit": 81
+    },
+    "set": {
+      "power": 237.0784,
+      "def": 19,
+      "hp": 675,
+      "hit": 64
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "wildcard",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 199.76,
+      "def": 2,
+      "hp": 590,
+      "hit": 94
+    },
+    "armed": {
+      "power": 248.76,
+      "def": 2,
+      "hp": 590,
+      "hit": 94
+    },
+    "set": {
+      "power": 258.7104,
+      "def": 21,
+      "hp": 740,
+      "hit": 75
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "breaker",
+    "level": 35,
+    "touch": 41,
+    "initial": {
+      "power": 143.36,
+      "def": 2,
+      "hp": 360,
+      "hit": 39
+    },
+    "armed": {
+      "power": 164.36,
+      "def": 2,
+      "hp": 360,
+      "hit": 39
+    },
+    "set": {
+      "power": 167.6472,
+      "def": 11,
+      "hp": 430,
+      "hit": 30
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "breaker",
+    "level": 40,
+    "touch": 50,
+    "initial": {
+      "power": 156.56,
+      "def": 2,
+      "hp": 410,
+      "hit": 48
+    },
+    "armed": {
+      "power": 181.56,
+      "def": 2,
+      "hp": 410,
+      "hit": 48
+    },
+    "set": {
+      "power": 185.1912,
+      "def": 13,
+      "hp": 495,
+      "hit": 37
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "breaker",
+    "level": 45,
+    "touch": 61,
+    "initial": {
+      "power": 170.35999999999999,
+      "def": 2,
+      "hp": 455,
+      "hit": 59
+    },
+    "armed": {
+      "power": 200.35999999999999,
+      "def": 2,
+      "hp": 455,
+      "hit": 59
+    },
+    "set": {
+      "power": 206.3708,
+      "def": 15,
+      "hp": 555,
+      "hit": 46
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "breaker",
+    "level": 50,
+    "touch": 71,
+    "initial": {
+      "power": 184.16,
+      "def": 2,
+      "hp": 500,
+      "hit": 69
+    },
+    "armed": {
+      "power": 220.16,
+      "def": 2,
+      "hp": 500,
+      "hit": 69
+    },
+    "set": {
+      "power": 226.76479999999998,
+      "def": 17,
+      "hp": 615,
+      "hit": 54
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "breaker",
+    "level": 55,
+    "touch": 83,
+    "initial": {
+      "power": 197.95999999999998,
+      "def": 2,
+      "hp": 545,
+      "hit": 81
+    },
+    "armed": {
+      "power": 239.95999999999998,
+      "def": 2,
+      "hp": 545,
+      "hit": 81
+    },
+    "set": {
+      "power": 249.5584,
+      "def": 19,
+      "hp": 675,
+      "hit": 64
+    }
+  },
+  {
+    "job": "fighter",
+    "second": "breaker",
+    "level": 60,
+    "touch": 96,
+    "initial": {
+      "power": 211.76,
+      "def": 2,
+      "hp": 590,
+      "hit": 94
+    },
+    "armed": {
+      "power": 260.76,
+      "def": 2,
+      "hp": 590,
+      "hit": 94
+    },
+    "set": {
+      "power": 271.1904,
+      "def": 21,
+      "hp": 740,
+      "hit": 75
+    }
+  }
+]

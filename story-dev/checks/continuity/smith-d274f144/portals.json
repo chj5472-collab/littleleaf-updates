@@ -1,0 +1,177 @@
+{
+  "method": "Map-edge and return-scroll counts, not timed inputs. Main route. One return scroll is one transfer. Order is all possible returns, midpoint, walking. The full model adds 10 more transitions for an additional hunting trip on this route.",
+  "warrior": [
+    {
+      "train": true,
+      "cald": [
+        "cloverMeadow",
+        "dandelionWay",
+        "dandelionWay",
+        "dewbrookMeadow",
+        "poppyHill",
+        "barleyFields",
+        "barleyFields"
+      ],
+      "bori": [
+        "barleyWaves",
+        "sparrowField",
+        "windmillHill",
+        "goatRidge",
+        "brookwoodTrail",
+        "boarGlen",
+        "boarGlen"
+      ],
+      "ash": [
+        "ag_road",
+        "ag_roost",
+        "ag_wall",
+        "ag_lock",
+        "ag_under",
+        "ag_kennel",
+        "ag_span",
+        "ag_span",
+        "ag_keep"
+      ],
+      "nearest": "boriyeoul",
+      "phases": [
+        [
+          66,
+          80.5,
+          95
+        ],
+        [
+          41,
+          51,
+          61
+        ],
+        [
+          57,
+          80.5,
+          104
+        ],
+        [
+          8,
+          8,
+          8
+        ]
+      ],
+      "tot": [
+        172,
+        220,
+        268
+      ],
+      "scrolls": 24,
+      "prior": [
+        188,
+        236,
+        284
+      ],
+      "lastToAcademy": [
+        2,
+        16
+      ],
+      "minutes": [
+        40.13,
+        51.33,
+        62.52
+      ]
+    },
+    {
+      "train": false,
+      "cald": [
+        "cloverMeadow",
+        "dandelionWay",
+        "dewbrookMeadow",
+        "poppyHill",
+        "barleyFields"
+      ],
+      "bori": [
+        "barleyWaves",
+        "sparrowField",
+        "windmillHill",
+        "goatRidge",
+        "brookwoodTrail",
+        "boarGlen"
+      ],
+      "ash": [
+        "ag_road",
+        "ag_roost",
+        "ag_wall",
+        "ag_lock",
+        "ag_under",
+        "ag_kennel",
+        "ag_span",
+        "ag_keep"
+      ],
+      "nearest": "boriyeoul",
+      "phases": [
+        [
+          49,
+          59,
+          69
+        ],
+        [
+          34,
+          41.5,
+          49
+        ],
+        [
+          49,
+          69.5,
+          90
+        ],
+        [
+          8,
+          8,
+          8
+        ]
+      ],
+      "tot": [
+        140,
+        178,
+        216
+      ],
+      "scrolls": 20,
+      "prior": [
+        156,
+        194,
+        232
+      ],
+      "lastToAcademy": [
+        2,
+        16
+      ],
+      "minutes": [
+        32.66,
+        41.53,
+        50.39
+      ]
+    }
+  ],
+  "fullModelBeforeDetours": {
+    "warrior": [
+      198,
+      246,
+      294
+    ],
+    "mage": [
+      42,
+      42,
+      42
+    ],
+    "archer": [
+      42,
+      42,
+      42
+    ],
+    "fighter": [
+      42,
+      42,
+      42
+    ]
+  },
+  "otherClasses": {
+    "firstJourney": 32,
+    "oath": 2
+  }
+}

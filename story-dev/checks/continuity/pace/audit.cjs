@@ -431,7 +431,10 @@ function model(job,e,l,extra,mode,team=false){
  const earlyWalk=job==='warrior'
    ?prev.warPath.reduce((acc,[paths,fixed],i)=>{
      const back=i?1:2;
-     const ret=back*paths.length+(sum(paths)-back*paths.length)*knobs.walkBackFraction[trial];
+     // The Arden arena rejects return scrolls. Even a scroll user must exit
+     // to ag_span first. A full walk already contains that transition.
+     const scrollReturn=back*paths.length+(i===2?1:0);
+     const ret=scrollReturn+(sum(paths)-scrollReturn)*knobs.walkBackFraction[trial];
      // The prior model assumed just 12 transfers before the oath (16 outside cutscenes), and that
      // the final 16-link Academy report always used a named city scroll.
      return acc+fixed+sum(paths)+ret+(i===0?4:i===2?14*knobs.walkBackFraction[trial]:0);
