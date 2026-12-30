@@ -34,7 +34,12 @@ test('a fully absorbed hit never displays a negative zero and real damage stays 
  assert(r);
  const reader=process.env.LEAF_TEST_DIST||__dirname+'/../overlay/dist';
  const fn=fs.readFileSync(reader+'/game.js','utf8').match(/function showPlayerDamage\(amount\)\{[\s\S]*?\n\}/)[0].replace(r[1],r[2]);
- const floats=[],hurt=vm.runInNewContext('('+fn+')',{floats,p:{x:5,y:574}});
- hurt(0);hurt(.22);hurt(16);
+ let interrupted=0;
+ const window={LeafGuild:{interruptOnHit(){interrupted++}}};
+ const floats=[],hurt=vm.runInNewContext('('+fn+')',{floats,p:{x:5,y:574},window});
+ hurt(0);hurt(.22);
+ assert.equal(interrupted,0);
+ hurt(16);
+ assert.equal(interrupted,1);
  assert.deepEqual(floats.map(f=>f.txt),['−16']);
 });
