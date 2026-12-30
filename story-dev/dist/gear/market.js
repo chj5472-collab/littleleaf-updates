@@ -101,6 +101,17 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   visit.bagScroll=reset?0:grid.scrollTop;
   visit.feedback=message;redraw();
  }
+ // Keep other specializations collectible. A level requirement alone is
+ // misleading when promotion permanently limits the usable weapon kit.
+ function restrictedWeapon(item){
+  const api=window.LeafFirstJob;
+  if(item?.slot!=='weapon'||item.job!==player.job||!api?.kitFor?.(player)||api.usable(player,item))return '';
+  const kit=api.get(item.id,player)?.kit;
+  if(!kit||kit===api.kitFor(player))return '';
+  const jobs=typeof JOBS==='undefined'?null:JOBS[player.job]?.advancements;
+  const role=Object.keys(jobs||{}).find(secondJob=>api.kitFor({job:player.job,secondJob})===kit);
+  return (jobs?.[role]?.name||'다른 2차 직업')+' 계열 무기 · 착용 불가';
+ }
  function askTrade(name,price,icon,commit,{guide=false,offer=null,note='',repair=false}={}){
   if(!active()||box.querySelector('.lm-quantity'))return;
   info.hide();
@@ -127,7 +138,13 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   if(offer){
    const api=window.LeafFirstJob,item=offer.item;
    const job={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'}[item.job];
-   const requirement=api.usable(player,item)?'착용 가능':api.wearable(item)&&item.job===player.job?
+   const warning=restrictedWeapon(item);
+   if(warning){
+    const note=el('strong','lm-after lm-kit-warning',warning);
+    note.style.cssText='display:block;color:#8c2715;font-size:15px';
+    dialog.insertBefore(note,actions);
+   }
+   const requirement=warning?'수집용으로 구매 가능':api.usable(player,item)?'착용 가능':api.wearable(item)&&item.job===player.job?
     job+' Lv.'+api.plan(item).level+' 이상':'현재 착용 불가';
    dialog.insertBefore(el('div','lm-after',requirement+' · 판매가 '+offer.sell+' 코인'),actions);
   }
@@ -147,11 +164,17 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   if(selling&&mode==='판매'&&pending.length&&bagTab!==tab&&tab==='장비')
    visit.tradeStep={node:button,label:'장비 탭을 열어 보세요'};
  }
- function addProduct(cell,icon,name,quoted){
+ function addProduct(cell,icon,name,quoted,warning=''){
   const amount=el('b','lm-price',quoted.toLocaleString('ko-KR')+' 코인');
   amount.dataset.short=String(coins<quoted);
-  cell.setAttribute('aria-label',name+' · '+amount.textContent);
-  cell.append(icon,window.LeafMarket.itemName(name),amount);
+  const label=window.LeafMarket.itemName(name);
+  if(warning){
+   const note=el('span','lm-kit-warning','착용 불가 · 수집용');
+   note.style.cssText='display:block;color:#8c2715;font-size:12px;line-height:1.25;white-space:normal;word-break:keep-all';
+   label.append(note);
+  }
+  cell.setAttribute('aria-label',name+' · '+amount.textContent+(warning?' · '+warning+' · 수집용':''));
+  cell.append(icon,label,amount);
   stock.append(cell);
  }
  // Tools live in their own permanent slots. Show their effects without
@@ -285,8 +308,9 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    cell.classList.add('ll-objective');
    visit.tradeStep={node:cell,label:'밀짚모자를 눌러 구매하세요',scroll:stock};
   }
-  addProduct(cell,glyph(i),name,quoted);
-  info.attach(cell,active,()=>({...info.gear(player,slot,i),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
+  const warning=restrictedWeapon(window.LeafFirstJob?.offer?.(itemId)?.item);
+  addProduct(cell,glyph(i),name,quoted,warning);
+  info.attach(cell,active,()=>({...info.gear(player,slot,i),help:warning|| (coins<quoted?'코인 부족':'클릭하여 구매')}));
  }
  if(mode==='구매'&&!supply&&!stock.children.length&&player.secondJob&&shop.endsWith('_market_weapon'))
   stock.append(el('p','lm-empty','현재 직업에 맞는 무기가 없어요. 도감의 제작 탭에서 원정 무기를 확인해 보세요.'));
