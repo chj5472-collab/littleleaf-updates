@@ -129,6 +129,17 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  // is a link to its details, never a pinned quest or a new journal entry.
  function opportunities(q,v){
   if(academyOptions[q?.id])return academyOptionsFor(q,v);
+  if(v?.split&&q?.type==='main'&&['active','ready'].includes(q.status)&&/^lastleaf:\d+$/.test(q.id)){
+   const chapter=Number(q.id.slice(9)),id='twins:'+chapter;
+   const cue=window.LeafTwinRoads?.entryCue?.(chapter);
+   const twin=cue&&v.quests?.find(x=>x.id===id&&x.map===p.map&&!x.claimed&&['active','available'].includes(x.status));
+   if(twin&&!p.story?.journal?.muted?.includes(id)&&!v.tracked?.includes(id)){
+    const count=twin.objectives?.[0]?.count||0;
+    const line=cue+' · 두 사람의 발자국'+(twin.status==='active'?' '+count+'/3':'');
+    return [{id,line,priority:3,tracked:false,chapter,cue,
+     detail:line+' · 세 장면 복원 시 수호자전에서 체력 25% 회복'}];
+   }
+  }
   if(v?.split&&q?.type==='main'&&q.status==='active'&&/^lastleaf:\d+$/.test(q.id)){
    const c=q.id.split(':')[1],here=MAPS[p.map]?.finale;
    const atHome=here?.stage===0&&String(here.chapter)===c;
@@ -526,6 +537,10 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const plan=q.oathPlan,next=plan?.next??(plan?.suggestion&&!window.LeafQuestLog?.prefersHunt?.(plan.fieldMap)?plan.suggestion:null);
    const offer=plan?(next&&!v?.tracked?.includes(next.id)&&!p.story?.journal?.muted?.includes(next.id)?
     {id:next.id,line:next.label}:null):v&&opportunities(q,v).find(o=>!o.tracked);
+   const twin=side&&q.map===p.map&&q.id.startsWith('twins:')?Number(q.id.slice(6)):null;
+   const entrance=twin!=null&&window.LeafTwinRoads?.entryCue?.(twin);
+   if(entrance&&watch)watch.push({twin,cue:entrance});
+   if(offer?.cue&&watch)watch.push({twin:offer.chapter,cue:offer.cue});
    const localRequest=(q.id.startsWith('guild:')||q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'));
    const oath=q.id.startsWith('oath:');
    const harvest=late||localRequest||oath||q.id.startsWith('side:albert-')||q.id.startsWith('caldeon:')||
@@ -549,7 +564,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     const tally=number(o.count)+' / '+number(o.total)+(o.eliteCredit?'점':o.kind==='kill'&&!(late&&!side&&o.total===1)?'마리':'');
     const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
     // Keep the turn-in and 20/20 on the same line on a 540px screen.
-    const label=mastery&&q.fieldNote?'협력 던전 밖 토벌':mastery&&ready?q.npc+'에게 보고':side&&q.siteHint&&q.status==='active'?'오른쪽 · '+o.label:o.label;
+    const label=entrance?entrance+' · 발자국 입장':mastery&&q.fieldNote?'협력 던전 밖 토벌':mastery&&ready?q.npc+'에게 보고':side&&q.siteHint&&q.status==='active'?'오른쪽 · '+o.label:o.label;
     return '<span class="jrline"><span>'+escape(label)+'</span><b>'+tally+'</b></span>'+
      '<span class="jrtrack"><i style="width:'+width+'%"></i></span>'+(o.eliteCredit?'<span class="jrturn">일반 1점 · 무리 대장 3점</span>':'');
    }).join('');
@@ -720,7 +735,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const hint=direction+'|'+split+'|'+$('count').textContent+'|'+$('questText').textContent+'|'+mode+'|'+p.map+'|'+key+'|'+board.classList.contains('la-hunt');
   const now=performance.now();
   // Native HUD updates can run every frame. Poll only as a backstop for side-quest changes.
-  const turned=split&&watchedGates.some(({road,cue})=>window.LeafRoads?.gateCue?.(road)!==cue);
+  const turned=split&&watchedGates.some(({road,twin,cue})=>(twin!=null?window.LeafTwinRoads?.entryCue?.(twin):window.LeafRoads?.gateCue?.(road))!==cue);
   if(!force&&!turned&&slot!==null&&lastHint===hint&&now-lastRead<450){
    if(split)board.hidden=point==null&&!hud.childElementCount;
    return;

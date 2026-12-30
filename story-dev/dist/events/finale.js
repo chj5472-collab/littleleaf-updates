@@ -62,6 +62,43 @@ window.LeafFinale=(()=>{
   ['서리 먹은 가지','잃어버린 별자리','잠든 불씨'],
   ['지워진 첫 줄','검은 여백','동틀 녘의 파수꾼']
  ];
+ // Three observations per region. The specimen and the regular monster
+ // share a single bestiary row, its artwork and its lifetime kill count.
+ const observations=[
+  ['선을 밟지 않고 둑을 두들겼다. 귀를 대니 건너편에서 두 번, 같은 박자로 답이 왔다.',
+   '등껍질에 곱게 감은 실이 남았다. 나룻배에서 아이들 손목에 묶어 주던 색이다.',
+   '진흙을 물에 씻자 깨진 종의 혀가 나왔다. 줄을 당기지 않아도 가끔 린의 목소리로 운다.'],
+  ['항아리를 기울이니 검은 글씨가 흘렀다. 한 집의 번지만 세 번이나 덧썼다.',
+   '산산이 흩어진 방울을 피오의 종이에 모았다. 햇살을 비추자 종이 위에 작은 창문이 열렸다.',
+   '타고 남은 심지에 동그란 소인이 찍혀 있다. 편지를 배달한 날짜가 늘 내일이다.'],
+  ['대나무 끝을 세 번 두드렸다. 안개가 걷힌 뒤에도 혼자 교대 신호를 기다리고 있었다.',
+   '두 앞발로 돌을 밀어 바람을 막고 있었다. 돌 뒤에는 마차가 지나갈 만큼 길이 남았다.',
+   '바람을 거슬러 맨 앞에서 날았다. 뒤에 아무도 없는데도 자꾸 뒤를 돌아보았다.'],
+  ['속을 채운 짚에서 호각이 나왔다. 입에 대자 아주 멀리서 문이 열리는 소리가 났다.',
+   '면갑 안쪽을 닦아 보니 아이가 그린 해가 있었다. 어둠 속에서도 잘 보이라고 노랗게 칠했다.',
+   '창에 감긴 천은 성문 위의 깃발 조각이다. 찢어진 자리마다 누군가의 이름이 수놓여 있다.'],
+  ['얼어붙은 뿌리가 다른 나무의 가지를 감싸고 있었다. 품속의 눈 하나만은 푸르렀다.',
+   '방울 안에 떠 있는 별을 이어 보았다. 밤마다 야영지로 돌아오는 길과 꼭 닮았다.',
+   '창자루 끝의 재를 걷어 내니 아직 불씨가 남았다. 가람은 두 손을 모아 한참 바람을 막았다.'],
+  ['가장자리는 다 갉아먹고 첫 줄만 남겼다. 그날 아침, 햇살잎 마을은 맑음.',
+   '잉크병을 기울여도 아무것도 흐르지 않았다. 빈 종이를 받치자 내 이름이 나타났다.',
+   '학이 날아간 자리에 흰 깃이 한 장 남았다. 깃촉에는 아직 쓰지 않은 문장만큼 잉크가 묻었다.']
+ ];
+ const tactics=['둑을 타고 오는 충격파를 뛰어넘으세요.','세 줄의 먹물 사이로 피하세요.','돌진 방향이 정해지면 뒤로 돌아가세요.',
+  '두 창날 사이로 파고드세요.','발밑에 표식이 생기면 옆으로 피하세요.','발밑과 반대편에 생기는 거울 낙인을 피하세요.'];
+ function leaderNote(hero,row){
+  if(row?.key!=='finale'||row.kind!=='field')return;
+  const c=row.chapter,k=row.stage-1,name=echoes[c]?.[k];
+  if(!name)return;
+  const record=hero?.story?.monsterBook?.entries?.[row.id];
+  const count=Number.isSafeInteger(record?.leaders)&&record.leaders>0?record.leaders:0;
+  const b=hero?.story?.journal?.finale?.books?.[c];
+  const here=hero===p&&now()?.storyId+'_mob'===row.monsterId;
+  const alive=here&&mobs.some(m=>m.alive&&m.echo);
+  const hint=alive?'금빛 왕관이 보이는 몬스터를 찾아보세요.':here&&waitingLeader?.mobs===mobs?'잠시 후 같은 층에 나타나요.':b?.step===6?'다시 입장하면 지상에 나타나요.':b?.patrols&&b.step>=1&&b.step<5?
+   '이곳에서 '+(25-((b.trail?.[row.stage]||0)%25))+'마리 더 처치하면 등장 기회가 있어요.':'지역 의뢰를 마치고 다시 찾아오세요.';
+  return {name,count,hint,tactic:tactics[c],note:count?observations[c][k]:''};
+ }
  const warnings=[
   '물속에서 종이 세 번 울리면 발밑을 봐요. 둑을 타고 파도가 올라와요.',
   '먹물이 튀면 얼룩이 세 군데 생겨요. 제일 가까운 빈 곳으로 피하세요.',
@@ -273,7 +310,10 @@ window.LeafFinale=(()=>{
    hp,maxHP:hp,touch:boss?[41,50,61,71,83,96][c]:Math.round(23+l*1.18),xp:fieldXP(level,c,patrols),paid:false,
    finaleRematch:!!current()?.books[c]?.boss,cd:boss?2.5:2+k%4,cycle:k,mode:stage===4?c:(stage+c)%6};
  }
+ // Never transfer an unfinished wave to a different field, save or character.
+ let waitingLeader=null;
  function enter(){
+  waitingLeader=null;
   const map=now(),{stage,chapter:c}=map.finale,s=current();mobs=[];
   // Spawn between the forge and the guide, outside both interaction zones.
   // Local links still set their explicit arrival coordinates after enter().
@@ -291,6 +331,12 @@ window.LeafFinale=(()=>{
   }
   for(const [x,y] of map.finale.slots)mobs.push(monster(map,x,y,mobs.length));
   window.LeafFieldRescue?.enter(map,a,goal(c,stage));
+  // A previously cleared field offers its missing entry without another
+  // 25 kills. Use a resident ground spawn and never grow the population.
+  if(a.step===6&&stage>=1&&stage<=3&&!p.story.monsterBook?.entries?.['finale/'+map.storyId+'_mob']?.leaders){
+   const lead=mobs.filter(m=>m.base===GROUND&&!m.elite).sort((x,y)=>Math.abs(x.x-map.width/2)-Math.abs(y.x-map.width/2))[0];
+   if(lead)makeLeader(c,stage,lead,false);
+  }
  }
  function gateAt(m,base){
   if(m===base)return 850;
@@ -890,14 +936,20 @@ window.LeafFinale=(()=>{
   }
  }
  function promoteEcho(c,stage,fallen){
-  if(mobs.some(m=>m.alive&&m.echo))return;
-  const foe=mobs.filter(m=>m.alive&&m.finale&&!m.boss&&m.base===fallen.base)
+  if(waitingLeader||mobs.some(m=>m.alive&&m.echo))return;
+  const foe=mobs.filter(m=>m.alive&&m.hp>0&&m.finale&&!m.boss&&m.base===fallen.base)
    .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
-  if(!foe)return;
+  // A multi-target attack can empty a whole platform on the 25th kill.
+  // Reserve the first returning monster on the same floor.
+  if(!foe){waitingLeader={mobs,c,stage,base:fallen.base};return}
+  makeLeader(c,stage,foe,true);
+ }
+ function makeLeader(c,stage,foe,announce){
   foe.echo=true;foe.mode=c;foe.elite=true;foe.name=echoes[c][stage-1];
   foe.maxHP=Math.round(foe.maxHP*2.2);foe.hp=Math.round(foe.hp*2.2);
   foe.cd=1.1;foe.warn=null;foe.ward=0;
-  msg(foe.name+' 등장 · '+['충격파를 뛰어넘으세요','세 줄의 먹물 사이로 피하세요','돌진을 피하세요','두 창날 사이로 이동하세요','발밑의 표식에서 벗어나세요','거울 낙인 밖으로 이동하세요'][c]);
+  if(announce)msg(foe.name+' 등장 · '+tactics[c]);
+
  }
  function tick(dt){
   if(!now().finale||!current())return;
@@ -905,7 +957,13 @@ window.LeafFinale=(()=>{
   if(now().finale.passage)return window.LeafPassage?.tick(dt,play);
   const {stage,chapter:c}=now().finale;
   if(stage&&stage<4)for(let i=0;i<mobs.length;i++){
-   const m=mobs[i];if(!m.alive&&m.t<=0)mobs[i]=monster(now(),m.home,m.base,i);
+   const m=mobs[i];if(!m.alive&&m.t<=0){
+    const fresh=mobs[i]=monster(now(),m.home,m.base,i);
+    if(waitingLeader?.mobs===mobs&&waitingLeader.base===fresh.base&&waitingLeader.c===c&&waitingLeader.stage===stage){
+     waitingLeader=null;
+     if(!mobs.some(v=>v.alive&&v.echo))makeLeader(c,stage,fresh,true);
+    }
+   }
   }
   window.LeafFieldRescue?.tick(dt);
   if(stage===4&&mobs[0])window.LeafTwins?.aid(c,mobs[0]);
@@ -992,6 +1050,23 @@ window.LeafFinale=(()=>{
   if(m.role==='fly')return m.elite?144:119;
   return m.passage&&m.elite?138:98;
  }
+ // Draw above the nameplate on whole pixels. A single silhouette also works
+ // with effects disabled and never changes the monster's hurtbox.
+ const crown=[
+  '     aa     ','    agga    ','aa  ayya  aa','aga ayya aga',
+  'aygagywgagya','agygyddygyga','agyyddddyyga','aggggddgggga',
+  ' awyyyyyywa ',' aooooooooa ','  aaaaaaaa  '
+ ];
+ const inks={a:'#49212c',o:'#d36725',g:'#ffb227',y:'#ffdf55',w:'#fffad3',d:'#c61549'};
+ function drawCrown(m){
+  const x=Math.round(m.x)-12,y=Math.round(m.y)-enemyBarHeight(m)-56;
+  ctx.save();
+  for(let j=0;j<crown.length;j++)for(let i=0;i<crown[j].length;i++){
+   const color=inks[crown[j][i]];if(!color)continue;
+   ctx.fillStyle=color;ctx.fillRect(x+i*2,y+j*2,2,2);
+  }
+  ctx.restore();
+ }
  function drawEnemy(m){
   const left=StoryCamera.left();if(!m.warn&&!m.boss&&(m.x<left-180||m.x>left+W+180))return;
   const f=now().finale;
@@ -1004,6 +1079,7 @@ window.LeafFinale=(()=>{
    ctx.restore();
   }
   drawKeeper(m,f.chapter);drawFireballBurn(m);drawMobHealth(m,enemyBarHeight(m));
+  if(m.alive&&m.echo)drawCrown(m);
   if(!m.boss||!m.alive)return;
   if(m.finaleBoss)window.LeafKeepers?.paint(ctx,m,artFor);
   ctx.save();ctx.translate(StoryCamera.left(),46);
@@ -1546,5 +1622,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,guidance,nextStop,nextGate,portalHint,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,enemyBarHeight,board,log,strike,tick,killed,goal,warningHit,combatCues};
+ return {leaderNote,debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,guidance,nextStop,nextGate,portalHint,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,enemyBarHeight,board,log,strike,tick,killed,goal,warningHit,combatCues};
 })();
