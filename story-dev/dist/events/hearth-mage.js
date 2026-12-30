@@ -165,7 +165,7 @@
    e.label('이나의 우편길',869,82,gold,17);
    docks.forEach((d,k)=>e.label((s.done||k<s.step?'✓ ':'')+d,869,123+38*k,k<=s.step?mint:'#c0b9ae',16));
    keycap(g,e,792,249,154,51,'편지 건네기',s.cell===6);
-   e.actor?.(g,865,367,-1,0,.54);
+   e.actor?.(865,367,-1,0,.54);
   }
  };
  add('stillwater',{

@@ -4,12 +4,13 @@ const {world,flush}=require('./second-sim.cjs');
 const read=id=>fs.readFileSync(__dirname+'/dist/events/'+id+'.js','utf8');
 const cases=require('./hearth-routes.json');
 const jobs=['mage','archer','fighter'];
+const packs=[...jobs,'vowelspring','nightpine','openhand'];
 function setup(job,part,old=false){
  const c=world(job),j=c.p.story.journal,route=c.LeafJobChapters.paths[job],key=route[part];
  Object.assign(c.p,{job,x:1350,y:574,level:14+5*part,hp:150});
  j.pilgrimage=Object.fromEntries(route.slice(0,part).map(k=>[k,{step:13,count:0,seen:[]}]));
  j.pilgrimage[key]={step:old?13:12,count:0,seen:[]};
- for(const id of ['road-voices','hearth',...jobs.map(r=>'hearth-'+r)])vm.runInContext(read(id),c,{filename:id});
+ for(const id of ['road-voices','hearth',...packs.map(r=>'hearth-'+r)])vm.runInContext(read(id),c,{filename:id});
  c.save=()=>!c.writeFailed;c.immune=0;c.actions=[];c.opens=0;
  c.StoryEvents.play=async steps=>{
   c.actions.push(steps);
@@ -25,7 +26,7 @@ function setup(job,part,old=false){
   if(c.partial){a.episode.state={step:1};return false}
   a.episode.won=true;return !c.left;
  }};
- c.loadMap(c.Story.ids[key]);c.p.x=old?1784:1350;c.p.y=574;
+ c.loadMap(c.Story.ids[key]);c.p.x=old?(part===3?856:1784):1350;c.p.y=574;
  c.speak=async()=>{c.LeafRoads.talk();await flush()};
  c.id='vow:'+key+':12';c.key=key;c.j=j;
  c.q=()=>c.LeafJobChapters.log().find(r=>r.id===c.id);
@@ -34,7 +35,7 @@ function setup(job,part,old=false){
  return c;
 }
 for(const job of jobs){
- for(let part=0;part<3;part++){
+ for(let part=0;part<4;part++){
   test(job+' '+(part+1)+' town work is resumable before a single 20% report',async()=>{
    const c=setup(job,part),{key,h}=c;
    c.partial=true;await c.speak();
@@ -54,8 +55,14 @@ for(const job of jobs){
    assert(c.LeafRoads.gates().every(g=>Math.abs(g.x-site.x)>150));
    c.p.x=site.x;await c.speak();assert.equal(c.xp,c.p.level*20);
    assert.equal(c.opens,2);assert(c.talks().length>prior.length);
-   c.loadMap(c.Story.ids[c.LeafJobChapters.paths[job].at(-1)]);
-   assert.equal(h.spot(),undefined);assert.equal(h.talk(),false);
+   const other=c.LeafJobChapters.paths[job][part===3?2:3];
+   c.loadMap(c.Story.ids[other]);c.p.x=site.x;
+   // Earlier, already reported villages retain their own keepsakes.
+   if(part===3){
+    assert.equal(h.spot().key,other);assert.equal(h.spot().ready,false);
+    assert.notEqual(h.spot().name,site.name);assert.equal(h.spot().x,1784);
+   }else assert.equal(h.spot(),undefined);
+   assert.equal(h.talk(),false);
   });
   test(job+' '+(part+1)+' the old town, quick exit and help all permit a later visit',async()=>{
    for(const mode of ['old','help','skip']){
@@ -103,22 +110,36 @@ test('a failed save, simultaneous requests and closing the solved board cannot d
 test('misplaced progress does not change the story, and the 25-30 segment keeps its old bridge',async()=>{
  for(const job of jobs){
   const c=setup(job,3);
-  await c.speak();assert.equal(c.opens,0);assert.equal(c.xp,580);
-  assert.equal(c.h.spot(),undefined);
+  c.choice=1;await c.speak();assert.equal(c.opens,0);assert.equal(c.xp,580);
+  assert.deepEqual(c.talks().slice(-c.LeafRoadVoices[c.key].bridge.length),Array.from(c.LeafRoadVoices[c.key].bridge));
+  const site=c.h.spot();assert.equal(site.ready,false);
+  assert.equal(c.LeafJobChapters.active().current().promotion,true);
+  assert.equal(site.x,856);
+  assert.match(c.q().description,/생명의 샘 오른쪽/);
+  for(const x of [690,790,920,1070,1255,1440,1784,1830,2060,2225,2480]){
+   c.p.x=x;assert(!c.h.talk(),'Captured another interaction at '+x);
+  }
   const d=setup(job,0);d.j.hearth={[d.key]:{version:1,state:{step:999},won:true}};
   await d.speak();assert.equal(d.xp,280);assert.equal(d.opens,1);
  }
 });
 const stories={};
-for(const job of jobs)vm.runInNewContext(read('hearth-'+job),{window:{LeafHearth:{register(k,s){assert(!stories[k]);stories[k]=s}}}});
-test('the nine playable scenes have independent titles and keepsakes',()=>{
- assert.equal(Object.keys(stories).length,9);
- assert.equal(new Set(Object.values(stories).map(p=>p.scene.title)).size,9);
- assert.equal(new Set(Object.values(stories).map(p=>p.token)).size,9);
+for(const job of packs)vm.runInNewContext(read('hearth-'+job),{window:{LeafHearth:{register(k,s){assert(!stories[k]);stories[k]=s}}}});
+test('the twelve playable scenes have independent titles and keepsakes',()=>{
+ assert.equal(Object.keys(stories).length,12);
+ assert.equal(new Set(Object.values(stories).map(p=>p.scene.title)).size,12);
+ assert.equal(new Set(Object.values(stories).map(p=>p.token)).size,12);
 });
 for(const [key,pack] of Object.entries(stories)){
  test(key+' can be solved with just the keyboard and a fresh JSON save for every input',()=>{
-  const scene=pack.scene,env={key:'Space',advised:false,time:1,elapsed:.22,prev:null,action:'',errors:0,label(){},actor(){}};
+  let poses=0;
+  const scene=pack.scene,env={key:'Space',advised:false,time:1,elapsed:.22,prev:null,action:'',errors:0,
+   label(value,x,y){assert(Number.isFinite(x)&&Number.isFinite(y),'Invalid text position in '+key)},
+   actor(x,y,dir,distance,scale){
+    assert([x,y,dir,distance,scale].every(Number.isFinite),'The scene already owns its context');
+    assert(x>0&&x<960&&y>0&&y<=376&&Math.abs(dir)===1&&scale>0);
+    poses++;
+   }};
   let s=scene.initial(env),won=false;
   const visited=new Set();
   const g=new Proxy({},{get:(o,k)=>o[k]??(k==='measureText'?t=>({width:String(t).length*18}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop(){}}):()=>{})});
@@ -136,11 +157,12 @@ for(const [key,pack] of Object.entries(stories)){
   }
   assert(won);assert.equal(visited.size,scene.goals.length);
   scene.draw(g,s,env);
+  if(['stillwater','nightpine','vowelspring','openhand'].includes(key))assert(poses>=path.length);
  });
 }
 
 test('a named seat is consumed once, only in its own town and report phase',()=>{
- for(const job of jobs)for(let i=0;i<3;i++)for(const done of [false,true]){
+ for(const job of jobs)for(let i=0;i<4;i++)for(const done of [false,true]){
   const c=setup(job,i,done),{p,h,key}=c;
   assert.equal(h.seat(),undefined);
   c.j.hearth={[key]:{version:1,state:{step:0}}};
@@ -152,7 +174,7 @@ test('a named seat is consumed once, only in its own town and report phase',()=>
    p.hearthSeat=s;h.rejoin();assert.equal(p.x,288);assert(!p.hearthSeat);
   }
   p.hp=0;p.hearthSeat=token;h.rejoin();assert.equal(p.x,288);
-  p.hp=100;p.hearthSeat=token;h.rejoin();assert.equal(p.x,done?1682:1335);
+  p.hp=100;p.hearthSeat=token;h.rejoin();assert.equal(p.x,done?(i===3?800:1682):1335);
   assert.equal(h.seat(),token);assert(!p.hearthSeat);
   p.y-=85;assert.equal(h.seat(),undefined);p.y+=85;
   p.hp=0;assert.equal(h.seat(),undefined);p.hp=100;
