@@ -1,0 +1,1211 @@
+{
+  "runtime": "e31b8aa6",
+  "source": "a18343f1d18dbfc60df8cfc98dad4b23ff5ec8a1",
+  "previous": "94c18d648be5a806910e92b04d28bdcf4f9ece03",
+  "changed": [
+    "story-dev/story.js",
+    "story-dev/dist/gear/entry.js",
+    "story-dev/dist/gear/field-kit.js",
+    "story-dev/dist/maps/veron-farm.js",
+    "story-dev/dist/maps/little-hill.js",
+    "story-dev/dist/maps/starflower-grove.js",
+    "story-dev/dist/events/life.js",
+    "story-dev/dist/events/work-motion.js"
+  ],
+  "assembled": {
+    "files": 997,
+    "total": 363157745,
+    "bad": [],
+    "missing": []
+  },
+  "early": [
+    {
+      "id": "farm",
+      "sex": "male",
+      "dir": 1,
+      "level": 1,
+      "frameTimes": [
+        -1,
+        22,
+        43,
+        63,
+        85,
+        104,
+        132,
+        148,
+        178,
+        195,
+        227,
+        245,
+        286,
+        302,
+        335,
+        371,
+        405,
+        438,
+        473,
+        607,
+        625,
+        655,
+        810,
+        1079
+      ],
+      "counts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tool": "hoe",
+      "quantity": [
+        0,
+        1,
+        1
+      ],
+      "equippedPreserved": true
+    },
+    {
+      "id": "fruit",
+      "sex": "male",
+      "dir": 1,
+      "level": 1,
+      "frameTimes": [
+        -1,
+        20,
+        37,
+        59,
+        75,
+        110,
+        131,
+        148,
+        176,
+        209,
+        225,
+        261,
+        280,
+        309,
+        342,
+        376,
+        409,
+        442,
+        475,
+        526,
+        576,
+        660,
+        825,
+        1075
+      ],
+      "counts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tool": null,
+      "quantity": [
+        0,
+        1,
+        1
+      ],
+      "equippedPreserved": true
+    },
+    {
+      "id": "flower",
+      "sex": "male",
+      "dir": 1,
+      "level": 4,
+      "frameTimes": [
+        -1,
+        22,
+        47,
+        64,
+        80,
+        96,
+        126,
+        160,
+        177,
+        210,
+        228,
+        260,
+        398,
+        436,
+        456,
+        475,
+        492,
+        509,
+        527,
+        545,
+        578,
+        661,
+        817,
+        1065
+      ],
+      "counts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tool": "iron_dagger",
+      "quantity": [
+        0,
+        1,
+        1
+      ],
+      "equippedPreserved": true
+    },
+    {
+      "id": "farm",
+      "sex": "female",
+      "dir": -1,
+      "level": 1,
+      "frameTimes": [
+        -1,
+        31,
+        52,
+        69,
+        96,
+        113,
+        128,
+        156,
+        173,
+        215,
+        230,
+        246,
+        277,
+        310,
+        341,
+        371,
+        419,
+        432,
+        470,
+        522,
+        570,
+        654,
+        819,
+        1069
+      ],
+      "counts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tool": "hoe",
+      "quantity": [
+        0,
+        1,
+        1
+      ],
+      "equippedPreserved": true
+    },
+    {
+      "id": "fruit",
+      "sex": "female",
+      "dir": -1,
+      "level": 1,
+      "frameTimes": [
+        -1,
+        30,
+        41,
+        60,
+        77,
+        110,
+        128,
+        159,
+        177,
+        209,
+        226,
+        259,
+        277,
+        310,
+        343,
+        360,
+        412,
+        443,
+        477,
+        526,
+        577,
+        659,
+        828,
+        1076
+      ],
+      "counts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tool": null,
+      "quantity": [
+        0,
+        1,
+        1
+      ],
+      "equippedPreserved": true
+    },
+    {
+      "id": "flower",
+      "sex": "female",
+      "dir": -1,
+      "level": 4,
+      "frameTimes": [
+        -1,
+        25,
+        43,
+        61,
+        77,
+        110,
+        127,
+        160,
+        177,
+        196,
+        226,
+        260,
+        277,
+        312,
+        345,
+        364,
+        398,
+        445,
+        481,
+        513,
+        578,
+        662,
+        812,
+        1060
+      ],
+      "counts": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tool": "iron_dagger",
+      "quantity": [
+        0,
+        1,
+        1
+      ],
+      "equippedPreserved": true
+    }
+  ],
+  "casts": {
+    "prior": [
+      {
+        "job": "starter",
+        "x": 1336.1419999999987,
+        "releaseMs": [
+          21,
+          40,
+          72,
+          89,
+          106,
+          129,
+          174,
+          206,
+          227,
+          273,
+          289,
+          313,
+          340,
+          362,
+          384,
+          404,
+          431,
+          454,
+          474,
+          497,
+          513,
+          530,
+          550,
+          574,
+          613,
+          638,
+          660
+        ],
+        "drew": 0,
+        "missed": 27
+      },
+      {
+        "job": "warrior",
+        "x": 1335.9339999999988,
+        "releaseMs": [
+          24,
+          61,
+          82,
+          116,
+          142,
+          199,
+          224,
+          254,
+          295,
+          315,
+          341,
+          364,
+          385,
+          403,
+          426,
+          446,
+          471,
+          492,
+          515,
+          538,
+          558,
+          576,
+          596,
+          632,
+          649,
+          666
+        ],
+        "drew": 21,
+        "missed": 5
+      }
+    ],
+    "current": [
+      {
+        "job": "starter",
+        "x": 1340.4319999999989,
+        "releaseMs": [
+          7,
+          27,
+          47,
+          64,
+          79,
+          96,
+          116,
+          155,
+          185,
+          204,
+          219,
+          246,
+          271,
+          285,
+          304,
+          318,
+          332,
+          349,
+          364,
+          379,
+          400,
+          414,
+          428,
+          445,
+          460,
+          474,
+          489,
+          507,
+          533,
+          547,
+          568,
+          582,
+          596,
+          614,
+          642,
+          657
+        ],
+        "drew": 36,
+        "missed": 0
+      },
+      {
+        "job": "warrior",
+        "x": 1340.197999999999,
+        "releaseMs": [
+          31,
+          60,
+          80,
+          112,
+          132,
+          151,
+          170,
+          192,
+          211,
+          233,
+          252,
+          273,
+          292,
+          311,
+          330,
+          351,
+          381,
+          403,
+          425,
+          446,
+          470,
+          496,
+          521,
+          543,
+          566,
+          585,
+          604,
+          626,
+          649,
+          666
+        ],
+        "drew": 30,
+        "missed": 0
+      },
+      {
+        "job": "mage",
+        "x": 1336.1679999999983,
+        "releaseMs": [
+          20,
+          38,
+          54,
+          69,
+          85,
+          101,
+          136,
+          160,
+          185,
+          202,
+          218,
+          235,
+          250,
+          265,
+          281,
+          298,
+          313,
+          330,
+          347,
+          362,
+          379,
+          395,
+          416,
+          439,
+          454,
+          469,
+          492,
+          511,
+          526,
+          542,
+          560,
+          577,
+          593,
+          615,
+          639,
+          663
+        ],
+        "drew": 36,
+        "missed": 0
+      },
+      {
+        "job": "fighter",
+        "x": 1340.3279999999988,
+        "releaseMs": [
+          29,
+          54,
+          73,
+          91,
+          110,
+          126,
+          143,
+          159,
+          174,
+          190,
+          206,
+          221,
+          238,
+          257,
+          273,
+          288,
+          305,
+          321,
+          338,
+          356,
+          377,
+          394,
+          409,
+          423,
+          438,
+          454,
+          471,
+          486,
+          504,
+          520,
+          536,
+          553,
+          570,
+          586,
+          603,
+          620,
+          636,
+          653,
+          670
+        ],
+        "drew": 39,
+        "missed": 0
+      },
+      {
+        "job": "archer",
+        "x": 1340.301999999999,
+        "releaseMs": [
+          24,
+          45,
+          64,
+          85,
+          102,
+          124,
+          185,
+          202,
+          219,
+          236,
+          253,
+          271,
+          289,
+          308,
+          325,
+          342,
+          359,
+          375,
+          392,
+          409,
+          433,
+          456,
+          481,
+          505,
+          520,
+          539,
+          556,
+          573,
+          590,
+          610,
+          628,
+          649,
+          668
+        ],
+        "drew": 33,
+        "missed": 0
+      }
+    ]
+  },
+  "rendering": {
+    "gather": [
+      {
+        "sex": "male",
+        "cycles": 1530,
+        "scans": 1224,
+        "frames": 16830,
+        "leastPoses": 4,
+        "leastAngles": 9
+      },
+      {
+        "sex": "female",
+        "cycles": 1530,
+        "scans": 1224,
+        "frames": 16830,
+        "leastPoses": 4,
+        "leastAngles": 9
+      }
+    ],
+    "angling": [
+      "female darkKnight bladeDancer paladin druid elementalMaster scholar yokai shadowArcher heavyArcher mechanic qigong wildcard breaker",
+      "male darkKnight bladeDancer paladin druid elementalMaster scholar yokai shadowArcher heavyArcher mechanic qigong wildcard breaker"
+    ]
+  },
+  "windows": {
+    "run": 52717947340,
+    "commit": "28c29d692c2036d9288e3c461e489c1798d7edd9",
+    "tests": 2419,
+    "update": "UPGRADE 40d37d92 to e31b8aa6 downloads 8 bytes 258621 reopen 0",
+    "packages": [
+      {
+        "id": 18227462640,
+        "name": "LittleLeaf-Windows-Review",
+        "size_in_bytes": 1205167861,
+        "digest": "sha256:0a72c5c25a63b28f79da9d39b50e1368f599b8402a3ac5a500a6ed05209f5b25",
+        "expires_at": "2027-01-13T09:12:13Z"
+      },
+      {
+        "id": 18226899364,
+        "name": "LittleLeaf-Dev-Tester",
+        "size_in_bytes": 358505951,
+        "digest": "sha256:a20c615d7f3090f74f7ad0b239a76f0388c514defb4eb9b7f9628f1ca629c03a",
+        "expires_at": "2027-01-13T09:12:03Z"
+      }
+    ],
+    "inspection": [
+      "Verified from download Portable/resources/app 997",
+      "Verified from download Small 997",
+      "LAUNCHED Portable/LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+      "LAUNCHED runtime/LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+    ]
+  },
+  "endings": {
+    "darkKnight": {
+      "weapon": "greatsword",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "warrior",
+        "second": "darkKnight",
+        "weapon": "greatsword",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "bladeDancer": {
+      "weapon": "dualBlades",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "warrior",
+        "second": "bladeDancer",
+        "weapon": "dualBlades",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "paladin": {
+      "weapon": "swordShield",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "warrior",
+        "second": "paladin",
+        "weapon": "swordShield",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "druid": {
+      "weapon": "staff",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "mage",
+        "second": "druid",
+        "weapon": "staff",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "elementalMaster": {
+      "weapon": "distanceStaff",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "mage",
+        "second": "elementalMaster",
+        "weapon": "distanceStaff",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "scholar": {
+      "weapon": "broom",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "mage",
+        "second": "scholar",
+        "weapon": "broom",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "yokai": {
+      "weapon": "orb",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "mage",
+        "second": "yokai",
+        "weapon": "orb",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "shadowArcher": {
+      "weapon": "shortbow",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "archer",
+        "second": "shadowArcher",
+        "weapon": "shortbow",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "heavyArcher": {
+      "weapon": "longbow",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "archer",
+        "second": "heavyArcher",
+        "weapon": "longbow",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "mechanic": {
+      "weapon": "crossbow",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "archer",
+        "second": "mechanic",
+        "weapon": "crossbow",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "qigong": {
+      "weapon": "handWrap",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "fighter",
+        "second": "qigong",
+        "weapon": "handWrap",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "wildcard": {
+      "weapon": "leatherFist",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "fighter",
+        "second": "wildcard",
+        "weapon": "leatherFist",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    },
+    "breaker": {
+      "weapon": "ironFist",
+      "reportCoins": 2300,
+      "wear": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          30,
+          60,
+          100
+        ]
+      ],
+      "result": {
+        "job": "fighter",
+        "second": "breaker",
+        "weapon": "ironFist",
+        "level": 60,
+        "coins": 1980,
+        "ended": true,
+        "step": 6,
+        "boss": 1,
+        "atCap": true,
+        "map": "finale_0_0",
+        "response": 1,
+        "slot": 0
+      }
+    }
+  }
+}
