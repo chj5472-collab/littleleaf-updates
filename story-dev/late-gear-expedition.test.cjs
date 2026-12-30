@@ -160,3 +160,87 @@ test('expedition names keep the family name without duplicated possessives',()=>
   for(const part of pieces)assert(part.name.startsWith(name+' '),part.name);
  }
 });
+
+test('first field supplies exactly one starter pattern per tier without respawn or save exploits',()=>{
+ const {p,c,enter}=create(),life=c.LeafLife,road=c.LeafRoads;
+ c.keyName=()=> 'Space';c.bindings.talk='Space';
+ c.JOBS={warrior:{advancements:{paladin:{name:'성기사'}}}};
+ for(const [i,level] of [31,35,40,45,50,55,60].entries()){
+  p.level=level;const chapter=Math.min(i,5),part=chapter+4;
+  const map=enter(chapter,1),rows=()=>life.recipes(p,part).filter(r=>r.gear?.level===level&&!r.deep);
+  const r=rows().find(r=>r.gear.slot==='weapon');
+  assert.deepEqual(Array.from(r.cost,v=>v[1]),level===60?[4,3,1]:[1,1,1]);
+  if(level===60)break;
+  assert(life.track(p,0,part,r.key));assert.equal(life.blueprint(p).recipe.key,r.key);
+  assert(!life.track(p,1,part,null));assert(!life.track(p,0,part,'gear/fake'));
+  assert.equal(life.planHint().count,'0/3');
+  for(let k=0;k<3;k++){
+   const node=life.workTarget(map);
+   assert(node);assert(node.kind>0);p.x=node.x;
+   assert(road.beginGather());for(let n=0;n<23;n++)road.tick(.1);
+   assert.equal(life.planHint().count,(k+1)+'/3');
+  }
+  assert(life.planHint().ready);assert(!life.workTarget(map));
+  const size=p.gear?.inventory?.length||0;
+  c.save=()=>false;assert(!life.craft(p,0,part,r.key));c.save=()=>true;
+  assert.equal(p.gear?.inventory?.length||0,size);assert(life.planHint().ready);assert(rows().every(v=>v.first));
+  assert(life.craft(p,0,part,r.key));assert(!life.blueprint(p));
+  assert.equal(p.gear.inventory.length,size+1);
+  assert.equal(c.LeafFirstJob.wearer(r.gear,p),'성기사');
+  for(const v of rows())assert.deepEqual(Array.from(v.cost,t=>t[1]),[2,2,1]);
+  assert(!life.craft(p,0,part,r.key));
+ }
+});
+test('a pinned material waits at a spent node only until an alternate field is accessible',()=>{
+ const {p,c,enter,advance}=create(),road=c.LeafRoads;p.level=31;
+ const m=enter(0,1),ore=n=>n.kind===1,node=road.gatherNodes(m).find(ore);
+ p.story.gathering={version:1,cooldowns:{[node.id]:505000}};
+ const pick=()=>road.resourceRoute(0,ore);
+ assert.equal(pick().map,m);assert.equal(pick().wait,5);
+ p.level=32;assert.equal(pick().map.storyId,'finale_0_2');assert.equal(pick().wait,0);
+ advance(5000);assert.equal(pick().map,m);assert.equal(pick().wait,0);
+});
+test('only intentionally collected expedition drops survive travel, once and for their owner',()=>{
+ for(const mode of ['sameFrame','flight','unclaimed','remote','slot','swapped']){
+  const {p,c,s,enter}=create();c.Windhaven.arrive=()=>{};
+  const map=enter(0,1),m=c.mobs[0];Object.assign(m,{paid:true,alive:false,base:574,x:1200});
+  const loot=c.LeafFirstJob.roll(p,0,map,m,()=>0);assert.equal(loot.length,1);
+  const count=()=>p.gear?.inventory?.length||0,size=count(),coins=p.coins;
+  s.scatter(m,{first:loot,coins:7});p.x=mode==='remote'?2000:m.x;
+  if(mode!=='unclaimed')s.pickup();
+  if(mode==='flight')s.collectField(.49);
+  enter(0,0);if(mode==='slot')c.activeCharacterSlot=1;
+  if(mode==='swapped')c.p={...p,story:{...p.story}};
+  s.arrive();s.arrive();
+  const granted=mode==='sameFrame'||mode==='flight';
+  assert.equal(count(),size+(granted?1:0),mode);
+  assert.equal(c.p.coins,coins+(granted?7:0),mode);
+ }
+});
+test('keeper loot guide follows the physical drop and yields immediately to return directions on pickup',()=>{
+ const {p,c,s,enter}=create();c.keyName=k=>k;c.bindings.pickup='KeyZ';
+ const map=enter(0,1),m=c.mobs[0];Object.assign(m,{paid:true,alive:false});
+ const loot=c.LeafFirstJob.roll(p,0,map,m,()=>0);
+ enter(0,4);s.scatter({x:600,base:574,finaleBoss:true},{first:loot});
+ p.x=1600;assert.equal(s.keeperLoot()[0],'left');
+ p.x=600;assert.equal(s.keeperLoot()[0],'pickup');s.pickup();assert(!s.keeperLoot());
+});
+
+test('a visit ahead of the main story still marks live nodes in that region',()=>{
+ const {c,p,enter}=create();p.level=35;c.keyName=()=> 'Space';
+ const map=enter(1,1);p.story.journal.finale.chapter=0;
+ const r=c.LeafLife.recipes(p,5).find(r=>r.gear);
+ assert(c.LeafLife.track(p,0,5,r.key));
+ assert(!c.LeafLife.planHint().line.includes('도착 후'));
+ assert(c.LeafLife.workTarget(map));
+});
+test('a first Lv55 discount cannot replace the deep keeper progress notice',()=>{
+ const {c,p,enter}=create();enter(5,0);p.story.journal.finale.ended=true;
+ let status;
+ c.document={createElement(){return {append(){},setAttribute(){},classList:{add(){}},dataset:{},style:{},
+  set textContent(value){if(this.className==='life-notice')status=value}}}};
+ c.LeafFirstJob={...c.LeafFirstJob,icon:()=>({})};c.LeafMaterials={...c.LeafMaterials,icon:()=>({})};
+ assert(c.LeafLife.recipes(p,9).some(r=>r.first&&r.gear.level===55));
+ c.LeafLife.mount(c.document.createElement(),'craft',{player:p,slot:0,lifeBand:9},()=>true,()=>{});
+ assert.match(status,/심층 수호자 0\/6/);
+});

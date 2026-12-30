@@ -123,9 +123,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   if(item?.slot!=='weapon'||item.job!==player.job||!api?.kitFor?.(player)||api.usable(player,item))return '';
   const kit=api.get(item.id,player)?.kit;
   if(!kit||kit===api.kitFor(player))return '';
-  const jobs=typeof JOBS==='undefined'?null:JOBS[player.job]?.advancements;
-  const role=Object.keys(jobs||{}).find(secondJob=>api.kitFor({job:player.job,secondJob})===kit);
-  return (jobs?.[role]?.name||'다른 2차 직업')+' 계열 무기 · 착용 불가';
+  return (api.weaponRole?.(api.get(item.id,player))||'다른 2차 직업')+' 계열 무기 · 착용 불가';
  }
  function askTrade(name,price,icon,commit,{guide=false,offer=null,note='',repair=false}={}){
   if(!active()||box.querySelector('.lm-quantity'))return;

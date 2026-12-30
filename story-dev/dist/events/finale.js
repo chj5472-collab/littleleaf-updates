@@ -377,6 +377,11 @@ window.LeafFinale=(()=>{
  function guidance(){
   if(!permitted()||!current())return;
   const s=current(),c=s.chapter,a=s.books?.[c],m=now(),f=m?.finale;
+  if(f?.stage===4&&a&&!pending&&p.hp>0&&!p.story.huntTrip&&!mobs.some(m=>m.alive)&&
+     !p.story.journal.muted?.includes('lastleaf:'+c)){
+   const loot=Story.keeperLoot?.();
+   if(loot)return loot;
+  }
   if(!a||s.ended||a.step===6||pending||p.hp<=0||p.story.huntTrip||
      p.story.journal.muted?.includes('lastleaf:'+c)||!m||
      f?.passage||f?.twins||f?.grove)return [];
