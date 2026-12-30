@@ -122,6 +122,9 @@ window.LeafPractice=(()=>{
  // consult the training reward or modify a key binding when reading a tip.
  const fieldNotes={
   abyssJudgment:'적을 한쪽으로 모은 뒤 그쪽을 바라보고 소환하세요.',
+  archangel:'기본 공격으로 검기를 날리세요. 적이 앞에 모이면 다시 눌러 변신을 끝내고 심판의 빛을 내릴 수 있어요.',
+  druidThorn:'한곳에 오래 머물 땐 가시 식물을 하나 더 심으세요. 세 포기까지 함께 공격해요.',
+  druidRafflesia:'적이 오래 머무를 자리에 피우세요. 독이 다섯 번까지 겹쳐요.',
   druidWorldTree:'적이 몰려오는 길목에 심고 마지막 강타까지 나무 곁에서 싸우세요.',
   siegeMarch:'황금 활 뒤에 서서 활 너머로 화살을 쏘세요.',
   shadowLegion:'적이 흩어지면 군단에 맡기세요. 앞에 모이면 다시 눌러 일제 사격하세요.',
@@ -140,6 +143,18 @@ window.LeafPractice=(()=>{
    const control=keyboardControl('moonGlaive');
    const code=control&&Object.values(bindings).find(k=>k&&controlOnKey(k)===control);
    if(code)return '월륜비검('+keyName(code)+')을 먼저 던지고, 칼날이 돌아오는 동안 적 사이를 베며 이동하세요.';
+  }
+  if(p.secondJob==='druid'&&(id==='druidRain'||id==='druidSun')){
+   const pair=id==='druidRain'?'druidSun':'druidRain';
+   if(p.jobSkills[pair]>0&&advancementSkills().includes(pair)){
+    const control=keyboardControl(pair),k=control&&Object.values(bindings).find(k=>k&&controlOnKey(k)===control);
+    if(k)return id==='druidRain'?'비가 내리면 바로 선플라워('+keyName(k)+')를 쓰세요. 비가 그치기 전에 광선을 끝까지 맞힐 수 있어요.':
+     '성장의 단비('+keyName(k)+')를 먼저 쓰세요. 비가 내리는 동안 선플라워가 더 강해져요.';
+   }
+   if(id==='druidSun')return '같은 층에서 적이 줄지어 올 때 광선을 쏘세요.';
+   if(['druidGarden','druidThorn','druidRafflesia'].some(s=>p.jobSkills[s]>0))
+    return '식물이 공격하기 시작하면 비를 내려 보세요. 6초 동안 더 자주 공격해요.';
+   return '함께 공격할 식물이 있을 때 효과를 발휘해요. 비 자체는 적을 공격하지 않아요.';
   }
   if(Object.hasOwn(fieldNotes,id))return fieldNotes[id];
   const table=tips[p.secondJob];

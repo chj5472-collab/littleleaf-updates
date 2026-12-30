@@ -34,6 +34,8 @@ const links={
  'tidebreak:2':[['무릎','무릎'],['소라','소라']],
  'tidebreak:5':[['식힘통','식힘통'],['재받이','재받이']],
  'cinderpit:3':[['판정판','판정판'],['장막','장막']],
+ 'cinderpit:4':[['접힌 의자','접힌 의자'],['옷 갈아입고','옷 갈아입고']],
+ 'openhand:4':[['종이','탁본'],['뒷장','뒷장']],
  'cinderpit:5':[['바구니','바구니'],['수건','수건']]
 };
 function short(text,n){
@@ -49,15 +51,16 @@ function art(key,name){
  const cell=c.LeafTrekArt.code(key,name);
  assert(Number.isInteger(cell)&&cell>=0&&cell<=615&&cell%100<16,key+' '+name);
 }
-test('궁수·격투가 · 첫 세 장에서 전투가 있는 두 번째·네 번째 필드만',()=>{
+test('궁수·격투가 · 첫 세 장의 두 번째·네 번째 사냥터와 격투가의 두 갈림길',()=>{
  const expected=[];
  for(const job of ['archer','fighter'])for(const k of c.LeafJobChapters.paths[job].slice(0,3)){
   const hunts=c.MAPS.filter(m=>m?.journey?.key===k&&m.journey.hunt).sort((x,y)=>x.journey.i-y.journey.i);
   assert.equal(hunts.length,4);
   for(const h of [hunts[1],hunts[3]])expected.push(k+':'+h.journey.i);
  }
- assert.deepEqual([...data.keys()].sort(),expected.sort());assert.equal(data.size,12);
- assert.equal(new Set([...data.values()].map(x=>x.s.title)).size,12);
+ expected.push('cinderpit:4','openhand:4');
+ assert.deepEqual([...data.keys()].sort(),expected.sort());assert.equal(data.size,14);
+ assert.equal(new Set([...data.values()].map(x=>x.s.title)).size,14);
 });
 for(const [id,{key,i,m,s}] of data){
  const all=c.LeafWitnesses[key],prior=all[i-2],current=all[i-1];
