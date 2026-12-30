@@ -1,0 +1,77 @@
+{
+  "build": "49def6ff",
+  "source": "b18d9e256ab9d596be36d6cec2c833c5052ec8aa",
+  "ci": 52837248955,
+  "jobs": [
+    [
+      163561599119,
+      "success"
+    ],
+    [
+      163568057756,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2659",
+    "ℹ pass 2659",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online 49def6ff 1004 downloads 0",
+    "UPGRADE bbaa15d2 to 49def6ff downloads 10 bytes 272462 reopen 0",
+    "UPGRADE 1e89e0b6 to 49def6ff downloads 18 bytes 707216 reopen 0",
+    "HUNT_RANGE {\"itemMeanP50P90P95\":[[53.702110529225195,47,78,89],[50,47,78,89],[50.00000702465652,50,50,50]],\"main\":{\"gates\":[112,44],\"regularPlusBoss\":[620,761.31],\"additional\":[266.44,460.47],\"fixed50\":886,\"additional10to25\":[882.91,838,886,917],\"all10to25\":[1852.31,1848,1852,1858]},\"withRequests\":{\"gates\":[112,13],\"regularPlusBoss\":[471,437.06],\"additional\":[117.44,136.22],\"fixed50\":382,\"additional10to25\":[378.66,334,382,413],\"all10to25\":[1348.06,1344,1348,1353]},\"combatOnlyMinutes\":29.862805555555557}",
+    "PACE_ROUTE {\"job\":\"warrior\",\"career\":\"darkKnight\",\"minutes\":{\"base\":564.946,\"removedHunt\":15.931,\"removedPortals\":2.333,\"lateDelta\":-0.736,\"added\":5.924,\"recovered\":551.87,\"withRegionalQuests\":554.999,\"withCooperation\":557.254,\"regionalCooperation\":560.383},\"cooperation\":{\"chars\":1483,\"lines\":48,\"inputs\":54,\"extraPixels\":7488,\"hold\":13.680000000000003,\"skippedFormations\":18,\"addedMinutes\":9.43,\"removedCombatMinutes\":4.046},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":285.1609925130425,\"late\":181.312097795341,\"dungeon\":26.993321852025332,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":272.8216595720945,\"late\":180.57561990606473,\"dungeon\":26.993321852025332,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":272.8216595720945,\"late\":183.7046079591156,\"dungeon\":26.993321852025332,\"retry\":0}},\"before30Extra\":[269,0],\"lateKills\":{\"base\":2940,\"recovered\":2931,\"withRegionalQuests\":1489},\"fields\":{\"main\":[{\"level\":35,\"hp\":[144624,0,580970],\"kills\":[99,0,321],\"extra\":199,\"baseHP\":1358,\"kpm\":32.74997441408249,\"carryIn\":1712.5},{\"level\":45,\"hp\":[371683,0,1433213],\"kills\":[117,0,387],\"extra\":237,\"baseHP\":2897,\"kpm\":48.57316332726169,\"carryIn\":2426.5},{\"level\":55,\"hp\":[803265,0,3005047],\"kills\":[135,0,443],\"extra\":267,\"baseHP\":5470,\"kpm\":40.94480341511221,\"carryIn\":3144.5}],\"regional\":[{\"level\":35,\"hp\":[118522,66495,168592],\"kills\":[79,40,94],\"extra\":0,\"baseHP\":1358,\"kpm\":32.74997441408249,\"carryIn\":1991.5},{\"level\":45,\"hp\":[312295,139158,455921],\"kills\":[99,40,122],\"extra\":0,\"baseHP\":2897,\"kpm\":48.57316332726169,\"carryIn\":746.5},{\"level\":55,\"hp\":[694686,257863,1009625],\"kills\":[117,40,150],\"extra\":0,\"baseHP\":5470,\"kpm\":40.94480341511221,\"carryIn\":5303.5}]}}",
+    "PACE_ROUTE {\"job\":\"mage\",\"career\":\"druid\",\"minutes\":{\"base\":549.218,\"removedHunt\":59.464,\"removedPortals\":2.333,\"lateDelta\":-1.347,\"added\":22.204,\"recovered\":508.278,\"withRegionalQuests\":504.287,\"withCooperation\":513.264,\"regionalCooperation\":509.273},\"cooperation\":{\"chars\":1483,\"lines\":48,\"inputs\":54,\"extraPixels\":7488,\"hold\":13.680000000000003,\"skippedFormations\":18,\"addedMinutes\":9.43,\"removedCombatMinutes\":4.444},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":252.33076655509274,\"late\":197.04764693733492,\"dungeon\":28.360021582483245,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":212.73794853018632,\"late\":195.70073560285934,\"dungeon\":28.360021582483245,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":212.73794853018632,\"late\":191.709602221196,\"dungeon\":28.360021582483245,\"retry\":0}},\"before30Extra\":[1065,0],\"lateKills\":{\"base\":2940,\"recovered\":2924,\"withRegionalQuests\":1489},\"fields\":{\"main\":[{\"level\":35,\"hp\":[144624,0,580970],\"kills\":[99,0,321],\"extra\":199,\"baseHP\":1358,\"kpm\":36.51485951922101,\"carryIn\":1724.5},{\"level\":45,\"hp\":[371683,0,1436610],\"kills\":[117,0,388],\"extra\":238,\"baseHP\":2897,\"kpm\":28.574344320849068,\"carryIn\":2405.5},{\"level\":55,\"hp\":[803265,0,3005047],\"kills\":[135,0,443],\"extra\":267,\"baseHP\":5470,\"kpm\":27.93453257649726,\"carryIn\":3158.5}],\"regional\":[{\"level\":35,\"hp\":[118522,66495,168592],\"kills\":[79,40,94],\"extra\":0,\"baseHP\":1358,\"kpm\":36.51485951922101,\"carryIn\":2210.5},{\"level\":45,\"hp\":[312295,139158,455921],\"kills\":[99,40,122],\"extra\":0,\"baseHP\":2897,\"kpm\":28.574344320849068,\"carryIn\":965.5},{\"level\":55,\"hp\":[694686,257863,1009625],\"kills\":[117,40,150],\"extra\":0,\"baseHP\":5470,\"kpm\":27.93453257649726,\"carryIn\":5522.5}]}}",
+    "PACE_ROUTE {\"job\":\"archer\",\"career\":\"shadowArcher\",\"minutes\":{\"base\":546.809,\"removedHunt\":68.148,\"removedPortals\":2.333,\"lateDelta\":-1.067,\"added\":21.679,\"recovered\":496.94,\"withRegionalQuests\":500.084,\"withCooperation\":502.322,\"regionalCooperation\":505.465},\"cooperation\":{\"chars\":1483,\"lines\":48,\"inputs\":54,\"extraPixels\":7488,\"hold\":13.680000000000003,\"skippedFormations\":18,\"addedMinutes\":9.43,\"removedCombatMinutes\":4.049},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":266.5169199089579,\"late\":181.82797211939618,\"dungeon\":26.98489465232648,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":217.7152026691681,\"late\":180.7607080126171,\"dungeon\":26.98489465232648,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":217.7152026691681,\"late\":183.9039815772038,\"dungeon\":26.98489465232648,\"retry\":0}},\"before30Extra\":[1089,0],\"lateKills\":{\"base\":2940,\"recovered\":2928,\"withRegionalQuests\":1489},\"fields\":{\"main\":[{\"level\":35,\"hp\":[144624,0,582610],\"kills\":[99,0,322],\"extra\":200,\"baseHP\":1358,\"kpm\":36.00270261574595,\"carryIn\":1702.5},{\"level\":45,\"hp\":[371683,0,1436610],\"kills\":[117,0,388],\"extra\":238,\"baseHP\":2897,\"kpm\":37.580071174377224,\"carryIn\":2414.5},{\"level\":55,\"hp\":[803265,0,3011285],\"kills\":[135,0,444],\"extra\":268,\"baseHP\":5470,\"kpm\":39.15220940206414,\"carryIn\":3106.5}],\"regional\":[{\"level\":35,\"hp\":[118522,66495,168592],\"kills\":[79,40,94],\"extra\":0,\"baseHP\":1358,\"kpm\":36.00270261574595,\"carryIn\":2089.5},{\"level\":45,\"hp\":[312295,139158,455921],\"kills\":[99,40,122],\"extra\":0,\"baseHP\":2897,\"kpm\":37.580071174377224,\"carryIn\":844.5},{\"level\":55,\"hp\":[694686,257863,1009625],\"kills\":[117,40,150],\"extra\":0,\"baseHP\":5470,\"kpm\":39.15220940206414,\"carryIn\":5401.5}]}}",
+    "PACE_ROUTE {\"job\":\"fighter\",\"career\":\"qigong\",\"minutes\":{\"base\":499.118,\"removedHunt\":64.078,\"removedPortals\":2.333,\"lateDelta\":-1.078,\"added\":20.667,\"recovered\":452.295,\"withRegionalQuests\":471.671,\"withCooperation\":458.568,\"regionalCooperation\":477.944},\"cooperation\":{\"chars\":1483,\"lines\":48,\"inputs\":54,\"extraPixels\":7488,\"hold\":13.680000000000003,\"skippedFormations\":18,\"addedMinutes\":9.43,\"removedCombatMinutes\":3.157},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":254.5032539239727,\"late\":149.14093700676554,\"dungeon\":23.993947718393862,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":208.75832329238204,\"late\":148.06279873070713,\"dungeon\":23.993947718393862,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":208.75832329238204,\"late\":167.4395122964198,\"dungeon\":23.993947718393862,\"retry\":0}},\"before30Extra\":[1082,0],\"lateKills\":{\"base\":2940,\"recovered\":2927,\"withRegionalQuests\":1489},\"fields\":{\"main\":[{\"level\":35,\"hp\":[144624,0,580970],\"kills\":[99,0,321],\"extra\":199,\"baseHP\":1358,\"kpm\":59.815650127475976,\"carryIn\":1730.5},{\"level\":45,\"hp\":[371683,0,1436610],\"kills\":[117,0,388],\"extra\":238,\"baseHP\":2897,\"kpm\":50.7731876925031,\"carryIn\":2411.5},{\"level\":55,\"hp\":[803265,0,3011285],\"kills\":[135,0,444],\"extra\":268,\"baseHP\":5470,\"kpm\":56.25992202771148,\"carryIn\":3103.5}],\"regional\":[{\"level\":35,\"hp\":[118522,66495,168592],\"kills\":[79,40,94],\"extra\":0,\"baseHP\":1358,\"kpm\":59.815650127475976,\"carryIn\":2117.5},{\"level\":45,\"hp\":[312295,139158,455921],\"kills\":[99,40,122],\"extra\":0,\"baseHP\":2897,\"kpm\":50.7731876925031,\"carryIn\":872.5},{\"level\":55,\"hp\":[694686,257863,1009625],\"kills\":[117,40,150],\"extra\":0,\"baseHP\":5470,\"kpm\":56.25992202771148,\"carryIn\":5429.5}]}}",
+    "TURN_PASS {\"job\":\"fighter\",\"c\":2,\"active\":true,\"walk\":true,\"id\":\"flashStep\",\"level\":23,\"name\":\"붉은 탈의실\",\"title\":\"둘이 쓰는 옷장\",\"key\":\"cinderpit\",\"moments\":[[\"창가의 겉옷\",\"lift\",1189],[\"나란한 옷걸이\",\"place\",1197],[\"소매 매듭\",\"cross\",1275]],\"ms\":51957}",
+    "TURN_PASS {\"job\":\"fighter\",\"c\":2,\"active\":false,\"walk\":true,\"id\":\"flashStep\",\"level\":23,\"name\":\"붉은 탈의실\",\"title\":\"둘이 쓰는 옷장\",\"key\":\"cinderpit\",\"moments\":[[\"삐걱이는 선반\",\"down\",1628],[\"작은 나막신\",\"lift\",1154],[\"흰 굽 자국\",\"place\",1202]],\"ms\":56739}",
+    "TURN_PASS {\"job\":\"fighter\",\"c\":3,\"active\":false,\"walk\":true,\"id\":\"skybreaker\",\"level\":28,\"name\":\"가마 마당\",\"title\":\"내일도 여기서\",\"key\":\"openhand\",\"moments\":[[\"젖은 탁본\",\"lift\",1556],[\"가마 바람개비\",\"strike\",2178],[\"흙벽의 못\",\"place\",1216]],\"ms\":50146}",
+    "TURN_PASS {\"job\":\"fighter\",\"c\":3,\"active\":true,\"walk\":true,\"id\":\"skybreaker\",\"level\":28,\"name\":\"가마 마당\",\"title\":\"내일도 여기서\",\"key\":\"openhand\",\"moments\":[[\"붓통\",\"lift\",1167],[\"빈 방석\",\"down\",1474],[\"낮은 책상\",\"place\",1156]],\"ms\":51506}",
+    "CUE_PASS shadowArcher 960 KeyH KeyH 그림자 군단 · H · 다시 눌러 일제 사격 71.63400000000019 71.58400000000019",
+    "CUE_PASS shadowArcher 1280 KeyH KeyW 그림자 군단 · W · 다시 눌러 일제 사격 71.61780000000019 71.56780000000019",
+    "CUE_PASS paladin 960 undefined KeyH 대천사 강림 · H · 다시 눌러 심판의 빛 55.966800000000305 55.883800000000306",
+    "CUE_PASS paladin 1280 undefined KeyH 대천사 강림 · H · 다시 눌러 심판의 빛 55.98340000000025 55.88380000000026",
+    "CUE_PASS druid 960 17 16 8 비가 내리면 바로 선플라워(J)를 쓰세요. 비가 그치기 전에 광선을 끝까지 맞힐 수 있어요.",
+    "CUE_PASS druid 1280 17 16 8 비가 내리면 바로 선플라워(J)를 쓰세요. 비가 그치기 전에 광선을 끝까지 맞힐 수 있어요.",
+    "BAG_PASS adventurer F10 held-pen menu toggle right-click close",
+    "BAG_PASS shadowArcher F10 held-pen menu toggle right-click close",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "REWARD_PASS heavyArcher 20 공성 행진",
+    "REWARD_PASS shadowArcher 7 그림자 군단",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "verified tester 49def6ff",
+    "Checked review build 49def6ff",
+    "Checked Tester build 49def6ff"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1004",
+    "Verified from download Small 1004",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18277960912,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 381360596,
+      "digest": "sha256:02f91a86dd2ac6bdaff1ec3513d82bb6169a44d2830a021f6743b256a525d118",
+      "expires": "2027-01-13T21:00:31Z"
+    },
+    {
+      "id": 18276799859,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1228033734,
+      "digest": "sha256:3b6cb56ec76c219a722623078b291327dc4eadd1551d35aee0e2b196fc5257b8",
+      "expires": "2027-01-13T21:00:46Z"
+    }
+  ]
+}
