@@ -93,7 +93,10 @@ test('distress signal has three distinct cries, two reply lengths have different
 test('fighter catches once and can still set down the child after walking back',()=>{
  const h=setup('fighter',2);
  assert.equal(h.press(1640),false);assert.equal(h.press(1520),false);
- h.draw();assert.equal(h.boy.at(-1)[1],h.hero.y-34);
+ for(const dir of [1,-1]){
+  h.hero.dir=dir;h.draw();
+  assert.deepEqual(h.boy.at(-1),[h.hero.x+dir*26,h.hero.y-40]);
+ }
  assert.equal(h.press(1520),false);assert.equal(h.press(1580),false);
  h.wait(3600000);assert.equal(h.press(1640),true);
 });

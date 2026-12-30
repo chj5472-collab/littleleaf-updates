@@ -107,9 +107,14 @@ window.LeafCapitalWards=(()=>{
   const x1=Math.round(x+(to-x)*r),dir=x===to?phase<1?1:-1:d<period?1:-1;
   const f=to===x?Math.floor(d/period%1*count):r>=1?count:Math.floor(Math.abs(x1-x)/(id<4?74:52)%1*count);
   if(x1<cam-100||x1>cam+W+100)return;
-  shadow(g,x1,y,id<4?14:23);
-  g.save();g.translate(x1,y);g.scale(dir,1);
-  g.drawImage(s,f%cols*w,sy+Math.floor(f/cols)*h,w,h,-ax,-ay,w,h);g.restore();
+  // The street surface starts below the raised facade. Keep each foot
+  // anchor on the pavement, behind the player's walk line at y=574.
+  const scale=id<4 ? .92:Math.min(1,112/h);
+  const foot=565+Math.round((y-541)*.33);
+  shadow(g,x1,foot,id<4?13:20);
+  g.save();g.translate(x1,foot);g.scale(dir,1);
+  g.drawImage(s,f%cols*w,sy+Math.floor(f/cols)*h,w,h,-Math.round(ax*scale),-Math.round(ay*scale),
+   Math.round(w*scale),Math.round(h*scale));g.restore();
  }
  const squares=[
   [[14,878,878,4,0,551],[4,1588,2220,8.6,3,543],[11,1852,2220,5.4,1,551],[1,1170,2260,7.3,4,557]],

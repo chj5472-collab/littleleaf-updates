@@ -484,11 +484,11 @@ window.LeafOathTrials=(()=>{
  // A red quilt with a gold selvedge. Its shoulder tie and lower fold stay
  // connected to the adventurer, while the child's face clears the walk cycle.
  function carry(g,t){
-  const u=p.dir<0?-1:1,x=round(p.x+u*47),y=round(p.y-34);
+  const u=p.dir<0?-1:1,x=round(p.x+u*26),y=round(p.y-40);
   const stitch=(a,b,w,h,c)=>box(g,u>0?x+a:x-a-w,y+b,w,h,c);
   if(abs(p.y-ground)<15)oval(g,x,ground,24,4,'#27132947');
-  for(let i=0;i<23;i++){
-   const a=2*i-46,b=round(-30+31*sin(i*.069));
+  for(let i=0;i<14;i++){
+   const a=2*i-26,b=round(-27+28*sin(i*.121));
    stitch(a,b-4,4,12,'#3e1822');stitch(a,b-3,4,8,'#a92d29');
    stitch(a,b-2,3,2,'#fba650');
   }

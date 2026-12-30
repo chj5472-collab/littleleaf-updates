@@ -151,9 +151,18 @@ async function continueRoad(page,job){
   owner=await page.evaluateHandle(anchor,job);
   last=await read(false);
   log('resume',last,{kills:last.kills});
+  let recorded=last;
   for(;;){
    const s=last=await read(true);
    if(errors.length)throw Error('Road browser exception: '+errors[0]);
+   // The last clue may open dialogue before the quest advances.
+   // Observe each journal transition even after the input has been consumed.
+   if(s.quest!==recorded.quest&&!s.second&&s.quest&&!s.loading){
+    const delta=s.progress.map((v,i)=>v-recorded.progress[i]);
+    if(delta.filter(n=>n===1).length!==1||delta.some(n=>n<0||n>1))
+     throw Error('Nonsequential journal '+recorded.quest+' to '+s.quest);
+    log('journal',s,{previous:recorded.quest},true);recorded=s;
+   }
    const token=JSON.stringify([s.map,s.quest,s.count,s.progress,s.level,s.second]);
    if(token!==stamp){changed=Date.now();stamp=token}
    if(Date.now()-start>900000||Date.now()-changed>49000)throw Error('No road progress '+JSON.stringify(s));

@@ -56,6 +56,21 @@ try{
  await click('#titleStart');await wait(400);
  await t.waitForFunction(()=>!window.leafLoading);await click('.save-slot:not(.empty-slot)');await click('#enterSlot');await wait(1300);
  await continueJob(t,job,segment,card);
+ if(process.env.OATH_TO_SECOND==='1'&&segment==='dock'&&job!=='warrior'){
+  const finished=await require('./road-play.cjs').continueRoad(t,job);
+  const read=()=>t.evaluate(()=>[custom.name,activeCharacterSlot,p.job,p.secondJob,p.level,MAPS[p.map].storyId,p.story.journal.firstOath?.stage]);
+  const end=await read();
+  if(end[2]!==job||end[3]!==finished.secondJob||end[6]!==7)throw Error('Oath lost on road '+JSON.stringify(end));
+  await t.reload({waitUntil:'domcontentloaded'});await wait(780);await click('#titleStart');await wait(400);
+  await click('.save-slot:not(.empty-slot)');await click('#enterSlot');
+  await t.waitForFunction(()=>started&&!window.leafLoading&&!Story.paused&&!menuOpen&&!StoryEvents.active());await wait(610);
+  if(JSON.stringify(await read())!==JSON.stringify(end))throw Error('Oath lost after load');
+  await t.keyboard.press('KeyY',{delay:60});await t.locator('#leaf-medals .lpg-oath').click({timeout:8500});
+  await t.locator('.lpg-select').selectOption({index:3});
+  const text=await t.locator('.lpg-lines').innerText();
+  if(!text.includes(({mage:'아르카나의 마법사',archer:'솔바람의 궁수',fighter:'청운도의 격투가'})[job]))throw Error('Wrong oath '+text);
+  console.log('AFTER_ROAD',JSON.stringify(end));
+ }
  if(card){
   const read=()=>t.evaluate(()=>[p.job,p.secondJob,p.level,MAPS[p.map].storyId,p.equipment.weapon]);
   const before=await read();
@@ -65,6 +80,16 @@ try{
   await t.waitForFunction(()=>started&&!window.leafLoading,null,{timeout:25000});await wait(700);
   const after=await read();
   if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Save mismatch '+JSON.stringify([before,after]));
+  if(process.env.CHECK_OATH==='1'&&job!=='warrior'){
+   await t.keyboard.press('KeyY',{delay:55});
+   await t.locator('#leaf-medals .lpg-oath').click({timeout:6000});
+   await t.locator('.lpg-select').selectOption({index:3});
+   const words=await t.locator('.lpg-lines').innerText();
+   if(!words.includes(({mage:'아르카나의 마법사',archer:'솔바람의 궁수',fighter:'청운도의 격투가'})[job]))throw Error('Incorrect oath '+words);
+   await t.keyboard.press('Escape');await t.locator('#leaf-medals').waitFor({state:'hidden'});
+   if(JSON.stringify(after)!==JSON.stringify(await read()))throw Error('Oath replay changed the second job');
+   console.log('BOOK_OK',card);
+  }
   console.log('PROMOTION_OK',JSON.stringify(after));
  }
  if(errors.length)throw Error(errors[0]);
@@ -90,6 +115,13 @@ async function continueJob(t,job,segment='dock',card){
   await ready();await walk(x);await key('Space');await t.waitForFunction(()=>Story.paused,null,{timeout:5000});await wait(260);
   if(stage&&segment==='10'){
    for(let i=0;i<12&&await t.evaluate(()=>StoryDialogue.active());i++){await key('Space');await wait(170)}
+  }else if(process.env.CHECK_OATH==='1'&&segment==='promote'){
+   await t.waitForFunction(()=>StoryDialogue.active()&&document.querySelector('.ld-next span')?.textContent==='다음');
+   const question=await t.locator('#ld-line').innerText();
+   if(!question.includes(({warrior:'성문',mage:'이름',archer:'신호',fighter:'손톱'})[job]))throw Error('Unexpected question '+question);
+   console.log('VOW',job,question);
+   if(process.env.OUTPUT)await t.screenshot({path:path.join(process.env.OUTPUT,job+'-vow.jpg'),quality:86});
+   for(let i=0;i<10&&await t.evaluate(()=>StoryDialogue.active());i++){await key('Space');await wait(175)}
   }else await key('Escape');
   await wait(310);await ready();
  };
@@ -151,6 +183,7 @@ module.exports={continueJob};
 async function verifyPromotions(){
  const failures=[];
  for(const [job,cards] of Object.entries(promotions))for(const card of Object.keys(cards)){
+  if(process.argv[3]&&job!==process.argv[3])continue;
   try{await checkpoint(job,'promote',card)}
   catch(e){console.error('PROMOTION_ERROR',job,card,e.stack.slice(0,450));failures.push(card)}
  }

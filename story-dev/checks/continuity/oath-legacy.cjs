@@ -55,6 +55,22 @@ async function verify(browser,[job,town,weapon],changed){
   if(changed){
    assert.equal(loaded.oath,null);assert.equal(loaded.job,job);assert.equal(loaded.weapon,weapon);
    assert.equal(loaded.task,'vow:'+town+':1');assert.equal(loaded.progress,7);
+   assert.equal(await page.evaluate(()=>!!p.story.journal.firstOath),false);
+   await key('KeyY');const button=page.locator('#leaf-medals .lpg-oath');
+   await button.click();
+   const captions=[];
+   for(let index=0;index<4;index++){
+    await page.locator('.lpg-select').selectOption({index});
+    const place=await page.locator('.lpg-place').innerText();
+    assert.equal(await page.locator('.lpg-lines p').count(),5);
+    captions.push(place);
+   }
+   assert.equal(new Set(captions).size,4);assert.equal(captions.at(-1),'첫 맹세');
+   await page.screenshot({path:id+'-book.jpg',quality:89});
+   await key('Escape');await page.waitForFunction(()=>!document.querySelector('#leaf-medals[open]'));
+   assert.deepEqual(await page.evaluate(read),loaded);
+   assert.equal(await page.evaluate(()=>!!p.story.journal.firstOath),false);
+   console.log('READER',job,captions.join(' → '));
   }else{
    assert(!loaded.job);assert.equal(loaded.oath,0);
    await page.keyboard.down('ArrowRight');

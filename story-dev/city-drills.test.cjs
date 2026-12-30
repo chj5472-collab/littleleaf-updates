@@ -144,3 +144,16 @@ test('only the matching first-job hall can offer a drill',()=>{
   }
  }
 });
+
+test('첫 맹세 직후 대화 키가 선택 훈련으로 넘어가지 않고 보고 안내가 먼저 보인다',()=>{
+ for(const job of ['mage','archer','fighter']){
+  const {api,env,draw,map}=hall(job);
+  let now=500;
+  env.performance={now:()=>now};env.advancementStarted=now;api.enter(map);
+  assert.equal(draw(),'');assert.equal(api.talk(),false);
+  env.advancementStarted=null;now+=1700;
+  assert.equal(draw(),'');
+  now+=2301;assert.match(draw(),/F +선택 훈련/);
+  api.enter(map);assert.match(draw(),/선택 훈련/);
+ }
+});

@@ -42,7 +42,8 @@ window.LeafCityDrills=(()=>{
   retire(visit);visit=null;
   const j=map?.journey;
   if(map?.cityDistrict!=='hall'||j?.i!==8||!Object.hasOwn(drills,j.job)||j.job!==p.job)return;
-  visit={map,owner:p,story:p.story,roster:mobs,slot:activeCharacterSlot,job:j.job,spec:drills[j.job],
+  const announced=typeof advancementStarted==='number'?advancementStarted:null;
+  visit={map,announced,owner:p,story:p.story,roster:mobs,slot:activeCharacterSlot,job:j.job,spec:drills[j.job],
    n:0,playing:false,asking:false,target:null,burst:null,praise:0,wrong:0};
  }
  function arm(s){
@@ -71,9 +72,14 @@ window.LeafCityDrills=(()=>{
    else if(pick===1&&playing)reset(s,false);
   }finally{s.asking=false}
  }
+ // Keep the first conversation from turning into a second invitation
+ // when the player presses Space to finish the oath.
+ function celebrating(s,ms){
+  return s.announced!==null&&performance.now()-s.announced<ms;
+ }
  function talk(){
   const s=visit;
-  if(!valid(s)||s.asking||!nearby()||Story.paused||menuOpen||window.leafLoading)return false;
+  if(!valid(s)||s.asking||celebrating(s,1650)||!nearby()||Story.paused||menuOpen||window.leafLoading)return false;
   void ask(s);return true;
  }
  function hit(m,kind,amount){
@@ -313,8 +319,8 @@ window.LeafCityDrills=(()=>{
    g.restore();
   }
   if(canPrompt){
-   if(!s.playing&&!s.praise&&Math.abs(p.x-teacher)<=245)
-    tag(g,teacher,365,(nearby()?Story.control('talk')+'  ':'')+(won?'다시 연습':spec.title),light);
+   if(!s.playing&&!s.praise&&!celebrating(s,4000)&&Math.abs(p.x-teacher)<=245)
+    tag(g,teacher,365,(nearby()?Story.control('talk')+'  ':'')+(won?'다시 연습':'선택 훈련 · '+spec.title),light);
    if(s.playing||s.praise>0){
     const x=Math.round(cam+W*.48),y=p.y<ground-56?304:367;
     const text=won?spec.finish+' · 교관과 다시 연습':(n+' / '+spec.course.length+'   '+guide(s));

@@ -43,6 +43,8 @@ async function run(browser,[job,town,weapon]){
    return value;
   };
  });
+ const detour=process.env.OATH_DETOUR==='1';
+ if(detour)await page.emulateMedia({reducedMotion:'reduce'});
  const read=()=>page.evaluate(inspect),wait=ms=>page.waitForTimeout(ms),kb=page.keyboard,key=k=>kb.press(k,{delay:65});
  const ready=async map=>{await page.waitForFunction(map=>started&&!window.leafLoading&&!Story.paused&&!menuOpen&&MAPS[p.map].storyId===map&&!StoryEvents.active(),map);await wait(315)};
  const snap=async name=>{const s=await read();events.push({name,...s});console.log(job,name,s.map,s.x,s.job,s.task);
@@ -93,6 +95,33 @@ async function run(browser,[job,town,weapon]){
    if(label==='trial-guide'){
     const info=await page.evaluate(()=>LeafQuestLog.snapshot().quests.filter(x=>x.type==='main'&&x.status==='active'));
     assert.equal(info.length,1);assert.equal(info[0].id,'oath:'+job);
+   }
+   if(detour&&label==='arrived-square'){
+    // Deliberately miss the resident, pass through the hall and reload in
+    // the market. Only the player at the square may complete stage one.
+    await snap(label);
+    const hall=await enter(town+'_hall');
+    assert.equal(hall.oath?.stage,1);assert.equal(hall.oath.map,town);
+    await walk(535);await key('Space');await ready(town+'_hall');
+    assert.equal((await read()).oath?.stage,1);
+    const market=await enter(town+'_market');
+    await walk(market.shops.at(-1).x);await key('Space');await ready(town+'_market');
+    const locked=await snap('before-promotion');assert(!locked.job);assert(!locked.dialogs.length);
+    assert.equal(locked.oath?.stage,1);assert.equal(locked.coins,initial.coins);
+    await reopen(town+'_market');
+    const continued=await snap('continued-market');
+    assert.equal(continued.oath?.stage,1);assert.equal(continued.oath.map,town);
+    const guidance=await page.evaluate(()=>LeafFirstOath.guidance(LeafFirstOath.plan()));
+    assert.equal(guidance[2],150);
+    await enter(town);console.log('DETOUR',job,'resident',guidance[1]);
+    return;
+   }
+   if(detour&&label.startsWith('mark-3-')&&(await read()).oath?.stage===6){
+    await snap(label);await reopen(town+'_hall');
+    const waiting=await snap('awaiting-pledge');
+    assert.equal(waiting.oath?.stage,6);assert(!waiting.job);
+    assert.equal(waiting.oath.x,535);assert.equal(waiting.slot,initial.slot);
+    console.log('DETOUR',job,'before-pledge',waiting.oath.label);return;
    }
    return snap(label);
   };
