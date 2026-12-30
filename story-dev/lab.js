@@ -1003,7 +1003,9 @@ window.LeafLifeLab=(()=>{
  function ultimateKey(skill){
   const control=keyboardControl(skill);
   const code=Object.values(bindings).find(k=>k&&controlOnKey(k)===control);
-  return code?'단축키 '+keyName(code):'K → 퀵슬롯 배치';
+  if(code)return '단축키 '+keyName(code);
+  const menu=bindings.skills;
+  return (menu&&controlOnKey(menu)==='skills'?keyName(menu):'스킬창')+' → 퀵슬롯 배치';
  }
  function prepareCareer(){
   const picker=el('career');
@@ -1020,7 +1022,7 @@ window.LeafLifeLab=(()=>{
   const now=list.find(c=>c.id===p.secondJob);
   el('ultimate-note').textContent=!now?'먼저 2차 전직을 해 주세요.':!canEdit()?'지금은 변경할 수 없어요.':
    !u?now.name+' · 퀘스트로 배우는 궁극기가 없어요.':
-   now.name+' · '+u.name+' · '+(u.learned?ultimateKey(u.skill):p.level<u.level?'Lv.'+u.level+'으로 올리고 배워요.':'교관 수련을 건너뛰고 배워요.');
+   now.name+' · '+u.name+' · '+(u.learned?ultimateKey(u.skill):p.level<u.level?'습득 시 '+u.level+'레벨로 올라가고 현재 EXP는 0이 돼요.':'교관 수련을 건너뛰고 배워요.');
   el('undo').disabled=!canEdit()||!backup;
   el('undo').textContent=backup?'변경 전 복원 · Lv.'+backup.p.level:'변경 전 복원';
   el('apply').disabled=full()&&!canEdit();

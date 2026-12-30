@@ -63,3 +63,18 @@ test('서명한 지난 기록은 다음 마을 의뢰 수락 전에도 보고 �
  await talk();assert(c.xp>0);assert(!j.surveys[b]);
  assert.equal(api.archiveMark(b),'sideOffer');
 });
+
+for(const job of [...jobs,'warrior'])test(job+' · 첫 출발 전에만 마렌을 소개하고 수첩 수락은 직접 선택',async()=>{
+ for(const state of ['new','accepted','muted']){
+  const c=world(job),api=c.LeafJobChapters,[key]=api.paths[job],j=c.p.story.journal;
+  Object.assign(c.p,{job,level:job==='warrior'?25:10,hp:200});
+  if(state==='accepted')j.surveys={[key]:{paid:{}}};
+  if(state==='muted')j.muted=['survey:'+key+':1'];
+  c.loadMap(c.Story.ids[key]);c.p.x=c.MAPS[c.p.map].width/2;
+  let dialog;
+  c.StoryEvents.play=async steps=>{dialog=steps.find(s=>s.type==='dialogue');return 'complete'};
+  assert(c.LeafRoads.talk());await flush();
+  assert.equal(dialog.lines.filter(l=>l.line.includes('마렌')).length,state==='new'?1:0);
+  assert.equal(!!j.surveys,state==='accepted');assert.equal(api.active().current().id,'vow:'+key+':1');
+ }
+});

@@ -315,3 +315,10 @@
 
 #jrwin header .jrreturn{background:linear-gradient(#fff6d9,#f1d089);color:#493217;border:1px solid #af8040;border-radius:5px;font-size:14px;font-weight:700;min-height:32px;white-space:nowrap;padding:4px 10px}
 #jrwin header .jrreturn:is(:hover,:focus-visible){background:#ffefb4;outline:2px solid #fac961}
+
+/* The guardian comparison is separate from the clickable activity rows. */
+#jrwin .jrprep .jrnear{padding:7px 10px;background:#ddedd6;color:#204631;border-bottom:1px solid #8cab82;font-size:13px}
+#jrwin .jrprep .jrplain{padding:7px 10px;color:#583a20;background:#f8e6b7;font-size:13px;border-bottom:1px solid #d8bf89}
+#jrwin .jrprep .jrplain small,#jrwin .jrprep .jrstep small{display:block;color:#685032;font-size:12px;font-weight:500}
+#jrwin .jrprep button .jrstep{text-align:right;font-variant-numeric:tabular-nums}
+#jrwin .jrprep button .jrstep small:first-child{color:#285639;font-weight:700}

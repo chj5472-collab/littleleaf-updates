@@ -123,6 +123,13 @@ window.LeafJobChapters=(()=>{
    '명령서를 찾거든 뒷면도 보게. 종이가 귀해서 대답도 그 위에 적곤 했거든.',
    '내 키는 아래에서 세 번째 눈금이야. 그날 앞에 서 있던 두 녀석하고는 아직도 가끔 만나네.']
  };
+ // Each route introduces the notebook once, before the first expedition.
+ const firstSurvey={
+  stillwater:'동생이 길을 잃으면 어쩌죠? 마렌 씨가 지도를 그린대요. 나루에서 본 것들을 그분께도 알려 주세요.',
+  pinewatch:'보미가 낫는 대로 또 숲에 갈 텐데…. 가시덤불이 어디까지 번졌는지 기록관 마렌한테도 알려 줘.',
+  emberstep:'동생이 나으면 저 길로 함께 흙을 캐러 갈 거예요. 마렌 씨한테 어디서 뭘 캤는지 적어 주실래요?',
+  dawnwall:'전령이 돌아오면 뒤따를 사람도 있어야지. 길에서 본 걸 기록관 마렌에게 전해 주게.'
+ };
  const leads={
   stillwater:'등불 나루로 가 주세요. 어젯밤 거기서 동생과 함께 불을 띄웠거든요.',
   wordfall:'어머니는 절 사과라고 불러요. 편지마다 사과를 그려 주시거든요. 그림자 과수원에 그 그림이 떨어져 있었대요.',
@@ -411,7 +418,7 @@ window.LeafJobChapters=(()=>{
     i===1?'사냥터 두 곳에서 재료를 한 번씩 채집하세요. 같은 장소에서 채집을 반복해도 한 곳으로 세요.':
     i===2?plan.places[clue.map]+' 왼쪽 끝의 푸른 탁본 앞에서 대화 키를 누르세요.':
     plan.places[dest]+'에서 '+plan.enemies[guardian]+' 처치 기록을 남기세요. 도감에 기록이 있다면 다시 싸울 필요가 없어요.';
-   const detail=note?task+' 기록은 의뢰를 받기 전에도 남아요. '+plan.places[key]+'의 마렌에게 보고하세요.':claimed?'마렌에게 보고한 조사예요.':status==='ready'?'조사를 마쳤어요. 마렌에게 보고하세요.':
+   const detail=note?task+(s?' '+plan.places[key]+'의 마렌에게 보고하세요.':' 의뢰를 받기 전에도 기록돼요. '+plan.places[key]+'의 마렌에게 의뢰를 받고 보고하세요.'):claimed?'마렌에게 보고한 조사예요.':status==='ready'?'조사를 마쳤어요. 마렌에게 보고하세요.':
     !s&&count===total?'이미 기록이 있어요. 마렌에게 의뢰를 받고 한 번 더 말을 걸어 보고하세요.':task+(!s?' 먼저 마렌에게 의뢰를 받으세요.':' 조사를 마치면 마렌에게 보고하세요.');
    return {id,type:'side',fieldNote:note,title:plan.places[key]+' · '+title,npc:archivist,level:lv,map,requestMap:Story.ids[key],region:MAPS[map]?.name,
     claimed,status,description:detail,reward:{xp:(claimed?s?.atCap?.[i]:p.level>=60)?0:levelXP(lv),coins:0,items:[]},
@@ -672,6 +679,13 @@ window.LeafJobChapters=(()=>{
     rows.push(row);
    }
   }
+  // At an ordinary desk all signed receipts are handled before the offer.
+  if(deskKey){
+   const pages=rows.filter(r=>r.id.startsWith('survey:')&&(r.reportAt||mapKey(r))===deskKey);
+   if(pages.some(r=>r.status==='ready'))for(const r of pages){
+    if(r.status==='available'&&documented(r))r.description='이미 기록이 있어요. 마렌에게 먼저 끝낸 조사를 보고하세요. 이 의뢰를 수락한 뒤 다시 말을 걸어 보고할 수 있어요.';
+   }
+  }
   rows.push(...(window.LeafWayboard?.log()||[]));
   const vow=hub&&rows.find(r=>r.id==='vow:'+hub);
   if(vow)trainingPlan(hub,vow,rows);
@@ -848,6 +862,8 @@ window.LeafJobChapters=(()=>{
    lines.push([name,leads[api.key]]);
    const hint=window.LeafFirstTrails?.clue(api.key);
    if(hint)lines.push([name,hint]);
+   if(firstSurvey[api.key]&&p.level<30&&!p.secondJob&&!journal().surveys?.[api.key]&&
+      !journal().muted?.some(id=>id.startsWith('survey:'+api.key+':')))lines.push([name,firstSurvey[api.key]]);
    const invitation=window.LeafDispatch?.invitation?.(api.key);
    if(invitation)lines.push(['모험가',invitation]);
   }else if(q.kind==='talk'){

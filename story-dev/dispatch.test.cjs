@@ -55,7 +55,14 @@ for(const job of roles){
     assert(q.objectives[0].label.startsWith('수락 후 '));
     assert.equal(q.objectives[0].count,0);
    }
-   if(field.journey.hunt)assert(offers.some(q=>q.level===24+i&&q.description.includes(field.name)));
+   const nearby=offers.filter(q=>q.siteHint);
+   assert.equal(nearby.length,field.journey.hunt?1:0);
+   if(field.journey.hunt){
+    const [r]=nearby;
+    assert.equal(r.level,24+i);assert(r.description.includes(field.name));
+    assert.equal(r.siteHint.town,c.MAPS[town].name);assert.equal(r.siteHint.started,false);
+    assert(r.objectives[0].label.includes(r.siteHint.object));
+   }
    assert(!d.spot());assert.equal(d.talk(),false);assert(!book());
   }
   assert.equal(c.xp,0);assert.equal(JSON.stringify(c.p.story.journal),before);

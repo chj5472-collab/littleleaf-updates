@@ -55,3 +55,19 @@ test('No stale hints after promotion or outside current job stories',()=>{
  q.id='lastleaf:0';assert.equal(show().length,0);q.id='vow:dawnwall:1';
  q.status='completed';assert.equal(show().length,0);
 });
+
+test('현장 의뢰 안내 · 수락 전과 후, 다른 추적, 끄기, 보고 대기',()=>{
+ const {p,v,r,show}=setup();p.map=1;
+ const request={...r(1),id:'dispatch:dawnwall:1',npc:'수련생 아루',siteHint:{town:'수련원',object:'찻잔 가마'}};
+ const note={...r(2,'active'),fieldNote:'푸른 탁본 조사'};
+ v.quests.push(request,note);v.tracked.push(note.id);
+ assert.equal(show()[0].line,'수련원 · 아루에게 부탁 받기');
+ assert.match(show()[0].detail,/찻잔 가마.*101 EXP/);
+ request.status='active';assert.equal(show()[0].line,'오른쪽 · 찻잔 가마 조사');
+ request.siteHint.started=true;assert.match(show()[0].line,/이어 하기/);
+ v.tracked.push(request.id);assert.equal(show().length,0);
+ v.tracked.pop();p.story.journal.muted=[request.id];assert.equal(show().length,0);
+ p.story.journal.muted=[];request.status='ready';assert.equal(show().length,0);
+ request.status='active';delete request.siteHint;assert.equal(show().length,0);
+ v.tracked.pop();assert.equal(show()[0].id,note.id);
+});

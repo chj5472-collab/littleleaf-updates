@@ -49,7 +49,11 @@ window.LeafDispatch=(()=>{
        MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.':
      pack.title+'\n'+MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.\n'+
      '순서는 자유예요. 25레벨부터 마친 일들을 '+npc+'에게 보고하세요.';
-    rows.push({id:id(key,f),type:'side',npc,level:24+f.i,title:f.scene.title,map,requestMap:town,region:MAPS[map].name,
+    // Keep the request marker in town until accepted. The local hint is a
+    // read-only link, even when the player has pinned another side quest.
+    const onsite=field===p.map&&MAPS[field]?.journey?.hunt&&!done;
+    const siteHint=onsite?{object:f.object,town:MAPS[town].name,started:!!mark?.read}:undefined;
+    rows.push({id:id(key,f),type:'side',npc,level:24+f.i,title:f.scene.title,map,requestMap:town,region:MAPS[map].name,siteHint,
      status,claimed,description,reward:{xp:(claimed?book.atCap?.[f.i]:p.level>=60)?0:amount(f),coins:0,items:[]},objectives:[waiting?{kind:'level',label,count:p.level,total:25}:{kind:ready?'talk':'inspect',label,count,total}]});
    }
   }

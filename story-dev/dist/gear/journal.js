@@ -155,9 +155,22 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const field=v.quests.find(row=>row.id.startsWith('survey:')&&row.fieldNote&&!row.claimed&&row.status!=='completed'&&
    !p.story?.journal?.muted?.includes(row.id));
   const currentSite=field&&!v.tracked.includes(field.id);
-  if(!training&&currentSite){
-   const word=field.fieldNote;
-   return [{id:field.id,priority:0,line:word,detail:word+' · 마렌에게 보고 시 '+number(field.reward.xp)+' EXP',tracked:false}];
+  if(!training&&here?.i>0){
+   const stops=[];
+   const request=v.quests.find(r=>r.siteHint&&r.id.startsWith('dispatch:'+here.key+':')&&
+    (r.status==='available'||r.status==='active')&&!r.claimed&&!p.story?.journal?.muted?.includes(r.id));
+   if(request&&!v.tracked.includes(request.id)){
+    const {object,town,started}=request.siteHint,offered=request.status==='available';
+    const who=request.npc.split(' ').at(-1);
+    const line=offered?town+' · '+who+'에게 부탁 받기':'오른쪽 · '+object+' 조사'+(started?' 이어 하기':'');
+    const detail=offered?line+' · 수락하면 이곳에 '+object+' 등장':line+' · '+request.npc+'에게 보고';
+    stops.push({id:request.id,line,detail:detail+'  +'+number(request.reward.xp)+' EXP',tracked:false,priority:0});
+   }
+   if(currentSite){
+    const word=field.fieldNote;
+    stops.push({id:field.id,priority:1,line:word,detail:word+' · 마렌에게 보고 시 '+number(field.reward.xp)+' EXP',tracked:false});
+   }
+   return stops;
   }
   if(!training&&(!here||here.i!==0))return [];
   const groups=new Map();
@@ -193,7 +206,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    }
    // Take the local request before leaving. Old unsigned pages travel with Maren.
    const localOffer=!training&&r.id.startsWith('dispatch:')&&!place;
-   notes.push({id:r.id,priority:(ready.length?0:localOffer?0.5:2)+(place?1:0),line:place+line+(ready.length&&earned?' +'+number(earned)+' EXP':''),
+   notes.push({id:r.id,priority:(ready.length?0:localOffer?0.5:2)+(place?1:0),line:place+line+(earned?(ready.length?' +':' · 총 ')+number(earned)+' EXP':''),
     detail:area+' · '+line+(ready.length?'  +'+number(earned)+' EXP':'  ('+rows.length+'건 완료 시 '+number(earned)+' EXP)'),
     tracked:rows.length===1&&v.tracked.includes(r.id)});
   }
@@ -268,24 +281,38 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   }
   const data=q.preparation;if(!data)return '';
   const head='<div class="jrprep"><div><b>수호자 준비 · Lv. '+number(data.target)+'</b><span>'+number(data.left)+' EXP 남음</span></div>';
-  const d=data.dusk;
-  const together=d?.kills&&data.optional&&d.together<d.kills?
-   '<br>의뢰·동행까지 마치면 '+(d.together?'약 '+number(d.together)+'마리':'추가 사냥 없이 Lv. '+number(data.target)+' 달성'):'';
-  const story=d?'<div class="jrplan"><b>'+escape(d.title)+'</b> · '+(d.kills?'남은 '+number(6-d.i)+'장면을 마치면 '+escape(data.mob)+' 약 '+number(d.kills)+'마리':'남은 장면 중 '+number(d.steps)+'개만 마쳐도 Lv. '+number(data.target)+' 달성')+together+'<br>아래는 이 이야기를 건너뛸 때의 예상이에요.</div>':'';
-  const path=data.tasks.map(t=>'<button type="button" data-prep-map="'+t.map+'" title="'+escape(t.area)+' 지도 보기">'+
-   ico('pin',15)+'<span><b>'+escape(t.name)+'</b> · '+escape(t.area)+'<small>'+escape(t.hint)+'</small></span><strong>+'+number(t.xp)+' EXP</strong></button>').join('');
-  const hint=data.kills?(data.optional?'의뢰·동행을 마치면 ':'')+data.area+'에서 '+data.mob+' 약 '+number(data.kills)+'마리'+
-   ' (일반 몬스터와 그곳의 조사 보상 기준)':'남은 의뢰·동행 보상만으로도 도달할 수 있어요.';
-  const alt=data.shorter;
+  const {dusk:d,local,huntOnly,area,mob,kills,optional,shorter:alt}=data;
+  const goal='Lv. '+number(data.target)+' 달성';
+  const count=n=>n?'약 '+number(n)+'마리':'추가 사냥 없이 '+goal;
+  const route=local?'<div class="jrnear"><b>'+escape(area)+'에서</b> · '+escape(local.label)+
+   ' → '+(local.kills?escape(mob)+' '+count(local.kills):goal)+'</div>':'';
+  const plain=huntOnly?'<div class="jrplain">'+escape(area)+'에서 사냥만 하면 <b>'+escape(mob)+' '+count(huntOnly)+
+   '</b><small>일반 몬스터 기준 · 이곳에서 받는 생태 조사 보상 포함</small></div>':'';
+  const path=data.tasks.map(t=>{
+   const next=t.nextXP??t.xp,total=t.totalXP??t.xp;
+   const title=t.unit==='장면'?'':next<total?'다음 '+t.unit:t.unit==='보고'?'보고 시':'';
+   const value=(title?'<small>'+escape(title)+'</small>':'')+'+'+number(next)+' EXP'+
+    (next<total?'<small>남은 총 '+number(total)+' EXP</small>':'');
+   return '<button type="button" data-prep-map="'+t.map+'" title="'+escape(t.area)+' 지도 보기">'+
+    ico('pin',15)+'<span><b>'+escape(t.name)+'</b> · '+escape(t.area)+'<small>'+escape(t.hint)+'</small></span>'+
+    '<strong class="jrstep">'+value+'</strong></button>';
+  }).join('');
+  const together=d?.kills&&optional&&d.together<d.kills?'<br>의뢰·동행까지 마치면 '+count(d.together):'';
+  const story=d?'<div class="jrplan"><b>'+escape(d.title)+'</b> · '+(d.kills?'남은 '+number(6-d.i)+'장면을 마치면 '+
+   escape(mob)+' '+count(d.kills):'남은 장면 중 '+number(d.steps)+'개만 마쳐도 '+goal)+together+'</div>':'';
+  const cards=head+route+plain+path+story;
+  const basis=[d&&'검은 잎 제외',optional&&'의뢰·동행을 마친 뒤'].filter(Boolean).join(' · ');
+  const comparison=basis?'<b>'+escape(basis)+'</b><br>':'';
+  const sameField=escape(area)+' · '+escape(mob)+' '+count(kills);
   if(alt?.route?.length){
    const steps=alt.route.map((s,i)=>escape((i+1)+'. '+s.area+' · '+s.mob+' '+number(s.count)+'마리'+
     (s.marks.length?' (누적 '+s.marks.join('·')+'마리 보상)':'')));
-   const basis=(data.optional?'의뢰·동행을 마친 뒤 · ':'')+'일반 몬스터 기준';
-   return head+path+story+'<div class="jrplan">'+escape(basis)+'<br><b>생태 조사 병행 · 약 '+number(alt.kills)+'마리</b><br>'+
-    steps.join('<br>')+'<br>위 생태 조사를 누르면 지도가 열려요.<br>'+
-    escape(data.area+'에서만 사냥하면 '+data.mob+' 약 '+number(data.kills)+'마리')+'</div></div>';
+   return cards+'<div class="jrplan">'+comparison+'생태 조사 병행 · 약 '+number(alt.kills)+'마리<br>'+
+    steps.join('<br>')+'<br>위 생태 조사를 누르면 지도가 열려요.'+
+    (optional?'<br>한 사냥터에서 채울 경우 · '+sameField:'')+'</div></div>';
   }
-  return head+path+story+'<div class="jrplan">'+escape(hint)+'</div></div>';
+  const rest=optional||!huntOnly?'<div class="jrplan">'+comparison+(kills?sameField:'추가 사냥 없이 '+goal)+'</div>':'';
+  return cards+rest+'</div>';
  }
  function oathPreparation(data){
   const {target,left,immediate,local,other,earlier,area,kills,huntOnly,fieldMap,suggestion}=data;
@@ -321,12 +348,19 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    (r.reportAt||r.id.split(':')[1])===desk);
   if(!rows.length)return '';
   const done=r=>r.objectives[0].count>=r.objectives[0].total;
-  const complete=rows.filter(done);
-  const value=complete.reduce((sum,r)=>sum+r.reward.xp,0);
-  const tip=complete.length?(complete.some(r=>r.status==='available')?'수락 후 다시 말을 걸어 보고하세요.':'마렌에게 보고하세요.'):
-   '수락 전의 사냥과 채집, 탁본도 기록돼요.';
+  // A normal desk pays signed pages first. The combined oath desk takes
+  // signatures first so that crossing level 30 cannot strand a receipt.
+  const ready=rows.filter(r=>r.status==='ready'),unsigned=rows.filter(r=>r.status==='available');
+  const pending=unsigned.filter(done),sum=list=>list.reduce((n,r)=>n+r.reward.xp,0);
+  const across=v.quests.some(r=>r.oathPlan&&r.id==='vow:'+desk)&&
+   v.quests.some(r=>r.reportAt===desk&&r.id.startsWith('survey:')&&r.id.split(':')[1]!==desk);
+  const split=ready.length&&pending.length&&!across;
+  const value=sum(ready)+(split?0:sum(pending));
+  const tip=split?'마렌에게 '+ready.length+'건 보고 후 수락 → 다시 '+pending.length+'건 보고 (+'+number(sum(pending))+' EXP)':
+   (unsigned.length&&across&&ready.length||pending.length)?'수락 후 다시 말을 걸어 보고하세요.':
+   ready.length?'마렌에게 보고하세요.' : '수락 전의 사냥과 채집, 탁본도 기록돼요.';
   const head='<div class="jrprep jroath jrnotes"><div><b>마렌의 조사 수첩</b><span>'+
-   (value?'보고 시 +'+number(value)+' EXP':'선택 활동')+'</span></div><div class="jrplan">'+tip+'</div>';
+   (value?(split?'먼저 보고 +':'보고 시 +')+number(value)+' EXP':'선택 활동')+'</span></div><div class="jrplan">'+tip+'</div>';
   return head+rows.map(r=>{
    const o=r.objectives[0],state=done(r)?(r.status==='ready'?'보고 가능':'기록 있음'):number(o.count)+' / '+number(o.total);
    const title=r.id.split(':')[1]===desk?r.title.split(' · ').at(-1):r.title;
@@ -469,6 +503,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const mastery=q.id.startsWith('mastery:');
    const late=mastery||q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('guild:')&&!!MAPS[q.map]?.finale;
    const tip=late&&!side&&q.surveyTip;
+   const choice=late&&!side&&q.preparation?.local;
+   const step=choice?.label&&(choice.dusk&&choice.escort||!q.survey?.includes(choice.dusk?'검은 잎':'기록 속 아이'))?
+    choice.label+' → '+(choice.kills?'약 '+number(choice.kills)+'마리':'Lv.'+q.preparation.target):'';
    const plan=q.oathPlan,next=plan?.next??(plan?.suggestion&&!window.LeafQuestLog?.prefersHunt?.(plan.fieldMap)?plan.suggestion:null);
    const offer=plan?(next&&!v?.tracked?.includes(next.id)&&!p.story?.journal?.muted?.includes(next.id)?
     {id:next.id,line:next.label}:null):v&&opportunities(q,v).find(o=>!o.tracked);
@@ -490,7 +527,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     const tally=number(o.count)+' / '+number(o.total)+(o.eliteCredit?'점':o.kind==='kill'&&!(late&&!side&&o.total===1)?'마리':'');
     const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
     // Keep the turn-in and 20/20 on the same line on a 540px screen.
-    const label=mastery&&ready?q.npc+'에게 보고':o.label;
+    const label=mastery&&ready?q.npc+'에게 보고':side&&q.siteHint&&q.status==='active'?'오른쪽 · '+o.label:o.label;
     return '<span class="jrline"><span>'+escape(label)+'</span><b>'+tally+'</b></span>'+
      '<span class="jrtrack"><i style="width:'+width+'%"></i></span>'+(o.eliteCredit?'<span class="jrturn">일반 1점 · 무리 대장 3점</span>':'');
    }).join('');
@@ -503,6 +540,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (academy?'<span class="jrturn">'+number(academy.left)+' EXP 남음'+(q.fieldPlan?.beacons?.preparing?'':' · '+escape(key||'퀘스트')+' 수련 안내')+'</span>':'')+
     (q.fieldPlan?.beacons?.preparing?'<span class="jrguide jrsurvey">선택 · 등불 '+q.fieldPlan.tasks.length+'곳 남음 · '+escape(key||'퀘스트')+' 확인</span>':'')+
     (q.preparation?'<span class="jrturn">'+number(q.preparation.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 수호자 준비</span>':'')+
+    (step?'<span class="jrguide jrsurvey">'+escape(q.preparation.area)+' · '+escape(step)+'</span>':'')+
     (plan?'<span class="jrturn">'+number(plan.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 전직 준비</span>':'')+
     (side&&q.fieldNote?'<span class="jrturn">'+escape(q.fieldNote)+'</span>':'')+
     (offer?'<span class="jrguide jrsurvey" data-offer="'+escape(offer.id)+'">선택 · '+escape(offer.line)+' ›</span>':'')+
@@ -641,10 +679,14 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   refresh(true);if(slot===null)return false;
   const v=log.snapshot();if(v.slot!==slot)return false;
   category='all';notice='';selected=typeof id==='string'?id:windDirection()?'windhaven:03':v.tracked[0];folded.clear();
-  list.scrollTop=detail.scrollTop=0;draw(v);
+  draw(v);
   if(window.LeafWindows)window.LeafWindows.show(dialog,close);
   else{dialog.showModal();menuOpen='questLog';clearHeldInputs()}
   find('.closejr').focus({preventScroll:true});
+  // Closed dialogs have no scroll box. Reset on entry only, after show(),
+  // so the title and objective remain visible even on a short window.
+  list.scrollTop=detail.scrollTop=0;
+  list.querySelector('button.current')?.scrollIntoView({block:'nearest'});
   return true;
  }
  const toggle=()=>dialog.open?close():open();

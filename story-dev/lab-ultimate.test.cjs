@@ -62,3 +62,17 @@ test('F8 refuses non-quest, stale picker, other career, trial, no save and loadi
  }
  const {p,c}=run(cases[0],30);assert.equal(c.LeafCareerLab.grantUltimate('shadowLegion'),false);assert.equal(p.level,30);
 });
+
+test('F8 궁극기 습득 뒤 지정된 키가 없으면 현재 스킬창 열기 방법을 표시',()=>{
+ const lab=fs.readFileSync(__dirname+'/lab.js','utf8');
+ const fn=lab.slice(lab.indexOf(' function ultimateKey('),lab.indexOf(' function prepareCareer('));
+ const bindings={job10:null,skills:'KeyK'};
+ const help=vm.runInNewContext('(()=>{'+fn+';return ultimateKey})()',{
+  bindings,keyboardControl:()=> 'job10',controlOnKey:k=>Object.keys(bindings).find(i=>bindings[i]===k),
+  keyName:code=>code.slice(3)
+ });
+ assert.equal(help(),'K → 퀵슬롯 배치');
+ bindings.skills='KeyJ';assert.equal(help(),'J → 퀵슬롯 배치');
+ bindings.skills=null;assert.equal(help(),'스킬창 → 퀵슬롯 배치');
+ bindings.job10='KeyH';assert.equal(help(),'단축키 H');
+});

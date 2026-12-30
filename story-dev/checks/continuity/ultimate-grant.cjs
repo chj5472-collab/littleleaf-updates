@@ -26,6 +26,7 @@ function seed({id,lv,skill,count,keyCase}){
   const paid=advancementSkills().find(k=>!JOB_SKILLS[k].questOnly&&!JOB_SKILLS[k].freeSP&&JOB_SKILLS[k].min<=30&&(p.jobSkills[k]||0)<JOB_SKILLS[k].max);
   if(!paid||!learnJobSkill(paid))throw Error('Failed to seed a second-job skill');
   if(keyCase==='full'){
+   if(!assignKey('skills','KeyJ'))throw Error('Could not rebind skills');
    for(const [i,key] of ['KeyH','KeyE','KeyW','KeyC'].entries())if(!assignKey('job'+(i+1),key))throw Error('Could not occupy '+key);
   }else if(keyCase==='custom'){
    if(!assignKey(keyboardControl(skill),'KeyJ'))throw Error('Could not bind custom key');
@@ -99,7 +100,7 @@ async function run(browser,url,test){
   assert.equal(before.progress,test.count??null);assert.equal(before.owned,0);
   const info=await f8();console.log('F8',id,JSON.stringify(info));assert(!info.disabled);
   assert((info.text+info.note).includes(test.name));
-  if(test.lv<50)assert.match(info.note,/50/);
+  if(test.lv<50)assert.match(info.note,/50.*EXP.*0/);
   await page.screenshot({path:path.join(output,tag+'-available.png')});
   const next=id==='druid'?'darkKnight':'druid';
   await page.selectOption('#lab-career',next);
@@ -113,7 +114,7 @@ async function run(browser,url,test){
   assert.equal(after.rank,1);assert.equal(after.progress,20);assert.equal(after.status,'completed');assert(after.claimed);
   assert.equal(after.legacy,null);assert.equal(after.owned,1);assert(after.restorable);
   const repeat=await f8();assert(repeat.disabled);
-  if(test.keyCase==='full'){assert.equal(after.key,null);assert.match(repeat.note,/퀵슬롯/)}
+  if(test.keyCase==='full'){assert.equal(after.key,null);assert.match(repeat.note,/J → 퀵슬롯/)}
   else if(test.keyCase==='custom'){assert.equal(after.key,'KeyJ');assert.match(repeat.note,/단축키 J/)}
   else if(after.key)assert.match(repeat.note,/단축키/);
   await page.screenshot({path:path.join(output,tag+'-learned.png')});
@@ -121,7 +122,7 @@ async function run(browser,url,test){
   await join();assert.deepEqual(await read(),after,'reload after grant');
   assert((await f8()).disabled);await close();
   // Confirm that the card is mastered. If no key was free, assign one in the real skills UI.
-  await key('KeyK');await page.waitForFunction(()=>LeafWindows.has('skills'));await page.click('#tabQigong');
+  await key(test.keyCase==='full'?'KeyJ':'KeyK');await page.waitForFunction(()=>LeafWindows.has('skills'));await page.click('#tabQigong');
   await page.click('#jobcard-'+skill+' h3');
   assert(await page.isDisabled('#jobcard-'+skill+' .invest-button'));
   assert.match(await page.locator('#jobcard-'+skill).innerText(),/1\s*\/\s*1/);

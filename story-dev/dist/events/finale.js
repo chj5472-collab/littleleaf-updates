@@ -545,11 +545,44 @@ window.LeafFinale=(()=>{
   if(resident&&a.seals&&n<3)return '← '+rows[c].places[2]+' · 낮은 발판 '+n+'/3';
   return '';
  }
+ // Compare only choices in the third field. Find the fewest ordinary
+ // kills, then the fewest additional activities for that result. Prefer
+ // one stop when possible, or the closest NPC if either stop suffices.
+ function localRoute(map,plan,finish,segments,perSegment,dusk){
+  const {left,target,huntOnly}=plan;
+  const scenes=dusk?6-dusk.i:0,perScene=dusk?.reward||0;
+  const kills=finish(left-segments*perSegment-scenes*perScene);
+  if(kills===huntOnly)return;
+  let childFirst=false;
+  if(segments&&scenes&&now()===map){
+   const child=window.LeafEscort?.marker?.(map),leaf=window.LeafDusk?.marker?.(map);
+   if(child&&leaf)childFirst=Math.abs(p.x-child.x)<=Math.abs(p.x-leaf.x);
+  }
+  function choice(walk,read){
+   if(walk>segments||read>scenes)return;
+   const xp=walk*perSegment+read*perScene;
+   if(finish(left-xp)===kills)return {escort:walk,dusk:read,xp:target===60?Math.min(xp,left):xp,kills};
+  }
+  for(let n=1;n<=segments+scenes;n++){
+   const single=childFirst?choice(n,0)||choice(0,n):choice(0,n)||choice(n,0);
+   if(single)return single;
+   for(let k=1;k<n&&k<=segments;k++){
+    const pair=choice(k,n-k);
+    if(pair)return pair;
+   }
+  }
+ }
  // Only sources still payable BEFORE the guardian. Count field-three milestones
  // once, as part of the hunt. Do not assume kills or elite spawns in other fields.
  function preparation(c,a,escort){
   const target=min(c,4),left=missingXP(target),tasks=[],r=rows[c];
-  const add=(stage,name,hint,xp)=>tasks.push({map:idx(c,stage),area:r.places[stage],name,hint,xp});
+  // Keep the historical xp field for existing readers. Explicitly split
+  // the next payable unit from the sum of the remaining rewards.
+  const payable=value=>target===60?Math.min(left,value):value;
+  const task=(stage,name,hint,xp,unit,nextXP,totalXP=xp)=>({
+   map:idx(c,stage),area:r.places[stage],name,hint,xp,unit,
+   nextXP:payable(nextXP),totalXP:payable(totalXP)
+  });
   if(!a.posted&&!skipLetter(c)){
    const n=a.seals?.length||0,report=n===3,value=xpToNextLevel(r.level+2);
    const each=Math.round(value*.15),xp=(3-n)*each+Math.round(value*.2);
@@ -557,19 +590,22 @@ window.LeafFinale=(()=>{
    const hint=report?(xp>=left?'보고하면 '+finish:'의뢰 보고'):
     (!a.seals?'부탁 받기 → ':'')+'낮은 발판 '+n+'/3 · '+
     (count<=3-n?count+'곳 조사하면 '+finish:xp>=left?'조사 후 보고하면 '+finish:'나머지 조사와 보고');
-   add(!a.seals||report?0:2,letters[c][1],hint,xp);
+   tasks.push(task(!a.seals||report?0:2,letters[c][1],hint,xp,report?'보고':'단서',report?xp:each));
   }
-  if(escort&&window.LeafEscort?.reward){
-   const remaining=3-(a.escort?.i||0),each=LeafEscort.reward(c),count=Math.ceil(left/each);
-   add(3,'기록 속 아이','입구 쪽 지상 · '+(count<=remaining?count+'구간이면 Lv.'+target+' 달성':
-    '남은 '+remaining+'구간 · 구간마다 '+prize(each)),remaining*each);
+  const perSegment=escort&&window.LeafEscort?.reward?LeafEscort.reward(c):0;
+  const segments=perSegment?3-(a.escort?.i||0):0;
+  if(segments){
+   const count=Math.ceil(left/perSegment);
+   tasks.push(task(3,'기록 속 아이','입구 쪽 지상 · '+(count<=segments?count+'구간이면 Lv.'+target+' 달성':
+    '남은 '+segments+'구간'),segments*perSegment,'구간',perSegment));
   }
   const optional=tasks.reduce((sum,t)=>sum+t.xp,0);
   const tally=k=>a.trail?.[k]||0;
   const bonus=k=>Math.round(xpToNextLevel(MAPS[idx(c,k)].min)*.2);
   for(const k of [3,2,1]){
    const n=tally(k);if(n>=40)continue;
-   add(k,'생태 조사',n+'/'+(n<20?20:40)+'마리 · 다음 보상',bonus(k));
+   const xp=bonus(k);
+   tasks.push(task(k,'생태 조사',n+'/'+(n<20?20:40)+'마리',xp,'조사',xp,n<20?2*xp:xp));
   }
   if(target===60)for(const t of tasks)t.xp=Math.min(t.xp,left);
   const mob=MAPS[idx(c,3)],each=fieldXP(mob.min,c,a.patrols);
@@ -587,11 +623,22 @@ window.LeafFinale=(()=>{
    }
    return kills;
   }
-  const kills=finish(left-optional),plan={left,target,tasks,optional,kills,mob:mob.mob,area:mob.name};
+  const kills=finish(left-optional),huntOnly=finish(left);
+  const plan={left,target,tasks,optional,kills,huntOnly,mob:mob.mob,area:mob.name};
   const dusk=window.LeafDusk?.offer(c,a);
+  if(segments||dusk){
+   const local=localRoute(mob,plan,finish,segments,perSegment,dusk);
+   if(local){
+    const steps=[];
+    if(local.dusk)steps.push('검은 잎 '+local.dusk+'장면');
+    if(local.escort)steps.push('기록 속 아이 '+local.escort+'구간');
+    plan.local={...local,label:steps.join(' + ')};
+   }
+  }
   if(dusk){
    plan.dusk={...dusk,steps:Math.min(6-dusk.i,Math.ceil(left/dusk.reward)),kills:finish(left-dusk.xp),together:finish(left-dusk.xp-optional)};
-   tasks.unshift({map:idx(c,3),area:mob.name,name:dusk.title,hint:'오른쪽 지상 검은 잎 · '+dusk.i+'/6 · 다음 장면',xp:Math.min(left,dusk.next??dusk.reward)});
+   const next=Math.min(left,dusk.next??dusk.reward);
+   tasks.unshift(task(3,dusk.title,'오른쪽 지상 검은 잎 · '+dusk.i+'/6 · 다음 장면',next,'장면',next,dusk.xp));
   }
   if(kills<2||tally(1)>=40&&tally(2)>=40)return plan;
   // Compare the next and final milestones of each earlier field. A detour
