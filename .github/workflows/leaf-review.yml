@@ -1,0 +1,179 @@
+name: LittleLeaf isolated review
+on:
+  push:
+    branches: [review/windows-finale]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Assemble offline review from verified Windows runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
+          Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
+          if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
+          $dir = Join-Path $env:RUNNER_TEMP 'leaf675'
+          $p=Start-Process $base -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Base install failed'}
+          if (!(Test-Path "$dir/resources/dist/game.js")) {throw 'Missing runtime'}
+          if (!(Test-Path "$dir/LittleLeaf.exe")) {
+            $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -NotMatch '^(Uninstall|unins|elevate|chrome)' | Select-Object -First 1
+            Copy-Item $exe.FullName "$dir/LittleLeaf.exe"
+          }
+          node story-dev/make-portable.cjs $dir review
+          Copy-Item story-dev/FINALE.md review/READ-ME.md
+          Copy-Item story-dev/CLASSES.md,story-dev/REGIONS.md -Destination review/
+          npm install --no-save --ignore-scripts playwright@1.56.1 @napi-rs/canvas@0.1.100
+          node -e "require('@napi-rs/canvas')"
+          $env:LEAF_TEST_DIST="$dir/resources/dist"
+          $tests=Get-ChildItem story-dev -Filter '*.test.cjs' | ForEach-Object FullName
+          Push-Location story-dev
+          try {
+            node --test --test-concurrency=3 --test-reporter=spec @tests > ../tests.log
+          } finally {
+            Pop-Location
+            Get-Content tests.log -Tail 80 | ForEach-Object { $_.Substring(0,[Math]::Min(380,$_.Length)) }
+            Select-String -Path tests.log -Pattern '✖|ℹ fail|ℹ pass|^Error:|claimed title|ℹ skipped' | Select-Object -First 50 | ForEach-Object { $_.Line.Substring(0,[Math]::Min(280,$_.Line.Length)) }
+          }
+          if (@($tests).Count -lt 200) {throw "Missing regression checks"}
+          @'
+          const {spawnSync}=require('node:child_process');
+          const args=process.argv.slice(2);
+          (async()=>{
+           for(let i=0;;i++){
+            const ret=spawnSync(process.execPath,args,{encoding:'utf8'});
+            if(ret.stdout)process.stdout.write(ret.stdout);
+            if(ret.status===0)break;
+            const m=ret.stderr?.match(/GitHub 403 rate limit reset (\d+)/);
+            const retry=m&&Math.max(3000,Number(m[1])*1000-Date.now()+4000);
+            if(i||!m||retry>240000){console.error(ret.stderr||ret.error);process.exitCode=1;break}
+            console.log('Waiting for GitHub API quota to reset',retry);
+            await new Promise(ok=>setTimeout(ok,retry));
+           }
+          })();
+          '@ | Set-Content -Path check-network.cjs -Encoding utf8
+          node check-network.cjs story-dev/verify-online.cjs
+          node story-dev/make-snapshot.cjs
+          node check-network.cjs story-dev/verify-increment.cjs 0f6b1e5b7ece692f17c30bb0f017c7d495e1cd76 fe04452c "$dir/resources/dist"
+          node check-network.cjs story-dev/verify-increment.cjs 5474b3d74e9a8219596a5272e8a6f19f318d9bc2 f782839e "$dir/resources/dist"
+          Copy-Item story-dev/PROGRESS.md review/
+          Copy-Item story-dev/F8-GUIDE.md review/
+          $env:LITTLELEAF_OFFLINE='1'
+          $env:GAME="$dir/resources/dist"
+          New-Item -ItemType Directory -Force closing56 | Out-Null
+          $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
+          $env:PATROL_OUT=Join-Path $PWD 'closing56'
+          $env:OUTPUT=$env:PATROL_OUT
+          Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
+          node story-dev/patch.cjs $env:GAME $env:GAME
+          $env:WORKERS='2'
+          foreach ($audit in @('lab-slot','ultimate-grant','lab-sweep')){
+            node "story-dev/checks/continuity/$audit.cjs"
+            if ($LASTEXITCODE) {throw "$audit failed"}
+          }
+          $out=New-Item -ItemType Directory -Path ./Tester
+          $names=@('asset-path.cjs','base.json','patch.cjs','dist','fullscreen.cjs','lab.js','main.cjs','package.json','rules.json','story.js','update.cjs','Start-Offline.cmd','Start-Story.cmd','F8-GUIDE.md','FINALE.md','CLASSES.md','REGIONS.md','PLAYTEST.md')
+          foreach ($n in $names){Copy-Item "story-dev/$n" $out.FullName -Recurse}
+          Copy-Item 'review/resources/app/snapshot.json' $out.FullName
+          node -e "const fs=require('fs'),path=require('path'),test=require('./Tester/update.cjs'),assert=require('assert');const build=test.create(path.resolve('review/resources/dist'),fs.mkdtempSync(path.resolve(process.env.RUNNER_TEMP,'tester-'))).local();assert.equal(build.id,test.hash(fs.readFileSync('Tester/snapshot.json')).slice(0,8));console.log('verified tester',build.id)"
+          Copy-Item 'story-dev/PLAYTEST.md' review/
+          foreach($root in @('review','Tester')){
+            $docs=Join-Path $root 'checks/continuity'
+            New-Item -Force -ItemType Directory -Path $docs | Out-Null
+            Copy-Item 'story-dev/checks/continuity/RECOVERY.md' $docs
+            Copy-Item 'story-dev/checks/continuity/LAB.md' $docs
+            Copy-Item 'story-dev/checks/continuity/lab-99390ce2.json' $docs
+            Copy-Item 'story-dev/checks/continuity/recovery-f0af79a7.json' $docs
+            Copy-Item 'story-dev/checks/continuity/TRAVEL.md' $docs
+            Copy-Item 'story-dev/checks/continuity/roads-355aa190' $docs -Recurse
+            Copy-Item 'story-dev/checks/continuity/FIELDWORK.md' $docs
+            Copy-Item 'story-dev/checks/continuity/fieldwork-3349b0c3' $docs -Recurse
+            Copy-Item 'story-dev/checks/continuity/fieldwork-e31b8aa6' $docs -Recurse
+            Copy-Item 'story-dev/checks/continuity/fieldwork-40d37d92' $docs -Recurse
+            Copy-Item 'story-dev/checks/continuity/pace' $docs -Recurse
+            node -e "const fs=require('fs'),assert=require('node:assert/strict'),app='$root'==='Tester'?'Tester/':'review/resources/app/',u=require('./story-dev/update.cjs');assert.equal(u.hash(fs.readFileSync(app+'snapshot.json')).slice(0,8),'ac52920c');assert.ok(fs.existsSync('$root/checks/continuity/fieldwork-3349b0c3/first-fields.json'));console.log('Checked $root build ac52920c')"
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LittleLeaf-Review-ac52920c
+          path: closing56/
+          retention-days: 14
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LittleLeaf-Dev-Tester
+          path: Tester/
+          retention-days: 14
+          compression-level: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-log
+          path: tests.log
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LittleLeaf-Windows-Review
+          path: review/
+          retention-days: 14
+          compression-level: 2
+          if-no-files-found: error
+  unpack:
+    name: Open both downloaded packages
+    needs: review
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LittleLeaf-Windows-Review
+          path: Portable
+      - uses: actions/download-artifact@v4
+        with:
+          name: LittleLeaf-Dev-Tester
+          path: Small
+      - name: Read shipped files and start both offline
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          $env:LITTLELEAF_OFFLINE='1'
+          node -e "const fs=require('node:fs'),assert=require('node:assert/strict'),p=require('node:path');for(const dir of ['Portable/resources/app','Small']){const u=require(p.resolve(dir,'update.cjs')),b=fs.readFileSync(p.join(dir,'snapshot.json')),files=JSON.parse(b);assert.equal(u.hash(b).slice(0,8),'ac52920c');assert.equal(files.length,1003);for(const f of files){const rel=['story.js','lab.js','rules.json'].includes(f.name)?f.name:'dist/'+f.name;assert.equal(u.hash(fs.readFileSync(p.join(dir,rel))),f.sha,rel)}console.log('Verified from download',dir,files.length)}"
+          function Test-LeafLaunch([string]$expected) {
+            $process=$null
+            for ($i=0;$i -lt 35;$i++) {
+              Start-Sleep 1
+              $process=Get-Process -Name LittleLeaf -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $expected -and $_.MainWindowTitle -match '리틀리프|LittleLeaf' } | Select-Object -First 1
+              if ($process) { break }
+            }
+            if (!$process) { throw "No game window for $expected" }
+            try {
+              Start-Sleep 8
+              $process.Refresh()
+              if ($process.HasExited -or !$process.Responding) { throw "Game window did not respond" }
+              Write-Host 'LAUNCHED' $process.Path $process.MainWindowTitle
+            } finally {
+              if (!$process.HasExited) { $process.Kill($true);$process.WaitForExit() }
+            }
+          }
+          $app=(Resolve-Path 'Portable/LittleLeaf.exe').Path
+          Start-Process $app
+          Test-LeafLaunch $app
+          Start-Sleep 2
+          Start-Process -FilePath 'cmd.exe' -ArgumentList @('/d','/c','Small\Start-Offline.cmd',"$app")
+          Test-LeafLaunch (Join-Path $env:LOCALAPPDATA 'LittleLeaf-Story-Dev4/runtime/LittleLeaf.exe' | ForEach-Object {[System.IO.Path]::GetFullPath($_)})
