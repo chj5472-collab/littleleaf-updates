@@ -1,0 +1,2280 @@
+{
+  "current": {
+    "build": "f363c775",
+    "commit": "f95e2ac4dc8ccff02c3af259bb360e8296b7d702",
+    "run": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52655028004",
+    "windows": [
+      "Portable snapshot f363c775 935",
+      "ℹ tests 53",
+      "ℹ pass 53",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "ℹ pass 53",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "offline f363c775",
+      "online f363c775 935 downloads 0",
+      "UPGRADE 5ea16eaf to f363c775 downloads 3 bytes 50673 reopen 0",
+      "리틀리프 2.0 · 스토리 개발판",
+      "REUNION archer 피리는 잘 썼나? 창가에 누운 애가 답신이 들린다고 벌떡 일어나더군.",
+      "REUNION fighter 어머, 손목에 그 붕대… 단 사부님이 감아 주셨어요? 수련당에 간 아이는요?",
+      "REUNION mage 다녀오셨네요. 이름은요? 종이를 이리 줘 봐요. 제가 말려 드릴게요.",
+      "PASS archer",
+      "PASS fighter",
+      "PASS mage",
+      "PASS reader mage 1280",
+      "PASS reader mage 960",
+      "PASS reader archer 1280",
+      "PASS reader archer 960",
+      "PASS unchanged warrior",
+      "PASS reader fighter 1280",
+      "PASS reader fighter 960",
+      "PASS review 17612659",
+      "verified tester f363c775"
+    ],
+    "local": {
+      "node": [
+        "ℹ tests 2222",
+        "ℹ suites 0",
+        "ℹ pass 2222",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 75008.203568"
+      ],
+      "mode": "Temporary Lv.10 arrival save. Keyboard oath and first kill, then accelerated XP, position and remaining combat counters. All four final reports and journal transitions checked. Time is not a player pace estimate.",
+      "road": {
+        "mage": {
+          "route": [
+            {
+              "event": "resume",
+              "elapsedMs": 91,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 10,
+              "map": "st_shore",
+              "quest": "vow:stillwater:1",
+              "progress": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "kills": 1
+            },
+            {
+              "event": "report",
+              "elapsedMs": 15010,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 15,
+              "map": "stillwater",
+              "quest": "vow:wordfall:0",
+              "progress": [
+                13,
+                0,
+                0,
+                0
+              ],
+              "cleared": "vow:stillwater:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 18782,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 15,
+              "map": "wordfall",
+              "quest": "vow:wordfall:1",
+              "progress": [
+                13,
+                1,
+                0,
+                0
+              ],
+              "cleared": "vow:wordfall:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 34070,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 20,
+              "map": "wordfall",
+              "quest": "vow:unbound:0",
+              "progress": [
+                13,
+                13,
+                0,
+                0
+              ],
+              "cleared": "vow:wordfall:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 37894,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 20,
+              "map": "unbound",
+              "quest": "vow:unbound:1",
+              "progress": [
+                13,
+                13,
+                1,
+                0
+              ],
+              "cleared": "vow:unbound:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 53293,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 25,
+              "map": "unbound",
+              "quest": "vow:vowelspring:0",
+              "progress": [
+                13,
+                13,
+                13,
+                0
+              ],
+              "cleared": "vow:unbound:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 57470,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 25,
+              "map": "vowelspring",
+              "quest": "vow:vowelspring:1",
+              "progress": [
+                13,
+                13,
+                13,
+                1
+              ],
+              "cleared": "vow:vowelspring:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 72129,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 30,
+              "map": "vowelspring",
+              "quest": "vow:vowelspring",
+              "progress": [
+                13,
+                13,
+                13,
+                13
+              ],
+              "cleared": "vow:vowelspring:12"
+            },
+            {
+              "event": "promotion",
+              "elapsedMs": 75674,
+              "mode": "accelerated",
+              "job": "mage",
+              "slot": 0,
+              "level": 30,
+              "map": "finale_0_0",
+              "progress": [
+                13,
+                13,
+                13,
+                13
+              ],
+              "secondJob": "druid",
+              "kills": 1,
+              "portals": 30,
+              "stagedHunts": 16,
+              "stagedBosses": 4,
+              "addedXP": 17648,
+              "clues": 32,
+              "accepts": 3,
+              "reports": 4
+            }
+          ],
+          "cleared": [
+            "vow:stillwater:1",
+            "vow:stillwater:2",
+            "vow:stillwater:3",
+            "vow:stillwater:4",
+            "vow:stillwater:5",
+            "vow:stillwater:6",
+            "vow:stillwater:7",
+            "vow:stillwater:8",
+            "vow:stillwater:9",
+            "vow:stillwater:10",
+            "vow:stillwater:11",
+            "vow:stillwater:12",
+            "vow:wordfall:0",
+            "vow:wordfall:1",
+            "vow:wordfall:2",
+            "vow:wordfall:3",
+            "vow:wordfall:4",
+            "vow:wordfall:5",
+            "vow:wordfall:6",
+            "vow:wordfall:7",
+            "vow:wordfall:8",
+            "vow:wordfall:9",
+            "vow:wordfall:10",
+            "vow:wordfall:11",
+            "vow:wordfall:12",
+            "vow:unbound:0",
+            "vow:unbound:1",
+            "vow:unbound:2",
+            "vow:unbound:3",
+            "vow:unbound:4",
+            "vow:unbound:5",
+            "vow:unbound:6",
+            "vow:unbound:7",
+            "vow:unbound:8",
+            "vow:unbound:9",
+            "vow:unbound:10",
+            "vow:unbound:11",
+            "vow:unbound:12",
+            "vow:vowelspring:0",
+            "vow:vowelspring:1",
+            "vow:vowelspring:2",
+            "vow:vowelspring:3",
+            "vow:vowelspring:4",
+            "vow:vowelspring:5",
+            "vow:vowelspring:6",
+            "vow:vowelspring:7",
+            "vow:vowelspring:8",
+            "vow:vowelspring:9",
+            "vow:vowelspring:10",
+            "vow:vowelspring:11",
+            "vow:vowelspring:12"
+          ],
+          "afterReload": [
+            "여정확인",
+            0,
+            "mage",
+            "druid",
+            30,
+            "finale_0_0",
+            7
+          ],
+          "city": {
+            "shops": [
+              "오르반 · 대장장이",
+              "마레나 · 무기 상인",
+              "에던 · 방어구 상인",
+              "로엔 · 잡화 상인"
+            ],
+            "errors": [],
+            "voices": 8,
+            "stages": [
+              [
+                "arrival",
+                "landing_mage",
+                0,
+                null,
+                null,
+                null,
+                0
+              ],
+              [
+                "resumed-trial",
+                "stillwater_hall",
+                4,
+                null,
+                null,
+                null,
+                0
+              ],
+              [
+                "changed",
+                "stillwater_hall",
+                null,
+                "mage",
+                "staff",
+                "vow:stillwater:0",
+                0
+              ],
+              [
+                "returned",
+                "stillwater",
+                null,
+                "mage",
+                "staff",
+                "vow:stillwater:1",
+                0
+              ],
+              [
+                "resumed",
+                "stillwater",
+                null,
+                "mage",
+                "staff",
+                "vow:stillwater:1",
+                0
+              ]
+            ]
+          }
+        },
+        "archer": {
+          "route": [
+            {
+              "event": "resume",
+              "elapsedMs": 109,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 10,
+              "map": "pw_fern",
+              "quest": "vow:pinewatch:1",
+              "progress": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "kills": 1
+            },
+            {
+              "event": "report",
+              "elapsedMs": 15145,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 15,
+              "map": "pinewatch",
+              "quest": "vow:reedveil:0",
+              "progress": [
+                13,
+                0,
+                0,
+                0
+              ],
+              "cleared": "vow:pinewatch:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 18802,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 15,
+              "map": "reedveil",
+              "quest": "vow:reedveil:1",
+              "progress": [
+                13,
+                1,
+                0,
+                0
+              ],
+              "cleared": "vow:reedveil:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 33887,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 20,
+              "map": "reedveil",
+              "quest": "vow:saltflight:0",
+              "progress": [
+                13,
+                13,
+                0,
+                0
+              ],
+              "cleared": "vow:reedveil:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 37428,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 20,
+              "map": "saltflight",
+              "quest": "vow:saltflight:1",
+              "progress": [
+                13,
+                13,
+                1,
+                0
+              ],
+              "cleared": "vow:saltflight:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 52886,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 25,
+              "map": "saltflight",
+              "quest": "vow:nightpine:0",
+              "progress": [
+                13,
+                13,
+                13,
+                0
+              ],
+              "cleared": "vow:saltflight:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 56534,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 25,
+              "map": "nightpine",
+              "quest": "vow:nightpine:1",
+              "progress": [
+                13,
+                13,
+                13,
+                1
+              ],
+              "cleared": "vow:nightpine:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 71876,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 30,
+              "map": "nightpine",
+              "quest": "vow:nightpine",
+              "progress": [
+                13,
+                13,
+                13,
+                13
+              ],
+              "cleared": "vow:nightpine:12"
+            },
+            {
+              "event": "promotion",
+              "elapsedMs": 74658,
+              "mode": "accelerated",
+              "job": "archer",
+              "slot": 0,
+              "level": 30,
+              "map": "finale_0_0",
+              "progress": [
+                13,
+                13,
+                13,
+                13
+              ],
+              "secondJob": "shadowArcher",
+              "kills": 1,
+              "portals": 30,
+              "stagedHunts": 16,
+              "stagedBosses": 4,
+              "addedXP": 17648,
+              "clues": 32,
+              "accepts": 3,
+              "reports": 4
+            }
+          ],
+          "cleared": [
+            "vow:pinewatch:1",
+            "vow:pinewatch:2",
+            "vow:pinewatch:3",
+            "vow:pinewatch:4",
+            "vow:pinewatch:5",
+            "vow:pinewatch:6",
+            "vow:pinewatch:7",
+            "vow:pinewatch:8",
+            "vow:pinewatch:9",
+            "vow:pinewatch:10",
+            "vow:pinewatch:11",
+            "vow:pinewatch:12",
+            "vow:reedveil:0",
+            "vow:reedveil:1",
+            "vow:reedveil:2",
+            "vow:reedveil:3",
+            "vow:reedveil:4",
+            "vow:reedveil:5",
+            "vow:reedveil:6",
+            "vow:reedveil:7",
+            "vow:reedveil:8",
+            "vow:reedveil:9",
+            "vow:reedveil:10",
+            "vow:reedveil:11",
+            "vow:reedveil:12",
+            "vow:saltflight:0",
+            "vow:saltflight:1",
+            "vow:saltflight:2",
+            "vow:saltflight:3",
+            "vow:saltflight:4",
+            "vow:saltflight:5",
+            "vow:saltflight:6",
+            "vow:saltflight:7",
+            "vow:saltflight:8",
+            "vow:saltflight:9",
+            "vow:saltflight:10",
+            "vow:saltflight:11",
+            "vow:saltflight:12",
+            "vow:nightpine:0",
+            "vow:nightpine:1",
+            "vow:nightpine:2",
+            "vow:nightpine:3",
+            "vow:nightpine:4",
+            "vow:nightpine:5",
+            "vow:nightpine:6",
+            "vow:nightpine:7",
+            "vow:nightpine:8",
+            "vow:nightpine:9",
+            "vow:nightpine:10",
+            "vow:nightpine:11",
+            "vow:nightpine:12"
+          ],
+          "afterReload": [
+            "여정확인",
+            0,
+            "archer",
+            "shadowArcher",
+            30,
+            "finale_0_0",
+            7
+          ],
+          "city": {
+            "shops": [
+              "레타 · 대장장이",
+              "켄 · 무기 상인",
+              "세나 · 방어구 상인",
+              "모리스 · 잡화 상인"
+            ],
+            "errors": [],
+            "voices": 8,
+            "stages": [
+              [
+                "arrival",
+                "landing_archer",
+                0,
+                null,
+                null,
+                null,
+                0
+              ],
+              [
+                "resumed-trial",
+                "pinewatch_hall",
+                4,
+                null,
+                null,
+                null,
+                0
+              ],
+              [
+                "changed",
+                "pinewatch_hall",
+                null,
+                "archer",
+                "shortbow",
+                "vow:pinewatch:0",
+                0
+              ],
+              [
+                "returned",
+                "pinewatch",
+                null,
+                "archer",
+                "shortbow",
+                "vow:pinewatch:1",
+                0
+              ],
+              [
+                "resumed",
+                "pinewatch",
+                null,
+                "archer",
+                "shortbow",
+                "vow:pinewatch:1",
+                0
+              ]
+            ]
+          }
+        },
+        "fighter": {
+          "route": [
+            {
+              "event": "resume",
+              "elapsedMs": 69,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 10,
+              "map": "es_hill",
+              "quest": "vow:emberstep:1",
+              "progress": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "kills": 1
+            },
+            {
+              "event": "report",
+              "elapsedMs": 14655,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 15,
+              "map": "emberstep",
+              "quest": "vow:tidebreak:0",
+              "progress": [
+                13,
+                0,
+                0,
+                0
+              ],
+              "cleared": "vow:emberstep:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 18197,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 15,
+              "map": "tidebreak",
+              "quest": "vow:tidebreak:1",
+              "progress": [
+                13,
+                1,
+                0,
+                0
+              ],
+              "cleared": "vow:tidebreak:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 33125,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 20,
+              "map": "tidebreak",
+              "quest": "vow:cinderpit:0",
+              "progress": [
+                13,
+                13,
+                0,
+                0
+              ],
+              "cleared": "vow:tidebreak:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 36661,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 20,
+              "map": "cinderpit",
+              "quest": "vow:cinderpit:1",
+              "progress": [
+                13,
+                13,
+                1,
+                0
+              ],
+              "cleared": "vow:cinderpit:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 51786,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 25,
+              "map": "cinderpit",
+              "quest": "vow:openhand:0",
+              "progress": [
+                13,
+                13,
+                13,
+                0
+              ],
+              "cleared": "vow:cinderpit:12"
+            },
+            {
+              "event": "accept",
+              "elapsedMs": 55552,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 25,
+              "map": "openhand",
+              "quest": "vow:openhand:1",
+              "progress": [
+                13,
+                13,
+                13,
+                1
+              ],
+              "cleared": "vow:openhand:0"
+            },
+            {
+              "event": "report",
+              "elapsedMs": 70256,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 30,
+              "map": "openhand",
+              "quest": "vow:openhand",
+              "progress": [
+                13,
+                13,
+                13,
+                13
+              ],
+              "cleared": "vow:openhand:12"
+            },
+            {
+              "event": "promotion",
+              "elapsedMs": 73323,
+              "mode": "accelerated",
+              "job": "fighter",
+              "slot": 0,
+              "level": 30,
+              "map": "finale_0_0",
+              "progress": [
+                13,
+                13,
+                13,
+                13
+              ],
+              "secondJob": "qigong",
+              "kills": 1,
+              "portals": 30,
+              "stagedHunts": 16,
+              "stagedBosses": 4,
+              "addedXP": 17648,
+              "clues": 32,
+              "accepts": 3,
+              "reports": 4
+            }
+          ],
+          "cleared": [
+            "vow:emberstep:1",
+            "vow:emberstep:2",
+            "vow:emberstep:3",
+            "vow:emberstep:4",
+            "vow:emberstep:5",
+            "vow:emberstep:6",
+            "vow:emberstep:7",
+            "vow:emberstep:8",
+            "vow:emberstep:9",
+            "vow:emberstep:10",
+            "vow:emberstep:11",
+            "vow:emberstep:12",
+            "vow:tidebreak:0",
+            "vow:tidebreak:1",
+            "vow:tidebreak:2",
+            "vow:tidebreak:3",
+            "vow:tidebreak:4",
+            "vow:tidebreak:5",
+            "vow:tidebreak:6",
+            "vow:tidebreak:7",
+            "vow:tidebreak:8",
+            "vow:tidebreak:9",
+            "vow:tidebreak:10",
+            "vow:tidebreak:11",
+            "vow:tidebreak:12",
+            "vow:cinderpit:0",
+            "vow:cinderpit:1",
+            "vow:cinderpit:2",
+            "vow:cinderpit:3",
+            "vow:cinderpit:4",
+            "vow:cinderpit:5",
+            "vow:cinderpit:6",
+            "vow:cinderpit:7",
+            "vow:cinderpit:8",
+            "vow:cinderpit:9",
+            "vow:cinderpit:10",
+            "vow:cinderpit:11",
+            "vow:cinderpit:12",
+            "vow:openhand:0",
+            "vow:openhand:1",
+            "vow:openhand:2",
+            "vow:openhand:3",
+            "vow:openhand:4",
+            "vow:openhand:5",
+            "vow:openhand:6",
+            "vow:openhand:7",
+            "vow:openhand:8",
+            "vow:openhand:9",
+            "vow:openhand:10",
+            "vow:openhand:11",
+            "vow:openhand:12"
+          ],
+          "afterReload": [
+            "여정확인",
+            0,
+            "fighter",
+            "qigong",
+            30,
+            "finale_0_0",
+            7
+          ],
+          "city": {
+            "shops": [
+              "태겸 · 대장장이",
+              "소하 · 무기 상인",
+              "문석 · 방어구 상인",
+              "해린 · 잡화 상인"
+            ],
+            "errors": [],
+            "voices": 10,
+            "stages": [
+              [
+                "arrival",
+                "landing_fighter",
+                0,
+                null,
+                null,
+                null,
+                0
+              ],
+              [
+                "resumed-trial",
+                "emberstep_hall",
+                4,
+                null,
+                null,
+                null,
+                0
+              ],
+              [
+                "changed",
+                "emberstep_hall",
+                null,
+                "fighter",
+                "handWrap",
+                "vow:emberstep:0",
+                0
+              ],
+              [
+                "returned",
+                "emberstep",
+                null,
+                "fighter",
+                "handWrap",
+                "vow:emberstep:1",
+                0
+              ],
+              [
+                "resumed",
+                "emberstep",
+                null,
+                "fighter",
+                "handWrap",
+                "vow:emberstep:1",
+                0
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "reader": {
+    "build": "5ea16eaf",
+    "commit": "c5a4325e6ca72ba886f7178981d831bc1974e6b1",
+    "run": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52653728171",
+    "notes": "Player checks are keyboard-driven in temporary profiles. Prepared states are used for city, letter, resident, old-save, and second-job checks. The fresh-character route uses development shortcuts for leveling. Times are estimates.",
+    "local": {
+      "node": [
+        "ℹ tests 2221",
+        "ℹ suites 0",
+        "ℹ pass 2221",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 72619.898717"
+      ],
+      "readers": [
+        {
+          "job": "mage",
+          "width": 1280,
+          "page": 0,
+          "place": "아르카나 협곡 선착장",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 1280,
+          "page": 1,
+          "place": "마법도시 아르카나",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 1280,
+          "page": 2,
+          "place": "세라의 서재",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 1280,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 960,
+          "page": 0,
+          "place": "아르카나 협곡 선착장",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 960,
+          "page": 1,
+          "place": "마법도시 아르카나",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 960,
+          "page": 2,
+          "place": "세라의 서재",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 960,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 1280,
+          "page": 0,
+          "place": "솔바람 숲 부두",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 1280,
+          "page": 1,
+          "place": "솔바람 초소",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 1280,
+          "page": 2,
+          "place": "리안의 관측대",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 1280,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 960,
+          "page": 0,
+          "place": "솔바람 숲 부두",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 960,
+          "page": 1,
+          "place": "솔바람 초소",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 960,
+          "page": 2,
+          "place": "리안의 관측대",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 960,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 1280,
+          "page": 0,
+          "place": "청운도 선착장",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 1280,
+          "page": 1,
+          "place": "청운도",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 1280,
+          "page": 2,
+          "place": "단의 수련당",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 1280,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 960,
+          "page": 0,
+          "place": "청운도 선착장",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 960,
+          "page": 1,
+          "place": "청운도",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 960,
+          "page": 2,
+          "place": "단의 수련당",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 960,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        }
+      ],
+      "legacy": [
+        "READER mage 아르카나 협곡 선착장 → 마법도시 아르카나 → 세라의 서재 → 첫 맹세",
+        "PASS mage passageJob stillwater mage null 7",
+        "PASS mage arrivedJob stillwater null 1 undefined",
+        "READER archer 솔바람 숲 부두 → 솔바람 초소 → 리안의 관측대 → 첫 맹세",
+        "PASS archer passageJob pinewatch archer null 7",
+        "PASS archer arrivedJob pinewatch null 1 undefined",
+        "READER fighter 청운도 선착장 → 청운도 → 단의 수련당 → 첫 맹세",
+        "PASS fighter passageJob emberstep fighter null 7",
+        "PASS fighter arrivedJob emberstep null 1 undefined"
+      ],
+      "detours": [
+        "DETOUR archer resident 솔바람 초소 이동",
+        "DETOUR mage resident 마법도시 아르카나 이동",
+        "DETOUR fighter resident 청운도 이동",
+        "DETOUR archer before-pledge 리안에게 돌아가기",
+        "DETOUR mage before-pledge 세라에게 돌아가기",
+        "DETOUR fighter before-pledge 단에게 돌아가기",
+        "PASS archer",
+        "PASS mage",
+        "PASS fighter"
+      ]
+    },
+    "windows": [
+      "Portable snapshot 5ea16eaf 935",
+      "ℹ tests 46",
+      "ℹ pass 46",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "ℹ pass 46",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "offline 5ea16eaf",
+      "online 5ea16eaf 935 downloads 0",
+      "UPGRADE 50575f9b to 5ea16eaf downloads 1 bytes 14126 reopen 0",
+      "리틀리프 2.0 · 스토리 개발판",
+      "REUNION mage 다녀오셨네요. 이름은요? 종이를 이리 줘 봐요. 제가 말려 드릴게요.",
+      "PASS mage",
+      "REUNION archer 피리는 잘 썼나? 창가에 누운 애가 답신이 들린다고 벌떡 일어나더군.",
+      "PASS archer",
+      "REUNION fighter 어머, 손목에 그 붕대… 단 사부님이 감아 주셨어요? 수련당에 간 아이는요?",
+      "PASS fighter",
+      "PASS reader mage 1280",
+      "PASS reader mage 960",
+      "PASS reader archer 1280",
+      "PASS reader archer 960",
+      "PASS unchanged warrior",
+      "PASS reader fighter 1280",
+      "PASS reader fighter 960",
+      "PASS review 17605871",
+      "verified tester 5ea16eaf"
+    ]
+  },
+  "firstHunt": {
+    "build": "50575f9b",
+    "commit": "31c0d4b65e774b33c0ab8d49a5b2381f7433c5ba",
+    "run": "https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52652282691",
+    "local": {
+      "node": [
+        "ℹ tests 2220",
+        "ℹ suites 0",
+        "ℹ pass 2220",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 69422.585804"
+      ],
+      "cities": [
+        "OATH fighter 손바닥의 자국 935 3 손바닥의 자국",
+        "OATH archer 둥지의 울음 935 4 첫 번째 답신",
+        "OATH mage 흩어진 두 획 875 3 흩어진 두 획",
+        "OATH fighter 손바닥의 자국 935 4 한 번의 숨",
+        "OATH mage 흩어진 두 획 995 4 거울의 물결",
+        "OATH archer 첫 번째 답신 1320 5 두 번째 답신",
+        "OATH fighter 한 번의 숨 1260 4 한 번의 숨",
+        "OATH fighter 한 번의 숨 1260 5 아이의 손",
+        "OATH mage 거울의 물결 1260 5 빈 이름표",
+        "OATH archer 두 번째 답신 1520 6 리안에게 돌아가기",
+        "OATH fighter 아이의 손 1520 5 아이의 손",
+        "OATH mage 빈 이름표 1580 6 세라에게 돌아가기",
+        "OATH fighter 아이의 손 1640 6 단에게 돌아가기",
+        "archer changed pinewatch_hall 629 archer vow:pinewatch:0",
+        "mage changed stillwater_hall 441 mage vow:stillwater:0",
+        "fighter changed emberstep_hall 441 fighter vow:emberstep:0",
+        "REUNION archer 피리는 잘 썼나? 창가에 누운 애가 답신이 들린다고 벌떡 일어나더군.",
+        "REUNION mage 다녀오셨네요. 이름은요? 종이를 이리 줘 봐요. 제가 말려 드릴게요.",
+        "REUNION fighter 어머, 손목에 그 붕대… 단 사부님이 감아 주셨어요? 수련당에 간 아이는요?",
+        "archer accepted pinewatch 1534 archer vow:pinewatch:1",
+        "mage accepted stillwater 1534 mage vow:stillwater:1",
+        "fighter accepted emberstep 1534 fighter vow:emberstep:1",
+        "archer scroll pinewatch_market 2018 archer vow:pinewatch:1",
+        "mage scroll stillwater_market 2009 mage vow:stillwater:1",
+        "fighter scroll emberstep_market 2017 fighter vow:emberstep:1",
+        "archer saved pinewatch 288 archer vow:pinewatch:1",
+        "mage saved stillwater 288 mage vow:stillwater:1",
+        "fighter saved emberstep 288 fighter vow:emberstep:1",
+        "archer returned pinewatch 690 archer vow:pinewatch:1",
+        "mage returned stillwater 690 mage vow:stillwater:1",
+        "fighter returned emberstep 690 fighter vow:emberstep:1",
+        "mage resumed stillwater 288 mage vow:stillwater:1",
+        "archer resumed pinewatch 288 archer vow:pinewatch:1",
+        "PASS mage",
+        "PASS archer",
+        "fighter resumed emberstep 288 fighter vow:emberstep:1",
+        "PASS fighter"
+      ],
+      "legacy": [
+        "READER mage 아르카나 협곡 선착장 → 마법도시 아르카나 → 세라의 서재 → 첫 맹세",
+        "PASS mage passageJob stillwater mage null 7",
+        "PASS mage arrivedJob stillwater null 1 undefined",
+        "READER archer 솔바람 숲 부두 → 솔바람 초소 → 리안의 관측대 → 첫 맹세",
+        "PASS archer passageJob pinewatch archer null 7",
+        "PASS archer arrivedJob pinewatch null 1 undefined",
+        "READER fighter 청운도 선착장 → 청운도 → 단의 수련당 → 첫 맹세",
+        "PASS fighter passageJob emberstep fighter null 7",
+        "PASS fighter arrivedJob emberstep null 1 undefined"
+      ],
+      "readers": [
+        {
+          "job": "fighter",
+          "width": 1280,
+          "page": 0,
+          "place": "청운도 선착장",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 1280,
+          "page": 1,
+          "place": "청운도",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 1280,
+          "page": 2,
+          "place": "단의 수련당",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 1280,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 960,
+          "page": 0,
+          "place": "청운도 선착장",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 960,
+          "page": 1,
+          "place": "청운도",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 960,
+          "page": 2,
+          "place": "단의 수련당",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "fighter",
+          "width": 960,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 1280,
+          "page": 0,
+          "place": "솔바람 숲 부두",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 1280,
+          "page": 1,
+          "place": "솔바람 초소",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 1280,
+          "page": 2,
+          "place": "리안의 관측대",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 1280,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 960,
+          "page": 0,
+          "place": "솔바람 숲 부두",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 960,
+          "page": 1,
+          "place": "솔바람 초소",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 960,
+          "page": 2,
+          "place": "리안의 관측대",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "archer",
+          "width": 960,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 1280,
+          "page": 0,
+          "place": "아르카나 협곡 선착장",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 1280,
+          "page": 1,
+          "place": "마법도시 아르카나",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 1280,
+          "page": 2,
+          "place": "세라의 서재",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 1280,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 960,
+          "page": 0,
+          "place": "아르카나 협곡 선착장",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 960,
+          "page": 1,
+          "place": "마법도시 아르카나",
+          "ok": true,
+          "art": 3,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 960,
+          "page": 2,
+          "place": "세라의 서재",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        },
+        {
+          "job": "mage",
+          "width": 960,
+          "page": 3,
+          "place": "첫 맹세",
+          "ok": true,
+          "art": 2,
+          "visible": true,
+          "vertical": 0,
+          "horizontal": 0,
+          "caption": true
+        }
+      ],
+      "letters": [
+        "PASS letter mage 2 0 12",
+        "PASS letter mage 2 0 13",
+        "PASS letter archer 8 1 12",
+        "PASS letter archer 8 1 13",
+        "PASS letter fighter 2 0 12",
+        "PASS letter fighter 2 0 13",
+        "PASS letter fighter 4 1 12",
+        "PASS letter fighter 4 1 13",
+        "PASS letter fighter 6 0 12",
+        "PASS letter fighter 6 0 13",
+        "PASS letter fighter 6 1 12",
+        "PASS letter fighter 6 1 13"
+      ],
+      "hearth": {
+        "mage": {
+          "label": "mage-0-full-1280",
+          "expected": {
+            "key": "stillwater",
+            "id": "vow:stillwater:12",
+            "after": "vow:wordfall:0",
+            "next": "wordfall",
+            "level": 14,
+            "xp": 230
+          },
+          "errors": [],
+          "misses": [],
+          "points": [
+            {
+              "stage": "start",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "offer",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step0",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step1",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "hint",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "resume",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "again",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step2",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "solved",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "ending",
+              "map": "stillwater",
+              "q": "vow:stillwater:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "claimed",
+              "map": "stillwater",
+              "q": "vow:wordfall:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "overlap",
+              "map": "stillwater",
+              "q": "vow:wordfall:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "visit",
+              "map": "stillwater",
+              "q": "vow:wordfall:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "portal",
+              "map": "stillwater",
+              "q": "vow:wordfall:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "arrival",
+              "map": "wordfall",
+              "q": "vow:wordfall:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "arrived-back",
+              "map": "wordfall",
+              "q": "vow:wordfall:0",
+              "xp": 230,
+              "level": 14
+            }
+          ]
+        },
+        "archer": {
+          "label": "archer-0-full-1280",
+          "expected": {
+            "key": "pinewatch",
+            "id": "vow:pinewatch:12",
+            "after": "vow:reedveil:0",
+            "next": "reedveil",
+            "level": 14,
+            "xp": 230
+          },
+          "errors": [],
+          "misses": [],
+          "points": [
+            {
+              "stage": "start",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "offer",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step0",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step1",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step2",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "hint",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "resume",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "again",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "solved",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "ending",
+              "map": "pinewatch",
+              "q": "vow:pinewatch:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "claimed",
+              "map": "pinewatch",
+              "q": "vow:reedveil:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "overlap",
+              "map": "pinewatch",
+              "q": "vow:reedveil:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "visit",
+              "map": "pinewatch",
+              "q": "vow:reedveil:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "portal",
+              "map": "pinewatch",
+              "q": "vow:reedveil:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "arrival",
+              "map": "reedveil",
+              "q": "vow:reedveil:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "arrived-back",
+              "map": "reedveil",
+              "q": "vow:reedveil:0",
+              "xp": 230,
+              "level": 14
+            }
+          ]
+        },
+        "fighter": {
+          "label": "fighter-0-full-1280",
+          "expected": {
+            "key": "emberstep",
+            "id": "vow:emberstep:12",
+            "after": "vow:tidebreak:0",
+            "next": "tidebreak",
+            "level": 14,
+            "xp": 230
+          },
+          "errors": [],
+          "misses": [],
+          "points": [
+            {
+              "stage": "start",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "offer",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step0",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step1",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "hint",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "resume",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "again",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "step2",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "solved",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "ending",
+              "map": "emberstep",
+              "q": "vow:emberstep:12",
+              "xp": 0,
+              "level": 14
+            },
+            {
+              "stage": "claimed",
+              "map": "emberstep",
+              "q": "vow:tidebreak:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "overlap",
+              "map": "emberstep",
+              "q": "vow:tidebreak:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "visit",
+              "map": "emberstep",
+              "q": "vow:tidebreak:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "portal",
+              "map": "emberstep",
+              "q": "vow:tidebreak:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "arrival",
+              "map": "tidebreak",
+              "q": "vow:tidebreak:0",
+              "xp": 230,
+              "level": 14
+            },
+            {
+              "stage": "arrived-back",
+              "map": "tidebreak",
+              "q": "vow:tidebreak:0",
+              "xp": 230,
+              "level": 14
+            }
+          ]
+        }
+      },
+      "promotions": {
+        "mage": {
+          "opening": "VOW mage 처음 만났을 때 네 이름이 사라지고 있었지. 지금 저 물에 뭐라고 쓰여 있니?",
+          "classes": [
+            [
+              "mage",
+              "druid",
+              30,
+              "finale_0_0",
+              "staff"
+            ],
+            [
+              "mage",
+              "elementalMaster",
+              30,
+              "finale_0_0",
+              "distanceStaff"
+            ],
+            [
+              "mage",
+              "scholar",
+              30,
+              "finale_0_0",
+              "broom"
+            ],
+            [
+              "mage",
+              "yokai",
+              30,
+              "finale_0_0",
+              "orb"
+            ]
+          ],
+          "reader": [
+            "Druid",
+            "Elemental",
+            "Scholar",
+            "Yokai"
+          ]
+        },
+        "archer": {
+          "opening": "VOW archer 오늘은 숲이 조용하네. 그날 세 번 울던 신호, 지금이라면 어떻게 답하겠니?",
+          "classes": [
+            [
+              "archer",
+              "mechanic",
+              30,
+              "finale_0_0",
+              "crossbow"
+            ],
+            [
+              "archer",
+              "shadowArcher",
+              30,
+              "finale_0_0",
+              "shortbow"
+            ],
+            [
+              "archer",
+              "heavyArcher",
+              30,
+              "finale_0_0",
+              "longbow"
+            ]
+          ],
+          "reader": [
+            "Mechanic",
+            "ShadowArcher",
+            "HeavyArcher"
+          ]
+        },
+        "fighter": {
+          "opening": "VOW fighter 어디, 손 한번 보여 다오. 처음 왔을 때는 손톱이 살을 파고들 정도였지.",
+          "classes": [
+            [
+              "fighter",
+              "qigong",
+              30,
+              "finale_0_0",
+              "handWrap"
+            ],
+            [
+              "fighter",
+              "wildcard",
+              30,
+              "finale_0_0",
+              "leatherFist"
+            ],
+            [
+              "fighter",
+              "breaker",
+              30,
+              "finale_0_0",
+              "ironFist"
+            ]
+          ],
+          "reader": [
+            "Qi",
+            "Wildcard",
+            "Breaker"
+          ]
+        },
+        "warrior": {
+          "opening": "VOW warrior 자네가 그날 성문의 빗장을 잡고 있었다면, 누구의 명령을 기다렸겠나?",
+          "classes": [
+            [
+              "warrior",
+              "darkKnight",
+              30,
+              "finale_0_0",
+              "greatsword"
+            ],
+            [
+              "warrior",
+              "bladeDancer",
+              30,
+              "finale_0_0",
+              "dualBlades"
+            ],
+            [
+              "warrior",
+              "paladin",
+              30,
+              "finale_0_0",
+              "swordShield"
+            ]
+          ],
+          "reader": []
+        }
+      },
+      "estimates": [
+        {
+          "job": "warrior",
+          "oath": {
+            "chars": 0,
+            "lines": 0,
+            "shots": 0,
+            "pause": 0,
+            "actions": 0,
+            "approach": 0,
+            "stages": [],
+            "minutes": 0
+          },
+          "minutes": 539.66,
+          "before30": {
+            "kills": 275,
+            "remaining": 2137.5
+          }
+        },
+        {
+          "job": "mage",
+          "oath": {
+            "chars": 809,
+            "lines": 20,
+            "shots": 9,
+            "pause": 4270,
+            "actions": 4,
+            "approach": 2090,
+            "stages": [
+              0,
+              1,
+              2,
+              6
+            ],
+            "minutes": 2.88
+          },
+          "minutes": 518.11,
+          "before30": {
+            "kills": 411,
+            "remaining": 3193.5
+          }
+        },
+        {
+          "job": "archer",
+          "oath": {
+            "chars": 737,
+            "lines": 20,
+            "shots": 9,
+            "pause": 4270,
+            "actions": 3,
+            "approach": 1970,
+            "stages": [
+              0,
+              1,
+              2,
+              6
+            ],
+            "minutes": 2.68
+          },
+          "minutes": 515.52,
+          "before30": {
+            "kills": 390,
+            "remaining": 3199.5
+          }
+        },
+        {
+          "job": "fighter",
+          "oath": {
+            "chars": 789,
+            "lines": 20,
+            "shots": 9,
+            "pause": 4270,
+            "actions": 6,
+            "approach": 2210,
+            "stages": [
+              0,
+              1,
+              2,
+              6
+            ],
+            "minutes": 2.89
+          },
+          "minutes": 468.97,
+          "before30": {
+            "kills": 411,
+            "remaining": 3193.5
+          }
+        }
+      ]
+    },
+    "starts": {
+      "mage": {
+        "id": 162940203542,
+        "steps": [
+          "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+          "LANDED [\"landing_mage\",null,10,\"mage\",[0,\"나래\"]]",
+          "OATH mage 흩어진 두 획 875 3 흩어진 두 획",
+          "OATH mage 흩어진 두 획 995 4 거울의 물결",
+          "OATH mage 거울의 물결 1260 5 빈 이름표",
+          "OATH mage 빈 이름표 1580 6 세라에게 돌아가기",
+          "HANDOFF [0,\"나래\",11,\"mage\",null,\"st_shore\",18]",
+          "PASS mage first-hunt"
+        ],
+        "count": 1,
+        "goal": 60
+      },
+      "archer": {
+        "id": 162940203375,
+        "steps": [
+          "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+          "LANDED [\"landing_archer\",null,10,\"archer\",[0,\"이슬궁\"]]",
+          "OATH archer 둥지의 울음 935 4 첫 번째 답신",
+          "OATH archer 첫 번째 답신 1320 5 두 번째 답신",
+          "OATH archer 두 번째 답신 1520 6 리안에게 돌아가기",
+          "HANDOFF [0,\"이슬궁\",11,\"archer\",null,\"pw_fern\",18]",
+          "PASS archer first-hunt"
+        ],
+        "count": 1,
+        "goal": 60
+      },
+      "fighter": {
+        "id": 162940203310,
+        "steps": [
+          "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+          "LANDED [\"landing_fighter\",null,10,\"fighter\",[0,\"해강\"]]",
+          "OATH fighter 손바닥의 자국 935 3 손바닥의 자국",
+          "OATH fighter 손바닥의 자국 935 4 한 번의 숨",
+          "OATH fighter 한 번의 숨 1260 4 한 번의 숨",
+          "OATH fighter 한 번의 숨 1260 5 아이의 손",
+          "OATH fighter 아이의 손 1520 5 아이의 손",
+          "OATH fighter 아이의 손 1640 6 단에게 돌아가기",
+          "HANDOFF [0,\"해강\",11,\"fighter\",null,\"es_hill\",18]",
+          "PASS fighter first-hunt"
+        ],
+        "count": 1,
+        "goal": 60
+      }
+    }
+  }
+}

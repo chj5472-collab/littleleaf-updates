@@ -1,5 +1,7 @@
 # 세 도시의 첫 서약
 
+**후속 기록** · [전직 뒤 다시 만난 사람들](REUNIONS.md)에서 광장으로 돌아온 뒤의 대화와 쪽지를 고쳤다. 기존 캐릭터는 Y → 첫 맹세에서 네 장면을 읽을 수 있다. 아래는 이전 9ba715b4의 검수 기록이다.
+
 2026년 12월 30일 개발판 9ba715b4 기준이다. [직전 도시 개편](CAPITALS.md) · [소스](https://github.com/chj5472-collab/littleleaf-updates/tree/67bd9fb6c3dcc47f64fcc16f37a55233cc07f3ec/story-dev) · [Windows 실행 기록](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52648680046) · [저장과 진행 기록](oaths/checks.json)
 
 10레벨에 항해를 마친 세 직업은 모험가로 부두에 내린다. 교관과 이야기하고 왼쪽 문을 지나 광장의 주민을 만난다. 오른쪽의 전용 수련 공간에서 교관의 설명을 듣고 세 가지 과제를 마친 뒤 그에게 다시 말을 건다. 이때 전직하고 첫 무기를 받는다. 방향키로 이동하고 ↓로 포탈을 탄다. 기본 대화 키는 Space다.
