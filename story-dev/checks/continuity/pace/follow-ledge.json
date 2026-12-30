@@ -1,0 +1,464 @@
+{
+ "build": "148932a7",
+ "traceColumns": [
+  "gameSeconds",
+  "playerY",
+  "targetBase",
+  "kills"
+ ],
+ "powerOrder": [
+  "initial",
+  "follow"
+ ],
+ "runs": [
+  {
+   "row": {
+    "job": "warrior",
+    "c": 5,
+    "stage": 3,
+    "region": {
+     "map": "첫 잎의 다리",
+     "role": "fly",
+     "name": "새벽감시학",
+     "base": 6238,
+     "slots": 32,
+     "min": 58
+    },
+    "taken": 49904,
+    "follow": true,
+    "elite": 0,
+    "echo": 0,
+    "upper": 2,
+    "start": 58,
+    "hpLost": 295,
+    "mpLost": 721.562,
+    "hp": 1,
+    "mp": 2,
+    "coins": 72,
+    "cost": 30,
+    "net": 42,
+    "finalHP": 689,
+    "finalMP": 303.4505,
+    "maxHP": 865,
+    "maxMP": 620,
+    "seconds": 25.4049,
+    "wall": 26.759,
+    "xp": 312,
+    "bonus": 0,
+    "kills": 8,
+    "points": 8,
+    "level": 58,
+    "mixed": 0,
+    "uses": {
+     "crossfire": 7,
+     "shadowBlade": 3,
+     "deathRoar": 1,
+     "abyssGrasp": 3,
+     "ironGuard": 1,
+     "basic": 2,
+     "doubleAttack": 3
+    }
+   },
+   "summary": [
+    [
+     0.4,
+     574,
+     574,
+     0
+    ],
+    [
+     3.5,
+     574,
+     574,
+     0
+    ],
+    [
+     6.7,
+     461,
+     574,
+     3
+    ],
+    [
+     9.9,
+     574,
+     574,
+     5
+    ],
+    [
+     13,
+     574,
+     574,
+     6
+    ],
+    [
+     16.2,
+     574,
+     574,
+     6
+    ],
+    [
+     19.3,
+     574,
+     574,
+     6
+    ],
+    [
+     22.6,
+     574,
+     574,
+     8
+    ]
+   ],
+   "same": false,
+   "powers": [
+    261.9396,
+    264.1784
+   ],
+   "stats": [
+    865,
+    865
+   ],
+   "sp2": 24,
+   "errors": []
+  },
+  {
+   "row": {
+    "job": "mage",
+    "c": 5,
+    "stage": 3,
+    "region": {
+     "map": "첫 잎의 다리",
+     "role": "fly",
+     "name": "새벽감시학",
+     "base": 6238,
+     "slots": 32,
+     "min": 58
+    },
+    "taken": 43666,
+    "follow": true,
+    "elite": 0,
+    "echo": 0,
+    "upper": 5,
+    "start": 58,
+    "hpLost": 36,
+    "mpLost": 212.953,
+    "hp": 0,
+    "mp": 0,
+    "coins": 36,
+    "cost": 0,
+    "net": 36,
+    "finalHP": 1089,
+    "finalMP": 737.043,
+    "maxHP": 1089,
+    "maxMP": 836,
+    "seconds": 25.2236,
+    "wall": 27.291,
+    "xp": 273,
+    "bonus": 0,
+    "kills": 7,
+    "points": 7,
+    "level": 58,
+    "mixed": 0,
+    "uses": {
+     "lightningChain": 4,
+     "druidLinkBeam": 4,
+     "basic": 5,
+     "druidThorn": 1
+    }
+   },
+   "summary": [
+    [
+     0.4,
+     574,
+     574,
+     0
+    ],
+    [
+     3.6,
+     574,
+     574,
+     0
+    ],
+    [
+     6.8,
+     461,
+     461,
+     1
+    ],
+    [
+     9.8,
+     461,
+     461,
+     2
+    ],
+    [
+     12.9,
+     461,
+     461,
+     2
+    ],
+    [
+     15.9,
+     461,
+     461,
+     4
+    ],
+    [
+     19,
+     461,
+     461,
+     4
+    ],
+    [
+     22.1,
+     461,
+     574,
+     6
+    ],
+    [
+     25.1,
+     461,
+     461,
+     7
+    ]
+   ],
+   "same": false,
+   "powers": [
+    298.38424,
+    295.85556
+   ],
+   "stats": [
+    1089,
+    1089
+   ],
+   "sp2": 24,
+   "errors": []
+  },
+  {
+   "row": {
+    "job": "archer",
+    "c": 5,
+    "stage": 3,
+    "region": {
+     "map": "첫 잎의 다리",
+     "role": "fly",
+     "name": "새벽감시학",
+     "base": 6238,
+     "slots": 32,
+     "min": 58
+    },
+    "taken": 68618,
+    "follow": true,
+    "elite": 0,
+    "echo": 0,
+    "upper": 7,
+    "start": 58,
+    "hpLost": 105,
+    "mpLost": 574.365,
+    "hp": 0,
+    "mp": 1,
+    "coins": 60,
+    "cost": 10,
+    "net": 50,
+    "finalHP": 517,
+    "finalMP": 285.1155,
+    "maxHP": 657,
+    "maxMP": 620,
+    "seconds": 25.2695,
+    "wall": 30.646,
+    "xp": 429,
+    "bonus": 0,
+    "kills": 11,
+    "points": 11,
+    "level": 58,
+    "mixed": 0,
+    "uses": {
+     "fanShot": 4,
+     "shadowEnchant": 2,
+     "spiralVolley": 3,
+     "basic": 13,
+     "crowStrike": 2,
+     "moonHunt": 1,
+     "piercingShot": 3
+    }
+   },
+   "summary": [
+    [
+     0.5,
+     574,
+     574,
+     0
+    ],
+    [
+     3.6,
+     348,
+     348,
+     0
+    ],
+    [
+     6.7,
+     574,
+     574,
+     0
+    ],
+    [
+     10,
+     574,
+     574,
+     7
+    ],
+    [
+     13.1,
+     461,
+     461,
+     7
+    ],
+    [
+     16.1,
+     348,
+     348,
+     8
+    ],
+    [
+     19.2,
+     348,
+     348,
+     8
+    ],
+    [
+     22.3,
+     201,
+     574,
+     9
+    ],
+    [
+     25.5,
+     348,
+     348,
+     11
+    ]
+   ],
+   "same": false,
+   "powers": [
+    242.0496,
+    239.9808
+   ],
+   "stats": [
+    657,
+    657
+   ],
+   "sp2": 24,
+   "errors": []
+  },
+  {
+   "row": {
+    "job": "fighter",
+    "c": 5,
+    "stage": 3,
+    "region": {
+     "map": "첫 잎의 다리",
+     "role": "fly",
+     "name": "새벽감시학",
+     "base": 6238,
+     "slots": 32,
+     "min": 58
+    },
+    "taken": 81094,
+    "follow": true,
+    "elite": 0,
+    "echo": 0,
+    "upper": 3,
+    "start": 58,
+    "hpLost": 385,
+    "mpLost": 510.5145,
+    "hp": 1,
+    "mp": 1,
+    "coins": 144,
+    "cost": 20,
+    "net": 124,
+    "finalHP": 790,
+    "finalMP": 361.8925,
+    "maxHP": 1025,
+    "maxMP": 620,
+    "seconds": 25.2413,
+    "wall": 27.321,
+    "xp": 507,
+    "bonus": 0,
+    "kills": 13,
+    "points": 13,
+    "level": 58,
+    "mixed": 0,
+    "uses": {
+     "energyPalm": 2,
+     "basic": 3,
+     "qiWave": 7,
+     "qiVolley": 2,
+     "qiVortex": 1,
+     "fistChain": 4,
+     "skybreaker": 2
+    }
+   },
+   "summary": [
+    [
+     0.5,
+     574,
+     574,
+     0
+    ],
+    [
+     3.8,
+     574,
+     574,
+     2
+    ],
+    [
+     6.8,
+     574,
+     574,
+     2
+    ],
+    [
+     10.1,
+     574,
+     574,
+     3
+    ],
+    [
+     13.3,
+     574,
+     574,
+     4
+    ],
+    [
+     16.5,
+     520,
+     574,
+     8
+    ],
+    [
+     19.6,
+     574,
+     574,
+     9
+    ],
+    [
+     22.7,
+     574,
+     574,
+     11
+    ]
+   ],
+   "same": true,
+   "powers": [
+    256.0896,
+    256.0896
+   ],
+   "stats": [
+    1025,
+    1025
+   ],
+   "sp2": 19,
+   "errors": []
+  }
+ ]
+}

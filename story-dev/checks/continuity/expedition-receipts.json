@@ -1,0 +1,815 @@
+{
+ "build": "148932a7",
+ "runs": [
+  {
+   "job": "warrior",
+   "second": "darkKnight",
+   "visits": [
+    [
+     "start",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "invited",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-mine",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-gather",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-explore",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "reload-learned",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "field-1-1",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-2",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-0",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-3",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-4",
+     "finale_0_1",
+     12030
+    ],
+    [
+     "field-2-4",
+     "finale_0_2",
+     12060
+    ],
+    [
+     "ready",
+     "finale_0_2",
+     12060
+    ],
+    [
+     "reported-mine",
+     "finale_0_0",
+     12260
+    ],
+    [
+     "reported-gather",
+     "finale_0_0",
+     12460
+    ],
+    [
+     "reported-explore",
+     "finale_0_0",
+     12660
+    ],
+    [
+     "bought-mine",
+     "finale_0_0",
+     10260
+    ],
+    [
+     "bought-gather",
+     "finale_0_0",
+     7860
+    ],
+    [
+     "bought-explore",
+     "finale_0_0",
+     5460
+    ],
+    [
+     "restored",
+     "finale_0_0",
+     5460
+    ]
+   ],
+   "actualWear": {
+    "mine": 2,
+    "gather": 2,
+    "explore": 2
+   },
+   "after": {
+    "mine": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    },
+    "gather": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "quests": [
+    "completed",
+    "completed",
+    "completed",
+    "completed"
+   ],
+   "shards": 2,
+   "errors": []
+  },
+  {
+   "job": "mage",
+   "second": "druid",
+   "visits": [
+    [
+     "start",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "invited",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-mine",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-gather",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-explore",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "reload-learned",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "field-1-1",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-2",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-0",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-3",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-4",
+     "finale_0_1",
+     12030
+    ],
+    [
+     "field-2-4",
+     "finale_0_2",
+     12060
+    ],
+    [
+     "ready",
+     "finale_0_2",
+     12060
+    ],
+    [
+     "reported-mine",
+     "finale_0_0",
+     12260
+    ],
+    [
+     "reported-gather",
+     "finale_0_0",
+     12460
+    ],
+    [
+     "reported-explore",
+     "finale_0_0",
+     12660
+    ],
+    [
+     "bought-mine",
+     "finale_0_0",
+     10260
+    ],
+    [
+     "bought-gather",
+     "finale_0_0",
+     7860
+    ],
+    [
+     "bought-explore",
+     "finale_0_0",
+     5460
+    ],
+    [
+     "restored",
+     "finale_0_0",
+     5460
+    ]
+   ],
+   "actualWear": {
+    "mine": 2,
+    "gather": 2,
+    "explore": 2
+   },
+   "after": {
+    "mine": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    },
+    "gather": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "quests": [
+    "completed",
+    "completed",
+    "completed",
+    "completed"
+   ],
+   "shards": 2,
+   "errors": []
+  },
+  {
+   "job": "archer",
+   "second": "shadowArcher",
+   "visits": [
+    [
+     "start",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "invited",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-mine",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-gather",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-explore",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "reload-learned",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "field-1-1",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-2",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-0",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-3",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-4",
+     "finale_0_1",
+     12030
+    ],
+    [
+     "field-2-4",
+     "finale_0_2",
+     12060
+    ],
+    [
+     "ready",
+     "finale_0_2",
+     12060
+    ],
+    [
+     "reported-mine",
+     "finale_0_0",
+     12260
+    ],
+    [
+     "reported-gather",
+     "finale_0_0",
+     12460
+    ],
+    [
+     "reported-explore",
+     "finale_0_0",
+     12660
+    ],
+    [
+     "bought-mine",
+     "finale_0_0",
+     10260
+    ],
+    [
+     "bought-gather",
+     "finale_0_0",
+     7860
+    ],
+    [
+     "bought-explore",
+     "finale_0_0",
+     5460
+    ],
+    [
+     "restored",
+     "finale_0_0",
+     5460
+    ]
+   ],
+   "actualWear": {
+    "mine": 2,
+    "gather": 2,
+    "explore": 2
+   },
+   "after": {
+    "mine": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    },
+    "gather": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "quests": [
+    "completed",
+    "completed",
+    "completed",
+    "completed"
+   ],
+   "shards": 2,
+   "errors": []
+  },
+  {
+   "job": "fighter",
+   "second": "qigong",
+   "visits": [
+    [
+     "start",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "invited",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-mine",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-gather",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "learn-explore",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "reload-learned",
+     "finale_0_0",
+     12000
+    ],
+    [
+     "field-1-1",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-2",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-0",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-3",
+     "finale_0_1",
+     12000
+    ],
+    [
+     "field-1-4",
+     "finale_0_1",
+     12030
+    ],
+    [
+     "field-2-4",
+     "finale_0_2",
+     12060
+    ],
+    [
+     "ready",
+     "finale_0_2",
+     12060
+    ],
+    [
+     "reported-mine",
+     "finale_0_0",
+     12260
+    ],
+    [
+     "reported-gather",
+     "finale_0_0",
+     12460
+    ],
+    [
+     "reported-explore",
+     "finale_0_0",
+     12660
+    ],
+    [
+     "bought-mine",
+     "finale_0_0",
+     10260
+    ],
+    [
+     "bought-gather",
+     "finale_0_0",
+     7860
+    ],
+    [
+     "bought-explore",
+     "finale_0_0",
+     5460
+    ],
+    [
+     "restored",
+     "finale_0_0",
+     5460
+    ]
+   ],
+   "actualWear": {
+    "mine": 2,
+    "gather": 2,
+    "explore": 2
+   },
+   "after": {
+    "mine": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    },
+    "gather": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "quests": [
+    "completed",
+    "completed",
+    "completed",
+    "completed"
+   ],
+   "shards": 2,
+   "errors": []
+  }
+ ],
+ "repairs": [
+  {
+   "job": "mage",
+   "second": "druid",
+   "map": "finale_0_0",
+   "coins": [
+    1000,
+    977
+   ],
+   "before": {
+    "mine": {
+     "left": 28,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 56,
+     "max": 60,
+     "cost": 8
+    },
+    "explore": {
+     "left": 95,
+     "max": 100,
+     "cost": 15
+    }
+   },
+   "after": {
+    "mine": {
+     "left": 30,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 60,
+     "max": 60,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "errors": []
+  },
+  {
+   "job": "archer",
+   "second": "shadowArcher",
+   "map": "finale_1_0",
+   "coins": [
+    1000,
+    977
+   ],
+   "before": {
+    "mine": {
+     "left": 28,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 56,
+     "max": 60,
+     "cost": 8
+    },
+    "explore": {
+     "left": 95,
+     "max": 100,
+     "cost": 15
+    }
+   },
+   "after": {
+    "mine": {
+     "left": 30,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 60,
+     "max": 60,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "errors": []
+  },
+  {
+   "job": "warrior",
+   "second": "darkKnight",
+   "map": "finale_2_0",
+   "coins": [
+    1000,
+    977
+   ],
+   "before": {
+    "mine": {
+     "left": 28,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 56,
+     "max": 60,
+     "cost": 8
+    },
+    "explore": {
+     "left": 95,
+     "max": 100,
+     "cost": 15
+    }
+   },
+   "after": {
+    "mine": {
+     "left": 30,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 60,
+     "max": 60,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "errors": []
+  },
+  {
+   "job": "fighter",
+   "second": "qigong",
+   "map": "finale_3_0",
+   "coins": [
+    1000,
+    977
+   ],
+   "before": {
+    "mine": {
+     "left": 28,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 56,
+     "max": 60,
+     "cost": 8
+    },
+    "explore": {
+     "left": 95,
+     "max": 100,
+     "cost": 15
+    }
+   },
+   "after": {
+    "mine": {
+     "left": 30,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 60,
+     "max": 60,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "errors": []
+  },
+  {
+   "job": "mage",
+   "second": "druid",
+   "map": "finale_4_0",
+   "coins": [
+    1000,
+    977
+   ],
+   "before": {
+    "mine": {
+     "left": 28,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 56,
+     "max": 60,
+     "cost": 8
+    },
+    "explore": {
+     "left": 95,
+     "max": 100,
+     "cost": 15
+    }
+   },
+   "after": {
+    "mine": {
+     "left": 30,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 60,
+     "max": 60,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "errors": []
+  },
+  {
+   "job": "archer",
+   "second": "shadowArcher",
+   "map": "finale_5_0",
+   "coins": [
+    1000,
+    977
+   ],
+   "before": {
+    "mine": {
+     "left": 28,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 56,
+     "max": 60,
+     "cost": 8
+    },
+    "explore": {
+     "left": 95,
+     "max": 100,
+     "cost": 15
+    }
+   },
+   "after": {
+    "mine": {
+     "left": 30,
+     "max": 30,
+     "cost": 0
+    },
+    "gather": {
+     "left": 60,
+     "max": 60,
+     "cost": 0
+    },
+    "explore": {
+     "left": 100,
+     "max": 100,
+     "cost": 0
+    }
+   },
+   "errors": []
+  }
+ ]
+}

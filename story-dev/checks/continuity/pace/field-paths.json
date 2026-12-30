@@ -1,0 +1,786 @@
+[
+ {
+  "route": "main",
+  "job": "warrior",
+  "baseline": 538.15,
+  "minutes": 554.82,
+  "ifFollowingLedges": 546.34,
+  "huntDelta": 16.78,
+  "walkDelta": 0,
+  "bossDelta": -0.12,
+  "ifParallelWallClock": 565.63,
+  "lastField": {
+   "kills": 443,
+   "levelGateExtra": 267,
+   "minutes": 33.97,
+   "ifFollowingLedges": 25.5
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 38,
+    "old": 13.06,
+    "now": 8.33
+   },
+   {
+    "level": 47,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 48,
+    "old": 10.21,
+    "now": 11.17
+   },
+   {
+    "level": 57,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 58,
+    "old": 13.42,
+    "now": 33.97
+   }
+  ]
+ },
+ {
+  "route": "main",
+  "job": "mage",
+  "baseline": 507.84,
+  "minutes": 499.65,
+  "ifFollowingLedges": 508.3,
+  "huntDelta": -8.08,
+  "walkDelta": 0,
+  "bossDelta": -0.12,
+  "ifParallelWallClock": 509.19,
+  "lastField": {
+   "kills": 443,
+   "levelGateExtra": 267,
+   "minutes": 20.28,
+   "ifFollowingLedges": 28.93
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 38,
+    "old": 11.72,
+    "now": 9.01
+   },
+   {
+    "level": 47,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 48,
+    "old": 17.31,
+    "now": 11.33
+   },
+   {
+    "level": 57,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 58,
+    "old": 19.67,
+    "now": 20.28
+   }
+  ]
+ },
+ {
+  "route": "main",
+  "job": "archer",
+  "baseline": 507.26,
+  "minutes": 500.73,
+  "ifFollowingLedges": 505.71,
+  "huntDelta": -6.48,
+  "walkDelta": 0,
+  "bossDelta": -0.05,
+  "ifParallelWallClock": 513.38,
+  "lastField": {
+   "kills": 443,
+   "levelGateExtra": 267,
+   "minutes": 13.46,
+   "ifFollowingLedges": 18.44
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 38,
+    "old": 11.88,
+    "now": 8.48
+   },
+   {
+    "level": 47,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 48,
+    "old": 13.2,
+    "now": 10.69
+   },
+   {
+    "level": 57,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 58,
+    "old": 14.03,
+    "now": 13.46
+   }
+  ]
+ },
+ {
+  "route": "main",
+  "job": "fighter",
+  "baseline": 469.43,
+  "minutes": 468.09,
+  "ifFollowingLedges": 472.41,
+  "huntDelta": -1.39,
+  "walkDelta": 0,
+  "bossDelta": 0.05,
+  "ifParallelWallClock": 474.03,
+  "lastField": {
+   "kills": 443,
+   "levelGateExtra": 267,
+   "minutes": 11.27,
+   "ifFollowingLedges": 15.59
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 38,
+    "old": 7.15,
+    "now": 7.02
+   },
+   {
+    "level": 47,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 48,
+    "old": 9.77,
+    "now": 7.01
+   },
+   {
+    "level": 57,
+    "old": 0,
+    "now": 0
+   },
+   {
+    "level": 58,
+    "old": 9.76,
+    "now": 11.27
+   }
+  ]
+ },
+ {
+  "route": "reports",
+  "job": "warrior",
+  "baseline": 518.33,
+  "minutes": 525,
+  "ifFollowingLedges": 521.43,
+  "huntDelta": 7.54,
+  "walkDelta": -0.75,
+  "bossDelta": -0.12,
+  "ifParallelWallClock": 530.06,
+  "lastField": {
+   "kills": 187,
+   "levelGateExtra": 37,
+   "minutes": 14.33,
+   "ifFollowingLedges": 10.75
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.5,
+    "now": 1.22
+   },
+   {
+    "level": 38,
+    "old": 5.13,
+    "now": 3.27
+   },
+   {
+    "level": 47,
+    "old": 0.99,
+    "now": 1.24
+   },
+   {
+    "level": 48,
+    "old": 4.16,
+    "now": 4.55
+   },
+   {
+    "level": 57,
+    "old": 1.15,
+    "now": 1.52
+   },
+   {
+    "level": 58,
+    "old": 5.66,
+    "now": 14.33
+   }
+  ]
+ },
+ {
+  "route": "reports",
+  "job": "mage",
+  "baseline": 481.75,
+  "minutes": 476.97,
+  "ifFollowingLedges": 480.62,
+  "huntDelta": -3.92,
+  "walkDelta": -0.75,
+  "bossDelta": -0.12,
+  "ifParallelWallClock": 481.56,
+  "lastField": {
+   "kills": 187,
+   "levelGateExtra": 37,
+   "minutes": 8.55,
+   "ifFollowingLedges": 12.2
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.34,
+    "now": 1.21
+   },
+   {
+    "level": 38,
+    "old": 4.64,
+    "now": 3.56
+   },
+   {
+    "level": 47,
+    "old": 1.68,
+    "now": 1.17
+   },
+   {
+    "level": 48,
+    "old": 7.07,
+    "now": 4.63
+   },
+   {
+    "level": 57,
+    "old": 1.69,
+    "now": 1.67
+   },
+   {
+    "level": 58,
+    "old": 8.3,
+    "now": 8.55
+   }
+  ]
+ },
+ {
+  "route": "reports",
+  "job": "archer",
+  "baseline": 477.05,
+  "minutes": 474.42,
+  "ifFollowingLedges": 476.52,
+  "huntDelta": -1.83,
+  "walkDelta": -0.75,
+  "bossDelta": -0.05,
+  "ifParallelWallClock": 480.94,
+  "lastField": {
+   "kills": 187,
+   "levelGateExtra": 37,
+   "minutes": 5.68,
+   "ifFollowingLedges": 7.78
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.36,
+    "now": 1.09
+   },
+   {
+    "level": 38,
+    "old": 4.67,
+    "now": 3.33
+   },
+   {
+    "level": 47,
+    "old": 1.28,
+    "now": 1.24
+   },
+   {
+    "level": 48,
+    "old": 5.41,
+    "now": 4.38
+   },
+   {
+    "level": 57,
+    "old": 1.2,
+    "now": 2.28
+   },
+   {
+    "level": 58,
+    "old": 5.92,
+    "now": 5.68
+   }
+  ]
+ },
+ {
+  "route": "reports",
+  "job": "fighter",
+  "baseline": 442.75,
+  "minutes": 441.73,
+  "ifFollowingLedges": 443.55,
+  "huntDelta": -0.32,
+  "walkDelta": -0.75,
+  "bossDelta": 0.05,
+  "ifParallelWallClock": 444.62,
+  "lastField": {
+   "kills": 187,
+   "levelGateExtra": 37,
+   "minutes": 4.75,
+   "ifFollowingLedges": 6.58
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 0.82,
+    "now": 0.8
+   },
+   {
+    "level": 38,
+    "old": 2.83,
+    "now": 2.78
+   },
+   {
+    "level": 47,
+    "old": 0.95,
+    "now": 1.14
+   },
+   {
+    "level": 48,
+    "old": 3.98,
+    "now": 2.86
+   },
+   {
+    "level": 57,
+    "old": 0.84,
+    "now": 0.88
+   },
+   {
+    "level": 58,
+    "old": 4.12,
+    "now": 4.75
+   }
+  ]
+ },
+ {
+  "route": "escorts",
+  "job": "warrior",
+  "baseline": 533.23,
+  "minutes": 538.54,
+  "ifFollowingLedges": 535.69,
+  "huntDelta": 6.17,
+  "walkDelta": -0.75,
+  "bossDelta": -0.12,
+  "ifParallelWallClock": 542.63,
+  "lastField": {
+   "kills": 150,
+   "levelGateExtra": 0,
+   "minutes": 11.41,
+   "ifFollowingLedges": 8.57
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.5,
+    "now": 1.22
+   },
+   {
+    "level": 38,
+    "old": 3.79,
+    "now": 2.42
+   },
+   {
+    "level": 47,
+    "old": 0.99,
+    "now": 1.24
+   },
+   {
+    "level": 48,
+    "old": 3.24,
+    "now": 3.54
+   },
+   {
+    "level": 57,
+    "old": 1.15,
+    "now": 1.52
+   },
+   {
+    "level": 58,
+    "old": 4.51,
+    "now": 11.41
+   }
+  ]
+ },
+ {
+  "route": "escorts",
+  "job": "mage",
+  "baseline": 495.35,
+  "minutes": 491.35,
+  "ifFollowingLedges": 494.26,
+  "huntDelta": -3.14,
+  "walkDelta": -0.75,
+  "bossDelta": -0.12,
+  "ifParallelWallClock": 495.08,
+  "lastField": {
+   "kills": 150,
+   "levelGateExtra": 0,
+   "minutes": 6.81,
+   "ifFollowingLedges": 9.72
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.34,
+    "now": 1.21
+   },
+   {
+    "level": 38,
+    "old": 3.4,
+    "now": 2.61
+   },
+   {
+    "level": 47,
+    "old": 1.68,
+    "now": 1.17
+   },
+   {
+    "level": 48,
+    "old": 5.51,
+    "now": 3.6
+   },
+   {
+    "level": 57,
+    "old": 1.69,
+    "now": 1.67
+   },
+   {
+    "level": 58,
+    "old": 6.61,
+    "now": 6.81
+   }
+  ]
+ },
+ {
+  "route": "escorts",
+  "job": "archer",
+  "baseline": 491.64,
+  "minutes": 489.65,
+  "ifFollowingLedges": 491.32,
+  "huntDelta": -1.2,
+  "walkDelta": -0.75,
+  "bossDelta": -0.05,
+  "ifParallelWallClock": 495.02,
+  "lastField": {
+   "kills": 150,
+   "levelGateExtra": 0,
+   "minutes": 4.52,
+   "ifFollowingLedges": 6.2
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.36,
+    "now": 1.09
+   },
+   {
+    "level": 38,
+    "old": 3.45,
+    "now": 2.46
+   },
+   {
+    "level": 47,
+    "old": 1.28,
+    "now": 1.24
+   },
+   {
+    "level": 48,
+    "old": 4.19,
+    "now": 3.39
+   },
+   {
+    "level": 57,
+    "old": 1.2,
+    "now": 2.28
+   },
+   {
+    "level": 58,
+    "old": 4.71,
+    "now": 4.52
+   }
+  ]
+ },
+ {
+  "route": "escorts",
+  "job": "fighter",
+  "baseline": 459.88,
+  "minutes": 459,
+  "ifFollowingLedges": 460.45,
+  "huntDelta": -0.19,
+  "walkDelta": -0.75,
+  "bossDelta": 0.05,
+  "ifParallelWallClock": 461.36,
+  "lastField": {
+   "kills": 150,
+   "levelGateExtra": 0,
+   "minutes": 3.79,
+   "ifFollowingLedges": 5.24
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 0.82,
+    "now": 0.8
+   },
+   {
+    "level": 38,
+    "old": 2.08,
+    "now": 2.04
+   },
+   {
+    "level": 47,
+    "old": 0.95,
+    "now": 1.14
+   },
+   {
+    "level": 48,
+    "old": 3.1,
+    "now": 2.22
+   },
+   {
+    "level": 57,
+    "old": 0.84,
+    "now": 0.88
+   },
+   {
+    "level": 58,
+    "old": 3.28,
+    "now": 3.79
+   }
+  ]
+ },
+ {
+  "route": "practice",
+  "job": "warrior",
+  "baseline": 533.23,
+  "minutes": 538.54,
+  "ifFollowingLedges": 535.69,
+  "huntDelta": 6.17,
+  "walkDelta": -0.75,
+  "bossDelta": -0.12,
+  "ifParallelWallClock": 542.63,
+  "lastField": {
+   "kills": 150,
+   "levelGateExtra": 0,
+   "minutes": 11.41,
+   "ifFollowingLedges": 8.57
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.5,
+    "now": 1.22
+   },
+   {
+    "level": 38,
+    "old": 3.79,
+    "now": 2.42
+   },
+   {
+    "level": 47,
+    "old": 0.99,
+    "now": 1.24
+   },
+   {
+    "level": 48,
+    "old": 3.24,
+    "now": 3.54
+   },
+   {
+    "level": 57,
+    "old": 1.15,
+    "now": 1.52
+   },
+   {
+    "level": 58,
+    "old": 4.51,
+    "now": 11.41
+   }
+  ]
+ },
+ {
+  "route": "practice",
+  "job": "mage",
+  "baseline": 493.29,
+  "minutes": 489.28,
+  "ifFollowingLedges": 492.19,
+  "huntDelta": -3.14,
+  "walkDelta": -0.75,
+  "bossDelta": -0.12,
+  "ifParallelWallClock": 493.02,
+  "lastField": {
+   "kills": 150,
+   "levelGateExtra": 0,
+   "minutes": 6.81,
+   "ifFollowingLedges": 9.72
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.34,
+    "now": 1.21
+   },
+   {
+    "level": 38,
+    "old": 3.4,
+    "now": 2.61
+   },
+   {
+    "level": 47,
+    "old": 1.68,
+    "now": 1.17
+   },
+   {
+    "level": 48,
+    "old": 5.51,
+    "now": 3.6
+   },
+   {
+    "level": 57,
+    "old": 1.69,
+    "now": 1.67
+   },
+   {
+    "level": 58,
+    "old": 6.61,
+    "now": 6.81
+   }
+  ]
+ },
+ {
+  "route": "practice",
+  "job": "archer",
+  "baseline": 489.11,
+  "minutes": 487.11,
+  "ifFollowingLedges": 488.78,
+  "huntDelta": -1.2,
+  "walkDelta": -0.75,
+  "bossDelta": -0.05,
+  "ifParallelWallClock": 492.48,
+  "lastField": {
+   "kills": 150,
+   "levelGateExtra": 0,
+   "minutes": 4.52,
+   "ifFollowingLedges": 6.2
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 1.36,
+    "now": 1.09
+   },
+   {
+    "level": 38,
+    "old": 3.45,
+    "now": 2.46
+   },
+   {
+    "level": 47,
+    "old": 1.28,
+    "now": 1.24
+   },
+   {
+    "level": 48,
+    "old": 4.19,
+    "now": 3.39
+   },
+   {
+    "level": 57,
+    "old": 1.2,
+    "now": 2.28
+   },
+   {
+    "level": 58,
+    "old": 4.71,
+    "now": 4.52
+   }
+  ]
+ },
+ {
+  "route": "practice",
+  "job": "fighter",
+  "baseline": 457.13,
+  "minutes": 456.24,
+  "ifFollowingLedges": 457.7,
+  "huntDelta": -0.19,
+  "walkDelta": -0.75,
+  "bossDelta": 0.05,
+  "ifParallelWallClock": 458.61,
+  "lastField": {
+   "kills": 150,
+   "levelGateExtra": 0,
+   "minutes": 3.79,
+   "ifFollowingLedges": 5.24
+  },
+  "fields": [
+   {
+    "level": 37,
+    "old": 0.82,
+    "now": 0.8
+   },
+   {
+    "level": 38,
+    "old": 2.08,
+    "now": 2.04
+   },
+   {
+    "level": 47,
+    "old": 0.95,
+    "now": 1.14
+   },
+   {
+    "level": 48,
+    "old": 3.1,
+    "now": 2.22
+   },
+   {
+    "level": 57,
+    "old": 0.84,
+    "now": 0.88
+   },
+   {
+    "level": 58,
+    "old": 3.28,
+    "now": 3.79
+   }
+  ]
+ }
+]

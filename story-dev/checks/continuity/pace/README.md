@@ -1,5 +1,15 @@
 # 리틀리프 Lv.1~60 소요시간 추정
 
+## 148932a7 · 여섯 사냥터와 마지막 수호자
+
+[경로와 실측 한계](../EXPEDITION-TOOLS.md#소요-시간-추정) · [16개 조합](field-paths.json) · [24회 사냥](field-samples.json) · [발판 조작을 바꾼 58레벨 4회](follow-ledge.json) · [최종전](visible-keepers.json)
+
+저장소 루트에서 Node.js 24와 v1.0.675의 resources/dist를 가리키는 LEAF_TEST_DIST를 사용해 `node story-dev/checks/continuity/pace/field-estimate.cjs`를 실행한다. 이 계산은 저장된 기록을 사용한다. 진행 중인 캐릭터로 사냥할 필요가 없다.
+
+- minutes는 최초 조작의 여섯 표본과 최종전 기록을 적용했다. ifFollowingLedges는 58레벨만 같은 층 우선 조작으로 교체했다. ifParallelWallClock은 최초 표본 구간만 여러 브라우저를 동시에 실행한 경과 시간으로 교체한 경우다.
+- baseline은 지난 추정식과 비교하기 위한 값이다. audit.cjs에서 세 번째 방의 마지막 포탈까지 접근을 중복 합산하던 부분을 제거했다. 과거 기록과의 차이는 walkDelta에 한 번만 표시한다.
+- 현장 샘플러는 기본값으로 최초 조작을 유지한다. GAME과 CHROME, OUTPUT 설정 후 FOLLOW_LEDGE=1을 지정한 채 `node story-dev/checks/continuity/pace/field-sample.cjs warrior 53`을 실행하면 같은 발판을 우선하는 마지막 사냥터 검사가 된다. 초반 준비와 장비는 시험용이며, 입력 패턴은 유저 평균값이 아니다.
+
 ## 9ba715b4의 첫 서약
 
 [네 직업별 예상과 16개 계산 결과](../OATHS.md#플레이-시간)에 세 교관의 대화와 이동, 시험 동작을 포함했다.

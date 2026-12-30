@@ -364,7 +364,9 @@ function model(job,e,l,extra,mode){
    const seconds=factor*60/rates[i]*mix,used=k<5?Math.min(8,seconds/1.42):0;
    return seconds-.42*used;
  })));
- const dWalk=main?0:6*((2400-310-128)*2+2400-310-150)/walk;
+ // The third room ends at the portal. Its approach is already charged
+ // in latePortal. Count just the two internal walks per full passage.
+ const dWalk=main?0:6*(2400-310-128)*2/walk;
  // Read shared copy once. Each menu title and confirmation cost another input.
  const dStory=sum(passage.map((t,i)=>read(t)+t.duration+(main?read({chars:[...LeafPassageStory.chapters[i].title].length+(i?0:skipChars),lines:1}):7*.86)));
  const origins=story.originChars[job]-story.originChars.mage;

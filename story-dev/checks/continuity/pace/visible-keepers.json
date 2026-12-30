@@ -1,0 +1,78 @@
+[
+ {
+  "job": "warrior",
+  "career": "darkKnight",
+  "level": 60,
+  "seconds": 108,
+  "usedHP": 15,
+  "usedMP": 17,
+  "remainingHP": 616,
+  "abilities": {
+   "crossfire": 30,
+   "shadowBlade": 12,
+   "deathRoar": 5,
+   "abyssGrasp": 12,
+   "ironGuard": 7,
+   "doubleAttack": 33
+  },
+  "rejoined": true
+ },
+ {
+  "job": "mage",
+  "career": "druid",
+  "level": 60,
+  "seconds": 71,
+  "usedHP": 0,
+  "usedMP": 8,
+  "remainingHP": 1100,
+  "abilities": {
+   "lightningChain": 10,
+   "druidLinkBeam": 10,
+   "druidThorn": 8,
+   "druidSun": 3,
+   "druidRain": 5,
+   "fireball": 4,
+   "magicBolt": 2
+  },
+  "rejoined": true
+ },
+ {
+  "job": "archer",
+  "career": "shadowArcher",
+  "level": 60,
+  "seconds": 71,
+  "usedHP": 8,
+  "usedMP": 9,
+  "remainingHP": 595,
+  "abilities": {
+   "fanShot": 13,
+   "shadowEnchant": 5,
+   "spiralVolley": 8,
+   "crowStrike": 4,
+   "moonHunt": 4,
+   "piercingShot": 14,
+   "keenEye": 4,
+   "twinShot": 14,
+   "basic": 15
+  },
+  "rejoined": true
+ },
+ {
+  "job": "fighter",
+  "career": "qigong",
+  "level": 60,
+  "seconds": 65,
+  "usedHP": 14,
+  "usedMP": 7,
+  "remainingHP": 740,
+  "abilities": {
+   "energyPalm": 4,
+   "qiWave": 22,
+   "qiVolley": 8,
+   "qiVortex": 4,
+   "fistChain": 18,
+   "skybreaker": 6
+  },
+  "rejoined": true
+ }
+]

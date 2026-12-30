@@ -3,6 +3,7 @@
 // Once the player enters, use game keys only. No HP changes or clock control.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright');
 let url;
+const follow=process.env.FOLLOW_LEDGE==='1';
 const span=25; // game seconds, checked against wall time below
 const output=path.resolve(process.env.OUTPUT);fs.mkdirSync(output,{recursive:true});
 const plans={
@@ -61,13 +62,18 @@ function prep({job,second,weapon,level,c,skills,stage}){
  save();return {hot,ranks:{...p.jobSkills},keys:Object.entries(hot).map(([id,k])=>[id,k,controlOnKey(k),p.jobSkills[id]]),stats:p.stats,power:basicPower(),maxHP:maxHP(),maxMP:maxMP(),second:p.secondJob,sp:jobPoints(),sp2:advancementPoints()};
 }
 
-function view({c,hot,stage,level}){
- const a=p.story.journal.finale.books[c],m=mobs.filter(v=>v.alive&&v.finale&&v.base===GROUND).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
+function view({c,hot,stage,level,follow}){
+ const a=p.story.journal.finale.books[c];
+ // Do not keep firing at enemies on the floor below after a dodge.
+ const enemies=mobs.filter(v=>v.alive&&v.finale).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x));
+ const here=follow&&enemies.find(v=>Math.abs(v.base-p.y)<30&&Math.abs(v.x-p.x)<445);
+ const m=here||enemies.find(v=>v.base===GROUND)||(follow&&enemies[0]);
  let total=p.xp;for(let i=level;i<p.level;i++)total+=xpToNextLevel(i);
  const kills=a.trail?.[stage]||0,earned=Math.round(xpToNextLevel(MAPS[p.map].min)*.2)*(Number(kills>=20)+Number(kills>=40)+Number(a.step>stage));
  return {hits:huntRows,hpLeft:p.story.consumables.counts.hp_potion,mpLeft:p.story.consumables.counts.mp_potion,coins:p.coins,total,earned,kills,score:a.last,level:p.level,x:p.x,y:p.y,dir:p.dir,ground:GROUND,hp:p.hp,mp:p.mp,pots:p.potions,step:a.step,boss:a.boss,area:MAPS[p.map].storyId,
   skill:action?.kind,cool,paused:Story.paused,loading:window.leafLoading,seconds:time,
-  m:m&&{x:m.x,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
+  drop:follow&&!here&&p.y<GROUND-5&&Math.abs(p.vy)<.01,
+  m:m&&{x:m.x,y:m.y,base:m.base,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
   actions:Object.keys(hot).filter(id=>p.jobSkills[id]>0&&!(jobCooldowns[id]>0)&&p.mp>=(JOB_SKILLS[id]?.mp||0)&&controlOnKey(hot[id])==='job'+(activeJobSkills().indexOf(id)+1))};
 }
 async function hunt(browser,job,c,stage){
@@ -110,11 +116,11 @@ async function hunt(browser,job,c,stage){
  LeafFinale.killed=function(m){
   const ok=!m.alive&&!m.paid;
   const r=credit.call(this,m);
-  if(ok&&m.paid)huntRows.push({max:m.maxHP,echo:!!m.echo,elite:!!m.elite,y:m.base});
+  if(ok&&m.paid)huntRows.push({max:m.maxHP,echo:!!m.echo,elite:!!m.elite,y:m.base,at:time,playerY:p.y});
   return r;
  };
   },{c,stage:stage});
-  await load();const read=()=>page.evaluate(view,{c,hot,stage,level});
+  await load();const read=()=>page.evaluate(view,{c,hot,stage,level,follow});
   state=await read();assert(state.m.max>0);
   assert(state.actions.length>0);const region=await page.evaluate(()=>({map:MAPS[p.map].name,role:mobs[0].role,name:mobs[0].name,base:mobs[0].maxHP,slots:mobs.length,min:MAPS[p.map].min}));
   assert.equal(region.min,level);assert.equal(state.step,stage);assert.equal(state.total,0);
@@ -138,6 +144,7 @@ async function hunt(browser,job,c,stage){
     const key=needHP&&needMP&&state.pots?'Digit1':needHP&&state.hpLeft?'Digit2':needMP&&state.mpLeft?'Digit3':null;
     if(key){await press(key);potion=state.seconds}
    }
+   if(state.drop&&!state.skill){await press('ArrowDown',105);await pause(92);continue}
    if(m.avoid&&state.y===state.ground&&state.seconds-jump>.62){await press('ArrowUp');jump=state.seconds}
    if(dist>(ranged?202:66)){
     await press(dir,Math.round(Math.min(245,Math.max(48,(dist-(ranged?154:41))*3))));continue
@@ -155,7 +162,7 @@ async function hunt(browser,job,c,stage){
   const taken=hits.reduce((n,m)=>n+m.max,0);
   const extras={elite:hits.filter(m=>m.elite&&!m.echo).length,echo:hits.filter(m=>m.echo).length,upper:hits.filter(m=>m.y<state.ground).length};
   cost=(15-state.pots)*8+(60-state.hpLeft-state.mpLeft)*10;
-  console.log('SAMPLE',JSON.stringify({job,c,stage,region,taken,...extras,start:level,hpLost,mpLost,hp:30-state.hpLeft,mp:30-state.mpLeft,coins:state.coins-700,cost,net:state.coins-700-cost,finalHP:state.hp,finalMP:state.mp,maxHP:build.maxHP,maxMP:build.maxMP,seconds:state.seconds-begin,wall,xp:state.total-state.earned,bonus:state.earned,kills:state.kills,points:state.score,level:state.level,mixed:15-state.pots,uses}));
+  console.log('SAMPLE',JSON.stringify({job,c,stage,region,taken,...(follow?{follow}:{}),...extras,start:level,hpLost,mpLost,hp:30-state.hpLeft,mp:30-state.mpLeft,coins:state.coins-700,cost,net:state.coins-700-cost,finalHP:state.hp,finalMP:state.mp,maxHP:build.maxHP,maxMP:build.maxMP,seconds:state.seconds-begin,wall,xp:state.total-state.earned,bonus:state.earned,kills:state.kills,points:state.score,level:state.level,mixed:15-state.pots,uses}));
   await shot('end');
  }catch(e){console.error('FAIL',prefix,e.stack,JSON.stringify(errors),JSON.stringify(state));await shot('stop').catch(()=>{});process.exitCode=1}
  finally{fs.writeFileSync(path.join(output,prefix+'.json'),JSON.stringify({job,level,c,build,state,events,errors,uses,signals:[...signals]},null,1));await page.close()}
