@@ -20,7 +20,9 @@ window.LeafCareerLab=(()=>{
   // skills, normalizes weapons and recomputes both SP pools from spent ranks.
   initJobState();
   for(const id of jobSkillIds()){
-   while(p.jobSkills[id]>0&&qiRequiredLevel(id,p.jobSkills[id])>p.level)p.jobSkills[id]--;
+   // initJobState owns rank 1, including unlocks earned under older rules.
+   // Only additional ranks can have a stricter level requirement here.
+   while(p.jobSkills[id]>1&&qiRequiredLevel(id,p.jobSkills[id])>p.level)p.jobSkills[id]--;
   }
   if(isBreaker()&&breakerSpent()>darkKnightBudget()){
    let extra=breakerSpent()-darkKnightBudget();

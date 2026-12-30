@@ -1,0 +1,59 @@
+'use strict';
+// A disposable slot stands in for a save from the old level-40 skill rules.
+// Verify the real load path, same-level edit, level change and F8 rollback.
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const serve=require('./serve-game.cjs');
+function seed({job,id}){
+ started=true;characterCreated=true;activeCharacterSlot=0;custom.name='여울';
+ p.story={id:'dream',items:[],history:{},status:'ready',count:0,hotbar:{basic:true,potion:true}};
+ p.level=1;p.xp=0;p.directKeys=true;
+ if(!LeafCareerLab.second(job,45))throw Error('Failed to stage '+job);
+ if(p.jobSkills[id])throw Error('Early grant on a new save');
+ p.jobSkills[id]=1;
+ learnedQuickSkill(id);
+ if(!assignKey(keyboardControl(id),'KeyJ'))throw Error('Failed to assign hotkey');
+ p.coins=1512;p.xp=47;StoryLedger.session(p,0);
+ if(!save())throw Error('Failed to stage legacy save');
+}
+function inspect(id){
+ return {job:p.secondJob,rank:p.jobSkills[id],level:p.level,xp:p.xp,coins:p.coins,
+  key:bindings[keyboardControl(id)],map:MAPS[p.map].storyId,slot:activeCharacterSlot};
+}
+async function check(browser,url,job,id){
+ const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[];
+ page.setDefaultTimeout(25000);
+ page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ const idle=()=>page.waitForFunction(()=>started&&!window.leafLoading&&!menuOpen&&!Story.paused&&!StoryEvents.active()&&!StoryDialogue.active()&&p.hp>0);
+ const join=async()=>{
+  await page.reload({waitUntil:'domcontentloaded'});await page.click('#titleStart');
+  await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await idle();
+ };
+ const read=()=>page.evaluate(inspect,id);
+ const open=async()=>{
+  await idle();await page.keyboard.press('F8',{delay:35});await page.locator('#lab-box[open]').waitFor();
+  assert(await page.isDisabled('#lab-ultimate'),job+' cannot receive a duplicate');
+ };
+ try{
+  await page.goto(url,{waitUntil:'domcontentloaded'});await page.evaluate(seed,{job,id});await idle();await join();
+  const before=await read();
+  assert.deepEqual(before,{job,rank:1,level:45,xp:47,coins:1512,key:'KeyJ',map:'finale_0_0',slot:0});
+  for(const lv of [45,49]){
+   await open();await page.fill('#lab-level',String(lv));await page.click('#lab-apply');await idle();
+   const expected={...before,level:lv,xp:lv===45?47:0};
+   assert.deepEqual(await read(),expected,'level change '+lv);
+   await join();assert.deepEqual(await read(),expected,'rejoin '+lv);
+  }
+  await open();await page.click('#lab-undo');await idle();await join();
+  assert.deepEqual(await read(),before,'checkpoint');
+  assert.deepEqual(errors,[]);
+  console.log('LEGACY_PASS',job,id,JSON.stringify(before),'45 49 restored');
+ }catch(e){console.error('LEGACY_FAIL',job,JSON.stringify(await read().catch(()=>null)),JSON.stringify(errors));throw e}
+ finally{await page.close()}
+}
+(async()=>{
+ const host=await serve(),browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox','--disable-gpu']});
+ try{
+  for(const [job,id] of [['heavyArcher','siegeMarch'],['shadowArcher','shadowLegion'],['yokai','nightParade']])
+   await check(browser,host.url,job,id);
+ }finally{await browser.close();host.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
