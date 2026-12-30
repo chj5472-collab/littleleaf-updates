@@ -259,7 +259,7 @@ const LeafHarbor=(()=>{
  function target(){
   const job=destination();
   if(!job)return null;
-  if(journal().arrivedJob===job)return p.job===job&&journal().passageJob===job?officer:null;
+  if(journal().arrivedJob===job)return (p.job===job||!p.job&&job!=='warrior')&&journal().passageJob===job?officer:null;
   return journal().farewellJob===job?officer:leon;
  }
  function focus(){
@@ -352,8 +352,17 @@ const LeafHarbor=(()=>{
   if(!job||job!==destination()||journal().passageJob!==job||journal().farewellJob!==job||MAPS[p.map]?.storyId!==id)return false;
   const index=Story.ids['landing_'+job],m=MAPS[index];
   if(!m||m.landingJob!==job)return false;
-  loadMap(index);
-  journal().arrivedJob=job;
+  // loadMap saves the new place before returning. Include the arrival in
+  // that same snapshot, and roll back if a blocked transfer stayed at sea.
+  const owner=p,w=journal(),before=w.arrivedJob;
+  w.arrivedJob=job;
+  try{loadMap(index)}finally{
+   if(owner.map!==index){
+    if(before===undefined)delete w.arrivedJob;
+    else w.arrivedJob=before;
+   }
+  }
+  if(p!==owner||p.map!==index)return false;
   // Keep the traveler ashore, facing the inland exit.
   Object.assign(p,{x:430,y:m.harborFloor(430,performance.now()*.001),vx:0,vy:0,dir:-1});
   cam=cameraForPlayer();save();hud();return true;

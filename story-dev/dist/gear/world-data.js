@@ -260,7 +260,7 @@ const LeafAtlasData=(()=>{
     return other&&area(other,index)!==region;
    });
    const origin=id==='caldeonAcademy'?'warrior':m.landingJob==='warrior'?null:m.landingJob;
-   if(origin&&p.job===origin)outside.push(window.LeafJobChapters?.paths?.[origin]?.[0]);
+   if(origin&&(p.job===origin||!p.job&&origin!=='warrior'&&p.story?.journal?.windhaven?.arrivedJob===origin))outside.push(window.LeafJobChapters?.paths?.[origin]?.[0]);
    const chapter=p.story?.journal?.finale?.chapter;
    if(node.current&&!m.finale&&p.secondJob&&Number.isInteger(chapter)&&window.LeafFinale?.returnGate?.()!=null)
     outside.push('finale_'+chapter+'_0');

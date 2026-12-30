@@ -61,7 +61,7 @@ window.LeafCapitalWards=(()=>{
  const garden=job=>({mage:'mage-fields/plaza/background',archer:'story/landings/archer',fighter:'story/landings/fighter'})[job];
  function images(j){
   if(!layouts[j.key])return [];
-  if(j.district==='hall')return [img('job-rooms/'+j.job+(j.job==='archer'?'-training-path':'-ground')),img('job-rooms/'+j.job+'-background'),LeafRoads.mentorImage(j.job),...(window.LeafCityDrills?.images()||[])].filter(Boolean);
+  if(j.district==='hall')return [img('job-rooms/'+j.job+(j.job==='archer'?'-training-path':'-ground')),img('job-rooms/'+j.job+'-background'),LeafRoads.mentorImage(j.job),...(window.LeafCityDrills?.images()||[]),...(window.LeafFirstOath?.owns(j.key)?window.LeafOathTrials?.images(j.job)||[]:[])].filter(Boolean);
   const list=[img(streetSheet),window.LeafHarvestProps?.image()];
   if(j.district==='market')list.push(img(root+'shops'),img(root+'merchants'),img(garden(j.job)));
   else list.push(img('story/landings/'+j.job+'-gate'),img(root+'civic'));
@@ -157,8 +157,12 @@ window.LeafCapitalWards=(()=>{
   if(m.cityDistrict==='hall'){
    const n=m.npcs[0];
    LeafRoads.drawMentor(g,m.journey.job,n.x,t);
-   Story.npcName?.(g,n.npcName,n.x,414);
-   window.LeafCityDrills?.draw(g,t,canPrompt,tag);return;
+   const a=window.LeafFirstOath?.plan();
+   Story.npcName?.(g,n.npcName,n.x,414,undefined,a?.stage===2?'offer':a?.stage===6?'report':null);
+   if(a){
+    if(a.stage>=2)LeafOathTrials.draw(g,a.job,a.stage-3,t,canPrompt,tag);
+   }else window.LeafCityDrills?.draw(g,t,canPrompt,tag);
+   return;
   }
   const row=layouts[m.journey.key].row,v=img(root+'merchants'),desk=Story.shopAt();
   for(const [n,d] of m.shops.entries()){
@@ -172,7 +176,7 @@ window.LeafCapitalWards=(()=>{
     g.drawImage(v,sx,sy,313,sh,-(w>>1)-Math.round(off*w/313),-h,w,h);g.restore();
    }
    Story.npcName?.(g,d.name,d.x,407);
-   if(canPrompt&&desk===d)tag(g,d.x,359,Story.control('talk')+' · '+['장비 강화','무기 거래','방어구 거래','물약과 귀환서'][n],'#fff1b8');
+   if(canPrompt&&desk===d)tag(g,d.x,359,Story.control('talk')+' · '+(p.job?['장비 강화','무기 거래','방어구 거래','물약과 귀환서'][n]:'교관 안내'),'#fff1b8');
   }
  }
  return Object.freeze({install,gates,talk,images,background,street,front,floor});

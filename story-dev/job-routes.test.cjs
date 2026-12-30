@@ -10,6 +10,24 @@ for(const job of routeJobs)for(let branch=0;branch<8;branch++){
   const c=world(job),p=c.p,j=c.LeafJobChapters;
   nativeXP(c);let scenes=0;
   c.StoryEvents.play=async steps=>{
+   const stage=c.LeafFirstOath?.plan()?.stage;
+   if(stage!==undefined){
+    const preview=stage===2,start=steps.findIndex(t=>t.type==='focus');
+    assert(start>=0);
+    const shot=steps.slice(start);
+    assert.equal(shot.map(t=>t.type).join(','),preview?'focus,dialogue,focus,wait,focus':'focus,dialogue,focus');
+    assert(shot[0].zoom>1);
+    assert.equal(steps.at(-1).zoom,1);
+    if(preview){
+     assert.equal(shot[2].x,({mage:935,archer:1260,fighter:1580})[job]);
+     assert(shot[3].ms>0);
+    }
+    for(const step of steps.filter(s=>s.type==='focus')){
+     assert(step.x>0&&step.x<c.MAPS[p.map].width&&step.y>0&&step.y<720);
+     assert(step.ms>0&&step.zoom>=1&&step.zoom<=1.2);
+    }
+    steps=[...steps.slice(0,start),shot[1]];
+   }
    assert.equal(steps.at(-1).type,'dialogue');
    for(const step of steps.slice(0,-1)){
     if(step.type==='walk'){
@@ -33,7 +51,10 @@ for(const job of routeJobs)for(let branch=0;branch<8;branch++){
   assert.deepEqual(levels.map(row=>row[0]),warrior?[30]:[15,20,25,30]);
   assert.equal(kills-extra.reduce((a,b)=>a+b,0),warrior?361:1204);
   assert(extra.every(n=>n>=0&&n<(branch&2?260:550)));
-  assert.equal(scenes,(warrior?13:53)+(branch&2?(warrior?2:8):0));assert.equal(p.coins||0,0);
+  // The new oath has four conversations (dock, square, hall, pledge).
+  // Each chapter still has 13 reports, plus two survey talks if chosen.
+  const reports=13*j.paths[job].length,surveys=(branch&2)?2*j.paths[job].length:0;
+  assert.equal(scenes,reports+surveys+(warrior?0:4));assert.equal(p.coins||0,0);
   assert.deepEqual(Object.keys(p.story.journal.pilgrimage),Array.from(j.paths[job]));
   p.x=c.MAPS[p.map].width/2;assert(j.promotionReady());assert.equal(p.level,30);
   assert.equal(j.log().filter(q=>q.claimed&&q.type==="main").length,warrior?13:52);

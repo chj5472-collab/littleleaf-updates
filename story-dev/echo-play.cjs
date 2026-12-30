@@ -4,6 +4,7 @@
 // Levels 15, 20, 25 and promote are independent saves. KILLS sets a combat sample.
 const path=require('node:path'),{pathToFileURL}=require('node:url'),os=require('node:os');
 const {chromium}=require('playwright');
+const {arrival,firstOffer}=require('./checks/continuity/arrival-keys.cjs');
 const promotions={
  warrior:{DarkKnight:'darkKnight',BladeDancer:'bladeDancer',Paladin:'paladin'},
  mage:{Druid:'druid',Elemental:'elementalMaster',Scholar:'scholar',Yokai:'yokai'},
@@ -107,13 +108,22 @@ async function continueJob(t,job,segment='dock',card){
  }else if(segment==='promote'){
   await speak(1440);await show();await click('#choose'+(card||({warrior:'DarkKnight',archer:'ShadowArcher',mage:'Druid',fighter:'Qi'})[job]));await t.waitForFunction(()=>p.secondJob&&MAPS[p.map].storyId==='finale_0_0',{},{timeout:12000});await ready();await show();
  }else{
-  if(job!=='warrior'&&['dock','10'].includes(segment))await speak(350);
+  const atDock=job!=='warrior'&&['dock','10'].includes(segment);
+  if(atDock)await arrival(t,job);
   await show();
   await key('KeyK');await click('#tabJob');const first=await t.evaluate(()=>JOBS[p.job].skills[0]);
   await click('#jobcard-'+first+' .invest-button');await key('Escape');await ready();
   if(!(await state()).skill)throw Error('Missing skill');
-  if(['dock','10'].includes(segment))await portal(job==='warrior'?1200:126);
-  await speak(1070);await speak(1440);await show();await portal(150);await show();
+  if(job==='warrior'&&segment==='dock')await portal(1200);
+  await speak(1070);
+  if(atDock){
+   if(!(await state()).survey)throw Error('Survey not accepted at first town');
+   const firstHunt=await firstOffer(t,job);await show();await portal(150);
+   if((await state()).map!==firstHunt.target)throw Error('Wrong first field '+firstHunt.target);
+  }else{
+   await speak(1440);await show();await portal(150);
+  }
+  await show();
   const target=Number(process.env.KILLS||1);
   if(!Number.isSafeInteger(target)||target<1)throw Error('KILLS must be a positive integer');
   const combat=()=>t.evaluate(()=>{

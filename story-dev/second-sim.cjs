@@ -1,21 +1,76 @@
 'use strict';
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const flush=()=>new Promise(r=>setImmediate(r));
-function world(job){
- const c={window:null,p:{job:job==='warrior'?job:null,level:job==='warrior'?25:10,hp:150,x:360,y:574,story:{chapter:1,history:{},journal:{windhaven:{arrivedJob:job},harvest:{i:job==='warrior'?22:0}}}},
+function world(job,{installCities=true}={}){
+ const c={window:null,p:{job:job==='warrior'?job:null,level:job==='warrior'?25:10,hp:150,x:360,y:574,story:{chapter:1,history:{},journal:{windhaven:{destinationJob:job,farewellJob:job,passageJob:job,arrivedJob:job},harvest:{i:job==='warrior'?22:0}}}},
  MAPS:[],GROUND:574,started:true,activeCharacterSlot:0,menuOpen:null,leafSound:{play(){}},Story:{here:()=>false,ids:{},paused:false,control:()=>'',scatter(){}},mobs:[],
  JOBS:{[job]:{name:job}},ROUTE_FIELDS:{[job]:[]},Windhaven:{data:{springs:{}}},save(){},hud(){},msg(){},
  maxHP:()=>100,maxMP:()=>100,prepareChangedPlayerArt(){},refreshMenus(){},advancementStarted:null,
  openMenu(id){c.menuOpen=id},setFirstJob(id){c.p.job=id;c.p.equipment={}},gainXP(v){c.xp+=v},xp:0,xpToNextLevel:l=>100*l,
- LeafSprings:{interact:()=>false},StoryEvents:{play:()=>Promise.resolve('complete')},Image:class{},loadMap(i){c.p.map=i;c.mobs=[];c.LeafRoads.enter()},
+ LeafSprings:{interact:()=>false},StoryEvents:{active:()=>false,play:()=>Promise.resolve('complete')},Image:class{},loadMap(i){c.p.map=i;c.p.story.place=c.MAPS[i].storyId;c.mobs=[];c.LeafRoads.enter()},
  W:1280,cam:0,cameraForPlayer(){return 0},spawn:(x,y)=>({x,y,alive:true}),performance};
  c.window=c;vm.createContext(c);
  const run=file=>vm.runInContext(fs.readFileSync(__dirname+'/dist/'+file+'.js','utf8'),c,{filename:file});
  for(const file of 'job-chapters stonewind ashgate frostkeep dawnwall stillwater wordfall unbound vowelspring pinewatch reedveil saltflight nightpine emberstep tidebreak cinderpit openhand expeditions'.split(' '))run('events/'+file);
- run('maps/roads30');c.LeafRoads.install();
+ for(const file of ['maps/roads30','maps/capital-wards','maps/city-drills','maps/oath-trials','events/first-oath'])run(file);
+ c.LeafRoads.install();
  const start=job==='warrior'?'caldeonAcademy':'landing_'+job;
+ c.p.story.place=start;
  c.p.map=c.Story.ids[start]=c.MAPS.push({storyId:start,width:1980,landingJob:job})-1;
+ if(installCities)c.LeafRoads.installCities();
  return c;
+}
+
+// Come back through the same doors after the ceremony. The existing road
+// simulations begin at the dock and verify the first regular mission there.
+async function completeFirstOath(c,ops={}){
+ const {LeafRoads:r,LeafJobChapters:j,LeafFirstOath:o,MAPS}=c;
+ const job=c.p.story.journal.windhaven.arrivedJob,key=j.paths[job][0];
+ const dock='landing_'+job,hall=key+'_hall',room=()=>MAPS[c.p.map].storyId;
+ // Relative to each station. A second contact on the same spot is
+ // intentional for the fighter's open palm and breathing exercises.
+ const offsets={
+  mage:[[-60,60],[0],[0]],
+  archer:[[0],[60],[-60]],
+  fighter:[[0,0],[0,0],[-60,60]]
+ }[job];
+ const say=ops.say||(()=>j.speak()||r.talk());
+ const walk=to=>{
+  const d=r.gates().find(x=>MAPS[x.to].storyId===to);
+  assert(d,room()+' → '+to);
+  c.p.x=d.x;c.p.y=c.GROUND;
+  assert((ops.travel||r.portal)());assert.equal(room(),to);
+  if(d.arrival!=null)assert.equal(c.p.x,d.arrival);
+ };
+ assert(!c.p.job&&offsets);
+ const xp=c.p.xp;
+ for(let stage=0;stage<=6;stage++){
+  const area=[dock,key,hall][Math.min(stage,2)];
+  if(room()!==area){
+   const next=r.gates().find(d=>MAPS[d.to].storyId===area);
+   assert(next);assert.equal(r.guidance()?.[2],next.x);
+   walk(area);
+  }
+  await ops.reloadOath?.(stage,walk);
+  assert.equal(room(),area);
+  const plan=o.plan();
+  assert.equal(plan?.stage,stage,job+' oath at '+area);
+  assert.equal(plan.map,area);
+  assert.equal(plan.x,[350,1440,535,935,1260,1580,535][stage]);
+  for(const offset of offsets[stage-3]||[0]){
+   const x=plan.x+offset;
+   assert.equal(o.plan()?.stage,stage);assert.equal(c.p.job,null);
+   assert.equal(r.guidance()?.[2],x);
+   Object.assign(c.p,{x,y:c.GROUND});
+   assert.equal(r.guidance()?.[0],'talk');
+   assert(say(),job+' oath stage '+stage+' x='+x);
+   await flush();
+   assert.equal(room(),area);assert.equal(c.p.xp,xp);
+  }
+ }
+ assert.equal(c.p.job,job);assert.equal(c.p.equipment.weapon,({mage:'staff',fighter:'handWrap',archer:'shortbow'})[job]);
+ assert(!o.plan());assert.equal(j.active().current().map,key);
+ walk(key);walk(dock);assert(!j.speak());
 }
 
 function nativeXP(c){
@@ -29,7 +84,7 @@ function nativeXP(c){
  const a=source.indexOf('const jobLevelXp ='),b=source.indexOf('const advancementArt=',a);
  assert(a>0&&b>a);vm.runInContext(source.slice(a,b)+'\n'+source.split('\n').find(l=>l.startsWith('function gainXP(')),c);
 }
-module.exports={world,flush,nativeXP};
+module.exports={world,flush,nativeXP,completeFirstOath};
 async function journey(c,branch=0,ops={}){
  const {LeafRoads:r,LeafJobChapters:j}=c,hero=()=>c.p,room=()=>c.MAPS[c.p.map];
  const visited=new Set(),history=new Set(),levels=[],extra=[],beforeTraining=[];
@@ -39,7 +94,7 @@ async function journey(c,branch=0,ops={}){
   assert(d,room().storyId+' → '+to);
   c.p.x=d.x;assert((ops.travel||r.portal)());assert.equal(room().storyId,to);
  };
- if(!c.p.job){say();await flush();assert(c.p.job)}
+ if(!c.p.job)await completeFirstOath(c,ops);
  const job=c.p.job,route=j.paths[job];let kills=0;
  for(const [part,key] of route.entries()){
   if(room().storyId!==key)walk(key);
@@ -147,7 +202,7 @@ function region(name,job,part){
   }else{
    p.job=null;
    c.StoryEvents.play=async()=>'interrupt';assert(j.speak());await flush();assert(!p.job);
-   c.StoryEvents.play=async()=>'complete';assert(j.speak());await flush();
+   c.StoryEvents.play=async()=>'complete';await completeFirstOath(c);
    assert.equal(p.job,job);assert.equal(p.equipment.weapon,({mage:'staff',fighter:'handWrap',archer:'shortbow'})[job]);
    assert(!j.speak());assert.equal(c.xp,0);
   }

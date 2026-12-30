@@ -124,3 +124,15 @@ test('퀘스트 목록은 단축키 크기와 겹치는 가로 구간을 읽고 
  rack.x=10;run(110,574,300);assert.deepEqual(limits,{});
  assert.equal(rack.w,509);assert.equal(rack.h,173);
 });
+
+for(const [w,h] of [[960,540],[1280,720]])test('promotion message clears an achievement appearing on the same frame · '+w,()=>{
+ const {run,show,nodes,toast}=fixture(w,h,350,160);
+ Object.assign(toast,{x:w/2-174,y:h*.16,w:348,h:50});
+ show();run();const pos=toast.getBoundingClientRect();
+ const badge=nodes['medals-toast']={hidden:false,getBoundingClientRect:()=>({
+  width:220,height:40,left:w/2-110,right:w/2+110,top:h*.12,bottom:h*.12+40})};
+ assert(pos.top<badge.getBoundingClientRect().bottom);
+ run();assert(toast.getBoundingClientRect().top>=badge.getBoundingClientRect().bottom+7);
+ assert(toast.getBoundingClientRect().bottom<h*.44,'Teacher and training prompt need room below both banners');
+ badge.hidden=true;run();assert.deepEqual(toast.getBoundingClientRect(),pos);
+});

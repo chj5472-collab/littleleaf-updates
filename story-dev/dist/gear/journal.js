@@ -316,10 +316,11 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const tip=late&&!side&&q.surveyTip;
    const offer=v&&opportunities(q,v).find(o=>!o.tracked);
    const localRequest=(q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'));
-   const harvest=late||localRequest||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
+   const oath=q.id.startsWith('oath:');
+   const harvest=late||localRequest||oath||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const vow=q.id.startsWith('vow:');
    const passage=!side&&window.LeafChapter?.passageHint?.();
-   const gate=(localRequest||vow||q.id.startsWith('survey:'))&&window.LeafRoads?.routeGate?.(MAPS[q.map]);
+   const gate=(oath||localRequest||vow||q.id.startsWith('survey:'))&&window.LeafRoads?.routeGate?.(MAPS[q.map]);
    const via=gate?MAPS[gate.to]?.name:late?window.LeafFinale?.nextStop?.(MAPS[q.map]):harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
    const interact=late&&(via==='기억의 길'||via==='기억의 길 · 수호자 앞'||via==='중앙 금빛 표식 · 거점 귀환');
    const place=gate?(gate.x<600?'← 왼쪽':gate.x>MAPS[p.map].width-420?'오른쪽 →':'중앙')+' 포탈 · '+via:q.region;

@@ -49,7 +49,8 @@ function world(job){
  if(fs.existsSync(root+'/jobs.js')){
   const src=read(root+'/jobs.js');run(src.slice(0,src.indexOf('function learnJobSkill(')),'jobs.js');
  }
- for(const file of [...events,'maps/roads30.js','events/trial.js','events/springs.js','events/quest-log.js'])dist(file);
+ for(const file of new Set([...events,'maps/roads30.js','events/trial.js','events/springs.js','events/quest-log.js',
+  'maps/capital-wards.js','maps/city-drills.js','maps/oath-trials.js','events/first-oath.js']))dist(file);
  c.LeafFinaleView={create(act){c.act=act;return {show(v){c.scene=v},close(){c.scene=null}}}};
  dist('events/last-leaf.js');dist('events/finale.js');
  dist('events/achievements.js');dist('events/perfect.js');
@@ -72,15 +73,59 @@ function world(job){
  c.loadMap(1);
  const warrior=job==='warrior',start=warrior?'caldeonAcademy':'landing_'+job;
  const i=s.ids[start]=c.MAPS.push({storyId:start,width:1980,landingJob:job})-1;
+ f.installCities();
  Object.assign(c,{cameraForPlayer:()=>0,levelUpPending:false,StoryEvents:{active:no,play:async()=>c.decision||'complete'},
   openMenu:id=>c.menuOpen=id,StoryDialogue:{active:no}});
  Object.assign(p,{level:warrior?25:10,job:warrior?job:null});
- Object.assign(p.story,{journal:{windhaven:{arrivedJob:job},harvest:{i:warrior?22:0},entries:{},pins:[],muted:[]},history:{}});
+ Object.assign(p.story,{journal:{windhaven:{destinationJob:job,farewellJob:job,passageJob:job,arrivedJob:job},harvest:{i:warrior?22:0},entries:{},pins:[],muted:[]},history:{}});
  c.loadMap(i);p.x=350;
  return {c,s,f,run,dist};
 }
-const {journey,flush}=require('./second-sim.cjs');
+const {journey,flush,completeFirstOath}=require('./second-sim.cjs');
 const jobs=['warrior','mage','archer','fighter'];
+for(const job of ['mage','archer','fighter']){
+ test(job+' · the saved oath survives every stop and a detour through the market',{skip:!available},async()=>{
+  const {c,s,run,dist}=world(job);
+  dist('events/windhaven-quests.js');dist('events/chapter.js');
+  const key=c.LeafJobChapters.paths[job][0],hall=key+'_hall',market=key+'_market';
+  const history=c.LeafWindhaven.list().map(q=>q.id);
+  Object.assign(c.p.story,{id:'patrol',status:'done',count:30});
+  Object.assign(c.p.story.journal.windhaven,{version:1,pace:2,index:history.length,history,items:{},route:1});
+  // Keep the legacy fallback distinguishable from the new district IDs.
+  s.ids.wind=c.MAPS.push({storyId:'wind',width:1900})-1;
+  const reload=stage=>{
+   const before=c.p,place=c.MAPS[before.map].storyId;
+   assert.equal(before.story.place,place);
+   c.save();c.p=JSON.parse(c.saved);
+   s.restore();run('StoryLedger.restore(p)');
+   assert.equal(c.p.map,before.map,place+' restore');
+   assert.equal(c.p.story.place,place);
+   c.loadMap(c.p.map);
+   assert.equal(c.p.job,before.job);
+   assert.equal(c.p.story.journal.windhaven.arrivedJob,job);
+   assert.equal(c.p.xp,before.xp);assert.equal(c.p.coins,before.coins);
+   const plan=c.LeafFirstOath.plan();
+   const log=c.LeafQuestLog.snapshot();
+   const oath=log.quests.filter(q=>q.id==='oath:'+job&&q.status==='active');
+   if(stage===7){
+    assert(!plan);assert.equal(oath.length,0);
+    assert.equal(c.p.job,job);assert.equal(c.p.equipment.weapon,before.equipment.weapon);
+    assert(log.tracked.includes(c.LeafJobChapters.active().current().id));return;
+   }
+   assert.equal(c.p.job,null);assert.equal(plan.stage,stage);
+   assert.equal(oath.length,1);assert(log.tracked.includes(plan.id));
+   assert.equal(oath[0].map,s.ids[plan.map]);assert.equal(oath[0].objectives[0].count,stage);
+  };
+  await completeFirstOath(c,{say:()=>c.talk(),travel:()=>c.travelPortal(),reloadOath(stage,walk){
+   reload(stage);
+   if(stage===4){
+    walk(market);reload(stage);
+    assert.equal(c.LeafFirstOath.plan().map,hall);walk(hall);
+   }
+  }});
+  reload(7);
+ });
+}
 for(const job of jobs)for(const branch of [0,3,4]){
  test(job+' · patched portal, damage, ground pickup, reload and second job · '+branch,{skip:!available},async()=>{
   const {c,s,f,run}=world(job),j=c.LeafJobChapters;
@@ -155,7 +200,10 @@ for(const job of jobs){
   c.decision='cancel';say();await flush();assert.equal(JSON.stringify(p.story),before);
   c.decision='complete';say();c.activeCharacterSlot=2;await flush();assert.equal(JSON.stringify(p.story),before);
   assert.equal(p.xp,0);assert.equal(p.coins,0);assert.equal(p.job,job==='warrior'?job:null);
-  c.activeCharacterSlot=1;say();await flush();assert.equal(p.job,job);
+  c.activeCharacterSlot=1;
+  if(job==='warrior'){say();await flush()}
+  else await completeFirstOath(c,{say:()=>c.talk(),travel:()=>c.travelPortal()});
+  assert.equal(p.job,job);
   assert.equal(p.xp,job==='warrior'?510:0);assert(!j.promotionReady());
  });
 }

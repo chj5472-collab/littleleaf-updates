@@ -46,6 +46,7 @@ async function start(){
    marker:get(()=>Story.marker()),target:get(()=>Story.target()),portal:get(()=>Story.portalX()),focus:get(()=>LeafChapter.focus()),
    hint:get(()=>Story.instruction()),lesson:get(()=>Story.lesson()),hotbar:a.hotbar,skills:p.skills,
    destination:w?.destinationJob,arrived:w?.arrivedJob,chapter:w?.index,
+   atOath:!p.job&&!!map.cityDistrict&&map.journey?.job===w?.arrivedJob&&!!(typeof LeafFirstOath!=='undefined'?LeafFirstOath.plan():null),
    mobs:mobs.filter(m=>m.alive).map(m=>[Math.round(m.x),Math.round(m.y),m.hp,m.monsterId]),
    ui:[...document.querySelectorAll('dialog[open]')].map(d=>[d.id,d.innerText.slice(-220)])};
  });
@@ -93,7 +94,7 @@ async function start(){
     if(next<0){await key('Escape');await wait(620);return}
     await key('Digit'+(next+1));await wait(370);await key('KeyA');await wait(820);await key('KeyX');await wait(470);return
   }
-  if(s.map!=='hall'&&(s.job||role==='warrior'&&s.map?.startsWith('caldeon')||s.map==='landing_'+role&&!s.paused&&!s.job)){
+  if(s.map!=='hall'&&(s.job||role==='warrior'&&s.map?.startsWith('caldeon')||(s.map==='landing_'+role||s.atOath&&s.arrived===role)&&!s.paused&&!s.job)){
    console.log('LANDED',JSON.stringify([s.map,s.job,s.level,role,await read(()=>[activeCharacterSlot,custom.name])]));
    await shot(role+'-arrival');
    if(process.env.LEAF_LIMIT==='dock')return 'done';

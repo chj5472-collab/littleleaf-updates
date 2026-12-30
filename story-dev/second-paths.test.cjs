@@ -1,9 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const {world,flush}=require('./second-sim.cjs');
+const {world,flush,completeFirstOath}=require('./second-sim.cjs');
 for(const job of ['warrior','mage','archer','fighter'])test(job+' route from the dock or commander to Lv30 promotion',async()=>{
  const c=world(job),{p,LeafRoads:r,LeafJobChapters:j}=c;
- if(!p.job){assert(j.speak());await flush();assert.equal(p.job,job);assert(!j.speak())}
+ if(!p.job){await completeFirstOath(c);assert.equal(p.job,job);assert(!j.speak())}
  const travel=to=>{
   const door=r.gates().find(d=>c.MAPS[d.to].storyId===to);assert(door,'missing link to '+to);
   p.x=door.x;assert(r.portal());assert.equal(c.MAPS[p.map].storyId,to);
@@ -53,9 +53,11 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' route from the
 test('an interrupted field contract cannot settle into another slot',async()=>{
  const c=world('mage'),j=c.LeafJobChapters;
  assert(j.speak());c.activeCharacterSlot=1;await flush();assert.equal(c.p.job,null);
- c.activeCharacterSlot=0;assert(j.speak());await flush();
- c.p.x=126;c.LeafRoads.portal();c.p.x=1440;assert(c.LeafRoads.talk());
+ c.activeCharacterSlot=0;assert.equal(c.LeafFirstOath.plan().stage,0);
+ await completeFirstOath(c);
+ c.p.x=126;assert(c.LeafRoads.portal());c.p.x=1440;assert(c.LeafRoads.talk());
  c.activeCharacterSlot=1;await flush();assert.equal(c.xp,0);
+ assert.equal(j.active().current().map,'stillwater');
 });
 for(const [job,second,id] of [
  ['warrior','darkKnight','abyssJudgment'],['mage','druid','druidWorldTree'],

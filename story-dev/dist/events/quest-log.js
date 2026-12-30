@@ -57,7 +57,7 @@ window.LeafQuestLog=(()=>{
    status:status(!!e,ready,!!e?.receipt)};
  }
  function splitTracking(){
-  return !!(p.job&&(p.secondJob||p.story?.journal?.windhaven?.palaceStep>=17||window.LeafJobChapters?.active?.()));
+  return !!window.LeafFirstOath?.plan()||!!(p.job&&(p.secondJob||p.story?.journal?.windhaven?.palaceStep>=17||window.LeafJobChapters?.active?.()));
  }
  function snapshot(){
   if(!usable())return {slot:null,completedIds:[],dailyHistory:{},quests:[],tracked:[],guidance:null};

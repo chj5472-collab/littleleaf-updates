@@ -212,14 +212,17 @@ for(const job of ['mage','archer','fighter','warrior'])test(job+' atlas follows 
  for(const key of c.LeafJobChapters.paths[job]){
   const api=c.LeafJobChapters.active(),rows=api.plan().rows;
   assert.equal(api.key,key);
-  const group=c.MAPS.filter(m=>m.journey?.key===key),town=group[0],boss=group.at(-1);
+  const group=c.MAPS.filter(m=>m.journey?.key===key),town=group[0],boss=group.find(m=>m.journey.i===6);
   const ids=group.map(m=>m.storyId);
   const page=()=>atlas.pages().find(v=>v.nodes.some(n=>n.id===key));
   function compare(both){
    const chart=page(),connections=[],live=[];
    for(const [from,to] of chart.road)connections.push(from+'>'+to,to+'>'+from);
    for(const [from,to] of chart.road){
-    assert(chart.nodes.find(n=>n.id===from).x>chart.nodes.find(n=>n.id===to).x,key+' follows left-facing gates');
+    const a=chart.nodes.find(n=>n.id===from),b=chart.nodes.find(n=>n.id===to);
+    if(!b.journey.district)assert(a.x>b.x,key+' follows left-facing gates');
+    else if(!a.journey.district)assert(b.y>a.y,key+' city exits use a separate row');
+    else assert(a.y===b.y&&b.x>a.x,key+' market connects eastward to the hall');
    }
    const ret=chart.shortcut;assert.equal(ret.arc,true);
    assert.equal(ret.from,boss.storyId);assert.equal(ret.to,key);assert.equal(ret.both,both);

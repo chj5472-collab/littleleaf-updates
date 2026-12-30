@@ -1,9 +1,8 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const {world,flush}=require('./second-sim.cjs');
+const test=require('node:test'),assert=require('node:assert/strict');
+const {world,completeFirstOath}=require('./second-sim.cjs');
 function install(c){
  const before=c.MAPS.map(m=>m.storyId);
- vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/capital-wards.js','utf8'),c);
  c.LeafRoads.installCities();c.LeafRoads.installCities();
  assert.equal(c.MAPS.length,before.length+6);
  assert.deepEqual(c.MAPS.slice(0,before.length).map(m=>m.storyId),before);
@@ -11,8 +10,8 @@ function install(c){
 }
 for(const [job,key] of Object.entries({mage:'stillwater',archer:'pinewatch',fighter:'emberstep'})){
  test(job+' enters either district from the square without changing the first mission or spring',async()=>{
-  const c=world(job),{p,LeafRoads:r,LeafJobChapters:j,MAPS}=c;
-  install(c);assert(j.speak());await flush();assert.equal(p.job,job);
+  const c=world(job,{installCities:false}),{p,LeafRoads:r,LeafJobChapters:j,MAPS}=c;
+  install(c);await completeFirstOath(c);assert.equal(p.job,job);
   const gate=id=>r.gates().find(d=>MAPS[d.to].storyId===id);
   const walk=id=>{
    const d=gate(id);assert(d,id);p.x=d.x;p.y=574;assert(r.portal());
@@ -52,7 +51,7 @@ for(const [job,key] of Object.entries({mage:'stillwater',archer:'pinewatch',figh
  });
 }
 test('the Caldeon route and later chapters keep their original districts',()=>{
- const c=world('warrior');install(c);
+ const c=world('warrior',{installCities:false});install(c);
  assert.equal(c.MAPS.filter(m=>m.cityDistrict).length,9);
  assert(!c.MAPS.some(m=>(m.journey?.job==='warrior'||m.journey?.part>0)&&m.cityDistrict));
 });

@@ -9,11 +9,6 @@ window.LeafJobChapters=(()=>{
   fighter:['emberstep','tidebreak','cinderpit','openhand']
  };
  const teachers={warrior:'브란',mage:'세라',archer:'리안',fighter:'단'};
- const oaths={
-  mage:['물에 비친 글씨가 보이니? 방금 자네가 생각한 말이야.','…제 이름이 사라지고 있어요.','그래. 기억을 훔쳐 가는 자가 있어. 내 곁에서 마법으로 흩어진 기억을 찾아 주겠니?'],
-  archer:['배가 닿자마자 숲부터 살피더구나. 무슨 소리를 들었니?','새가 세 번 울었어요. 그런데 똑같은 소리로 세 번이나….','잘 들었다. 조난 신호야. 솔바람의 궁수로서 나와 함께 길을 열어 주겠니?'],
-  fighter:['손을 펴 봐라. 손바닥에 손톱 자국이 깊구나.','주먹을 풀면 제가 지키려던 것까지 놓쳐 버릴까 봐요.','그럼 놓쳐도 다시 잡는 법부터 익히자. 청운도에서 격투가의 수련을 시작하겠느냐?']
- };
  // Five clues follow the actual order of the district, including its quiet site.
  const tales={
   stillwater:['기억을 적시는 물','기록사 이나','아침마다 시민 명부가 젖어요. 오늘은 제 동생의 이름이 지워졌죠.',
@@ -143,11 +138,6 @@ window.LeafJobChapters=(()=>{
   openhand:'진흙 둑에 아이들이 장난삼아 손도장을 남겼지. 태산 사범은 매일 그 자리를 쓸고 계신다.',
   dawnwall:'묻힌 수레길부터 찾아보게. 전령이 마지막으로 목격된 곳이야.'
  };
- const firstWords={
-  mage:'제 이름은 제가 기억할게요. 다른 분들 이름을 되찾는 법도 가르쳐 주세요.',
-  archer:'네. 세 번 울면 듣고 있는 사람이 있다는 걸 알려 줄게요. 어떻게 답하면 되죠?',
-  fighter:'네. 지금은 손을 펴는 게 제일 어렵네요. 그것부터 다시 배울게요.'
- };
  const vows={
   warrior:['자네가 그날 성문의 빗장을 잡고 있었다면, 누구의 명령을 기다렸겠나?',
    '먼저 문을 열겠습니다. 제 이름은 명령서 뒷면에 적어 두고요.'],
@@ -165,7 +155,7 @@ window.LeafJobChapters=(()=>{
  const map=()=>MAPS[p.map];
  const at=key=>map()?.storyId===key;
  const start=key=>key==='dawnwall'?'caldeonAcademy':'landing_'+job();
- const valid=()=>!!journal()&&p.level>=10&&!!paths[job()]&&(p.job?job()==='warrior'?journal().harvest?.i===22:journal().windhaven?.arrivedJob===p.job||!!p.story.history?.['windhaven:24']:!!oaths[job()]);
+ const valid=()=>!!journal()&&p.level>=10&&!!paths[job()]&&(p.job?job()==='warrior'?journal().harvest?.i===22:journal().windhaven?.arrivedJob===p.job||!!p.story.history?.['windhaven:24']:job()!=='warrior');
  const active=()=>valid()&&!p.secondJob?all.get(paths[job()].find(k=>!all.get(k)?.completed())||paths[job()].at(-1)):null;
  const eligible=key=>valid()&&p.job===job()&&paths[job()].some((k,i,a)=>key===k&&(i===0||all.get(a[i-1]).completed()));
  const serial=key=>data()?.[key]?.step||0;
@@ -505,9 +495,8 @@ window.LeafJobChapters=(()=>{
   const q=active()?.current();
   if(q)rows.push(describe(q,false));
   else if(!p.job){
-   const who=teachers[job()],id=Story.ids['landing_'+job()];
-   rows.push({id:'oath:'+job(),level:10,type:'main',title:'첫 번째 맹세',npc:who,map:id,region:MAPS[id]?.name,
-    description:who+' 교관과 대화',status:'active',objectives:[{kind:'talk',label:who+' 교관과 대화',count:0,total:1}],claimed:false,reward:null});
+   const step=window.LeafFirstOath?.plan();
+   if(step)rows.push(LeafFirstOath.log(step));
   }
   rows.push(...(window.LeafDispatch?.log()||[]));
   const hub=trainingTown();
@@ -556,35 +545,31 @@ window.LeafJobChapters=(()=>{
   return !!(q?.promotion&&at(q.map)&&near(map().width/2)&&p.level>=30&&p.hp>0&&started&&!window.leafLoading);
  }
  let playing=false;
- async function play(lines,finish){
+ async function play(lines,finish,speakerX,frame){
   const hero=p,slot=activeCharacterSlot,room=p.map,story=p.story;
   playing=true;
   try{
    const speaker=lines[0][0],steps=[];
    const atCamp=speaker===teachers[p.job]&&mentorHere(),gap=atCamp?70:94;
-   const x=speaker==='모험가'?null:atCamp?1190:landing()?350:map()?.journey?.i===0?(speaker===archivist?archiveX:map().width/2):null;
+   const x=Number.isFinite(speakerX)?speakerX:speaker==='모험가'?null:atCamp?1190:landing()?350:map()?.journey?.i===0?(speaker===archivist?archiveX:map().width/2):null;
    if(x!=null&&p.y===GROUND&&near(x)){
     const side=p.x<x?-1:1,distance=gap-Math.abs(p.x-x);
     if(distance>2)steps.push({type:'walk',x:x+gap*side,ms:Math.max(90,Math.round(distance*1000/260))});
     steps.push({type:'face',dir:-side});
    }
-   steps.push({type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker,roadSpeaker:speaker!=='모험가'}))});
+   const speech={type:'dialogue',lines:lines.map(([speaker,line,expression='neutral'])=>({speaker,line,expression,npcId:speaker==='모험가'?'player':speaker,roadSpeaker:speaker!=='모험가'}))};
+   if(frame)steps.push(...frame(speech));else steps.push(speech);
    const result=await StoryEvents.play(steps);
    if((result==='complete'||result==='skip')&&started&&slot===activeCharacterSlot&&p===hero&&p.map===room&&p.story===story&&p.hp>0)finish(result);
   }finally{playing=false}
  }
  function speak(){
   if(!started||playing||menuOpen||Story.paused||window.leafLoading||p.hp<=0)return false;
+  const opening=window.LeafFirstOath?.plan();
+  if(opening)return LeafFirstOath.talk(opening,play);
   if(training()||archiveTalk())return true;
   if(map()?.journey?.i===0&&map().journey.key===trainingTown()&&near(map().width/2))return conclude();
-  if(!landing()||!near(350))return false;
-  const id=job(),teacher=teachers[id],lines=oaths[id];
-  void play([[teacher,lines[0]],['모험가',lines[1]],[teacher,lines[2]],['모험가',firstWords[id],'serious']],()=>{
-   if(!landing()||id!==job())return;
-   setFirstJob(id);p.equipment.weapon=({mage:'staff',archer:'shortbow',fighter:'handWrap'})[id];
-   p.hp=maxHP();p.mp=maxMP();prepareChangedPlayerArt();advancementStarted=performance.now();
-   refreshMenus();save();hud();msg(JOBS[id].name+' 전직 완료 · 왼쪽 포탈로 이동하세요.');
-  });return true;
+  return false;
  }
  function conclude(){
   const api=active(),q=api?.current();

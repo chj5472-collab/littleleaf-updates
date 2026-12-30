@@ -101,7 +101,7 @@ window.LeafChapter=(()=>{
    if(state()?.index===3)delete state().debugReplay;
    const leaving=a.actorCue==='leonExit'&&!p.job&&a.place==='wind';
    Object.assign(a,{id:'patrol',status:'done',count:30});
-   if(!p.job&&a.place!=='windhaven'&&!trail(a.place))a.place='wind';
+   if(!p.job&&a.place!=='windhaven'&&!trail(a.place)&&!window.LeafFirstOath?.owns(a.place))a.place='wind';
    for(const key of ['returnToTown','afterTraining','actorX','actorPlayerX','actorPlace','actorCue','crystalX','huntTrip'])if(!leaving||!key.startsWith('actor'))delete a[key];
    return;
   }
@@ -166,6 +166,20 @@ window.LeafChapter=(()=>{
     (w.arrivedJob===p.job||w.destinationJob===p.job&&Array.isArray(w.history)&&w.history.includes(api.trialId))&&
     journey.every(k=>w[k]==null||w[k]===p.job)){
    for(const k of journey)w[k]??=p.job;
+  }
+  // The first oath can be interrupted before the player has a job. A named
+  // arrival proves a return trip. Without it, require all three departure
+  // receipts AND the matching dock, never a paid ticket still in the harbor.
+  const route=w.arrivedJob??w.destinationJob;
+  if(!p.job&&!p.secondJob&&p.level>=10&&!w.debugReplay&&w.index===rows.length&&
+    ['mage','archer','fighter'].includes(route)&&journey.every(k=>w[k]==null||w[k]===route)&&
+    (j.firstOath?.job==null||j.firstOath.job===route)&&
+    !Object.values(api.paths).some(path=>w.items?.[path.ticket]>0)){
+   const map=MAPS[Story.ids[a.place]],local=map?.landingJob??map?.journey?.job;
+   const ashore=a.place==='landing_'+route&&map?.landingJob===route&&w.farewellJob===route&&w.passageJob===route;
+   if((local==null||local===route)&&(w.arrivedJob===route||ashore)){
+    for(const k of journey)w[k]??=route;
+   }
   }
   // Older builds saved the landing and shared cooldown but could miss the quest event.
   const journal=j.windhaven;

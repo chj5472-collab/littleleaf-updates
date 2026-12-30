@@ -37,7 +37,7 @@ window.LeafQuestOverlap=(()=>{
  if(board)panels.push({node:board});
  if(stack&&rack)panels.push({node:rack});
  if(vitals)panels.push({node:vitals});
- let guideLane=null,expires=0,zoom=1,caption='',toastBox,headroom=[],shift=0,positioned=false;
+ let medal=null,guideLane=null,expires=0,zoom=1,caption='',toastBox,headroom=[],shift=0,positioned=false;
  const invalidate=()=>{expires=0;positioned=false};
  if(window.ResizeObserver){
   const observer=new ResizeObserver(invalidate);
@@ -64,6 +64,7 @@ window.LeafQuestOverlap=(()=>{
    // Recover the default anchor so successive measurements cannot drift.
    toastBox=bounds(toast,shift);
    headroom=fixed.map(n=>n===guide&&!guideLane?null:bounds(n)).concat(panels.map(p=>p.box)).filter(Boolean);
+   if(medal){const rect=bounds(medal);if(rect)headroom.unshift(rect)}
    // The guardian HP bar, arrival gift and memory window share this canvas lane.
    if(typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.finale?.stage===4)
     headroom.unshift({left:W/2-258,right:W/2+258,top:80,bottom:216});
@@ -108,11 +109,14 @@ window.LeafQuestOverlap=(()=>{
   if(!toastBox)return;
   const {top,bottom,left,right}=toastBox,h=bottom-top,gap=8/zoom;
   const hero={left:x-51*size,right:x+51*size,top:y-132*size-30,bottom:y+6};
-  const witness=window.LeafCityDrills?.bounds?.(x,y)||window.LeafFieldStories?.bounds(x,y);
+  const witness=window.LeafCityDrills?.bounds?.(x,y)||window.LeafFirstOath?.bounds?.(x,y)||window.LeafFieldStories?.bounds(x,y);
   const avoid=[hero,...headroom,...(witness?[witness]:[])].filter(b=>b.right+gap>left&&b.left-gap<right);
   const free=t=>t>=gap&&t+h<=H-gap&&avoid.every(b=>t+h+gap<=b.top||t-gap>=b.bottom);
   if(positioned&&free(top+shift/zoom))return;
-  const choices=[top,H*.16,...avoid.flatMap(b=>[b.bottom+gap+1/zoom,b.top-gap-h-1/zoom]),gap];
+  // Stack below an active medal first. The teacher's name and optional
+  // drill prompt are painted into the scene just above the player.
+  const choices=[top,H*.16,...(medal?headroom.map(b=>b.bottom+gap+1/zoom):[]),
+   ...avoid.flatMap(b=>[b.bottom+gap+1/zoom,b.top-gap-h-1/zoom]),gap];
   const chosen=choices.find(free)??choices.find(t=>t>=gap&&t+h<=H-gap&&
    (t+h+gap<=hero.top||t-gap>=hero.bottom))??top;
   const pixels=Math.round((chosen-top)*zoom);
@@ -135,6 +139,10 @@ window.LeafQuestOverlap=(()=>{
   const editing=windows&&(windows.has('skills')||windows.has('settings')||windows.has('inventory')||windows.has('character'));
   const message=toast&&!toast.hidden&&!menuOpen&&!window.leafLoading&&toast.style?.opacity==='1'?toast.textContent:'';
   if(message!==caption){caption=message;positioned=false;if(caption)invalidate()}
+  // The achievement banner may be inserted after the field HUD is built.
+  const badge=caption&&document.getElementById('medals-toast');
+  const notice=badge&&!badge.hidden?badge:null;
+  if(notice!==medal){medal=notice;invalidate()}
   // The tutorial guide switches between upper and lower lanes when climbing.
   // The box can change position without an observer resize.
   const lane=caption&&guide&&!guide.hidden?guide.style?.top||'upper':null;
@@ -148,7 +156,7 @@ window.LeafQuestOverlap=(()=>{
   }
   // A pointer left on the slot-selection button may now be over the
   // quick keys. Do not let this passive hover obscure an entire course.
-  const training=window.LeafCityDrills?.bounds?.(x,y);
+  const training=window.LeafCityDrills?.bounds?.(x,y)||window.LeafFirstOath?.bounds(x,y);
   if(rack?.toggleAttribute){
    const field=!editing&&!menuOpen&&!window.leafLoading&&stack&&!stack.hidden&&stack.contains(rack);
    const city=typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.cityDistrict;
