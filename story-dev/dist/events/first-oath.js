@@ -80,7 +80,7 @@ window.LeafFirstOath=(()=>{
     '어, 벌써 금이 갔어요. 제가 너무 세게 잡았나 봐요.',
     '괜찮아요. 가마에서 나올 때부터 그랬는걸요. 이렇게 손을 펴고 밑에서 받치면 돼요.',
     '힘을 빼도… 안 떨어지네요.',
-    '어머, 우리 집 꼬마 또 수련당에 올라갔네. 저 애 겁이 없어서 큰일이야. 오른쪽 단의 수련당에 가거든 발판에서 내려오라고 좀 해 줘요.'
+    '어머, 옆집 꼬마가 또 수련당에 올라갔네. 오른쪽에 있는 단의 수련당에 가거든 발판에서 내려오라고 좀 해 줘요.'
    ],
    school:[
     '조용히. 오른쪽 발판 끝에 아이가 보이느냐?',
@@ -98,6 +98,39 @@ window.LeafFirstOath=(()=>{
    ]
   }
  };
+
+ // Old saves already have a class but no oath receipt. The book is an
+ // independent transcription, never a call into the quest or its rewards.
+ const chapters={
+  mage:[
+   ['아르카나 협곡 선착장','젖은 승선 명부에서 내 이름 한 글자가 물속으로 흘러내렸다.'],
+   ['마법도시 아르카나','기록사 이나가 마른 종이 위에 글자를 덧썼다. 그림자가 먼저 흔들렸다.'],
+   ['세라의 서재','왼쪽과 오른쪽에 흩어진 두 획을 거두고 거울 한가운데에 비췄다.'],
+   ['첫 맹세','이름표에 마지막 획이 닿자, 아침마다 듣던 그 목소리가 돌아왔다.']
+  ],
+  archer:[
+   ['솔바람 숲 부두','숲에서 새가 세 번 울었다. 세 번째 울음만 유난히 짧았다.'],
+   ['솔바람 초소','자작은 내 흉내를 듣더니 길이가 다른 피리 두 개를 내밀었다.'],
+   ['리안의 관측대','둥지에서 세 번째 울음까지 듣고, 길게 한 번 짧게 한 번 답을 보냈다.'],
+   ['첫 맹세','바람을 거슬러 가는 검은 잎을 보았다. 나는 활을 천천히 내렸다.']
+  ],
+  fighter:[
+   ['청운도 선착장','밧줄을 놓고도 한참 동안 손이 펴지지 않았다.'],
+   ['청운도','도공 봄이가 금이 간 항아리를 손바닥으로 받치는 법을 가르쳐 줬다.'],
+   ['단의 수련당','손을 펴고 숨을 골랐다. 아이의 온기가 두 손에 고스란히 전해졌다.'],
+   ['첫 맹세','아이를 방석에 내려놓았다. 단 사부님이 내 손목에 감을 붕대를 건넸다.']
+  ]
+ };
+ function memory(owner){
+  const job=owner?.job;
+  if(typeof job!=='string'||!Object.hasOwn(scenes,job))return;
+  const town=LeafJobChapters.paths[job][0],teacher=LeafJobChapters.teachers[job];
+  return {job,title:scenes[job].title,pages:['shore','square','school','oath'].map((scene,n)=>{
+   const [place,caption]=chapters[job][n],npc=n===1?LeafJobChapters.townSpeaker(town):teacher;
+   const lines=scenes[job][scene].map((line,i)=>({speaker:i%2?hero:npc,line}));
+   return {place,caption,lines};
+  })};
+ }
  const currentJob=()=>{
   if(typeof p==='undefined'||!p?.story?.journal||p.job||p.secondJob||!(p.level>=10))return;
   const job=p.story.journal.windhaven?.arrivedJob;
@@ -203,5 +236,5 @@ window.LeafFirstOath=(()=>{
   const x=px+(result?.x??a.x)-p.x,y=py+GROUND-p.y;
   return {x,y,left:x-135,right:x+135,top:y-202,bottom:y+4};
  }
- return Object.freeze({plan,owns,log,doors,route,guidance,talk,bounds});
+ return Object.freeze({plan,owns,log,doors,route,guidance,talk,bounds,memory});
 })();

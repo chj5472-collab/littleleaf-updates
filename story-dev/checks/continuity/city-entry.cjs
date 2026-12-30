@@ -98,7 +98,15 @@ async function run(browser,[job,town,weapon]){
   };
   const changed=await arrival(page,job,{capture,reopen});
   assert.equal(changed.map,town);assert.equal(changed.job,job);assert.equal(changed.weapon,weapon);
-  await firstOffer(page,job,snap);
+  await firstOffer(page,job,async label=>{
+   if(label==='first-offer'){
+    await page.waitForFunction(()=>document.querySelector('.ld-next span')?.textContent==='다음');
+    const greeting=await page.locator('#ld-line').innerText();
+    assert(greeting.includes({mage:'이름은요',archer:'피리는',fighter:'수련당에 간 아이'}[job]),greeting);
+    console.log('REUNION',job,greeting);
+   }
+   return snap(label);
+  });
   const plaza=await snap(town);assert.equal(plaza.doors.length,2);assert.equal(plaza.task,'vow:'+town+':1');
   const market=await enter(town+'_market');assert.deepEqual(market.shops.map(s=>s.kind),['smith','weapon','armor','general']);
   for(const {kind,x,name} of market.shops){

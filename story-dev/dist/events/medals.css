@@ -113,6 +113,38 @@
  #leaf-medals .lpg-art{flex-direction:column;gap:4px;padding:4px}
  #leaf-medals .lpg-art canvas{width:100%;height:auto}
 }
+/* The first vow shares the reader, but never counts as an expedition object. */
+#leaf-medals .lm-bar .lpg-oath{padding:4px 13px;color:#fff1ce;background:#674329;border-color:#865b31;box-shadow:inset 0 1px #977454}
+#leaf-medals .lm-bar:has(.lpg-oath)>span{margin-right:auto}
+#leaf-medals .lpg-oath-art{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:10px;padding:7px}
+#leaf-medals .lpg-frame{container-type:size;position:relative;width:100%;height:100%;border-radius:4px;background-size:cover;overflow:hidden;box-shadow:inset 0 0 0 1px #ffd48566}
+#leaf-medals .lpg-civic,#leaf-medals .lpg-face{position:absolute;bottom:0;background-repeat:no-repeat}
+#leaf-medals .lpg-civic{width:108%;aspect-ratio:1.6;left:-4%;background-image:url("../assets/story/capitals/civic.webp");background-size:189% 304%}
+#leaf-medals .lpg-face{width:min(86cqw,90cqh);aspect-ratio:1;translate:0 5.5%;right:0;background-size:200% 200%;filter:drop-shadow(0 3px 5px #120c2080)}
+#leaf-medals [data-page="1"] .lpg-face{width:min(68cqw,86cqh);left:0;right:auto}
+#leaf-medals [data-page="2"] .lpg-face{width:min(76cqw,86cqh);left:0;right:auto}
+#leaf-medals [data-page="3"] .lpg-face{width:min(100cqw,98cqh);left:50%;transform:translateX(-50%)}
+#leaf-medals .lpg-note{min-height:0;max-height:13em;overflow:auto;text-align:center;padding:0 5px 6px;word-break:keep-all;overflow-wrap:anywhere}
+#leaf-medals .lpg-caption{font-size:.94em;color:#ffefcf;margin-top:6px;line-height:1.55}
+@media(max-width:650px){
+ #leaf-medals .lm-bar:has(.lpg-oath)>span{display:none}
+ #leaf-medals .lm-bar:has(.lpg-oath){gap:4px;flex-wrap:wrap}
+ #leaf-medals .lm-bar:has(.lpg-oath) :is(.lpg-enter,.lpg-oath,select){padding:5px 6px}
+ #leaf-medals .lpg-oath-art{grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:4px;gap:6px}
+ #leaf-medals .lpg-note{max-height:100%;padding:0 2px}
+ #leaf-medals .lpg-caption{font-size:.95em;line-height:1.4;margin-top:3px}
+}
+@media(max-height:440px){
+ #leaf-medals .lpg-oath-art{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:4px}
+ #leaf-medals .lpg-note{max-height:28vh;padding:0 3px}
+ #leaf-medals .lpg-caption{font-size:.9em;line-height:1.35;margin-top:2px}
+}
+@media(min-width:651px) and (max-height:645px){
+ #leaf-medals .lpg-oath-art+.lpg-paper .lpg-lines{padding:4px 11px}
+ #leaf-medals .lpg-oath-art+.lpg-paper .lpg-lines>div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:7px;padding:6px 0}
+ #leaf-medals .lpg-oath-art+.lpg-paper .lpg-lines p{margin:0;line-height:1.45}
+ #leaf-medals .lpg-oath-art+.lpg-paper .lpg-lines b{line-height:1.6}
+}
 /* Endgame destination board, opened by the six outpost guides. */
 #leaf-expedition-routes{position:fixed;inset:0;margin:auto;padding:16px 20px;box-sizing:border-box;width:min(844px,96vw);max-width:none;max-height:94dvh;overflow:auto;background:linear-gradient(#fff5d8,#f6e0ac);color:#472c18;border:3px solid #8d5827;box-shadow:inset 0 0 0 2px #e3b469,0 16px 48px #0006;border-radius:12px;font:600 15px/1.45 'Malgun Gothic',sans-serif;text-shadow:none;text-align:left}
 #leaf-expedition-routes::backdrop{background:#061a19a8}

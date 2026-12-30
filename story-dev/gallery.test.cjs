@@ -127,3 +127,82 @@ test('gallery · closing the window or losing its slot drops old callbacks, even
  c.exit();c.p=hero([done()]);open();enter();one('lpg-pick').click();c.exit();
  assert(!book.open);assert(!one('lpg-enter'));assert.equal(listened.size,0);
 });
+
+function oathReader(job,secondJob,books){
+ const api=setup(books),{c,h}=api;
+ Object.assign(h,{job,secondJob,level:secondJob?41:12});
+ c.custom={name:'해솔'};
+ for(const name of ['job-chapters','first-oath','../maps/roads30'])
+  vm.runInContext(source(name),c,{filename:name});
+ return api;
+}
+const oathJobs={mage:['elementalMaster','druid','scholar','yokai'],archer:['shadowArcher','heavyArcher','mechanic'],
+ fighter:['qigong','wildcard','breaker']};
+for(const [job,promotions] of Object.entries(oathJobs)){
+ test(job+' · the first vow opens before expeditions and remains readable on older promoted slots',()=>{
+  for(const secondJob of [null,...promotions]){
+   const {c,h,one,open,book}=oathReader(job,secondJob);
+   if(!secondJob)h.story.journal.firstOath={job,stage:7};
+   else assert(!h.story.journal.firstOath);
+   delete h.story.journal.finale;
+   c.LeafPassageProps=undefined;
+   const prior=JSON.stringify(h),record=c.LeafFirstOath.memory(h);
+   assert.equal(record.pages.length,4);
+   open();assert(!one('lpg-enter'));one('lpg-oath').click();
+   assert.equal(book.querySelector('header h2').textContent,'첫 맹세');
+   assert.equal(one('lpg-select').children.length,4);
+   record.pages.forEach((scene,i)=>{
+    assert.equal(one('lpg-place').textContent,scene.place);
+    assert.equal(one('lpg-caption').textContent,scene.caption);
+    assert.equal(one('lpg-select').selectedIndex,i);
+    assert.equal(book.querySelector('progress').value,i+1);
+    const image=one('lpg-frame').getAttribute('style'),face=one('lpg-face').getAttribute('style');
+    assert(image.includes(i<2?'story/landings/'+job+'.webp':'job-rooms/'+job+'-background.webp'));
+    assert.equal(!!one('lpg-civic'),i===1);
+    assert(face.includes(c.LeafRoads.dialogueBust(scene.lines[0].speaker).url));
+    const rows=one('lpg-lines').children;
+    assert.equal(rows.length,scene.lines.length);
+    scene.lines.forEach(({speaker,line},k)=>{
+     assert.equal(rows[k].children[0].textContent,speaker);
+     assert.equal(rows[k].children[1].textContent,line);
+    });
+    one('lpg-turn').children[2].click();
+   });
+   assert(!one('lpg-pages'));assert(one('lpg-oath').focused);
+   assert.equal(JSON.stringify(h),prior);assert(!c.Story.paused);
+  }
+ });
+}
+test('first vow · absent or broken source never exposes a partial transcript or hides a recovered object',()=>{
+ for(const job of [null,'warrior','adventurer']){
+  const {one,open}=oathReader(job,null,[done()]);
+  open();assert(!one('lpg-oath'));assert(one('lpg-enter'));
+ }
+ const {c,open,one}=oathReader('mage',null,[done()]);
+ c.LeafFirstOath={memory:()=>({title:'비어 있는 페이지',job:'mage',pages:[{},null]})};
+ open();assert(!one('lpg-oath'));assert(one('lpg-enter'));
+});
+test('first vow · reader, item shelf and medal filters stay independent, stale controls cannot cross slots',()=>{
+ const {c,h,open,enter,one,book}=oathReader('mage',null,[done()]);
+ const prior=JSON.stringify(h);
+ open();
+ const header=book.querySelector('header h2'),status=book.querySelector('select'),section=book.querySelector('section');
+ status.selectedIndex=3;section.scrollTop=134;
+ const oldTitle=header.textContent,oldMax=book.querySelector('progress').max;
+ one('lpg-oath').click();
+ const jump=one('lpg-select');jump.selectedIndex=3;jump.onchange();one('lpg-turn').children[0].click();
+ assert.equal(jump.selectedIndex,2);one('lpg-return').click();
+ assert.equal(status.selectedIndex,3);assert.equal(section.scrollTop,134);
+ assert.equal(header.textContent,oldTitle);assert.equal(book.querySelector('progress').max,oldMax);
+ enter();assert.match(header.textContent,/돌아온 물건들/);
+ jump.onchange();assert(!one('lpg-lines'));assert(one('lpg-shelf'));
+ one('lpg-return').click();one('lpg-oath').click();
+ const stale=one('lpg-turn').children[2],priorPage=one('lpg-place').textContent;
+ c.activeCharacterSlot=1;c.p=hero([]);
+ stale.click();assert.equal(one('lpg-place').textContent,priorPage);
+ c.LeafMedals.check();assert(!book.open);assert(!one('lpg-pages'));assert(!one('lpg-oath'));
+ open();one('lpg-oath').click();stale.click();
+ assert.equal(one('lpg-select').selectedIndex,0);
+ assert.equal(one('lpg-place').textContent,c.LeafFirstOath.memory(c.p).pages[0].place);
+ assert.equal(JSON.stringify(h),prior);
+});

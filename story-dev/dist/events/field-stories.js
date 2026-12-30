@@ -93,7 +93,12 @@ window.LeafFieldStories=(()=>{
    return {...base,title,npc,description:label,status:'active',objectives:[{kind:'talk',label,count:0,total:1}]};
   }
   const c=a.choice;
-  if(done)return {...base,npc,title,description:'✉ '+npc+'의 쪽지\n'+c.echo,objectives:[{kind:'inspect',label:c.text,count:1,total:1}]};
+  if(done){
+   // Keep the first note until the resident has actually heard the report.
+   const reported=p.story.journal?.pilgrimage?.[a.key]?.step>=13;
+   const note=reported&&c.homecoming?c.echo+'\n\n✉ 다시 온 소식\n'+c.homecoming:c.echo;
+   return {...base,npc,title,description:'✉ '+npc+'의 쪽지\n'+note,objectives:[{kind:'inspect',label:c.text,count:1,total:1}]};
+  }
   const m=MAPS[Story.ids[q.map]],n=numbers[m.journey.part][a.i-1],k=count(a,n),report=k===n;
   const label=report?npc+'에게 보고':c.target+' · 기본 공격';
   return {...base,title,npc,status:report?'ready':'active',description:c.text+' · '+(report?'처음 만난 곳으로 돌아가 '+npc+'에게 소식을 전하자.':

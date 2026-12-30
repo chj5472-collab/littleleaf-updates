@@ -25,14 +25,50 @@ window.LeafPassageGallery=(()=>{
  };
  const focus=b=>b.focus({preventScroll:true});
  const number=c=>String(c+1).padStart(2,'0');
+ // These pages are a transcript, not a playable oath. A returning character
+ // can read them even if no expedition or firstOath journal existed yet.
+ const cities=['mage','archer','fighter'];
+ function oathOf(hero){
+  const d=window.LeafFirstOath?.memory?.(hero);
+  if(d&&d.job===hero?.job&&cities.includes(d.job)&&present(d.title)&&
+    Array.isArray(d.pages)&&d.pages.length===4&&d.pages.every(a=>present(a?.place)&&present(a.caption)&&
+    Array.isArray(a.lines)&&a.lines.length&&a.lines.every(l=>present(l?.speaker)&&present(l.line))))return d;
+ }
+ function illustrate(art,job,i,scene){
+  // Only the open page references images. CSS crops the same harbor, civic
+  // building, mentor's room and 2x2 portrait sheets used in the field.
+  const frame=el('div','lpg-frame');
+  frame.setAttribute('role','img');frame.setAttribute('aria-label',scene.place+' · '+scene.lines[0].speaker);
+  const source=i<2?'story/landings/'+job:'job-rooms/'+job+'-background';
+  frame.setAttribute('style','background-image:url("assets/'+source+'.webp");background-position:'+[63,24,23,82][i]+'% center');
+  if(i===1){
+   const civic=el('div','lpg-civic');
+   civic.setAttribute('style','background-position:0 '+[0,50.3,100][cities.indexOf(job)]+'%');
+   frame.append(civic);
+  }
+  const who=window.LeafRoads?.dialogueBust?.(scene.lines[0].speaker);
+  if(who){
+   const face=el('div','lpg-face');
+   face.setAttribute('style','background-image:url("'+who.url+'");background-position:'+who.cell%2*100+'% '+(who.cell>1?100:0)+'%');
+   frame.append(face);
+  }
+  art.setAttribute('data-page',String(i));
+  const note=el('div','lpg-note');
+  note.append(el('h3','lpg-place',scene.place),el('p','lpg-caption',scene.caption));
+  art.replaceChildren(frame,note);
+ }
  function detach(book){bound.get(book)?.dispose()}
  function mount(book,hero,slot,owns){
   detach(book);
-  if(!window.LeafPassageProps||!window.LastLeaf?.lines)return;
   const total=()=>items.reduce((n,_,c)=>n+Number(!!record(hero,c)),0);
-  const count=total();if(!count)return;
-  const trigger=button('lpg-enter','돌아온 물건들　'+count+'/6',()=>{if(valid())showList()});
-  book.querySelector('.lm-bar select').before(trigger);
+  const count=window.LeafPassageProps&&window.LastLeaf?.lines?total():0;
+  const route=oathOf(hero)?.job;
+  if(!count&&!route)return;
+  const filter=book.querySelector('.lm-bar select');
+  const oath=route&&button('lpg-oath','첫 맹세',()=>{if(valid()&&!view)readOath()});
+  const trigger=count?button('lpg-enter','돌아온 물건들　'+count+'/6',()=>{if(valid()&&!view)showList()}):null;
+  if(oath)filter.before(oath);
+  if(trigger)filter.before(trigger);
   const title=book.querySelector('header h2'),tally=book.querySelector('header strong');
   const progress=book.querySelector('header progress'),exit=book.querySelector('header button');
   const list=book.querySelector('section');
@@ -56,25 +92,27 @@ window.LeafPassageGallery=(()=>{
    snapshot=null;
   }
   const handle={dispose(){
-   leave();trigger.remove();trigger.onclick=null;bound.delete(book);
+   leave();
+   for(const b of [trigger,oath])if(b){b.remove();b.onclick=null}
+   bound.delete(book);
   }};
   bound.set(book,handle);
   // Every callback belongs to a specific opening of a page. Detached buttons
   // or an image finishing after a slot change cannot repopulate a later book.
-  function begin(){
+  function begin(first=false){
    cancel();
    const page=version;
    if(!snapshot){
     snapshot={title:title.textContent,tally:tally.textContent,max:progress.max,value:progress.value,
      progress:progress.getAttribute('aria-label'),exit:exit.getAttribute('aria-label'),scroll:list.scrollTop};
     view=el('div','lpg-pages');
-    title.textContent='돌아온 물건들';
-    progress.setAttribute('aria-label','되찾은 물건');
-    exit.setAttribute('aria-label','도감 닫기');
+    title.textContent=first?'첫 맹세':'돌아온 물건들';
+    progress.setAttribute('aria-label',first?'읽고 있는 장면':'되찾은 물건');
+    exit.setAttribute('aria-label',first?'첫 맹세 닫기':'도감 닫기');
     book.classList.add('lpg-active');
     book.append(view);
    }
-   const n=total();tally.textContent=n+' / 6';progress.max=6;progress.value=n;
+   if(!first){const n=total();tally.textContent=n+' / 6';progress.max=6;progress.value=n}
    view.replaceChildren();
    return ()=>page===version&&valid();
   }
@@ -129,32 +167,51 @@ window.LeafPassageGallery=(()=>{
    const live=begin(),{d,report}=entry;
    const keys=report?[...scenes,'report']:scenes;
    const labels=['길을 떠나며',...d.rooms,'다시 만난 물건','그날의 기억','마을에 돌아와서'];
+   reader(live,d.title,labels.slice(0,keys.length),()=>showList(c),(i,art)=>{
+    const now=record(hero,c);
+    if(now?.d!==d||now.report!==report)return;
+    if(!art.children.length)art.append(picture(c,true,live),el('h3','',items[c]));
+    return window.LastLeaf.lines(d[keys[i]]);
+   });
+  }
+  function readOath(){
+   const d=oathOf(hero);if(d?.job!==route)return;
+   const live=begin(true);
+   reader(live,d.title,d.pages.map(a=>a.place),()=>{leave();focus(oath)},(i,art)=>{
+    const now=oathOf(hero);if(now?.job!==route)return;
+    const scene=now.pages[i];
+    illustrate(art,route,i,scene);
+    tally.textContent=(i+1)+' / '+now.pages.length;
+    progress.max=now.pages.length;progress.value=i+1;
+    return scene.lines;
+   },true);
+  }
+  function reader(live,name,labels,backTo,rows,first=false){
    const top=el('div','lpg-tools'),body=el('div','lpg-reader'),art=el('div','lpg-art');
-   const back=button('lpg-return','‹ 물건 목록',()=>{if(live())showList(c)});
+   if(first)art.classList.add('lpg-oath-art');
+   const back=button('lpg-return',first?'‹ 모험 업적':'‹ 물건 목록',()=>{if(live())backTo()});
    const jump=el('select','lpg-select');jump.setAttribute('aria-label','다시 읽을 장면');
-   keys.forEach((_,i)=>jump.append(el('option','',number(i)+' · '+labels[i])));
-   top.append(back,el('h3','',d.title),jump);
-   art.append(picture(c,true,live),el('h3','',items[c]));
+   labels.forEach((label,i)=>jump.append(el('option','',number(i)+' · '+label)));
+   top.append(back,el('h3','',name),jump);
    const paper=el('div','lpg-paper'),lines=el('div','lpg-lines'),turn=el('div','lpg-turn');
    lines.tabIndex=0;lines.setAttribute('role','region');
    const page=el('span');page.setAttribute('role','status');
    let i=0;
    const prev=button('','‹ 이전',()=>show(i-1)),next=button('','다음 ›',()=>show(i+1));
    function show(at){
-    if(!live()||at<0)return;
-    const now=record(hero,c);
-    if(now?.d!==d||now.report!==report){showList(c);return}
-    if(at>=keys.length){showList(c);return}
+    if(!live()||!Number.isInteger(at)||at<0)return;
+    if(at>=labels.length)return backTo();
+    const data=rows(at,art);if(!data)return backTo();
     i=at;jump.selectedIndex=i;
-    page.textContent=(i+1)+' / '+keys.length;
+    page.textContent=(i+1)+' / '+labels.length;
     lines.setAttribute('aria-label',labels[i]+' 대화');
     lines.replaceChildren();
-    for(const row of window.LastLeaf.lines(d[keys[i]])){
-     const line=el('div',row.npcId==='player'?'lpg-hero':'lpg-guide');
+    for(const row of data){
+     const line=el('div',row.npcId==='player'||first&&row.speaker==='모험가'?'lpg-hero':'lpg-guide');
      line.append(el('b','',row.speaker),el('p','',row.line));lines.append(line);
     }
     lines.scrollTop=0;
-    prev.disabled=i===0;next.textContent=i===keys.length-1?'목록으로':'다음 ›';
+    prev.disabled=i===0;next.textContent=i===labels.length-1?(first?'업적으로':'목록으로'):'다음 ›';
    }
    jump.onchange=()=>show(jump.selectedIndex);
    turn.append(prev,page,next);paper.append(lines,turn);body.append(art,paper);
