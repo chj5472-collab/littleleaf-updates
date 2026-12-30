@@ -258,6 +258,17 @@
 /* Each job quest keeps its own count aligned with the corresponding objective. */
 #jrhud .jrsection{--accent:#ffdc83;display:block;width:100%;text-align:left;white-space:normal;padding:7px 1px 10px;border-radius:0;border-top:1px solid #edc26d66;color:#fff6d9;line-height:1.35}
 #jrhud .jrside{--accent:#89d8ff}
+#jrhud button.jrblueprint{
+ display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;text-align:left;
+ font-size:13px;line-height:1.38;color:#ffe5a0;padding:4px 2px;border-top:1px solid #c89a5e80;
+ background:linear-gradient(90deg,#6d4b203d,transparent)
+}
+#jrhud .jrblueprint span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jrhud .jrblueprint b{color:#fff5c4;font-variant-numeric:tabular-nums}
+#jrhud .jrblueprint small{grid-column:1/-1;color:#fff8e5;font-size:inherit;overflow-wrap:anywhere}
+#jrhud .jrblueprint[data-ready=true] small{color:#bdff99}
+#jrhud .jrblueprint:hover small{text-decoration:underline}
+@media(max-height:600px){#jrhud button.jrblueprint{font-size:12px;gap:0 4px;padding:3px 1px}}
 #jrhud .jrkind,#jrhud .jrline{display:flex;align-items:center;gap:5px;font-size:14px}
 #jrhud .jrkind,#jrhud .jrline b{color:var(--accent);font-weight:800}
 #jrhud .jrsection strong{display:block;font-size:15px;margin:3px 0;overflow-wrap:anywhere}
