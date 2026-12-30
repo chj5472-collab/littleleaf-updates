@@ -286,3 +286,20 @@ test('도구 작업음 · 빠른 도구도 접촉 시점에만 재생하며 취�
  sounds.length=0;collect(0);assert.deepEqual(sounds.slice(0,2),['crowWing','crowPin']);
  sounds.length=0;stone();tick();assert.deepEqual(sounds,['leafText','questDone']);
 });
+
+test('샘·마을 배경 → 생활 NPC → 플레이어 순서와 바람결 두 포탈의 여백',()=>{
+ const literal=fs.readFileSync(path.join(__dirname,'rules.json'),'utf8');
+ const applied=literal.split('\n').find(x=>x.includes('LeafGuild?.draw(ctx)'));
+ assert(applied&&applied.includes('drawMapDecorations();StoryField.drawFalls(time,cam,W);window.LeafGuild?.draw(ctx);'));
+ const {G,maps}=world();
+ const team=G.people(maps[2]);
+ assert.equal(team.length,3);
+ for(const {x} of team)for(const gate of [4310,4790])assert(Math.abs(x-gate)>160);
+ for(const storyId of ['dawnwall','vowelspring','nightpine','openhand','wordfall','unbound','reedveil','saltflight','tidebreak','cinderpit']){
+  const last=['dawnwall','vowelspring','nightpine','openhand'].includes(storyId);
+  const staff=G.people({storyId});
+  assert.equal(staff.length,3);
+  for(const {x} of staff)for(const other of [330,690,1070,1440,1784,1830,2225,2730,last?2480:2040])assert(Math.abs(x-other)>156,storyId);
+  assert(staff[2].x-1830>144+79,storyId);
+ }
+});

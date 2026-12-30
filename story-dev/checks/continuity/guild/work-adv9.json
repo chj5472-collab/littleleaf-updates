@@ -1,0 +1,578 @@
+{
+  "test": "Chromium Space + title reload, 1280x720",
+  "runtime": "towns56/demo60",
+  "location": "finale_0_1",
+  "recipe": "Individually staged Lv35, six equipped items, tier-3 tool set, safe field, positions 43px from target. Pressed Space each time. Loaded after task 3 by title screen slot selection.",
+  "jobs": 9,
+  "activities": 27,
+  "sampledFrames": 324,
+  "cases": {
+    "bladeDancer": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "dualBlades"
+      },
+      "slot": {
+        "job": "warrior",
+        "second": "bladeDancer",
+        "sex": "female",
+        "weapon": "dualBlades",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "bladeDancer-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "bladeDancer-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "bladeDancer-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "bladeDancer",
+        "weapon": "dualBlades",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    },
+    "paladin": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "swordShield"
+      },
+      "slot": {
+        "job": "warrior",
+        "second": "paladin",
+        "sex": "male",
+        "weapon": "swordShield",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "paladin-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "paladin-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "paladin-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "paladin",
+        "weapon": "swordShield",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    },
+    "elementalMaster": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "distanceStaff"
+      },
+      "slot": {
+        "job": "mage",
+        "second": "elementalMaster",
+        "sex": "male",
+        "weapon": "distanceStaff",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "elementalMaster-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "elementalMaster-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "elementalMaster-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "elementalMaster",
+        "weapon": "distanceStaff",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    },
+    "scholar": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "broom"
+      },
+      "slot": {
+        "job": "mage",
+        "second": "scholar",
+        "sex": "female",
+        "weapon": "broom",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "scholar-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "scholar-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "scholar-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "scholar",
+        "weapon": "broom",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    },
+    "yokai": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "orb"
+      },
+      "slot": {
+        "job": "mage",
+        "second": "yokai",
+        "sex": "female",
+        "weapon": "orb",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "yokai-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "yokai-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "yokai-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "yokai",
+        "weapon": "orb",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    },
+    "heavyArcher": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "longbow"
+      },
+      "slot": {
+        "job": "archer",
+        "second": "heavyArcher",
+        "sex": "male",
+        "weapon": "longbow",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "heavyArcher-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "heavyArcher-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "heavyArcher-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "heavyArcher",
+        "weapon": "longbow",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    },
+    "mechanic": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "crossbow"
+      },
+      "slot": {
+        "job": "archer",
+        "second": "mechanic",
+        "sex": "female",
+        "weapon": "crossbow",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "mechanic-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "mechanic-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "mechanic-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "mechanic",
+        "weapon": "crossbow",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    },
+    "wildcard": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "leatherFist"
+      },
+      "slot": {
+        "job": "fighter",
+        "second": "wildcard",
+        "sex": "male",
+        "weapon": "leatherFist",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "wildcard-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "wildcard-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "wildcard-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "wildcard",
+        "weapon": "leatherFist",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    },
+    "breaker": {
+      "equipped": {
+        "b": true,
+        "level": 35,
+        "visible": [
+          "hat",
+          "shirt",
+          "pants",
+          "gloves",
+          "boots",
+          "cape"
+        ],
+        "weapon": "ironFist"
+      },
+      "slot": {
+        "job": "fighter",
+        "second": "breaker",
+        "sex": "female",
+        "weapon": "ironFist",
+        "map": "finale_0_1"
+      },
+      "tasks": [
+        {
+          "name": "mine",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 0,
+            "explore": 0
+          },
+          "framesFile": "breaker-mine-seq.png"
+        },
+        {
+          "name": "gather",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 0
+          },
+          "framesFile": "breaker-gather-seq.png"
+        },
+        {
+          "name": "explore",
+          "frames": 12,
+          "wear": {
+            "mine": 1,
+            "gather": 1,
+            "explore": 1
+          },
+          "framesFile": "breaker-explore-seq.png"
+        }
+      ],
+      "afterReload": {
+        "job": "breaker",
+        "weapon": "ironFist",
+        "wear": {
+          "mine": 1,
+          "gather": 1,
+          "explore": 1
+        }
+      }
+    }
+  }
+}

@@ -170,13 +170,20 @@ async function journey(c,branch=0,ops={}){
    const ids=Object.keys(plan.places).slice(2,7);
    for(const id of ids)walk(id);
    while(!room().journey.hunt)walk(ids[ids.indexOf(room().storyId)-1]);
+   const lanes=room().journey.hunt.slots;
+   const forecast=ops.circuit&&goal===30?r.trainingKills(c.p.map):null;
    while(c.p.level<goal){
     assert(free<(ops.trainingCap??700),key);r.tick(5);
-    const m=c.mobs.find(m=>m.alive);assert(m);
+    // Play through the spawn mix used by the on-screen estimate. Always
+    // choosing the first monster can turn an entire field into a single level.
+    const pick=()=>c.mobs.find(m=>m.alive&&(!ops.circuit||m.lane===free%lanes.length));
+    for(let i=0;i<lanes.length+4&&!pick();i++)r.tick(1);
+    const m=pick();assert(m,key+' lane '+free%lanes.length);
     if(ops.hit)ops.hit(m,free,plan.rows.at(-1));
     else{m.alive=false;m.death=0;r.killed(m)}
     assert(m.paid);free++;kills++;
    }
+   if(forecast!=null)assert.equal(free,forecast,'Lv.30 preview vs actual XP '+key);
    for(let i=ids.indexOf(room().storyId)-1;i>=0;i--)walk(ids[i]);
    walk(key);
   }

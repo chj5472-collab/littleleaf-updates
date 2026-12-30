@@ -135,7 +135,7 @@ async function early(job){
    if(practice&&lastReport&&c.p.level<30&&!board.length)boardPractice(c,last,board);
    return lastReport;
   },
-  survey:!main,trainingCap:main?3000:700,
+  survey:!main,circuit:true,trainingCap:main?3000:700,
   hit(m){
    if(c.p.level===29&&c.LeafJobChapters.active()?.current()?.promotion){
     if(!training29.kills)training29.remaining=c.xpToNextLevel(c.p.level)-c.p.xp;
@@ -330,7 +330,12 @@ function model(job,e,l,extra,mode){
  const dStory=sum(passage.map((t,i)=>read(t)+t.duration+(main?read({chars:[...LeafPassageStory.chapters[i].title].length+(i?0:skipChars),lines:1}):7*.86)));
  const origins=story.originChars[job]-story.originChars.mage;
  const report=LastLeaf.homecoming[job].flatMap(t=>LastLeaf.lines(t));
- const bookText={chars:sum(report.map(t=>t.line.length))+origins,lines:report.length};
+ // text.cjs counts the default river briefing. The farewell is built
+ // at runtime and does not appear as a literal in the script array.
+ const spoken=script=>LastLeaf.lines(script).map(t=>[...t.line].length);
+ const ending=spoken(LastLeaf.farewell(job));
+ const delta=sum(spoken(LastLeaf.riverClue(job,careers[job])))-sum(spoken(LastLeaf.rows[0].clue));
+ const bookText={chars:sum(report.map(t=>t.line.length))+origins+sum(ending)+delta,lines:report.length+ending.length};
  const midScript=job==='warrior'?[...story.warrior,story.roads.warrior[0]]:story.roads[job];
  const earlyWalk=job==='warrior'
    ?prev.warPath.reduce((acc,[paths,fixed],i)=>{
@@ -351,7 +356,9 @@ function model(job,e,l,extra,mode){
  const baseUnits=sum(l.map((r,i)=>sum(r.kills)*60/rawRates[i]*mix));
  const q=knobs.goalSec[trial],act=knobs.interactSec[trial],detour=2*knobs.detoursPerArea[trial];
  const manage=knobs.manageSec[trial],shops=knobs.equipmentStops[trial],train=knobs.extraPromotionStops[trial];
- const earlyBoss=job==='warrior'?3:4;
+ // Two warrior gatekeepers after the shared opening. The optional
+ // vampire only appears on the route that credits the cloak contract.
+ const earlyBoss=job==='warrior'?2+Number(!main):4;
  const earlyBosses=earlyBoss*knobs.bossSec[trial];
  const lateBosses=sum(l.slice(0,5).map((v,i)=>knobs.bossSec[trial]*(knobs.lateBossStartFactor[trial]+i*knobs.lateBossIncrement[trial])))+duel[careers[job]].win.seconds;
  const m={

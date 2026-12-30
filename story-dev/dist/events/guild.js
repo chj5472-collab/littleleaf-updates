@@ -48,10 +48,12 @@ window.LeafGuild=(()=>{
  // rematch notice and the eastern board. A travelling team shares receipts.
  const centers={
   caldeonCity:[6940,7310,7710],stillwater_market:[780,1290,1800],pinewatch_market:[780,1290,1800],emberstep_market:[780,1290,1800],
-  boriyeoul:[1340,1600,2450],ashgate:[765,1845,2560],windhaven:[3750,4060,4370]
+  boriyeoul:[1340,1600,2450],ashgate:[765,1845,2560],windhaven:[3750,4060,4550]
  };
  const roadTowns=['dawnwall','wordfall','unbound','vowelspring','reedveil','saltflight','nightpine','tidebreak','cinderpit','openhand'];
- for(const k of roadTowns)centers[k]=[509,875,2020];
+ const lastStops=['dawnwall','vowelspring','nightpine','openhand'];
+ // Only the last town has the board at 2480. Earlier towns open an exit at 2040.
+ for(const k of roadTowns)centers[k]=[509,888,lastStops.includes(k)?2060:2450];
  function people(m){
   const xs=centers[m?.storyId];if(!xs)return [];
   const n=Object.keys(centers).indexOf(m.storyId);
