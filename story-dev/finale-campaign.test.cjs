@@ -331,3 +331,48 @@ test('마지막 전갈을 마친 선택만 엘리나와의 첫 만남과 재감�
   }
  }
 });
+
+test('한 층을 동시에 비워도 첫 재등장에 대장 한 마리만 나와요',()=>{
+ const g=setup(),a=g.p.story.journal.finale.books[0],api=g.LeafFinale;
+ Object.assign(a,{step:1,patrols:true,trail:[0,24,0,0]});
+ g.loadMap(g.Story.ids.finale_0_1);
+ const n=g.mobs.length,ground=g.mobs.filter(m=>m.base===g.GROUND);
+ assert(ground.length>1);
+ for(const m of ground){m.alive=false;m.t=8}
+ api.killed(ground[0]);assert.equal(a.first,1);
+ assert(!g.mobs.some(m=>m.echo));
+ api.tick(.1);assert(!g.mobs.some(m=>m.echo));
+ for(const m of ground)m.t=0;
+ api.tick(.1);assert.equal(g.mobs.length,n);
+ const leaders=g.mobs.filter(m=>m.echo);
+ assert.equal(leaders.length,1);assert.equal(leaders[0].base,g.GROUND);
+ leaders[0].alive=false;api.killed(leaders[0]);api.killed(leaders[0]);assert.equal(a.first,4);
+ a.trail[1]=49;
+ for(const m of g.mobs){m.alive=false;m.t=8}
+ const last=g.mobs.find(m=>!m.paid);api.killed(last);
+ g.loadMap(g.Story.ids.finale_0_2);
+ g.mobs[0].alive=false;g.mobs[0].t=0;api.tick(.1);
+ assert(!g.mobs.some(m=>m.echo));
+});
+test('이미 보고한 18곳은 빠진 관찰만 보충하고 전리품이나 처치 기록을 미리 주지 않아요',()=>{
+ const g=setup(),arc=g.p.story.journal.finale,names=new Set(),notes=new Set();
+ const entries={};g.p.story.monsterBook={version:1,entries};
+ for(let chapter=0;chapter<6;chapter++){
+  arc.chapter=chapter;arc.books[chapter]={step:6,boss:1,clues:[0,1,2]};
+  for(let stage=1;stage<=3;stage++){
+   const id='finale_'+chapter+'_'+stage,monsterId=id+'_mob';
+   const row={id:'finale/'+monsterId,key:'finale',kind:'field',chapter,stage,monsterId};
+   entries[row.id]={seen:true,kills:134};
+   g.loadMap(g.Story.ids[id]);
+   const lead=g.mobs.filter(m=>m.echo);
+   assert.equal(lead.length,1);assert.equal(lead[0].base,g.GROUND);
+   const first=g.LeafFinale.leaderNote(g.p,row);
+   assert.equal(first.name,lead[0].name);assert.equal(first.note,'');assert.equal(first.count,0);
+   assert.deepEqual(entries[row.id],{seen:true,kills:134});
+   entries[row.id].leaders=1;g.loadMap(g.Story.ids[id]);assert(!g.mobs.some(m=>m.echo));
+   const result=g.LeafFinale.leaderNote(g.p,row);names.add(result.name);notes.add(result.note);
+  }
+ }
+ assert.equal(names.size,18);assert.equal(notes.size,18);assert(!notes.has(''));
+ assert.equal(g.p.xp,0);assert.equal(g.p.coins,0);
+});

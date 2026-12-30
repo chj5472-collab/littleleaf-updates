@@ -126,3 +126,17 @@ test('각 장의 원경·바닥·발판 원본 해상도와 양끝 및 방별 �
   assert(m.leafField.draw(g,view,1280,0));assert.equal(bg,1);assert(tiles>0&&shelves>0);
  }
 });
+
+test('발자국 입구 여섯 곳의 방향·높이·설정 키가 실제 포탈 판정과 맞아요',()=>{
+ const {c,p,ids,roads,maps}=setup();c.Story.control=action=>action==='dropThrough'?'V':'E';
+ for(let i=0;i<6;i++){
+  const host=ids['finale_'+i+'_2'],gate=maps[host].finale.twinsGate;
+  for(const [dx,dy,expect] of [[-140,0,'오른쪽 →'],[140,0,'← 왼쪽'],[0,-21,'지상으로'],[0,20,'V'],[-139,0,'V'],[139,0,'V']]){
+   Object.assign(p,{x:gate.x+dx,y:c.GROUND+dy,map:host});
+   assert.equal(roads.entryCue((i+1)%6),'');assert.equal(roads.entryCue(i),expect);
+   assert.equal(roads.portal(),expect==='V');
+   assert.equal(p.map,expect==='V'?ids['twins_'+i]:host);
+   if(p.map!==host)assert.equal(roads.entryCue(i),'');
+  }
+ }
+});

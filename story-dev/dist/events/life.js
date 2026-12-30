@@ -549,7 +549,10 @@ window.LeafLife=(()=>{
   const log=p.story.monsterBook??={version:1,entries:{}};
   if(log.version!==1)return;
   const entries=log.entries??={},id='finale/'+m.monsterId;
-  entries[id]={seen:true,kills:Math.min(Number.MAX_SAFE_INTEGER,num(entries[id]?.kills)+1)};
+  const kills=Math.min(Number.MAX_SAFE_INTEGER,num(entries[id]?.kills)+1);
+  // A band leader is still one specimen, even when it awards three hunt points.
+  const leaders=Math.min(kills,num(entries[id]?.leaders)+(m.echo&&!m.finaleBoss?1:0));
+  entries[id]=leaders?{seen:true,kills,leaders}:{seen:true,kills};
  }
  function visited(hero,slot){
   if(typeof LeafAtlasData==='undefined')return [];

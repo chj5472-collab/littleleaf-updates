@@ -225,7 +225,9 @@ window.LeafTwins=(()=>{
    const b=s.books?.[c],a=page(b),e=entry(c),map=Story.ids['twins_'+c];
    if(!a||!eligible(c,b)||!e||map==null)return [];
    const done=a.n===3,active=a.on||a.n,place=row.places[2],here=current()?.storyId==='twins_'+c;
-   const hint=done?e.keepsake:current()?.storyId==='finale_'+c+'_2'?'두 사람의 발자국 입장':'두 사람의 발자국 찾기';
+   const entrance=!done&&!here&&window.LeafTwinRoads?.entryCue?.(c);
+   const hint=done?e.keepsake:entrance?entrance+' · 두 사람의 발자국 입장':
+    current()?.storyId==='finale_'+c+'_2'?'두 사람의 발자국 입장':'두 사람의 발자국 찾기';
    return [{id:'twins:'+c,type:'side',title:e.title,level:row.level+2,npc:row.speaker[1],npcId:row.speaker[0],
     status:done?'completed':active?'active':'available',claimed:done,
     map:here||done?map:Story.ids['finale_'+c+'_2'],requestMap:map,region:here||done?'두 사람의 발자국':place,

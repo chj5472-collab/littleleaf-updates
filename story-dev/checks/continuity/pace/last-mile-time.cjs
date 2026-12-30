@@ -170,7 +170,8 @@ async function estimate(job){
 }
 (async()=>{
  const results={};for(const job of jobs)results[job]=await estimate(job);
- console.log(JSON.stringify({coeff,assumptions:[
+ console.log(JSON.stringify({coeff,fieldClock:process.env.PACE_CLOCK||'wall',assumptions:[
+  'PACE_CLOCK=game uses simulation seconds for levels 35 through 59 and the shared dungeon rates only. Wall is the historical default. These are two estimates of one route.',
   'Minutes are estimates. No full run, purchase, travel, survival or puzzle thinking time was measured here.',
   'Base is audit MAIN_JOURNEY=1 FIRST_ROUTE=skill PASSAGE_RUN=full. Keep its Lv.1–10 opening, warrior Lv.13/15/20/25 supplementation and common event budgets.',
   'Replace only the final training hunt and its ten portal transfers. Dialogue and puzzle counts come from the game. Optional browser receipts verify inputs, gains and door order, not elapsed time.',
