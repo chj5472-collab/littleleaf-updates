@@ -48,7 +48,7 @@ window.LeafJobChapters=(()=>{
    '진흙에 서로 다른 크기의 손이 찍혔다.','벽 너머에서 숨이 가쁘게 샌다.','제자들의 출석부에 한 이름만 번졌다.','가마에서 검은 잎 모양의 북채가 나왔다.','북가죽에 손을 대자 심장 소리가 멎었다.',
    '저마다의 숨을 되찾았구나. 네 손을 보아라. 이제는 주먹을 펴도 그 누구의 손도 놓치지 않는군.'],
   dawnwall:['닫지 못한 동문','교관 브란','단장님이 보내셨구나. 아르덴이 쓰러진 날, 동문에도 같은 잎이 날아들었다. 그날 명령서부터 찾자.',
-   '마차 자국이 병영 쪽으로 이어진다.','바위 틈에 명령서의 붉은 봉인이 끼어 있다.','초소 일지에 햇살잎 마을의 이름이 있다.','병영 벽에 아르덴의 서명이 남았다.','명령은 문을 닫으라는 것이었다. 주민들이 아직 밖에 있는데.',
+   '잡초에 가려져 있었구나. 저기 바퀴가 깊게 파고든 자국이 있어.','바위틈에 빨간 게 끼어 있어. 편지에 찍는 밀랍 같은데…','초소 안에 일지가 남아 있네. 마지막 장이 접혀 있어.','이건 교대 일지에 적힌 예비 열쇠구나. 이가 전부 붙어 있으니 쪽지에 찍힌 건 아니야. 그런데 저 벽에…','안뜰에 종잇조각이 흩어져 있어. 모서리에 아까 그 붉은 봉인이 찍혀 있잖아.',
    '볼트가 명령을 어겨 동문을 열었다. 그 덕에 살아남은 아이가 바로 나야. 자네 역시 검을 들기 전에 누구를 살릴지부터 정해야 한다.']
  };
  // Ordered by field, not by discovery order. The three objects share one scene.
@@ -65,7 +65,7 @@ window.LeafJobChapters=(()=>{
   tidebreak:['젖은 갯돌|잔교 틈|쓰러진 물풀|뱃고동|그림자 드리운 둑','고동관|가루 봉지|풀무','첫 소리는 파도다. 두 번째는 파도를 흉내 낸 북소리다.|물결이 멎는 순간만 내 몸이 가볍다.|물풀에 걸린 끈이 공방 쪽으로 팽팽히 당겨져 있다.|가루가 목에 달라붙자 나도 같은 장단을 내뱉게 된다.|북채가 내려오기 직전에 손을 펴자 숨을 돌릴 틈이 생겼다.|파도가 밀려온다. 이번엔 기다렸다가 내가 먼저 내디뎠다.'],
   cinderpit:['감긴 붕대|연습 목인|부러진 북채|낡은 도복|아이의 편지','목인의 축|매달린 추|연습 일지','붕대에 오늘 날짜가 세 번이나 적혀 있다.|목인의 팔을 내려도 추 하나가 자꾸 도로 잡아당긴다.|부러진 끝에 피가 묻어 있다. 치는 사람도 멈출 수 없었나 봐.|옷 안쪽 주머니가 다 닳았다. 자주 꺼내 읽었겠지.|글씨가 꾹꾹 눌려 있다. 이 편지는 내가 직접 전해야겠어.|강철이 천천히 무릎을 꿇었다. 편지를 건네자 처음으로 눈을 감았다.'],
   openhand:['손도장|갈라진 벽|출석부|깎인 북채|팽팽한 북가죽','출석부|빈 방석|등잔 밑 쪽지','손 모양은 다 다른데 손가락이 굽은 각도까지 똑같아.|벽을 두드렸다. 반대편에서 제각기 다른 박자로 대답이 온다.|지운 이름 옆에 매일 출석 표시가 남아 있다.|북채를 쥐니 손이 저절로 오므라든다. 내려놓자.|내 손을 펴면 소리가 조금씩 약해진다. 손바닥으로 울림을 막자.|아무도 구령을 외치지 않는다. 제자들이 하나둘 스스로 일어섰다.'],
-  dawnwall:['바퀴 자국|붉은 봉인|초소 일지|긁힌 서명|찢긴 명령서','낡은 군번줄|녹슨 열쇠|교대 일지','짐을 가득 실었는데도 성 밖으로 나간 흔적이 없다. 성문 앞에서 돌렸어.|인장이 반으로 갈라졌다. 다른 절반은 명령을 받은 쪽에 있을 거야.|실종자 명단 뒤에 작은 글씨가 있다. 동문으로 아이부터.|서명 밑에 한 줄이 더 긁혀 있다. 책임은 내가 진다.|빗장을 건드린 흔적은 안쪽에 있다. 누군가 일부러 문을 열었구나.|문턱에 작은 칼자국이 남았다. 아이들 키를 재던 눈금이다. 브란 교관님께 여쭤보자.']
+  dawnwall:['바퀴 자국|붉은 봉인|초소 일지|긁힌 서명|찢긴 명령서','낡은 군번줄|병영 예비 열쇠|교대 일지','이렇게 깊으면 짐을 잔뜩 실었다는 건데… 문 앞에서 수레를 돌렸어. 바퀴 자국이 병영 쪽으로 이어져.|인장이 반으로 갈라졌어. 나머지 반쪽은 명령서를 받은 사람이 갖고 있겠지.|햇살잎 마을… 우리 마을 이름이 왜 여기 있지? 종이가 한 장 더 끼어 있어.|아르덴의 서명이야. 밑에 칼끝으로 한 줄을 더 새겼어. “책임은 내가 진다.”|“동문을 닫고 빗장을 걸어라.” 아직 밖에 사람들이 있었잖아. 그런데 빗장을 들어 올린 자국은 문 안쪽에 있어.|문턱에 작은 칼자국이 남았다. 아이들 키를 재던 눈금이다. 브란 교관님께 여쭤보자.']
  };
  // The person who sent us stays in town while we search. A visit during a
  // chapter or after hand-in never replays its receipt or changes the tracker.
@@ -223,6 +223,16 @@ window.LeafJobChapters=(()=>{
   all.set(key,api);return api;
  }
  const ready=q=>q.kind==='talk'||tally(mapKey(q))>=q.total;
+ // At the end of a hunt, the player first looks around from their
+ // current position. The clue itself only appears after that dialogue.
+ function fieldAction(q){
+  if(!q?.id?.startsWith('vow:')||q.kind==='talk'||q.promotion)return;
+  const [,key,index]=q.id.split(':'),next=all.get(key)?.plan().rows[Number(index)+1];
+  const clue=next?.map===q.map&&next.sites?.length===1?next.sites[0]:null;
+  if(clue)return clue+' 찾기';
+  if(q.sites?.length===1)return q.sites[0]+' 살펴보기';
+  if(q.kind==='kill'&&q.total===1)return window.LeafReunion?.field?.()?.tip||'전투 현장 살피기';
+ }
  function describe(q,done){
   const key=mapKey(q),id=Story.ids[q.training||q.map],count=done?q.total:tally(key),leveling=q.promotion&&p.level<30;
   const report=q.kind==='talk'&&!q.promotion&&q.id.endsWith(':12');
@@ -235,6 +245,10 @@ window.LeafJobChapters=(()=>{
    const town=all.get(key).plan().places[key];
    baseRow.description='30레벨이 되면 '+town+'의 '+teachers[job()]+(job()==='fighter'?' 사범':' 교관')+'에게 돌아가세요. 수련 방법은 자유예요.';
    baseRow.objectives[0].label='30레벨 달성';
+  }
+  if(canFinish&&!report){
+   const action=fieldAction(q);
+   if(action){baseRow.fieldAction=action;baseRow.description='바닥에서 '+Story.control('talk')+' · '+action}
   }
   window.LeafFirstTrails?.describe(q,done,baseRow);
   return window.LeafHearth?.description(q,done,baseRow)??window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
@@ -899,6 +913,7 @@ window.LeafJobChapters=(()=>{
   const witness=plan.people[q.who],voices=window.LeafRoadVoices?.[api.key];
   const exchange=part=>(voices?.[part]||[]).map((text,i)=>{
    const sober=part==='open'&&i%2&&({stillwater:[7],pinewatch:[3,7],emberstep:[5,7]})[api.key]?.includes(i);
+   if(api.key==='dawnwall'&&part==='middle')return ['모험가',i%2?text:'「'+text+'」','neutral'];
    return [i%2?'모험가':witness,text,sober?'serious':'neutral'];
   });
   const lines=q.kind==='talk'?[...exchange(next?'open':'close'),[name,q.line],['모험가',replies[api.key][next?0:1]]]:[['모험가',q.line,'serious']];
@@ -1056,6 +1071,6 @@ window.LeafJobChapters=(()=>{
   const mastery=Object.entries(lessons).map(([secondJob,[skill,name,legacy]])=>({secondJob,skill,name,legacy}));
   return {story,mastery,topics:topics.slice(),archiveX};
  }
- return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,saveHandoff,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,bindMastery,updateDescriptions,promotionReady,pledgeEcho,teachers,paths,tally,
+ return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,saveHandoff,fieldAction,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,bindMastery,updateDescriptions,promotionReady,pledgeEcho,teachers,paths,tally,
   townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();

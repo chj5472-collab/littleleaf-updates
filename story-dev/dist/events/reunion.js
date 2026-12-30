@@ -69,9 +69,18 @@ window.LeafReunion=(()=>{
   return current();
  }
  const unarmed=()=>!!p.equipment&&!p.equipment.weapon&&(p.job==='archer'||p.job==='mage');
+ const followUps={
+  stillwater:['물밑 노랫소리 듣기','다온의 이름 확인하기'],wordfall:['쏟아진 편지 살피기','나림의 편지 챙기기'],
+  unbound:['떨어진 종이 찾기','남은 한 장 확인하기'],vowelspring:['호수의 노랫소리 듣기','아이에게 인사하기'],
+  pinewatch:['엘룬 곁의 새들 살피기','새들의 울음 듣기'],reedveil:['가라앉는 그물 살피기','곁에 남은 새 살피기'],
+  saltflight:['등대 불빛 확인하기','명단 뒷면 읽기'],nightpine:['함포가 향한 곳 확인하기','마지막 배 살피기'],
+  emberstep:['쓰러진 사람 살피기','아이의 숨 확인하기'],tidebreak:['떨어진 북채 살피기','다음 파도 기다리기'],
+  cinderpit:['강철에게 말 걸기','강철에게 편지 건네기'],openhand:['태산 사범과 북 살피기','제자들의 발걸음 살피기'],
+  dawnwall:['방패 뒤 살피기','문턱의 눈금 살피기']
+ };
  function hint(c){
-  if(c.phase==='intro')return '승리 후 주변 살피기';
-  if(c.phase==='finish')return c.mark.help?'도움을 받아 마무리':'마지막 흔적 살피기';
+  if(c.phase==='intro')return followUps[c.key]?.[0]||'승리 후 주변 살피기';
+  if(c.phase==='finish')return followUps[c.key]?.[1]||(c.mark.help?'도움을 받아 마무리':'마지막 흔적 살피기');
   if(c.phase==='reply')return '달라진 모습 확인하기';
   const a=c.a;
   if(a.action==='strike')return (a.pulse?'빛날 때 ':'')+(a.high?'점프 후 ':'')+(unarmed()?'가까이서 맨손 공격':'기본 공격');
@@ -113,7 +122,7 @@ window.LeafReunion=(()=>{
   const c=info(q);if(!c)return;
   const a=c.phase==='action',f=target(c),label=a?f.label:f.tip;
   const detail=a?f.object+' · '+f.tip+'\n'+keyNameOf('talk')+' 키로 조작 도움을 받을 수 있어요.':f.tip;
-  return {...base,title:f.title,status:c.phase==='finish'?'ready':'active',description:detail,
+  return {...base,title:f.title,fieldAction:f.tip,status:c.phase==='finish'?'ready':'active',description:detail,
    objectives:[{kind:a?'inspect':'talk',label,count:a?c.step:0,total:a?f.total:1}]};
  }
 

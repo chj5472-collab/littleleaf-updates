@@ -2215,7 +2215,11 @@ window.LeafRoads=(()=>{
   Story.scatter(m,{coins:roadCoins(j.part,m.roadBoss,m.roadRematch,m.roadMap),first});
   save();hud();
   if(m.harvest&&!m.roadRematch)LeafHarvestMaps.defeated(m);
-  if(target&&count()===q.total)msg('목표 달성 · '+Story.control('talk')+' 키로 대화하세요.');
+  if(target&&count()===q.total){
+   const trek=window.LeafTrek?.field?.(),action=trek?.tip||LeafJobChapters.fieldAction?.(q);
+   const key=Story.control('talk');
+   msg('목표 달성 · '+(action?(trek?'':'바닥에서 ')+key+' · '+action:key+' 키로 대화하세요.'));
+  }
  }
  // Times are in simulation seconds. All positions are world coordinates.
  // A cast owns its locked targets, so death, travel and rematches cannot leak hazards.
@@ -3051,7 +3055,7 @@ window.LeafRoads=(()=>{
      }
     }
     if(!trek&&!reunion&&q.kind!=='talk'&&count()===q.total&&canPrompt)
-     tag(g,p.x,Math.max(120,p.y-205),ground()?'대화로 마무리  '+Story.control('talk'):'바닥으로 내려오세요');
+     tag(g,p.x,Math.max(120,p.y-205),ground()?(LeafJobChapters.fieldAction?.(q)||'현장 살피기')+'  '+Story.control('talk'):'바닥으로 내려오세요');
    }
    if(j.hunt)for(const m of mobs)if(m.road&&!m.harvest)intent(g,m,a[3]);
    for(const m of mobs)if(m.roadBoss&&m.alive){

@@ -565,7 +565,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (tip?'<span class="jrguide jrsurvey">선택 · '+escape(tip.area)+' 생태 조사<br>'+
      number(tip.n)+'/'+number(tip.next)+'마리 · <b>+'+number(tip.xp)+' EXP</b>'+(tip.recommend?' · 누적 '+number(tip.recommend)+'마리 추천':'')+'</span>':'')+
     (q.trek&&!gate&&!ready?'<span class="jrturn">'+escape(q.description.split('\n')[0])+'</span>':'')+
-    (localFinish?'<span class="jrturn">'+(q.trek?'발판이나 바닥에서 ':'바닥에서 ')+escape(Story.control('talk'))+' · 조사 마무리</span>':
+    (localFinish?'<span class="jrturn">'+(q.trek?'발판이나 바닥에서 ':'바닥에서 ')+escape(Story.control('talk'))+' · '+escape(q.trek?q.objectives[0].label:q.fieldAction||'현장 살피기')+'</span>':
      report?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+
     (scroll?'<span class="jrguide jrscroll">소비 · '+escape(scroll)+returnLeg(q)+'</span>':'')+'</button>';
   }).join('');

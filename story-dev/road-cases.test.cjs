@@ -42,7 +42,10 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · 목격자 �
    p.map=c.Story.ids[row.map];p.x=c.MAPS[p.map].width/2;
    assert(chap.conclude());await flush();
    assert.equal(dialogue.length,i===6?voices.middle.length+1:i===0?voices.open.length+3:voices.close.length+voices.bridge.length+2);
-   assert.equal(dialogue[i===6?1:0].speaker,plan.people[row.who]);
+   if(key==='dawnwall'&&i===6){
+    assert(dialogue.every(v=>v.speaker==='모험가'));
+    assert.equal(dialogue[1].line,'「'+voices.middle[0]+'」');
+   }else assert.equal(dialogue[i===6?1:0].speaker,plan.people[row.who]);
    assert(dialogue.every(v=>v.speaker&&v.line&&['neutral','serious','happy'].includes(v.expression)));
   }
   assert.equal(J.pilgrimage[key].step,13);
