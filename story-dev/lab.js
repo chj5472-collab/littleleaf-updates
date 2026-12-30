@@ -1428,7 +1428,9 @@ window.LeafLifeLab=(()=>{
   const live=playing();
   if(live){
    const q=owner(live).info?.(live),r=q?.reward;
-   return alert(live.title+'\n'+(r?['EXP '+(r.xp||0),'코인 '+(r.coins||0),r.hpPotions?'체력 물약 × '+r.hpPotions:'',...(r.items||[])].filter(Boolean).join(' · '):'별도 보상 없음')+'\n단계 이동과 강제 완료는 보상을 지급하지 않습니다.');
+   const details=r&&[r.xp&&'EXP '+r.xp,r.coins&&'코인 '+r.coins,r.hpPotions&&'체력 물약 × '+r.hpPotions,
+    r.potions&&'혼합 물약 × '+r.potions,...(r.items?.length?r.items:[r.itemLabel])].filter(Boolean).join(' · ');
+   return alert(live.title+'\n'+(details||'별도 보상 없음')+'\n단계 이동과 강제 완료는 보상을 지급하지 않습니다.');
   }
   const chapter=window.LeafChapter?.on()?LeafChapter:null;
   const q=chapter?.current()||s.current(),r=chapter?chapter.reward(chapter.number()-1):s.reward(),h=p.story.history??{};

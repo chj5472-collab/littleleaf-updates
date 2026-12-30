@@ -38,7 +38,8 @@ window.LeafGuild=(()=>{
  })):[];
  const tool=kind=>{const v=guild().tools?.[kind];return kinds.includes(kind)&&[1,2,3].includes(v)?v:0};
  const profession=n=>n===1||n===2?'mine':'gather';
- const speed=node=>profession(node.kind)==='gather'?[1,1.2,1.4,1.65][tool('gather')]:1;
+ const speed=node=>(profession(node.kind)==='gather'?[1,1.2,1.4,1.65][tool('gather')]:1)*
+  (1+(window.LeafFirstJob?.keepsakeBonus?.(p,'gatherSpeed')||0)/100);
  const eligible=()=>!!(p?.story&&p.hp>0&&p.level>=15&&Object.hasOwn(home,p.job));
  const current=()=>MAPS[p.map];
  const live=()=>started&&eligible()&&!window.leafLoading&&!Story.paused&&!menuOpen&&!(typeof StoryTrial!=='undefined'&&StoryTrial.active?.())&&
