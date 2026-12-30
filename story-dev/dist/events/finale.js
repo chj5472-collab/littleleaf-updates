@@ -313,7 +313,7 @@ window.LeafFinale=(()=>{
  // Never transfer an unfinished wave to a different field, save or character.
  let waitingLeader=null;
  function enter(){
-  waitingLeader=null;
+  waitingLeader=null;markerLabels.length=0;
   const map=now(),{stage,chapter:c}=map.finale,s=current();mobs=[];
   // Spawn between the forge and the guide, outside both interaction zones.
   // Local links still set their explicit arrival coordinates after enter().
@@ -1058,8 +1058,37 @@ window.LeafFinale=(()=>{
   ' awyyyyyywa ',' aooooooooa ','  aaaaaaaa  '
  ];
  const inks={a:'#49212c',o:'#d36725',g:'#ffb227',y:'#ffdf55',w:'#fffad3',d:'#c61549'};
- function drawCrown(m){
-  const x=Math.round(m.x)-12,y=Math.round(m.y)-enemyBarHeight(m)-56;
+ // The field renders clues first. Keep these boxes for one frame, in the
+ // same world coordinates as the nameplates. Never alter hit or FX anchors.
+ const markerLabels=[];
+ function protectLabel(label,x,y){
+  ctx.save();ctx.font='600 16px system-ui';
+  const half=(ctx.measureText?.(label)?.width||label.length*16)/2+6;
+  ctx.restore();
+  markerLabels.push({left:x-half,right:x+half,top:y-12,bottom:y+12});
+ }
+ function labelHeight(m){
+  const original=enemyBarHeight(m);
+  if(!markerLabels.length||!m.alive||m.boss||m.passage)return original;
+  const raised=m.darkMarks?37:m.cardStacks?32:m.hp<m.maxHP?6:-5;
+  const y=m.y-original,bottom=y+8,top=y-raised-19;
+  // Reject other floors before measuring the label. The previous label
+  // position is intentionally ignored so camera scrolling cannot cause drift.
+  if(!markerLabels.some(b=>bottom>b.top&&top<b.bottom&&Math.abs(m.x-(b.left+b.right)/2)<240))return original;
+  const text=(m.level>0?'Lv.'+m.level+' ':'')+m.name;
+  ctx.save();ctx.font='bold 14px "Malgun Gothic",system-ui,sans-serif';
+  const half=(ctx.measureText?.(text)?.width||text.length*14)/2+6;ctx.restore();
+  let dy=0;
+  for(const box of markerLabels){
+   if(m.x+half<=box.left||m.x-half>=box.right||top>=box.bottom||bottom<=box.top)continue;
+   dy=Math.max(dy,Math.ceil(bottom-box.top+2));
+  }
+  return original+dy;
+ }
+ function drawCrown(m,height){
+  // Shade and card stacks reserve additional room above the HP bar.
+  const offset=m.darkMarks?37:m.cardStacks?32:m.hp<m.maxHP?6:-5;
+  const x=Math.round(m.x)-12,y=Math.round(m.y)-height-offset-44;
   ctx.save();
   for(let j=0;j<crown.length;j++)for(let i=0;i<crown[j].length;i++){
    const color=inks[crown[j][i]];if(!color)continue;
@@ -1078,8 +1107,10 @@ window.LeafFinale=(()=>{
    }
    ctx.restore();
   }
-  drawKeeper(m,f.chapter);drawFireballBurn(m);drawMobHealth(m,enemyBarHeight(m));
-  if(m.alive&&m.echo)drawCrown(m);
+  drawKeeper(m,f.chapter);drawFireballBurn(m);
+  const h=labelHeight(m);
+  drawMobHealth(m,h);
+  if(m.alive&&m.echo)drawCrown(m,h);
   if(!m.boss||!m.alive)return;
   if(m.finaleBoss)window.LeafKeepers?.paint(ctx,m,artFor);
   ctx.save();ctx.translate(StoryCamera.left(),46);
@@ -1091,6 +1122,7 @@ window.LeafFinale=(()=>{
   ctx.restore();
  }
  function mark(x,y,label){
+  protectLabel(label,x,y-25);
   ctx.save();ctx.fillStyle='#ffdf8e';ctx.translate(x,y+Math.sin(time*3)*4);ctx.rotate(Math.PI/4);ctx.fillRect(-7,-7,14,14);
   ctx.fillStyle='#42665c';ctx.fillRect(-4,-4,8,8);ctx.restore();Story.npcName(ctx,label,x,y-25);
  }
@@ -1155,6 +1187,7 @@ window.LeafFinale=(()=>{
   return pins;
  }
  function draw(){
+  markerLabels.length=0;
   if(!permitted()||!current())return;
   const map=now(),f=map.finale,s=current();
   if(!f){const x=returnGate();if(x!=null)drawTravelPortal(x,rows[s.chapter].places[0]);return}

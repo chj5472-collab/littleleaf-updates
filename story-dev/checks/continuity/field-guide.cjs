@@ -52,7 +52,16 @@ async function run(b,url,id,w){
    loadMap(Story.ids.finale_5_2);const x=MAPS[p.map].finale.twinsGate.x;
    Object.assign(p,{x:x-375,y:GROUND,vx:0,vy:0,dir:1});cam=cameraForPlayer();save();hud();return x;
   });
-  await idle();await wait(580);const start=await check();
+  await idle();await wait(580);
+  const layout=await t.evaluate(()=>{
+   const ledge=mobs.find(m=>m.base===GROUND&&!m.elite);
+   if(!ledge)throw Error('missing ledge');
+   for(const m of mobs)m.stun=14;
+   ledge.x=1590;ledge.stun=16;ledge.hp=ledge.maxHP;ledge.y=GROUND;
+   return {name:ledge.name,base:ledge.y-LeafFinale.enemyBarHeight(ledge)};
+  });
+  await wait(350);await shot('clue');console.log('LABEL',JSON.stringify(layout));
+  const start=await check();
   assert.match(await enter.innerText(),/오른쪽/);
   await enter.click();await t.locator('#jrwin article:visible').waitFor({state:'visible'});
   const detail=await t.locator('#jrwin article:visible').first().innerText();assert.match(detail,/체력의 25%/);

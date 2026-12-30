@@ -376,3 +376,22 @@ test('이미 보고한 18곳은 빠진 관찰만 보충하고 전리품이나 �
  assert.equal(names.size,18);assert.equal(notes.size,18);assert(!notes.has(''));
  assert.equal(g.p.xp,0);assert.equal(g.p.coins,0);
 });
+
+test('원정 조사 표식 옆 이름과 체력만 올리고 카메라·전투 기준점·다음 프레임은 유지한다',()=>{
+ const c=setup(),p=c.p,api=c.LeafFinale;
+ const s=p.story.journal.finale;
+ s.chapter=5;const a=s.books[5]={step:2,boss:0,patrols:true,clues:[],first:145,last:0,posted:true};
+ const noop=()=>{},heights=[],crowns=[];
+ Object.assign(c,{ctx:new Proxy({measureText:()=>({width:120}),fillRect:(_x,y,w)=>{if(w===2)crowns.push(y)}},{get:(o,k)=>o[k]??noop}),
+  StoryCamera:{left:()=>460},W:1280,time:0,cam:460,drawTravelPortal:noop,drawFireballBurn:noop,drawMobHealth:(m,h)=>heights.push(h)});
+ c.Story.npcName=noop;c.loadMap(c.Story.ids.finale_5_2);
+ const foe=c.mobs.find(m=>m.base===c.GROUND);Object.assign(foe,{x:740,y:c.GROUND,hp:1});
+ const check=()=>{api.drawEnemy(foe);return heights.pop()};
+ const h=api.enemyBarHeight(foe);assert.equal(check(),h);
+ api.draw();const high=check();assert(high>h);assert(foe.y-high+8<foe.y-90-12);
+ foe.x+=135;assert.equal(check(),h);foe.x-=135;assert.equal(check(),high);
+ c.cam=900;api.draw();assert.equal(check(),high);
+ assert.equal(api.enemyBarHeight(foe),h);assert.equal(foe.y,c.GROUND);
+ foe.echo=true;foe.darkMarks=1;check();assert(Math.max(...crowns)+2<foe.y-high-37-16);
+ a.clues=[0];api.draw();assert.equal(check(),h);
+});
