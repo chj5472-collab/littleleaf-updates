@@ -431,18 +431,71 @@ window.LeafFinale=(()=>{
    add(k,'생태 조사',n+'/'+(n<20?20:40)+'마리 · 다음 보상',bonus(k));
   }
   const mob=MAPS[idx(c,3)],each=fieldXP(mob.min,c,a.patrols);
-  let gap=left-optional,kills=0;
-  if(each>0&&gap>0){
-   for(const limit of [20,40]){
-    if(tally(3)>=limit)continue;
-    const count=limit-tally(3)-kills;
-    if(each*count>=gap)break;
-    gap-=each*count+bonus(3);kills+=count;
-    if(gap<=0)break;
+  function finish(gap){
+   let kills=0;
+   if(each>0&&gap>0){
+    for(const limit of [20,40]){
+     if(tally(3)>=limit)continue;
+     const count=limit-tally(3)-kills;
+     if(each*count>=gap)break;
+     gap-=each*count+bonus(3);kills+=count;
+     if(gap<=0)break;
+    }
+    kills+=Math.max(0,Math.ceil(gap/each));
    }
-   kills+=Math.max(0,Math.ceil(gap/each));
+   return kills;
   }
-  return {left,target,tasks,optional,kills,mob:mob.mob,area:mob.name};
+  const kills=finish(left-optional),plan={left,target,tasks,optional,kills,mob:mob.mob,area:mob.name};
+  const dusk=window.LeafDusk?.offer(c,a);
+  if(dusk){
+   plan.dusk={...dusk,steps:Math.min(6-dusk.i,Math.ceil(left/dusk.reward)),kills:finish(left-dusk.xp),together:finish(left-dusk.xp-optional)};
+   tasks.unshift({map:idx(c,3),area:mob.name,name:dusk.title,hint:'오른쪽 지상 검은 잎 · '+dusk.i+'/6 · 한 장면마다',xp:dusk.reward});
+  }
+  if(kills<2||tally(1)>=40&&tally(2)>=40)return plan;
+  // Compare the next and final milestones of each earlier field. A detour
+  // without a milestone cannot beat field three per ordinary kill. Keep
+  // the last field as the fallback, with its own remaining bonuses intact.
+  const options=k=>[0,...[20,40].filter(n=>n>tally(k))];
+  const leg=(k,count)=>{
+   const map=idx(c,k),field=MAPS[map],n=tally(k);
+   return {map,area:field.name,mob:field.mob,count,marks:[20,40].filter(m=>n<m&&m<=n+count)};
+  };
+  function compare(stops){
+   let level=p.level,xp=p.xp||0,gap=left,total=0;
+   const route=[];
+   function earn(value){
+    gap-=value;xp+=value;
+    while(level<target&&xp>=xpToNextLevel(level)){xp-=xpToNextLevel(level);level++}
+   }
+   earn(optional);
+   for(const [k,limit] of stops){
+    if(!limit||gap<=0)continue;
+    const min=MAPS[idx(c,k)].min,base=fieldXP(min,c,a.patrols);
+    const start=tally(k);
+    let n=start;
+    // Match killed() and gainXP(). Within a run the rate only changes on
+    // levelling, and the kill at a milestone earns its bonus before that.
+    while(n<limit&&gap>0){
+     const delta=Math.max(0,level-min-3);
+     const rate=Math.max(1,Math.round(base*Math.max(.1,1-delta*.15)));
+     const take=Math.min(limit-n,20-n%20,Math.ceil((xpToNextLevel(level)-xp)/rate));
+     n+=take;
+     earn(take*rate+(n%20===0?bonus(k):0));
+    }
+    if(n>start){route.push(leg(k,n-start));total+=n-start}
+   }
+   const rest=finish(gap);
+   total+=rest;
+   if(total>=kills||total>(plan.shorter?.kills??kills))return;
+   if(rest)route.push(leg(3,rest));
+   if(total===plan.shorter?.kills&&route.length>=plan.shorter.route.length)return;
+   plan.shorter={kills:total,route};
+  }
+  for(const first of options(1))for(const second of options(2)){
+   if(first||second)compare([[1,first],[2,second]]);
+   if(first&&second)compare([[2,second],[1,first]]);
+  }
+  return plan;
  }
  // Offer the work while the player is already passing its starting point.
  // This projection never accepts a request, changes a pin or writes a reward.
@@ -504,12 +557,17 @@ window.LeafFinale=(()=>{
    const errand=visitor?(letter.done?'기억의 길로 복귀 · '+letter.aid:letter.title+' '+letter.step+'/3 · '+letter.hint):
     letter&&!letter.done&&now()?.finale?.stage===3&&now().finale.chapter===c?'선택 · 오른쪽 끝에서 '+letter.npc+'의 전갈 확인':'';
    const location=letter&&!letter.done?'\n'+r.places[3]+' 오른쪽 끝에 '+letter.npc+'의 전갈이 있어요. 수호자 처치 전에 다녀오면 전투 중 한 번 도움을 받아요.':'';
+   const dusk=window.LeafDusk?.offer(c,a);
+   const atLeaf=!!dusk&&now()===MAPS[idx(5,3)];
+   const light=dusk&&(gate||atLeaf)?'선택 · '+dusk.title+' '+(dusk.i+1)+'/6 · 오른쪽 검은 잎':'';
+   const atLetter=errand&&!visitor&&Math.abs(p.x-(now().width-280))<=55&&Math.abs(p.y-GROUND)<=20;
    const practice=c===0?window.LeafPractice?.hint():undefined;
    const grove=window.LeafGroves?.guide?.(p,MAPS[idx(c,0)]);
    const late=window.LeafAfterword?.pending?.(c+1);
    const day=window.LeafTownDays?.journal(c,a);
    const localDay=day&&step===5&&now()===MAPS[map]&&!a.homeShift?.finished?'선택 · 마을 일손은 잡화상점 오른쪽':'';
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
+    (light?'\n'+light+' · '+dusk.name:'')+
     (rescue?'\n'+rescue.long:'')+
     awayRescues.map(i=>'\n'+r.places[i]+' · 피난길 이어가기').join('')+
     (escort?'\n선택 · '+r.places[3]+' 입구 쪽 지상에서 기록 속 아이와 대화 · '+escort+(p.level<60?' (구간마다 '+LeafEscort.reward(c)+' EXP)':''):'')+
@@ -525,7 +583,7 @@ window.LeafFinale=(()=>{
    const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort):undefined;
    return {practice,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
-    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor?errand:rescue?.active||rescue?.entrance?rescue.short:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:{xp:c===5||a.reportAtCap||!done&&p.level>=60?0:reward(c),coins:600+200*c,items:[]},...passage};
   });
  }
@@ -773,6 +831,8 @@ window.LeafFinale=(()=>{
   }else if(stage===3){
    const note=window.LeafReturnRoad?.info?.();
    if(note?.chapter===c&&!note.done)point(map.width-280,GROUND,note.npc+'의 전갈');
+   const dusk=window.LeafDusk?.marker(map);
+   if(dusk)point(dusk.x,dusk.y,dusk.label);
    const escort=window.LeafEscort?.marker?.(map);
    if(escort)point(escort.x,escort.y,escort.label);
   }else if(stage===4){
@@ -820,6 +880,7 @@ window.LeafFinale=(()=>{
   }else if(stage===3){
    if(!pending&&!StoryEvents.active()){
     window.LeafEscort?.draw(ctx,time,map);
+    window.LeafDusk?.draw(ctx,time,map);
     window.LeafReturnRoad?.paint(mark);
    }
   }else if(stage===2){
@@ -1082,6 +1143,7 @@ window.LeafFinale=(()=>{
    window.LeafKeepers?.gift(mobs[0]);
    return true;
   }
+  if(stage===3&&window.LeafDusk?.talk(play,artFor))return true;
   if(stage===3&&window.LeafEscort?.talk(play,artFor(c,'horizon')))return true;
   if(stage===3&&window.LeafReturnRoad?.activate(play))return true;
   if(stage===0){

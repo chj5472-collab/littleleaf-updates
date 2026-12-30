@@ -220,11 +220,24 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   }
   const data=q.preparation;if(!data)return '';
   const head='<div class="jrprep"><div><b>수호자 준비 · Lv. '+number(data.target)+'</b><span>'+number(data.left)+' EXP 남음</span></div>';
+  const d=data.dusk;
+  const together=d?.kills&&data.optional&&d.together<d.kills?
+   '<br>의뢰·동행까지 마치면 '+(d.together?'약 '+number(d.together)+'마리':'추가 사냥 없이 Lv. '+number(data.target)+' 달성'):'';
+  const story=d?'<div class="jrplan"><b>'+escape(d.title)+'</b> · '+(d.kills?'남은 '+number(6-d.i)+'장면을 마치면 '+escape(data.mob)+' 약 '+number(d.kills)+'마리':'남은 장면 중 '+number(d.steps)+'개만 마쳐도 Lv. '+number(data.target)+' 달성')+together+'<br>아래는 이 이야기를 건너뛸 때의 예상이에요.</div>':'';
   const path=data.tasks.map(t=>'<button type="button" data-prep-map="'+t.map+'" title="'+escape(t.area)+' 지도 보기">'+
    ico('pin',15)+'<span><b>'+escape(t.name)+'</b> · '+escape(t.area)+'<small>'+escape(t.hint)+'</small></span><strong>+'+number(t.xp)+' EXP</strong></button>').join('');
   const hint=data.kills?(data.optional?'의뢰·동행을 마치면 ':'')+data.area+'에서 '+data.mob+' 약 '+number(data.kills)+'마리'+
    ' (일반 몬스터와 그곳의 조사 보상 기준)':'남은 의뢰·동행 보상만으로도 도달할 수 있어요.';
-  return head+path+'<div class="jrplan">'+escape(hint)+'</div></div>';
+  const alt=data.shorter;
+  if(alt?.route?.length){
+   const steps=alt.route.map((s,i)=>escape((i+1)+'. '+s.area+' · '+s.mob+' '+number(s.count)+'마리'+
+    (s.marks.length?' (누적 '+s.marks.join('·')+'마리 보상)':'')));
+   const basis=(data.optional?'의뢰·동행을 마친 뒤 · ':'')+'일반 몬스터 기준';
+   return head+path+story+'<div class="jrplan">'+escape(basis)+'<br><b>생태 조사 병행 · 약 '+number(alt.kills)+'마리</b><br>'+
+    steps.join('<br>')+'<br>위 생태 조사를 누르면 지도가 열려요.<br>'+
+    escape(data.area+'에서만 사냥하면 '+data.mob+' 약 '+number(data.kills)+'마리')+'</div></div>';
+  }
+  return head+path+story+'<div class="jrplan">'+escape(hint)+'</div></div>';
  }
  function oathPreparation(data){
   const {target,left,immediate,local,other,earlier,area,kills,huntOnly,fieldMap,suggestion}=data;

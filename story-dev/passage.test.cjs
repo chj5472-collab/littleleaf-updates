@@ -112,6 +112,10 @@ test('All six passages, three rooms with real target deaths, loading, script han
    }
    if(n<3){
     assert.equal(api.state().phase,'clear');
+    if(n===1)restart();
+    assert.equal(api.state().phase,'clear');
+    assert.match(f.log().at(-1).description,/지상으로 내려와 오른쪽 끝으로/);
+    assert.equal(f.log().at(-1).objectives[0].label,'오른쪽 다음 방으로');
     g.p.x=n*2400-83;await tick();assert.equal(api.state().room,n+1);await tick();await tick();
    }
   }

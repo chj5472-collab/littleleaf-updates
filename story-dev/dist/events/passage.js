@@ -182,7 +182,9 @@ window.LeafPassage=(()=>{
   const town=field===byId(road(c,0))&&a.status==='open',who=b.speaker[1];
   const what=town?who+'에게 이어가기 요청':!inRoom?m.name+' 진입':room.phase==='clear'?'오른쪽 다음 방으로':
    room.phase==='finish'?'지상으로 내려오기':row(c).rooms[n-1];
-  const txt=inRoom&&room.phase==='guide'?trails[c]+' · '+guideHint(room,guideSpot(room)):
+  const txt=inRoom&&room.phase==='clear'?'이 방의 전투가 끝났어요. 지상으로 내려와 오른쪽 끝으로 걸어가세요.':
+   inRoom&&room.phase==='finish'?'전투가 끝났어요. 지상에서 멈추면 이야기가 이어져요.':
+   inRoom&&room.phase==='guide'?trails[c]+' · '+guideHint(room,guideSpot(room)):
    inRoom&&fork(room)?'금빛 표식의 적을 쓰러뜨리거나 동료의 제안 앞에서 '+ctrl()+' 키를 누르세요.':
    inRoom?'금빛 표식의 적을 저지하세요. 빛나는 발판은 동료의 도움을 받을 수 있는 곳이에요.':
    town?who+'에게 말하면 전투를 이어갈 수 있어요.':b.places[1]+' 오른쪽 포탈에서 '+who+' 만나기.';
