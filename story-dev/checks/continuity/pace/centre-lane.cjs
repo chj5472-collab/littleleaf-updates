@@ -1,12 +1,13 @@
 'use strict';
 // From story-dev: CHROME=/chromium GAME=/assembled OUTPUT=/scratch node checks/continuity/pace/centre-lane.cjs
 // Optionally select JOBS=mage,archer and identify the build using SAMPLE_BUILD=buildname.
-// Four ordinary second jobs are run in series. Stage stats, crafted gear and earlier chapters.
+// JOBS also accepts advancement IDs. LANE_SEC is game time in seconds (30 to 116). Stage stats, crafted gear and earlier chapters.
 // Once the player enters, use game keys only. No HP changes or clock control.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright');
 let url;
 const follow=false;
-const span=116; // game seconds, checked against wall time below
+const span=Number(process.env.LANE_SEC||116);
+assert(Number.isFinite(span)&&span>=30&&span<=116); // game seconds, checked against wall time below
 assert(process.env.OUTPUT&&process.env.CHROME&&process.env.GAME);
 const output=path.resolve(process.env.OUTPUT);fs.mkdirSync(output,{recursive:true});
 const chosen=(process.env.JOBS||'warrior,mage,archer,fighter').split(',');
@@ -84,8 +85,11 @@ function view({c,hot,stage,level,follow}){
   m:m&&{x:m.x,y:m.y,base:m.base,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
   actions:Object.keys(hot).filter(id=>p.jobSkills[id]>0&&!(jobCooldowns[id]>0)&&p.mp>=(JOB_SKILLS[id]?.mp||0)&&controlOnKey(hot[id])==='job'+(activeJobSkills().indexOf(id)+1))};
 }
-async function hunt(browser,job,c,stage){
- const [second,weapon,skills]=plans[job],level=30+5*c+(stage===2?2:3),prefix=job+'-'+level,errors=[],shots=new Set(),events=[],uses={},signals=new Set();
+// A short matched sample for each selected career. Use the same seven-piece kit.
+const careers=require('../battle-loadouts.cjs');
+async function hunt(browser,role,c,stage){
+ const [job,second,weapon,skills]=Object.hasOwn(careers,role)?[careers[role][0],role,...careers[role].slice(1)]:[role,...plans[role]];
+ const level=30+5*c+(stage===2?2:3),prefix=role+'-'+level,errors=[],shots=new Set(),events=[],uses={},signals=new Set();
  const page=await browser.newPage({viewport:{width:1280,height:720}});page.on('pageerror',e=>errors.push(e.stack.slice(0,600)));
  const pause=ms=>page.waitForTimeout(ms),press=(k,d=38)=>page.keyboard.press(k,{delay:d});
  const shot=async k=>{if(shots.has(k))return;shots.add(k);await page.screenshot({path:path.join(output,prefix+'-'+k+'.jpg'),quality:77})};
@@ -192,7 +196,7 @@ async function hunt(browser,job,c,stage){
   const taken=hits.reduce((n,m)=>n+m.max,0);
   const extras={elite:hits.filter(m=>m.elite&&!m.echo).length,echo:hits.filter(m=>m.echo).length,upper:hits.filter(m=>m.y<state.ground).length};
   cost=(15-state.pots)*8+(60-state.hpLeft-state.mpLeft)*10;
-  const sample={job,c,stage,region,taken,...(follow?{follow}:{}),...extras,start:level,hpLost,mpLost,hp:30-state.hpLeft,mp:30-state.mpLeft,coins:state.coins-700,cost,net:state.coins-700-cost,finalHP:state.hp,finalMP:state.mp,maxHP:build.maxHP,maxMP:build.maxMP,seconds:state.seconds-begin,wall,xp:state.nativeXP,total:state.total,bonus:state.total-state.nativeXP,kills:state.kills,points:state.score,level:state.level,mixed:15-state.pots,uses};
+  const sample={job,second,c,stage,region,taken,...(follow?{follow}:{}),...extras,start:level,hpLost,mpLost,hp:30-state.hpLeft,mp:30-state.mpLeft,coins:state.coins-700,cost,net:state.coins-700-cost,finalHP:state.hp,finalMP:state.mp,maxHP:build.maxHP,maxMP:build.maxMP,seconds:state.seconds-begin,wall,xp:state.nativeXP,total:state.total,bonus:state.total-state.nativeXP,kills:state.kills,points:state.score,level:state.level,mixed:15-state.pots,uses};
   fs.writeFileSync(path.join(output,prefix+'-sample.json'),JSON.stringify({...sample,build:process.env.SAMPLE_BUILD||path.basename(process.env.GAME)}));
   console.log('SAMPLE',JSON.stringify(sample));
   await shot('end');
@@ -202,5 +206,5 @@ async function hunt(browser,job,c,stage){
 (async()=>{
  const game=await require(process.cwd()+'/checks/continuity/serve-game.cjs')();url=game.url;
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox','--disk-cache-size=1048576','--media-cache-size=1048576','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-accelerated-2d-canvas','--disable-gpu','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required'],headless:true});
- try{for(const job of chosen){assert(Object.hasOwn(plans,job));await hunt(browser,job,5,3)}}finally{await browser.close();game.close()}
+ try{for(const job of chosen){assert(Object.hasOwn(plans,job)||Object.hasOwn(careers,job));await hunt(browser,job,5,3)}}finally{await browser.close();game.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

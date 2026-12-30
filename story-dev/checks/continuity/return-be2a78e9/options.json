@@ -1,0 +1,296 @@
+{
+  "scope": "Estimated minutes, not a timed completion. Each with... column adds only that activity to practice. allFour adds each once. No change to the game or reward table.",
+  "practice": "sensitivity.cjs practice route. Resident reports, rescues, 18 escort boards, early turn-ins, ecology and co-op passages already included. Four reference careers only. No retry surcharge.",
+  "assumptions": {
+    "cps": 7,
+    "advance": 0.55,
+    "walk": 260,
+    "trace": {
+      "recordedHints": 48,
+      "alreadyCountedChild": 19,
+      "leafTurns": 29,
+      "leafKeys": 74
+    },
+    "secondsPerTurn": [
+      3,
+      8
+    ],
+    "leon": "Six scenes after normal patrols have reached Lv.60. No hunting credit, XP or separate portal. Range varies seconds per puzzle turn only.",
+    "twins": "One chapter 1 sample reused for six chapters. Screenshot pauses remain. No allowance for portal search or the effect of boss recovery.",
+    "twinMovementMsPerChapter": 67968,
+    "groves": "One sample per chapter. Alternating replies, including the notebook ending once. No second reading, notebook browsing or entrance search.",
+    "groveMovementMs": 170339,
+    "town": "Six visits just before the report. Detour from x650 and back. Two direct interactions of 1.5 seconds each. Navigation and thinking speed assumed.",
+    "secondsPerTownMove": 2.5,
+    "boards": [
+      {
+        "c": 0,
+        "x": 1800,
+        "title": "린이 타는 막배",
+        "moves": 31,
+        "chars": 367,
+        "lines": 13,
+        "seconds": 148.9247252747253
+      },
+      {
+        "c": 1,
+        "x": 1800,
+        "title": "유리등 거리 소식지",
+        "moves": 37,
+        "chars": 393,
+        "lines": 14,
+        "seconds": 168.189010989011
+      },
+      {
+        "c": 2,
+        "x": 1800,
+        "title": "두 바퀴가 닿는 길",
+        "moves": 32,
+        "chars": 427,
+        "lines": 14,
+        "seconds": 160.54615384615386
+      },
+      {
+        "c": 3,
+        "x": 1800,
+        "title": "대장 없는 당직표",
+        "moves": 27,
+        "chars": 444,
+        "lines": 14,
+        "seconds": 150.47472527472527
+      },
+      {
+        "c": 4,
+        "x": 1800,
+        "title": "모종의 첫겨울",
+        "moves": 20,
+        "chars": 268,
+        "lines": 8,
+        "seconds": 104.53186813186812
+      },
+      {
+        "c": 5,
+        "x": 1800,
+        "title": "마중 나온 사람들",
+        "moves": 34,
+        "chars": 260,
+        "lines": 8,
+        "seconds": 138.38901098901098
+      }
+    ]
+  },
+  "results": [
+    {
+      "job": "warrior",
+      "secondJob": "darkKnight",
+      "wayboards": 0,
+      "extraBeforeGuardians": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dialogue": {
+        "leon": {
+          "chars": 980,
+          "lines": 33,
+          "seconds": 158.15
+        },
+        "twins": {
+          "chars": 3522,
+          "lines": 118,
+          "seconds": 568.0428571428572
+        },
+        "groves": {
+          "chars": 1075,
+          "lines": 36,
+          "seconds": 173.3714285714286
+        }
+      },
+      "addedMinutes": {
+        "leon": [
+          4.09,
+          6.5
+        ],
+        "twins": 16.26,
+        "groves": 5.73,
+        "town": 14.52
+      },
+      "totalMinutes": {
+        "practice": 532.63,
+        "withLeon": [
+          536.72,
+          539.13
+        ],
+        "withTwins": 548.89,
+        "withGroves": 538.36,
+        "withTown": 547.15,
+        "allFour": [
+          573.23,
+          575.64
+        ]
+      }
+    },
+    {
+      "job": "mage",
+      "secondJob": "druid",
+      "wayboards": 1,
+      "extraBeforeGuardians": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dialogue": {
+        "leon": {
+          "chars": 983,
+          "lines": 33,
+          "seconds": 158.57857142857142
+        },
+        "twins": {
+          "chars": 3530,
+          "lines": 118,
+          "seconds": 569.1857142857143
+        },
+        "groves": {
+          "chars": 1085,
+          "lines": 36,
+          "seconds": 174.8
+        }
+      },
+      "addedMinutes": {
+        "leon": [
+          4.09,
+          6.51
+        ],
+        "twins": 16.28,
+        "groves": 5.75,
+        "town": 14.52
+      },
+      "totalMinutes": {
+        "practice": 496.69,
+        "withLeon": [
+          500.78,
+          503.2
+        ],
+        "withTwins": 512.97,
+        "withGroves": 502.44,
+        "withTown": 511.21,
+        "allFour": [
+          537.34,
+          539.75
+        ]
+      }
+    },
+    {
+      "job": "archer",
+      "secondJob": "shadowArcher",
+      "wayboards": 1,
+      "extraBeforeGuardians": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dialogue": {
+        "leon": {
+          "chars": 982,
+          "lines": 33,
+          "seconds": 158.43571428571428
+        },
+        "twins": {
+          "chars": 3535,
+          "lines": 118,
+          "seconds": 569.9
+        },
+        "groves": {
+          "chars": 1106,
+          "lines": 36,
+          "seconds": 177.8
+        }
+      },
+      "addedMinutes": {
+        "leon": [
+          4.09,
+          6.51
+        ],
+        "twins": 16.3,
+        "groves": 5.8,
+        "town": 14.52
+      },
+      "totalMinutes": {
+        "practice": 492.62,
+        "withLeon": [
+          496.71,
+          499.13
+        ],
+        "withTwins": 508.92,
+        "withGroves": 498.42,
+        "withTown": 507.14,
+        "allFour": [
+          533.33,
+          535.74
+        ]
+      }
+    },
+    {
+      "job": "fighter",
+      "secondJob": "qigong",
+      "wayboards": 1,
+      "extraBeforeGuardians": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dialogue": {
+        "leon": {
+          "chars": 977,
+          "lines": 33,
+          "seconds": 157.7214285714286
+        },
+        "twins": {
+          "chars": 3540,
+          "lines": 118,
+          "seconds": 570.6142857142858
+        },
+        "groves": {
+          "chars": 1073,
+          "lines": 36,
+          "seconds": 173.0857142857143
+        }
+      },
+      "addedMinutes": {
+        "leon": [
+          4.08,
+          6.5
+        ],
+        "twins": 16.31,
+        "groves": 5.72,
+        "town": 14.52
+      },
+      "totalMinutes": {
+        "practice": 460.19,
+        "withLeon": [
+          464.26,
+          466.68
+        ],
+        "withTwins": 476.49,
+        "withGroves": 465.91,
+        "withTown": 474.7,
+        "allFour": [
+          500.81,
+          503.23
+        ]
+      }
+    }
+  ]
+}

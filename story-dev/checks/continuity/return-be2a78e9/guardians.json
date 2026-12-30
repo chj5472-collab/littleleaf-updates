@@ -1,0 +1,359 @@
+{
+  "bladeDancer": {
+    "build": "a11121b3",
+    "seconds": 71,
+    "usedHP": 7,
+    "usedMP": 6,
+    "price": 130,
+    "mp": 257.9784999999952,
+    "hp": 685,
+    "abilities": {
+      "bladeFlurry": 18,
+      "bladeRing": 6,
+      "bladeStep": 5,
+      "moonGlaive": 6,
+      "spiralDash": 4
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "mechanic": {
+    "build": "a11121b3",
+    "seconds": 54,
+    "usedHP": 6,
+    "usedMP": 7,
+    "price": 130,
+    "mp": 237.76150000000715,
+    "hp": 595,
+    "abilities": {
+      "fanShot": 10,
+      "laserArm": 5,
+      "clockNest": 4,
+      "steamWalker": 3,
+      "airship": 2,
+      "royalTitan": 2,
+      "piercingShot": 12,
+      "keenEye": 3,
+      "twinShot": 11,
+      "basic": 8
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "wildcard": {
+    "build": "a11121b3",
+    "seconds": 54,
+    "usedHP": 4,
+    "usedMP": 4,
+    "price": 80,
+    "mp": 279.7470000000114,
+    "hp": 590,
+    "abilities": {
+      "cardOrbit": 8,
+      "cardSnap": 12,
+      "cardSpin": 9,
+      "cardCyclone": 5,
+      "deadHand": 3,
+      "fistChain": 4
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      2,
+      1
+    ],
+    "reentered": "finale_5_0"
+  },
+  "elementalMaster": {
+    "build": "a11121b3",
+    "seconds": 57,
+    "usedHP": 7,
+    "usedMP": 7,
+    "price": 140,
+    "mp": 558.0614999999615,
+    "hp": 434,
+    "abilities": {
+      "glacierRain": 6,
+      "emberBloom": 7,
+      "earthBarrage": 5,
+      "lightningJudgment": 4,
+      "lightningChain": 6,
+      "elementBurst": 9,
+      "fireball": 2,
+      "magicBolt": 2,
+      "basic": 1
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      2,
+      1
+    ],
+    "reentered": "finale_5_0"
+  },
+  "qigong": {
+    "build": "a11121b3",
+    "seconds": 67,
+    "usedHP": 8,
+    "usedMP": 7,
+    "price": 150,
+    "mp": 283.87850000000225,
+    "hp": 740,
+    "abilities": {
+      "energyPalm": 4,
+      "qiWave": 23,
+      "qiVolley": 8,
+      "qiVortex": 4,
+      "fistChain": 18,
+      "skybreaker": 7
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "paladin": {
+    "build": "a11121b3",
+    "seconds": 69,
+    "usedHP": 0,
+    "usedMP": 10,
+    "price": 100,
+    "mp": 329.0815000000164,
+    "hp": 1380,
+    "abilities": {
+      "holySword": 26,
+      "holyShield": 5,
+      "holyOrb": 4,
+      "gungnir": 3,
+      "holyRevelation": 2,
+      "doubleAttack": 25,
+      "holyRevelationGather": 2,
+      "holyRevelationSlam": 2,
+      "ironGuard": 3,
+      "earthQuake": 1
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "scholar": {
+    "build": "a11121b3",
+    "seconds": 64,
+    "usedHP": 9,
+    "usedMP": 9,
+    "price": 180,
+    "mp": 623.6094999999617,
+    "hp": 430,
+    "abilities": {
+      "lightningChain": 9,
+      "giantStar": 5,
+      "meteorChalk": 5,
+      "starWhale": 4,
+      "constellation": 11,
+      "scholarFairy": 7,
+      "fireball": 10,
+      "magicBolt": 12
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      2,
+      1
+    ],
+    "reentered": "finale_5_0"
+  },
+  "breaker": {
+    "build": "a11121b3",
+    "seconds": 71,
+    "usedHP": 10,
+    "usedMP": 7,
+    "price": 170,
+    "mp": 249.32749999999683,
+    "hp": 933,
+    "abilities": {
+      "deadBolt": 26,
+      "groundUpper": 9,
+      "homingMissile": 7
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "yokai": {
+    "build": "a11121b3",
+    "seconds": 64,
+    "usedHP": 6,
+    "usedMP": 13,
+    "price": 190,
+    "mp": 536.7544999999523,
+    "hp": 436,
+    "abilities": {
+      "lightningChain": 11,
+      "forwardCast": 11,
+      "samgwi": 2,
+      "fireball": 1
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "shadowArcher": {
+    "build": "bf41e36d",
+    "seconds": 75,
+    "usedHP": 7,
+    "usedMP": 10,
+    "price": 170,
+    "mp": 231.29600000000167,
+    "hp": 520,
+    "abilities": {
+      "shadowLegion": 1,
+      "fanShot": 12,
+      "shadowEnchant": 5,
+      "spiralVolley": 8,
+      "crowStrike": 4,
+      "moonHunt": 4,
+      "piercingShot": 15,
+      "keenEye": 4,
+      "twinShot": 14,
+      "basic": 19
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "darkKnight": {
+    "build": "bf41e36d",
+    "seconds": 102,
+    "usedHP": 12,
+    "usedMP": 16,
+    "price": 280,
+    "mp": 242.75500000000366,
+    "hp": 658,
+    "abilities": {
+      "abyssJudgment": 2,
+      "crossfire": 24,
+      "shadowBlade": 10,
+      "deathRoar": 4,
+      "abyssGrasp": 10,
+      "ironGuard": 6,
+      "doubleAttack": 29
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "heavyArcher": {
+    "build": "bf41e36d",
+    "seconds": 75,
+    "usedHP": 11,
+    "usedMP": 20,
+    "price": 310,
+    "mp": 372.51499999998566,
+    "hp": 520,
+    "abilities": {
+      "siegeMarch": 1,
+      "fanShot": 13,
+      "fiveVolley": 14,
+      "lockOn": 7,
+      "skyBomb": 3,
+      "fragmentBloom": 6,
+      "chargeShot": 8,
+      "piercingShot": 13,
+      "keenEye": 4,
+      "twinShot": 10,
+      "basic": 6
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  },
+  "druid": {
+    "build": "bf41e36d",
+    "seconds": 70,
+    "usedHP": 0,
+    "usedMP": 9,
+    "price": 90,
+    "mp": 360.04750000000456,
+    "hp": 1100,
+    "abilities": {
+      "druidWorldTree": 1,
+      "lightningChain": 10,
+      "druidLinkBeam": 10,
+      "druidThorn": 8,
+      "druidSun": 3,
+      "druidRain": 4,
+      "fireball": 5,
+      "magicBolt": 3,
+      "basic": 1
+    },
+    "signals": [
+      3,
+      5,
+      6,
+      4,
+      1,
+      2
+    ],
+    "reentered": "finale_5_0"
+  }
+}

@@ -1,0 +1,140 @@
+[
+  {
+    "id": "darkKnight",
+    "keys": {
+      "crossfire": "KeyR",
+      "abyssJudgment": "KeyH"
+    },
+    "sp": 61,
+    "ultimate": "abyssJudgment",
+    "cleared": 2,
+    "reloaded": true
+  },
+  {
+    "id": "bladeDancer",
+    "keys": {
+      "bladeFlurry": "KeyR"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 1,
+    "reloaded": true
+  },
+  {
+    "id": "paladin",
+    "keys": {
+      "holySword": "KeyR"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 1,
+    "reloaded": true
+  },
+  {
+    "id": "druid",
+    "keys": {
+      "druidLinkBeam": "KeyR",
+      "druidWorldTree": "KeyH"
+    },
+    "sp": 61,
+    "ultimate": "druidWorldTree",
+    "cleared": 2,
+    "reloaded": true
+  },
+  {
+    "id": "elementalMaster",
+    "keys": {
+      "elementBurst": "KeyR",
+      "emberBloom": "KeyE"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 2,
+    "reloaded": true
+  },
+  {
+    "id": "scholar",
+    "keys": {
+      "broomFlight": "KeyR",
+      "constellation": "KeyE"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 2,
+    "reloaded": true
+  },
+  {
+    "id": "yokai",
+    "keys": {
+      "foxSummon": "KeyR",
+      "foxGather": "KeyE"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 2,
+    "reloaded": true
+  },
+  {
+    "id": "qigong",
+    "keys": {
+      "qiWave": "KeyR"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 1,
+    "reloaded": true
+  },
+  {
+    "id": "wildcard",
+    "keys": {
+      "cardSnap": "KeyR"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 1,
+    "reloaded": true
+  },
+  {
+    "id": "breaker",
+    "keys": {
+      "deadBolt": "KeyR"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 1,
+    "reloaded": true
+  },
+  {
+    "id": "mechanic",
+    "keys": {
+      "laserArm": "KeyE"
+    },
+    "sp": 61,
+    "ultimate": null,
+    "cleared": 1,
+    "reloaded": true
+  },
+  {
+    "id": "shadowArcher",
+    "keys": {
+      "shadowEnchant": "KeyE",
+      "shadowLegion": "KeyH"
+    },
+    "sp": 61,
+    "ultimate": "shadowLegion",
+    "cleared": 2,
+    "reloaded": true
+  },
+  {
+    "id": "heavyArcher",
+    "keys": {
+      "siegeMode": "KeyE",
+      "fiveVolley": "KeyT",
+      "siegeMarch": "KeyH"
+    },
+    "sp": 61,
+    "ultimate": "siegeMarch",
+    "cleared": 3,
+    "reloaded": true
+  }
+]

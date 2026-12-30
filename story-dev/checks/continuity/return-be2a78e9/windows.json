@@ -1,0 +1,51 @@
+{
+  "build": "be2a78e9",
+  "source": "d44e178a8b8544859091677c63fd91a6ac6ee0bc",
+  "ci": 52766399368,
+  "jobs": [
+    [
+      163319775034,
+      "success"
+    ],
+    [
+      163325780455,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2553",
+    "ℹ pass 2553",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online be2a78e9 1003 downloads 0",
+    "UPGRADE bf41e36d to be2a78e9 downloads 6 bytes 294439 reopen 0",
+    "UPGRADE a11121b3 to be2a78e9 downloads 4 bytes 175036 reopen 0",
+    "verified tester be2a78e9",
+    "Checked review build be2a78e9",
+    "Checked Tester build be2a78e9"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1003",
+    "Verified from download Small 1003",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18248985256,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1213342812,
+      "digest": "sha256:084849ff2b86d77aaaaee34ccc63a3be701338234b64ada83110549ce3bb74d9",
+      "expires": "2027-01-13T14:16:33Z"
+    },
+    {
+      "id": 18248730295,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 366674838,
+      "digest": "sha256:5be926cc6e796e2f75ea2a435977495fb0efffe39356c696414b81ac26f2759b",
+      "expires": "2027-01-13T14:16:17Z"
+    }
+  ]
+}

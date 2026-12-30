@@ -1,0 +1,55 @@
+{
+  "from": "a11121b3",
+  "to": "be2a78e9",
+  "saves": [
+    {
+      "id": "shadowArcher",
+      "ultimate": "shadowLegion",
+      "removed": "KeyE",
+      "kept": true,
+      "restored": {
+        "shadowEnchant": "KeyE",
+        "shadowLegion": "KeyH"
+      },
+      "sp": 61,
+      "rejoined": true
+    },
+    {
+      "id": "darkKnight",
+      "ultimate": "abyssJudgment",
+      "removed": "KeyH",
+      "kept": true,
+      "restored": {
+        "crossfire": "KeyR",
+        "abyssJudgment": "KeyH"
+      },
+      "sp": 61,
+      "rejoined": true
+    },
+    {
+      "id": "druid",
+      "ultimate": "druidWorldTree",
+      "removed": "KeyH",
+      "kept": true,
+      "restored": {
+        "druidLinkBeam": "KeyR",
+        "druidWorldTree": "KeyH"
+      },
+      "sp": 61,
+      "rejoined": true
+    },
+    {
+      "id": "heavyArcher",
+      "ultimate": "siegeMarch",
+      "removed": "KeyE",
+      "kept": true,
+      "restored": {
+        "siegeMode": "KeyE",
+        "fiveVolley": "KeyT",
+        "siegeMarch": "KeyH"
+      },
+      "sp": 61,
+      "rejoined": true
+    }
+  ]
+}

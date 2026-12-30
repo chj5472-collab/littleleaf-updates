@@ -1,0 +1,680 @@
+{
+  "log": [
+    {
+      "tag": "village",
+      "map": "ashgate",
+      "level": 23,
+      "xp": 1071.5,
+      "hp": 215,
+      "x": 1350,
+      "y": 574,
+      "dir": 1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "수레바퀴 고개",
+      "remaining": 2556,
+      "book": {},
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 수레바퀴 고개\n25레벨 달성\n23 / 25\n3,608.5 EXP 남음 · Q 수련 안내\n선택 · 등불 6곳 · +2,556 EXP\n다음 · 수레바퀴 고개 +370 EXP"
+    },
+    {
+      "tag": "enter-ag_road",
+      "map": "ag_road",
+      "level": 23,
+      "xp": 1071.5,
+      "hp": 215,
+      "x": 4240,
+      "y": 574,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "수레바퀴 고개",
+      "remaining": 2556,
+      "signal": {
+        "id": "ag_road",
+        "x": 3790,
+        "y": 185,
+        "rope": 3712,
+        "step": 0,
+        "done": false,
+        "ready": true,
+        "target": "쇠머리산양",
+        "action": "예비 밧줄 집기",
+        "near": false,
+        "count": 0,
+        "award": 370
+      },
+      "book": {},
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 까마귀 망루\n25레벨 달성\n23 / 25\n3,608.5 EXP 남음 · Q 수련 안내\n선택 · 등불 6곳 · +2,556 EXP\n현재 · 수레바퀴 고개 +370 EXP"
+    },
+    {
+      "tag": "lit-ag_road",
+      "map": "ag_road",
+      "level": 23,
+      "xp": 1441.5,
+      "hp": 215,
+      "x": 3935.625999999995,
+      "y": 185,
+      "dir": 1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "까마귀 망루",
+      "remaining": 2186,
+      "signal": {
+        "id": "ag_road",
+        "x": 3790,
+        "y": 185,
+        "rope": 3712,
+        "step": 0,
+        "done": true,
+        "ready": true,
+        "target": "쇠머리산양",
+        "action": "예비 밧줄 집기",
+        "near": false,
+        "count": 1,
+        "award": 370
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 까마귀 망루\n25레벨 달성\n23 / 25\n3,238.5 EXP 남음 · Q 수련 안내\n선택 · 등불 5곳 · +2,186 EXP\n다음 · 까마귀 망루 +398 EXP"
+    },
+    {
+      "tag": "enter-ag_roost",
+      "map": "ag_roost",
+      "level": 23,
+      "xp": 1441.5,
+      "hp": 215,
+      "x": 4440,
+      "y": 574,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "까마귀 망루",
+      "remaining": 2186,
+      "signal": {
+        "id": "ag_roost",
+        "x": 4195,
+        "y": 359,
+        "rope": 4075,
+        "step": 0,
+        "done": false,
+        "ready": true,
+        "target": "투구까마귀",
+        "action": "망루에서 신호 보내기",
+        "near": false,
+        "count": 1,
+        "award": 398
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 비탈 성벽\n25레벨 달성\n23 / 25\n3,238.5 EXP 남음 · Q 수련 안내\n선택 · 등불 5곳 · +2,186 EXP\n현재 · 까마귀 망루 +398 EXP"
+    },
+    {
+      "tag": "lit-ag_roost",
+      "map": "ag_roost",
+      "level": 23,
+      "xp": 1839.5,
+      "hp": 215,
+      "x": 4182.7440000000015,
+      "y": 359,
+      "dir": 1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "비탈 성벽",
+      "remaining": 1788,
+      "signal": {
+        "id": "ag_roost",
+        "x": 4195,
+        "y": 359,
+        "rope": 4075,
+        "step": 0,
+        "done": true,
+        "ready": true,
+        "target": "투구까마귀",
+        "action": "망루에서 신호 보내기",
+        "near": true,
+        "count": 2,
+        "award": 398
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 비탈 성벽\n25레벨 달성\n23 / 25\n2,840.5 EXP 남음 · Q 수련 안내\n선택 · 등불 4곳 · +1,788 EXP\n다음 · 비탈 성벽 +426 EXP"
+    },
+    {
+      "tag": "enter-ag_wall",
+      "map": "ag_wall",
+      "level": 23,
+      "xp": 1839.5,
+      "hp": 215,
+      "x": 4500,
+      "y": 574,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "비탈 성벽",
+      "remaining": 1788,
+      "signal": {
+        "id": "ag_wall",
+        "x": 3756,
+        "y": 168,
+        "rope": 3496,
+        "dir": -1,
+        "step": 0,
+        "done": false,
+        "ready": true,
+        "target": "녹슨 창병",
+        "action": "성벽 쪽으로 등불 비추기",
+        "near": false,
+        "count": 2,
+        "award": 426
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 옛 권양소\n25레벨 달성\n23 / 25\n2,840.5 EXP 남음 · Q 수련 안내\n선택 · 등불 4곳 · +1,788 EXP\n현재 · 비탈 성벽 +426 EXP"
+    },
+    {
+      "tag": "lit-ag_wall",
+      "map": "ag_wall",
+      "level": 23,
+      "xp": 2265.5,
+      "hp": 215,
+      "x": 3724.8780000000006,
+      "y": 168,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "옛 권양소",
+      "remaining": 1362,
+      "signal": {
+        "id": "ag_wall",
+        "x": 3756,
+        "y": 168,
+        "rope": 3496,
+        "dir": -1,
+        "step": 0,
+        "done": true,
+        "ready": true,
+        "target": "녹슨 창병",
+        "action": "성벽 쪽으로 등불 비추기",
+        "near": true,
+        "count": 3,
+        "award": 426
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 옛 권양소\n25레벨 달성\n23 / 25\n2,414.5 EXP 남음 · Q 수련 안내\n선택 · 등불 3곳 · +1,362 EXP\n다음 · 옛 권양소 +426 EXP"
+    },
+    {
+      "tag": "reload-ag_wall",
+      "map": "ag_wall",
+      "level": 23,
+      "xp": 2265.5,
+      "hp": 215,
+      "x": 220,
+      "y": 574,
+      "dir": 1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "옛 권양소",
+      "remaining": 1362,
+      "signal": {
+        "id": "ag_wall",
+        "x": 3756,
+        "y": 168,
+        "rope": 3496,
+        "dir": -1,
+        "step": 0,
+        "done": true,
+        "ready": true,
+        "target": "녹슨 창병",
+        "action": "성벽 쪽으로 등불 비추기",
+        "near": false,
+        "count": 3,
+        "award": 426
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 옛 권양소\n25레벨 달성\n23 / 25\n2,414.5 EXP 남음 · Q 수련 안내\n선택 · 등불 3곳 · +1,362 EXP\n다음 · 옛 권양소 +426 EXP"
+    },
+    {
+      "tag": "enter-ag_lock",
+      "map": "ag_lock",
+      "level": 23,
+      "xp": 2265.5,
+      "hp": 215,
+      "x": 4160,
+      "y": 574,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "옛 권양소",
+      "remaining": 1362,
+      "signal": {
+        "id": "ag_lock",
+        "x": 1400,
+        "y": 284,
+        "rope": 1643,
+        "step": 0,
+        "done": false,
+        "ready": true,
+        "target": "톱니지네",
+        "action": "도르래 챙기기",
+        "near": false,
+        "count": 3,
+        "award": 426
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 성벽 아래 마을\n25레벨 달성\n23 / 25\n2,414.5 EXP 남음 · Q 수련 안내\n선택 · 등불 3곳 · +1,362 EXP\n현재 · 옛 권양소 +426 EXP"
+    },
+    {
+      "tag": "lit-ag_lock",
+      "map": "ag_lock",
+      "level": 24,
+      "xp": 421.5,
+      "hp": 220,
+      "x": 1272.110000000006,
+      "y": 284,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "잿불 마구간",
+      "remaining": 936,
+      "signal": {
+        "id": "ag_lock",
+        "x": 1400,
+        "y": 284,
+        "rope": 1643,
+        "step": 0,
+        "done": true,
+        "ready": true,
+        "target": "톱니지네",
+        "action": "도르래 챙기기",
+        "near": false,
+        "count": 4,
+        "award": 426
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        },
+        "ag_lock": {
+          "paid": 426
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 성벽 아래 마을\n25레벨 달성\n24 / 25\n1,988.5 EXP 남음 · Q 수련 안내\n선택 · 등불 2곳 · +936 EXP\n다음 · 잿불 마구간 +454 EXP"
+    },
+    {
+      "tag": "enter-ag_under",
+      "map": "ag_under",
+      "level": 24,
+      "xp": 421.5,
+      "hp": 220,
+      "x": 1352,
+      "y": 574,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "잿불 마구간",
+      "remaining": 936,
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        },
+        "ag_lock": {
+          "paid": 426
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n다음 포탈 · 잿불 마구간\n25레벨 달성\n24 / 25\n1,988.5 EXP 남음 · Q 수련 안내\n선택 · 등불 2곳 · +936 EXP\n다음 · 잿불 마구간 +454 EXP"
+    },
+    {
+      "tag": "enter-ag_kennel",
+      "map": "ag_kennel",
+      "level": 24,
+      "xp": 421.5,
+      "hp": 220,
+      "x": 4240,
+      "y": 574,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "잿불 마구간",
+      "remaining": 936,
+      "signal": {
+        "id": "ag_kennel",
+        "x": 3960,
+        "y": 212,
+        "rope": 4193,
+        "dir": 1,
+        "step": 0,
+        "done": false,
+        "ready": true,
+        "target": "잿더미 사냥개",
+        "action": "마구간 쪽으로 깃발 들기",
+        "near": false,
+        "count": 4,
+        "award": 454
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        },
+        "ag_lock": {
+          "paid": 426
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n24 / 25\n1,988.5 EXP 남음 · Q 수련 안내\n선택 · 등불 2곳 · +936 EXP\n현재 · 잿불 마구간 +454 EXP"
+    },
+    {
+      "tag": "lit-ag_kennel",
+      "map": "ag_kennel",
+      "level": 24,
+      "xp": 875.5,
+      "hp": 220,
+      "x": 3990.511999999999,
+      "y": 212,
+      "dir": 1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "마지막 구름다리",
+      "remaining": 482,
+      "signal": {
+        "id": "ag_kennel",
+        "x": 3960,
+        "y": 212,
+        "rope": 4193,
+        "dir": 1,
+        "step": 0,
+        "done": true,
+        "ready": true,
+        "target": "잿더미 사냥개",
+        "action": "마구간 쪽으로 깃발 들기",
+        "near": true,
+        "count": 5,
+        "award": 454
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        },
+        "ag_lock": {
+          "paid": 426
+        },
+        "ag_kennel": {
+          "paid": 454
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n24 / 25\n1,534.5 EXP 남음 · Q 수련 안내\n선택 · 등불 1곳 · +482 EXP\n다음 · 마지막 구름다리"
+    },
+    {
+      "tag": "enter-ag_span",
+      "map": "ag_span",
+      "level": 24,
+      "xp": 875.5,
+      "hp": 220,
+      "x": 4320,
+      "y": 574,
+      "dir": -1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "area": "마지막 구름다리",
+      "remaining": 482,
+      "signal": {
+        "id": "ag_span",
+        "x": 3364,
+        "y": 224,
+        "rope": 3038,
+        "step": 0,
+        "done": false,
+        "ready": true,
+        "target": "사슬기병",
+        "action": "다리 건너로 신호 보내기",
+        "near": false,
+        "count": 5,
+        "award": 482
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        },
+        "ag_lock": {
+          "paid": 426
+        },
+        "ag_kennel": {
+          "paid": 454
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n24 / 25\n1,534.5 EXP 남음 · Q 수련 안내\n선택 · 등불 1곳 · +482 EXP\n현재 · 마지막 구름다리"
+    },
+    {
+      "tag": "lit-ag_span",
+      "map": "ag_span",
+      "level": 24,
+      "xp": 1357.5,
+      "hp": 220,
+      "x": 3348.8820000000023,
+      "y": 224,
+      "dir": 1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "signal": {
+        "id": "ag_span",
+        "x": 3364,
+        "y": 224,
+        "rope": 3038,
+        "step": 0,
+        "done": true,
+        "ready": true,
+        "target": "사슬기병",
+        "action": "다리 건너로 신호 보내기",
+        "near": true,
+        "count": 6,
+        "award": 482
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        },
+        "ag_lock": {
+          "paid": 426
+        },
+        "ag_kennel": {
+          "paid": 454
+        },
+        "ag_span": {
+          "paid": 482
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n24 / 25\n1,052.5 EXP 남음 · Q 수련 안내"
+    },
+    {
+      "tag": "reload-ag_span",
+      "map": "ag_span",
+      "level": 24,
+      "xp": 1357.5,
+      "hp": 220,
+      "x": 220,
+      "y": 574,
+      "dir": 1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_span",
+      "signal": {
+        "id": "ag_span",
+        "x": 3364,
+        "y": 224,
+        "rope": 3038,
+        "step": 0,
+        "done": true,
+        "ready": true,
+        "target": "사슬기병",
+        "action": "다리 건너로 신호 보내기",
+        "near": false,
+        "count": 6,
+        "award": 482
+      },
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        },
+        "ag_lock": {
+          "paid": 426
+        },
+        "ag_kennel": {
+          "paid": 454
+        },
+        "ag_span": {
+          "paid": 482
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n24 / 25\n1,052.5 EXP 남음 · Q 수련 안내"
+    },
+    {
+      "tag": "offer",
+      "spoken": [
+        "린이 망루에서 세 번 깃발을 흔들더군. 네가 켠 불을 따라 구조대가 전부 돌아왔다.",
+        "대장님. 마지막 구름다리의 등불은 조금만 더 켜 두십시오.",
+        "누가 더 남았나?",
+        "……아르덴 경도 돌아오셔야죠.",
+        "……그래. 내가 여기서 지키고 있으마.",
+        "문지기의 심장으로 가라. 아르덴 경을 쓰러뜨리고 내게 돌아와라. 검은 잎은 맨손으로 만지지 마."
+      ]
+    },
+    {
+      "tag": "accepted",
+      "map": "ashgate",
+      "level": 25,
+      "xp": 0,
+      "hp": 225,
+      "x": 220,
+      "y": 574,
+      "dir": 1,
+      "step": 19,
+      "key": "harvest:20",
+      "destination": "ag_keep",
+      "book": {
+        "ag_road": {
+          "paid": 370
+        },
+        "ag_roost": {
+          "paid": 398
+        },
+        "ag_wall": {
+          "paid": 426
+        },
+        "ag_lock": {
+          "paid": 426
+        },
+        "ag_kennel": {
+          "paid": 454
+        },
+        "ag_span": {
+          "paid": 482
+        }
+      },
+      "hud": "메인 퀘스트\n타락한 수호자 아르덴\n문지기의 심장\n다음 포탈 · 수레바퀴 고개\n아르덴 토벌\n0 / 1마리"
+    }
+  ],
+  "errors": []
+}
