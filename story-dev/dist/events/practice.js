@@ -148,8 +148,8 @@ window.LeafPractice=(()=>{
    const pair=id==='druidRain'?'druidSun':'druidRain';
    if(p.jobSkills[pair]>0&&advancementSkills().includes(pair)){
     const control=keyboardControl(pair),k=control&&Object.values(bindings).find(k=>k&&controlOnKey(k)===control);
-    if(k)return id==='druidRain'?'비가 내리면 바로 선플라워('+keyName(k)+')를 쓰세요. 비가 그치기 전에 광선을 끝까지 맞힐 수 있어요.':
-     '성장의 단비('+keyName(k)+')를 먼저 쓰세요. 비가 내리는 동안 선플라워가 더 강해져요.';
+    if(k)return id==='druidRain'?'비가 내릴 때 선플라워('+keyName(k)+')를 쓰면 마지막 폭발까지 피해가 30% 늘어요.':
+     '성장의 단비('+keyName(k)+')를 먼저 쓰세요. 비가 그쳐도 이미 쏜 광선과 마지막 폭발은 강화돼요.';
    }
    if(id==='druidSun')return '같은 층에서 적이 줄지어 올 때 광선을 쏘세요.';
    if(['druidGarden','druidThorn','druidRafflesia'].some(s=>p.jobSkills[s]>0))

@@ -315,7 +315,7 @@ window.LeafGearUI=(()=>{
    [p.job==='mage'?'주문력':'공격력',basicPower().toFixed(1)],['방어력',defense()+(window.LeafFirstJob?.defenseBonus(p,defense())||0)],
    ['공격 간격',(attackInterval()/(1+window.LeafEquipment.equippedBase(p,'gloves')/100)).toFixed(2)+'초'],['사거리',reach],
    ['치명타 확률',(critical?.critChance(p)??0)+'%'],['치명타 데미지',(critical?.critDamage(p)??0)+'%'],
-   ['모험가 SP',skillPoints()],['직업 SP',jobPoints()]
+   ['모험가 SP',skillPoints()],p.secondJob?['1차 / 2차 SP',jobPoints()+' / '+advancementPoints()]:['직업 SP',jobPoints()]
   ];
   const stats=el('dl','ll-values');
   for(const [label,value] of pairs){

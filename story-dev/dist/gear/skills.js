@@ -209,7 +209,7 @@
     p.hp=Math.min(hp,maxHP());
     p.mp=Math.min(p.mp,maxMP());
     if(save()===false){p.jobSkills[id]=rank;p.hp=hp;p.mp=mp}
-    refreshMenus();hud();
+    refreshMenus();window.LeafWindows?.refresh?.();hud();
    }));
   }
   if(!passive&&rank){
