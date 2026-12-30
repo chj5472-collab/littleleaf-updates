@@ -288,6 +288,18 @@ window.LeafLife=(()=>{
  }
  const deepReady=hero=>!!(hero?.level>=60&&hero.secondJob&&hero.story?.journal?.finale?.ended&&
   !hero.story.life?.deepPiece&&deepCount(hero)===6);
+ const expeditionCraft=(hero,part)=>part>=4&&Number.isSafeInteger(hero.level)&&hero.level>=10+5*part&&
+  !!hero.job&&!!hero.secondJob&&(window.LeafFirstJob?.advanced?.(hero)??true);
+ // A missing balance in an old save means zero. Never replace an invalid
+ // balance with a fresh stack, or consume ingredients above the stack limit.
+ function shardQuote(hero,recipe){
+  const field=recipe.kind==='highShard'?'forgeHighShards':'forgeShards';
+  const held=hero.gear?.[field],count=held===undefined?0:held;
+  if(hero.gear?.version!==1||!Number.isSafeInteger(count)||count<0||count>999999||
+   recipe.cost.some(([id])=>stock(hero,id)>999999))return {reason:'강화석과 재료 수량을 확인해 주세요.'};
+  if(count+recipe.amount>999999)return {reason:'강화석 보관 한도에 도달했어요.'};
+  return {field,count};
+ }
  function recipes(hero,part){
   if(!Number.isInteger(part)||part<0||part>9)return [];
   const herb=item(part,0),ore=item(part,1),crystal=item(part,2),wood=item(part,3),resin=item(part,4);
@@ -309,6 +321,8 @@ window.LeafLife=(()=>{
    }
   }
   if(part>=4){
+   if(expeditionCraft(hero,part))rows.push({key:'forgeHigh',name:'고급 강화석',kind:'highShard',amount:1,
+    cost:[[crystal,2],[ore,1],[wood,1]]});
    const levels=part===9?[55,60]:[Math.max(31,10+5*part)];
    for(const level of levels)if(hero.level>=level){
     for(const it of window.LeafFirstJob?.craftPool?.(hero,level)||[]){
@@ -369,9 +383,10 @@ window.LeafLife=(()=>{
      if(window.LeafEquipment.gradeOf(row)!==5)return false;
      life.deepPiece=recipe.gear.id;
     }
-   }else if(kind==='shard'){
-    if(hero.gear?.version!==1||num(hero.gear.forgeShards)+amount>999999)return false;
-    protect();hero.gear.forgeShards=num(hero.gear.forgeShards)+amount;
+   }else if(kind==='shard'||kind==='highShard'){
+    const quote=shardQuote(hero,recipe);
+    if(quote.reason)return false;
+    protect();hero.gear[quote.field]=quote.count+amount;
    }else{
     const max=LeafConsumables.catalog()[kind].maxStack;
     const data=hero.story.consumables||{version:1,counts:{},until:{},visited:{}};
@@ -547,7 +562,8 @@ window.LeafLife=(()=>{
        card(row.name,row.detail+'\n'+job+'에게 '+(t===1?'무료 수리':'전체 수리 '+health.cost+'코인'),health.left?'내구도 '+health.left+'/'+health.max:'수리 필요',img);
       }
      }
-     card('장비 강화석',LeafGuild.tool('mine')?'광석과 수정에서 기본 강화석을 얻어요. 고급 강화석까지 수정 채광 '+Math.max(1,(LeafGuild.tool('mine')===3?2:3)-(guild?.crystals||0))+'회 남음.':'마을 광부에게 초급 곡괭이를 받아야 채광으로 강화석을 얻을 수 있어요.',
+     const shardTip=LeafGuild.tool('mine')?'광석과 수정에서 기본 강화석을 얻어요. 고급 강화석까지 수정 채광 '+Math.max(1,(LeafGuild.tool('mine')===3?2:3)-(guild?.crystals||0))+'회 남음.':'마을 광부에게 초급 곡괭이를 받아야 채광으로 강화석을 얻을 수 있어요.';
+     card('장비 강화석',shardTip+(expeditionCraft(hero,4)?'\n같은 원정지의 수정 2개와 광석 1개에 마른 가지 1개를 더하면 고급 강화석이 돼요.':''),
       '기본 '+(hero.gear?.forgeShards??0)+' · 고급 '+(hero.gear?.forgeHighShards??0));
     }
     const maps=MAPS.filter(m=>m&&!m.retiredFirstJob&&(!m.journey||m.journey.job===hero.job));
@@ -593,6 +609,16 @@ window.LeafLife=(()=>{
       reset();
       const art=LeafFirstJob.icon(recipe.gear);
       card(recipe.name,costs,actions,art).classList.add('life-deep');
+      continue;
+     }
+     if(recipe.kind==='highShard'){
+      const quote=shardQuote(hero,recipe);
+      const detail=needs.map(r=>r.name+' '+r.have+'/'+r.n).join(' · ');
+      const make=button('제작',()=>{
+       const ok=craft(hero,slot,selected,recipe.key);
+       repaint(ok?'고급 강화석 제작 완료 · 보유 '+hero.gear.forgeHighShards+'개':'재료와 보유 한도, 저장 상태를 확인해 주세요.');
+      },enabled&&!quote.reason);
+      card('고급 강화석 × 1',detail+'\n'+(quote.reason||'+9 강화부터 사용 · 보유 '+quote.count+'개'),make,LeafMaterials.icon(recipe.cost[0][0]));
       continue;
      }
      const b=button('제작',()=>{
