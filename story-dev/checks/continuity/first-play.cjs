@@ -132,6 +132,7 @@ async function start(){
    if(full){
     const last=await read(()=>[activeCharacterSlot,custom.name,p.level,p.job,p.secondJob,MAPS[p.map].storyId,p.story.journal?.windhaven?.history?.length,p.story.journal.finale?.ended]);
     console.log('ENDING',JSON.stringify(last));
+    if(process.env.LEAF_RETURN==='1')await require('./after-credits.cjs')(page,role,output);
     if(last[2]!==60||last[3]!==role||!last[4]||!last[7]||last[1]!==({mage:'나래',archer:'이슬궁',fighter:'해강',warrior:'여울'})[role])throw Error('End state mismatch');
    }
    return 'done';

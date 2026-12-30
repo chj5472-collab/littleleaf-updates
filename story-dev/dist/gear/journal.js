@@ -518,6 +518,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     ['side:milly-bracelet','side:rowen-lunch','side:tomas-letters','side:rose-barley'].includes(q.id)||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const vow=q.id.startsWith('vow:');
    const academy=academyGoal(q);
+   const lamps=academy&&q.fieldPlan?.beacons?.preparing?q.fieldPlan:null;
    const passage=!side&&window.LeafChapter?.passageHint?.();
    const road=(oath||localRequest||vow||q.id.startsWith('survey:'))&&window.LeafRoads?.routeGate?.(MAPS[q.map]);
    const via=road?MAPS[road.to]?.name:late?window.LeafFinale?.nextStop?.(MAPS[q.map]):harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
@@ -540,8 +541,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (passage?'<span class="jrturn">'+escape(passage)+'</span>':harvest&&q.region?'<span class="jrturn">'+escape(gate&&via===q.region?place:q.region)+'</span>'+
      (gate&&via!==q.region?'<span class="jrturn">'+escape(place)+'</span>':
       via&&via!==q.region?'<span class="jrturn">'+(interact?escape(Story.control('talk')):'다음 포탈')+' · '+escape(via)+'</span>':''):'')+goals+
-    (academy?'<span class="jrturn">'+number(academy.left)+' EXP 남음'+(q.fieldPlan?.beacons?.preparing?'':' · '+escape(key||'퀘스트')+' 수련 안내')+'</span>':'')+
-    (q.fieldPlan?.beacons?.preparing?'<span class="jrguide jrsurvey">선택 · 등불 '+q.fieldPlan.tasks.length+'곳 남음 · '+escape(key||'퀘스트')+' 확인</span>':'')+
+    (academy?'<span class="jrturn">'+number(academy.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 수련 안내</span>':'')+
+    (lamps?'<span class="jrguide jrsurvey">선택 · 등불 '+lamps.tasks.length+'곳 · <b>+'+number(lamps.beacons.total)+' EXP</b><br>'+
+     (lamps.tasks[0].map===p.map?'현재':'다음')+' · '+escape(lamps.tasks[0].area)+(lamps.tasks.length>1?' '+escape(lamps.tasks[0].value):'')+'</span>':'')+
     (q.preparation?'<span class="jrturn">'+number(q.preparation.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 수호자 준비</span>':'')+
     (step?'<span class="jrguide jrsurvey">'+escape(q.preparation.area)+' · '+escape(step)+'</span>':'')+
     (plan?'<span class="jrturn">'+number(plan.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 전직 준비</span>':'')+

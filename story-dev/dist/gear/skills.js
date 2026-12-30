@@ -65,12 +65,11 @@
   else if(Number.isFinite(cd))labels.push(cd?'재사용 '+cd+'초':'재사용 대기 없음');
   return labels;
  }
- // Once, on the promotion screen. Only fill unused slots with no default.
- // Preserve player assignments, explicit removal of a default and old quick bars.
- globalThis.LeafStarterKeys=()=>{
-  if(menuOpen!=='secondJob'||!p.secondJob||!p.directKeys)return;
+ // A starter without a base key gets the first empty promotion key.
+ // Keep intentional removals on normal loads, including old quick bars.
+ function fillStarterKeys(ids){
   const taken=new Set(Object.values(bindings));
-  for(const id of advancementSkills()){
+  for(const id of ids){
    if(!(p.jobSkills[id]>0)||JOB_SKILLS[id]?.type!=='active')continue;
    const control=keyboardControl(id);
    if(DEFAULT_BINDINGS[control]!==null||bindings[control])continue;
@@ -78,6 +77,19 @@
    if(!free)break;
    bindings[control]=free;taken.add(free);
   }
+ }
+ globalThis.LeafStarterKeys=()=>{
+  if(menuOpen!=='secondJob'||!p.secondJob||!p.directKeys)return;
+  fillStarterKeys(advancementSkills());
+ };
+ // The settings reset restores the keys that are assigned at promotion
+ // and at the end of instructor training. Later SP purchases are optional.
+ const extraStarters=new Set(['emberBloom','constellation','foxGather','shadowEnchant','siegeMode','laserArm']);
+ globalThis.LeafResetJobKeys=()=>{
+  if(!p.secondJob||!p.directKeys)return;
+  const ids=advancementSkills();
+  fillStarterKeys(ids.filter(id=>extraStarters.has(id)));
+  for(const id of ids)if(JOB_SKILLS[id].questOnly&&p.jobSkills[id]>0)window.LeafJobChapters.bindMastery(id);
  };
  function shortcut(row){
   if(row.passive||!row.rank)return '';

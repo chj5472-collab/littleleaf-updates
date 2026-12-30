@@ -194,7 +194,7 @@ window.LeafHarvest=(()=>{
   row(24,'추격','lin',1660,[line('lin','다리 끝에서 그자가 검은 잎을 떨어뜨렸어요. 아르덴 경의 갑옷 틈으로…….'),me('관문을 지키던 사람이 왜 우리 쪽으로 검을……!','serious')],
    {...hunt('ag_span','사슬기병',50,'마지막 구름다리의 사슬기병 50마리를 돌파해 주세요. 돌아오시면 제가 본 걸 전부 알려 드릴게요.'),base:gate}),
   row(25,'타락한 수호자 아르덴','edda',1350,[captain('검을 놓으셨군…… 아직 숨이 붙어 있다! 그런데 아래쪽 받침대가 무너진다!')],
-   {...hunt('ag_keep','아르덴',1,'문지기의 심장으로 가라. 아르덴 경을 쓰러뜨리고 내게 돌아와라. 검은 잎은 맨손으로 만지지 마.',{minimum:25}),base:gate}),
+   {...hunt('ag_keep','아르덴',1,'문지기의 심장으로 가라. 아르덴 경을 쓰러뜨리고 내게 돌아와라. 검은 잎은 맨손으로 만지지 마.',{minimum:25,offer:ardenOrder}),base:gate}),
   row(25,'검을 드는 이유','edda',1350,[me('저기 있다. 지금 놓치면…….' ,'serious'),k('야!!!','angry'),k('여기 사람이 깔렸어! 이쪽 좀 들어 줘!','serious'),
    me('……하나, 둘, 셋!'),k('됐어. 다리 빼세요. 천천히.'),me('……사라졌네.'),k('미안하다. 나 혼자서는 안 들려서.'),
    me('아냐. 네가 안 불렀으면…… 저 사람 못 봤을 거야.'),captain('이 잎을 싸 두었다. 칼데온 기사단장께 직접 전해라.')],{base:gate}),
@@ -564,7 +564,7 @@ window.LeafHarvest=(()=>{
    const hint=!a.ready?a.target+' 처치 후 금빛 밧줄 오르기':
     '금빛 밧줄 위 · '+(next?'이어서 '+next:face+'대화 키 누르기');
    tasks.push({map,area:MAPS[map].name,name:(a.step?'이어서 · ':'')+a.action,
-    hint,value:'+'+a.award+' EXP'});
+    hint,xp:a.award,value:'+'+a.award+' EXP'});
    total+=a.award;
   }
   if(!tasks.length)return;
@@ -572,9 +572,50 @@ window.LeafHarvest=(()=>{
   let left=0;
   if(preparing){
    for(let n=p.level;n<25;n++)left+=xpToNextLevel(n);
-   left=Math.max(0,Math.ceil(left-(p.xp||0)));
+   left=Math.max(0,left-(p.xp||0));
+   // Follow the linear road toward the bridge. If every remaining light is
+   // behind the player, show the closest one on the way back. Leave the
+   // actual portal target and the main quest's saved position unchanged.
+   const route=window.LeafHarvestMaps?.route;
+   if(route){
+    const here=route.indexOf(location());
+    const distance=t=>route.indexOf(MAPS[t.map].storyId)-here;
+    const rank=t=>distance(t)<0?route.length-distance(t):distance(t);
+    tasks.sort((a,b)=>rank(a)-rank(b));
+   }
   }
   return {tasks,beacons:{done,count:beaconIds.length,total,left,preparing}};
+ }
+ // The lights are optional. Read the six existing receipts only when
+ // accepting the order, so a cancelled audience can be revisited safely.
+ function ardenOrder(){
+  const last=captain(this.order);
+  const book=journal()?.ashgateSignals;
+  if(!beaconIds.every(id=>book?.[id]?.paid!=null))return [last];
+  return [
+   captain('린이 망루에서 세 번 깃발을 흔들더군. 네가 켠 불을 따라 구조대가 전부 돌아왔다.'),
+   me('대장님. 마지막 구름다리의 등불은 조금만 더 켜 두십시오.'),
+   captain('누가 더 남았나?'),
+   me('……아르덴 경도 돌아오셔야죠.','serious'),
+   captain('……그래. 내가 여기서 지키고 있으마.'),last
+  ];
+ }
+ function ardenTraining(s,q){
+  const lines=[captain('검은 잎을 쫓고 싶은 마음은 안다. 하지만 지금 달려들면 아르덴 경의 첫 칼도 못 막아. 25레벨이 되면 돌아와라.')];
+  const plan=signalPlan(s,q);
+  if(!plan?.beacons.preparing)return dialogue(...lines);
+  const {tasks,beacons:{total,left}}=plan,first=tasks[0];
+  lines.push(captain('그동안 구조대가 돌아올 길을 밝혀 주겠나? '+first.area+'에서 금빛 표식이 달린 밧줄을 타고 올라가 봐.'));
+  const reward='남은 등불은 '+tasks.length+'곳이다.';
+  if(total>=left){
+   let earned=0;
+   const needed=tasks.findIndex(t=>(earned+=t.xp)>=left)+1;
+   lines.push(captain(reward+' '+(needed<tasks.length?'길을 따라 '+needed+'곳만 밝혀도':'그것만으로도')+' 25레벨이 되겠군.'));
+  }else{
+   const map=index(destination(s,q)),after=window.LeafRoads?.academyHunt?.(map,q.minimum,total);
+   lines.push(captain(reward+(after?' 불을 다 켠 뒤엔 '+MAPS[map].name+'에서 '+after.mob+' '+after.kills.toLocaleString('ko-KR')+'마리쯤 더 상대하면 되겠군.':'')));
+  }
+  return dialogue(...lines);
  }
  function signalTalk(){
   const a=signal();
@@ -606,12 +647,11 @@ window.LeafHarvest=(()=>{
   if(location()!==q.base||!near(at(q)))return false;
   if(!owns(q.npc)&&window.LeafHarvestErrands?.speakAt(q.npc))return true;
   if(blocked(q)){
-   const text=q.minimum===20?'오늘은 좀 쉬어 가게. 마을에 일손이 더 필요하다는군. 20레벨이 되면 다시 찾아와 주겠나?':'아르덴 경의 검을 막으려면 훈련이 더 필요해. 25레벨을 달성하고 돌아와라.';
    void StoryEvents.play([q.minimum===20?dialogue(
     elder('어젯밤은 잘 잤나? 그렇게 신나게 뛰어다니는 자네 모습은 처음 봤네그려.'),
     me('저도 그렇게 즐거웠던 건 정말 오랜만이었습니다.','happy'),
     elder('다행이구먼. 이왕 여기까지 왔으니 며칠 더 머물다 가게나. 아직 자네의 도움이 필요한 사람들도 있을 테고 말이야.'),
-    elder(text)):dialogue(line(q.npc,text,'serious'))]);return true;
+    elder('오늘은 좀 쉬어 가게. 마을에 일손이 더 필요하다는군. 20레벨이 되면 다시 찾아와 주겠나?')):ardenTraining(s,q)]);return true;
   }
   if(q.order&&!s.accepted)void play(s,q,'offer');
   else if(ready(s,q))void play(s,q,'finish');
