@@ -22,6 +22,18 @@ function setup(job){
  return c;
 }
 const log=c=>c.LeafQuestLog.snapshot();
+// Use the real field and journal renderers without opening a browser window.
+function cards(c){
+ c.LeafEpisodes={};
+ for(const name of ['dispatch','dispatch-mage','dispatch-archer','dispatch-fighter','wayboard'])
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+name+'.js','utf8'),c,{filename:name+'.js'});
+ const js=fs.readFileSync(__dirname+'/dist/gear/journal.js','utf8');
+ return vm.runInContext('(()=>{const hud={},summary={},ico=()=>"",symbol=()=>"";'+
+  js.slice(js.indexOf(' const escape='),js.indexOf(' const supplies='))+
+  js.slice(js.indexOf(' function opportunities('),js.indexOf(' function showDetail('))+
+  js.slice(js.indexOf(' function splitHud('),js.indexOf(' function renderHud('))+
+  'return (v,q)=>{splitHud(v.tracked.map(id=>v.quests.find(q=>q.id===id)),"Q",v);return {hud:hud.innerHTML,card:preparation(q)}}})()',c);
+}
 function next(c,key,goal,kind){
  const view=log(c),active=view.quests.filter(q=>q.type==='main'&&q.status!=='completed');
  assert.equal(active.length,1);
@@ -39,7 +51,71 @@ function follow(c,dest){
  c.p.x=d.x;assert(r.portal());assert.equal(c.p.map,c.Story.ids[dest]);
 }
 for(const [job,key] of Object.entries(routes)){
- test(job+' · final report, fifth hunting ground, then mentor at 30 without reopening the map',async()=>{
+ test(job+' · oath choices, report links and hunting guidance do not change a receipt or another slot',()=>{
+  const c=setup(job),{p,LeafQuestLog:l}=c,render=cards(c);
+  p.level=25;p.xp=0;p.story.journal.pilgrimage[key].step=13;
+  const id='vow:'+key,read=()=>{
+   const v=log(c),q=v.quests.find(r=>r.id===id);
+   return {v,q,plan:q.oathPlan,...render(v,q)};
+  };
+  const before=JSON.stringify(p),{v,q,plan,card,hud}=read(),field=plan.fieldMap;
+  const text=n=>n.toLocaleString('ko-KR');
+  assert.equal(plan.left>plan.immediate+plan.local,true);
+  assert(hud.includes(text(plan.left)+' EXP 남음 · Q 전직 준비'));
+  assert(hud.includes(plan.next.label)&&hud.includes('data-offer="'+plan.next.id+'"'));
+  assert(card.includes('data-prep-map="'+field+'"')&&card.includes('data-hunt="'+field+'" aria-pressed="false"'));
+  assert(card.includes('약 '+text(plan.kills)+'마리'));
+  assert.equal((card.match(/class="jroffer"/g)||[]).length,plan.tasks.length);
+  for(const t of plan.tasks){
+   assert(v.quests.some(r=>r.id===t.id&&r.type==='side'&&!r.claimed));
+   assert(card.includes('data-offer="'+t.id+'"')&&card.includes(t.hint));
+  }
+  const record=v.quests.find(r=>r.id===plan.next.id);
+  assert.equal(record.status,'available');assert.equal(record.objectives[0].count,record.objectives[0].total);
+  if(job==='warrior')assert(!card.includes('이전 지역 미완'));
+  else{
+   assert(card.includes('data-offer="'+plan.earlier+'"')&&card.includes('이전 지역 미완'));
+   assert(!plan.earlier.includes(':'+key+':'));
+   const entry=v.quests.find(r=>r.id===plan.earlier);
+   assert(entry.objectives[0].count<entry.objectives[0].total);
+  }
+  const mixed=render(v,{...q,oathPlan:{...plan,kills:null}}).card;
+  assert(mixed.includes(text(plan.left-plan.immediate-plan.local)+' EXP 필요'));
+  assert(!mixed.includes('도달할 수 있어요'));
+  assert(!l.prioritizeHunt(id,field,true,1));
+  assert(!l.prioritizeHunt(id,p.map,true,0));
+  assert(!l.prioritizeHunt(record.id,field,true,0));
+  assert(l.prioritizeHunt(id,field,true,0));
+  const only=read();
+  assert(only.card.includes('사냥만 하면 약 '+text(only.plan.huntOnly)+'마리'));
+  assert(only.card.includes('aria-pressed="true"')&&!only.hud.includes(plan.next.label));
+  assert(only.plan.huntOnly>plan.kills);
+  c.activeCharacterSlot=1;assert(!l.prefersHunt(field));c.activeCharacterSlot=0;
+  c.p=JSON.parse(before);assert(!l.prefersHunt(field));c.p=p;
+  assert(l.prioritizeHunt(id,field,false,0));assert.equal(read().card,card);
+  assert.equal(JSON.stringify(p),before);
+ });
+ test(job+' · shared desk favours reports, then the current road, without replacing a manual pin',async()=>{
+  const c=setup(job),{p,LeafQuestLog:l,LeafRoads:r}=c,render=cards(c),j=p.story.journal;
+  p.level=25;p.xp=0;j.pilgrimage[key].step=13;p.x=1070;
+  const side=()=>log(c).tracked[1];
+  assert(r.talk());await flush();
+  assert.equal(log(c).quests.find(q=>q.id===side()).status,'ready');
+  assert(r.talk());await flush();
+  assert(side().startsWith('survey:'+key+':'));
+  const pinned=side();
+  j.wayboard={[key]:[{won:true}]};
+  const board='wayboard:'+key+':0';
+  assert.equal(side(),board);
+  const v=log(c),{hud}=render(v,v.quests.find(q=>q.id==='vow:'+key));
+  assert(hud.includes('작전판에 결과 보고')&&!hud.includes('작전판에게 보고'));
+  assert(l.track(pinned,true,0));assert.equal(side(),pinned);
+  c.loadMap(c.Story.ids[key+'_1']);assert.equal(side(),pinned);
+  assert(l.track(pinned,false,0));assert.notEqual(side(),pinned);
+  c.loadMap(c.Story.ids[key]);assert.equal(side(),board);
+  assert(!j.pins.length&&j.muted.includes(pinned));
+ });
+ test(job+' · final report, Maren or training, then mentor at 30 without reopening the map',async()=>{
   const c=setup(job),{p,LeafRoads:r,LeafJobChapters:j}=c;
   nativeXP(c);
   const report=Math.round(c.xpToNextLevel(29)*.2);
@@ -49,10 +125,30 @@ for(const [job,key] of Object.entries(routes)){
   assert.equal(p.story.journal.pilgrimage[key].step,13);
   assert.equal(p.level,29);assert.equal(p.xp,c.xpToNextLevel(29)-1);
   assert.equal(j.promotionReady(),false);
-  const hunt=key+'_5',level=next(c,key,hunt,'level').objectives[0];
+  const hunt=key+'_5',row=next(c,key,key,'level'),plan=row.oathPlan;
+  assert.equal(plan.fieldMap,c.Story.ids[hunt]);
+  assert.equal(plan.left,1);
+  assert.match(plan.next.label,/마렌/);
+  assert.equal(r.guidance()[2],plan.next.x);
+  const route=on=>assert(c.LeafQuestLog.prioritizeHunt(row.id,plan.fieldMap,on,0));
+  route(true);
+  const level=next(c,key,hunt,'level').objectives[0];
   assert.equal(level.count,29);assert.equal(level.total,30);
+  follow(c,key+'_1');
+  route(false);
+  assert.equal(next(c,key,key,'level').oathPlan.next.id,plan.next.id);
+  const back=r.routeGate(c.MAPS[c.Story.ids[key]]);
+  assert.equal(back.to,c.Story.ids[key]);
+  assert.equal(r.guidance()[2],back.x);
+  p.x=back.x;assert(r.portal());assert.equal(p.map,c.Story.ids[key]);
+  assert.equal(r.guidance()[2],plan.next.x);
+  route(true);
   for(let i=1;i<=5;i++)follow(c,key+'_'+i);
   assert(c.MAPS[p.map].journey.hunt);
+  route(false);
+  assert.equal(r.guidance()[2],r.routeGate(c.MAPS[c.Story.ids[key]]).x);
+  route(true);
+  assert.equal(next(c,key,hunt,'level').oathPlan.next,null);
   assert.notEqual(r.guidance()?.[0],'talk');
   r.tick(.25);
   const mob=c.mobs.find(m=>m.alive&&m.road&&!m.roadBoss);
@@ -60,6 +156,8 @@ for(const [job,key] of Object.entries(routes)){
   mob.alive=false;mob.hp=0;mob.death=0;r.killed(mob);
   assert(mob.paid);assert.equal(p.level,30);assert.equal(p.map,c.Story.ids[hunt]);
   const teacher=next(c,key,key,'talk');
+  assert(!teacher.oathPlan&&!c.LeafQuestLog.prefersHunt(plan.fieldMap));
+  assert(!c.LeafQuestLog.prioritizeHunt(row.id,plan.fieldMap,true,0));
   assert.equal(teacher.npc,j.teachers[job]);assert.equal(j.promotionReady(),false);
   for(let i=4;i>=0;i--)follow(c,i?key+'_'+i:key);
   p.x=c.MAPS[p.map].width/2;
@@ -95,5 +193,81 @@ for(const [job,key] of Object.entries(routes)){
   assert(!view.tracked.includes(paid.id));assert.equal(paid.objectives[0].count,5);
   assert.deepEqual(offers(),job==='warrior'?[caldeon[2]]:[]);
   assert.equal(JSON.stringify(p.story.journal),before);assert.equal(c.xp,0);assert.equal(p.coins,100);
+ });
+}
+
+// Isolate the hand-off. The puzzle suites cover the individual moves, so only
+// mark the puzzle won here. Acceptance, reporting, routing and XP use live code.
+function handoff(job,key,episode){
+ const c=setup(job);
+ cards(c);nativeXP(c);
+ c.p.story.journal.pilgrimage[key].step=13;
+ c.LeafRoads={...c.LeafRoads,caseArt:()=>({})};
+ c.StoryEvents.play=async steps=>{
+  for(const s of steps)if(s.type==='choice')s.select(0);
+  return 'complete';
+ };
+ c.LeafEpisodes.open=async(id,owner,valid)=>{
+  assert.equal(id,episode);assert(valid());
+  owner.episode.won=true;
+  return true;
+ };
+ return c;
+}
+async function checkMentorAfterReport(c,key,amount){
+ const {p,LeafRoads:r}=c;
+ assert.equal(p.level,30);assert.equal(p.xp,amount-1);
+ const main=next(c,key,key,'talk'),x=c.MAPS[p.map].width/2;
+ assert(!main.oathPlan);assert.equal(main.npc,c.LeafJobChapters.teachers[p.job]);
+ assert.equal(r.guidance()?.[2],x,'show the teacher immediately at the payment position');
+ p.x=x;assert.equal(r.guidance()?.[0],'talk');
+ assert(r.talk());await flush();
+ assert.equal(c.menuOpen,'secondJob');assert.equal(p.xp,amount-1);
+}
+for(const [job,key] of Object.entries(routes)){
+ if(job!=='warrior')test(job+' · field errand takes priority over a town drill until the site is done',async()=>{
+  const id='dispatch:'+key+':1',c=handoff(job,key,id);
+  const {p,LeafRoads:r,LeafDispatch:d}=c;
+  const last=c.xpToNextLevel(29)-1;
+  p.xp=last-next(c,key,key,'level').oathPlan.immediate;
+  assert(p.xp>=0);
+  p.x=c.LeafJobChapters.archive().x;
+  assert(r.talk());await flush();assert(r.talk());await flush();
+  assert.equal(p.level,29);assert.equal(p.xp,last);
+  p.x=d.client(key).x;assert(r.talk());await flush();
+  assert(c.LeafWayboard.spot(),'a competing practice page is still available');
+  const field=key+'_1',door=r.routeGate(c.MAPS[c.Story.ids[field]]);
+  p.x=door.x;assert(r.portal());assert.equal(p.map,c.Story.ids[field]);
+  const site=d.spot();assert.equal(site.field.i,1);
+  assert.equal(log(c).tracked[1],id);
+  next(c,key,field,'level');
+  assert.equal(r.guidance()?.[2],site.x,'point to the object, not the gate back to town');
+  p.x=site.x;assert.equal(r.guidance()?.[2],site.x);
+  assert(r.talk());await flush();
+  assert.equal(p.xp,last);assert(!d.spot());
+  const report=log(c).quests.find(q=>q.id===id);
+  assert.equal(report.status,'ready');assert(!report.claimed);
+  next(c,key,key,'level');
+  follow(c,key);
+  p.x=d.client(key).x;assert.equal(d.spot().mark,'report');
+  assert(r.talk());await flush();
+  assert.equal(p.story.journal.dispatch[key].paid[1],report.reward.xp);
+  await checkMentorAfterReport(c,key,report.reward.xp);
+ });
+ test(job+' · earning level 30 at the board points at the mentor despite a second page',async()=>{
+  const id='wayboard:'+key+':0',c=handoff(job,key,id);
+  const {p,LeafRoads:r,LeafWayboard:w}=c;
+  const last=c.xpToNextLevel(29)-1;
+  p.xp=last;p.x=w.spot().x;
+  assert.equal(w.spot().i,0);
+  assert(r.talk());await flush();
+  const report=log(c).quests.find(q=>q.id===id);
+  assert.equal(report.status,'ready');assert(!report.claimed);
+  assert.equal(p.level,29);assert.equal(p.xp,last);
+  assert.equal(w.spot().mark,'report');assert(r.talk());await flush();
+  assert.equal(p.story.journal.wayboard[key][0].paid,report.reward.xp);
+  assert.equal(w.spot().i,1);assert.equal(w.spot().mark,'sideOffer');
+  assert.equal(p.x,w.spot().x);
+  await checkMentorAfterReport(c,key,report.reward.xp);
  });
 }

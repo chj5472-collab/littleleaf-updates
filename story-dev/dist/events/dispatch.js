@@ -15,14 +15,26 @@ window.LeafDispatch=(()=>{
  const receipt=key=>journal()?.dispatch?.[key];
  // Reaching the fourth town follows the previous report, not the level curve.
  const unlocked=key=>packs.has(key)&&LeafJobChapters.eligible(key);
+ function invitation(key){
+  if(!unlocked(key)||receipt(key)||p.secondJob||p.map!==Story.ids[key]||journal()?.pilgrimage?.[key]?.step>0)return '';
+  switch(key){
+   case 'vowelspring':return '옷깃에서 또 짹짹 소리가 나네. 떠나기 전에 오른쪽에 계신 인형사 토리 씨한테 이 새를 보여 드릴까?';
+   case 'nightpine':return '오른쪽에 저 큰 가방을 멘 사람이 전령 해솔 씨구나. 갯길로 갈 짐이라면 내가 좀 나눠 들어도 되겠어.';
+   case 'openhand':return '다들 쉬는 시간에도 저렇게 꼿꼿이 서 있나? 오른쪽에 있는 수련생 아루한테 슬쩍 물어봐야지.';
+   default:return '';
+  }
+ }
  const pending=(book,f)=>book?.marks?.[f.i]?.won===true&&!book.paid?.[f.i];
  const id=(key,f)=>'dispatch:'+key+':'+f.i;
  const amount=f=>Math.round(xpToNextLevel(24+f.i)*.2);
  function log(){
-  const rows=[];
+  const rows=[],region=MAPS[p.map]?.journey?.key;
   for(const [key,pack] of packs){
    const book=receipt(key),town=Story.ids[key];
-   if(!unlocked(key)||(!book&&town!==p.map&&LeafJobChapters.trainingTown?.()!==key))continue;
+   // Keep the offer visible along this road. Only spot() can start a site,
+   // and it still requires an accepted request in the current slot.
+   if(!unlocked(key)||(!book&&town!==p.map&&region!==key&&LeafJobChapters.trainingTown?.()!==key))continue;
+   const desk=MAPS[town].name+' · 마을 중앙 오른쪽의 '+pack.npc;
    for(const f of pack.fields){
     const mark=book?.marks?.[f.i],claimed=!!book?.paid?.[f.i],ready=pending(book,f);
     const waiting=ready&&p.level<25;
@@ -30,10 +42,10 @@ window.LeafDispatch=(()=>{
     const field=Story.ids[key+'_'+f.i],map=status==='active'&&!ready?field:town;
     const total=f.scene.goals.length,done=ready||claimed;
     const count=done?total:Math.max(0,Math.min(total-1,Number(mark?.state?.step)||0));
-    const npc=pack.npc,label=waiting?'25레벨에 '+npc+'에게 보고':ready?npc+'에게 보고':f.object+' 조사';
+    const npc=pack.npc,label=waiting?'25레벨에 '+npc+'에게 보고':ready?npc+'에게 보고':(book?'':'수락 후 ')+f.object+' 조사';
     const description=claimed?npc+'에게 보고를 마쳤어요.':ready?pack.title+'\n'+
-     (waiting?'25레벨이 되면 ':'')+MAPS[town].name+' 교관 오른쪽의 '+npc+'에게 보고하세요.':
-     !book?pack.title+'\n'+MAPS[town].name+' 교관 오른쪽의 '+npc+'에게 먼저 부탁을 받으세요.\n'+
+     (waiting?'25레벨이 되면 ':'')+desk+'에게 보고하세요.':
+     !book?pack.title+'\n'+desk+'에게 먼저 부탁을 받으세요.\n'+
        MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.':
      pack.title+'\n'+MAPS[field].name+' 오른쪽 입구 근처에서 '+f.object+' 조사.\n'+
      '순서는 자유예요. 25레벨부터 마친 일들을 '+npc+'에게 보고하세요.';
@@ -142,5 +154,5 @@ window.LeafDispatch=(()=>{
   if(busy||!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return false;
   void play(site);return true;
  }
- return Object.freeze({register,log,spot,talk,client});
+ return Object.freeze({register,invitation,log,spot,talk,client});
 })();

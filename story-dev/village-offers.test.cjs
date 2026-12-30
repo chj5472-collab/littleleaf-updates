@@ -37,6 +37,17 @@ test('Earlier reports can be found from training, not while working in another f
  q.id='vow:dawnwall';q.objectives=[{kind:'level'}];assert.match(show()[0].line,/지난 마을 · 마렌에게 1건 보고/);
  p.level=30;assert.equal(show().length,0);
 });
+test('Bundled Maren records open a completed objective, never the first unfinished species survey',()=>{
+ const {v,q,r,show}=setup();
+ q.id='vow:dawnwall';q.objectives=[{kind:'level'}];
+ const entry=(i,count,status)=>({...r(i,status,'wordfall'),reportAt:'dawnwall',objectives:[{count,total:1}]});
+ v.quests.push(entry(0,0),entry(1,1,'ready'),entry(2,0),entry(3,1));
+ const [offer]=show();
+ assert.equal(offer.id,'survey:wordfall:3');
+ assert.match(offer.detail,/2건 보고.*204 EXP/);
+ v.quests.pop();
+ assert.equal(show()[0].id,'survey:wordfall:1');
+});
 test('No stale hints after promotion or outside current job stories',()=>{
  const {p,v,q,r,show}=setup();v.quests.push(r(0));
  p.secondJob='druid';assert.equal(show().length,0);p.secondJob=null;

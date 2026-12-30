@@ -96,6 +96,11 @@ async function test(browser,job){
    await talk(true);await wait(250);total+=spec.rate[4-n+i];
    const paid=await state();assert.equal(paid.paid,i+1);assert.equal(paid.xp,first.xp+total);
    assert(paid.l>=30);
+   if(!i){
+    const target=await read(()=>({q:LeafJobChapters.active().current(),arrow:LeafRoads.guidance(),x:MAPS[p.map].width/2}));
+    assert(target.q.promotion&&!target.q.training);
+    assert.equal(target.arrow[2],target.x);assert.equal(target.arrow[1],'2차 전직 선택');
+   }
   }
   await reload();await at();await press();await wait(280);
   const end=await state();

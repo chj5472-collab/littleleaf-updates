@@ -30,6 +30,45 @@ function setup(job){
  return {c,key,enter,say,rows:()=>c.LeafJobChapters.log().filter(q=>q.id.startsWith('dispatch:')),book:()=>c.p.story.journal.dispatch?.[key]};
 }
 for(const job of roles){
+ test(job+' dispatch · an invitation on the first town visit, an offer only in this region until accepted',async()=>{
+  const {c,key,enter,say,rows,book}=setup(job),d=c.LeafDispatch;
+  const npc=d.client(key).name,town=c.p.map,priorKey=c.LeafJobChapters.paths[job][2];
+  const chapters=c.p.story.journal.pilgrimage,invite=()=>d.invitation(key);
+  c.p.level=23;
+  const line=invite();
+  assert(line.includes(npc)&&line.includes('오른쪽')&&line.length<=65);
+  assert.equal(d.invitation(priorKey),'');
+  chapters[priorKey].step=12;assert.equal(invite(),'');chapters[priorKey].step=13;
+  c.option=1;await say();assert.equal(invite(),line);
+  chapters[key]={step:1,count:0,seen:[]};assert.equal(invite(),'');
+  const before=JSON.stringify(c.p.story.journal);
+  for(let i=1;i<=5;i++){
+   enter(i);
+   const field=c.MAPS[c.p.map],offers=rows();
+   assert.equal(offers.length,4);
+   for(const q of offers){
+    assert.equal(q.status,'available');assert(!q.claimed);
+    assert.equal(q.map,town);assert.equal(q.requestMap,town);
+    assert(q.description.includes('마을 중앙 오른쪽의 '+npc));
+    assert(!q.description.includes('교관 오른쪽'));
+    assert(q.description.includes(c.MAPS[c.Story.ids[key+'_'+(q.level-24)]].name));
+    assert(q.objectives[0].label.startsWith('수락 후 '));
+    assert.equal(q.objectives[0].count,0);
+   }
+   if(field.journey.hunt)assert(offers.some(q=>q.level===24+i&&q.description.includes(field.name)));
+   assert(!d.spot());assert.equal(d.talk(),false);assert(!book());
+  }
+  assert.equal(c.xp,0);assert.equal(JSON.stringify(c.p.story.journal),before);
+  c.loadMap(c.Story.ids[priorKey+'_1']);assert.equal(rows().length,0);
+  delete chapters[key];enter();c.option=0;await say();assert(book());
+  assert.equal(invite(),'');
+  enter(1);assert.equal(d.spot().field.i,1);
+  assert(rows().every(q=>q.status==='active'&&!q.objectives[0].label.startsWith('수락 후 ')));
+  await say();c.p.level=25;enter();
+  const ready=rows().find(q=>q.status==='ready');
+  assert(ready.description.includes('마을 중앙 오른쪽의 '+npc+'에게 보고'));
+  assert.equal(c.xp,0);await say();assert.equal(c.xp,500);
+ });
  test(job+' dispatch · prior saves, unlock and optional acceptance',async()=>{
   const {c,key,rows,book,say,enter}=setup(job);
   assert.equal(c.LeafDispatch.spot().mark,'sideOffer');
@@ -98,6 +137,12 @@ for(const job of roles){
   await say();assert.equal(c.xp,500);
  });
 }
+
+test('warrior has no fourth-town dispatch invitation or cross-job offers',()=>{
+ const {c,key,rows}=setup('warrior');
+ for(const k of [key,'vowelspring','nightpine','openhand','unknown'])assert.equal(c.LeafDispatch.invitation(k),'');
+ assert.equal(rows().length,0);
+});
 
 for(const role of roles)test(role+' may help on arrival and report only from level 25',async()=>{
  const {c,enter,book,rows,say}=setup(role);c.p.level=23;

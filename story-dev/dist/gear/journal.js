@@ -69,6 +69,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  const reports=new Map([['knightCommander','기사단장'],['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
  const reporter=q=>q.type==='side'?q.npc:window.LeafWindhavenField?.npc(q.reportNpcId)?.npcName||reports.get(q.reportNpcId);
  function reportLine(q){
+  if(q.id?.startsWith('wayboard:'))return '';
   if(q.id?.startsWith('twins:'))return '<div class="jr-report">'+(q.status==='completed'?ico('check',16)+'현장 보상 수령 완료':ico('flag',16)+'세 장면 복원 시 바로 지급')+'</div>';
   const who=reporter(q);
   if(!who||q.objectives.some(o=>o.kind==='deliver'&&o.targetNpcId===q.reportNpcId))return '';
@@ -174,7 +175,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const rows=ready.length?ready:offered;
    if(!rows.length)continue;
    const bundle=training&&offered.some(row=>row.reportAt===q.id.split(':')[1]&&row.id.startsWith('survey:'));
-   const credited=(bundle?ready:[]).concat(offered.filter(row=>row.objectives?.some(o=>o.total>0&&o.count>=o.total)));
+   const finished=offered.filter(row=>row.objectives?.some(o=>o.total>0&&o.count>=o.total));
+   const credited=(bundle?ready:[]).concat(finished);
    const r=ready[0]||credited[0]||rows[0],area=MAPS[r.map]?.name||r.region;
    const earned=rows.reduce((n,s)=>n+(s.reward?.xp||0),0);
    const who=r.npc.replace(/^기록관 /,'');
@@ -182,7 +184,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const place=here?.i===0&&here.key===(r.reportAt||r.id.split(':')[1])?'':area+' · ';
    if((bundle||!ready.length)&&credited.length){
     const sum=credited.reduce((n,x)=>n+(x.reward?.xp||0),0);
-    notes.push({id:bundle?offered[0].id:r.id,priority:1,line:place+'마렌 · 기존 기록 '+credited.length+'건',
+    notes.push({id:(finished[0]||r).id,priority:1,line:place+'마렌 · 기존 기록 '+credited.length+'건',
      detail:area+' · 마렌에게 수락 후 '+credited.length+'건 보고  +'+number(sum)+' EXP',tracked:false});
     continue;
    }
@@ -205,6 +207,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   return notes.sort((a,b)=>a.priority-b.priority);
  }
  function preparation(q){
+  if(q.oathPlan)return oathPreparation(q.oathPlan);
   const data=q.preparation;if(!data)return '';
   const head='<div class="jrprep"><div><b>수호자 준비 · Lv. '+number(data.target)+'</b><span>'+number(data.left)+' EXP 남음</span></div>';
   const path=data.tasks.map(t=>'<button type="button" data-prep-map="'+t.map+'" title="'+escape(t.area)+' 지도 보기">'+
@@ -212,6 +215,29 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const hint=data.kills?(data.optional?'의뢰·동행을 마치면 ':'')+data.area+'에서 '+data.mob+' 약 '+number(data.kills)+'마리'+
    ' (일반 몬스터와 그곳의 조사 보상 기준)':'남은 의뢰·동행 보상만으로도 도달할 수 있어요.';
   return head+path+'<div class="jrplan">'+escape(hint)+'</div></div>';
+ }
+ function oathPreparation(data){
+  const {target,left,immediate,local,other,earlier,area,kills,huntOnly,fieldMap,suggestion}=data;
+  const hunting=window.LeafQuestLog?.prefersHunt?.(fieldMap);
+  const head='<div class="jrprep jroath"><div><b>전직 준비 · Lv. '+number(target)+'</b><span>'+number(left)+' EXP 남음</span></div>';
+  const totals=[['바로 보고',immediate],['이 지역 활동',local],['이전 지역 미완',other,earlier]].filter(([,xp])=>xp>0)
+   .map(([label,xp,id])=>{
+    const text=label+' <b>+'+number(xp)+' EXP</b>';
+    return id?'<button type="button" data-offer="'+escape(id)+'" title="이전 지역의 미완료 의뢰 보기">'+text+' ›</button>':'<span>'+text+'</span>';
+   }).join('');
+  const work=immediate&&local?'보고와 이 지역 활동':immediate?'보고':'이 지역 활동';
+  let estimate;
+  if(hunting)estimate=huntOnly?area+'에서 사냥만 하면 약 '+number(huntOnly)+'마리':area+'에서 '+number(left)+' EXP 필요';
+  else if(left>immediate+local)estimate=(immediate+local?work+' 후 ':'')+
+   (kills?area+'에서 약 '+number(kills)+'마리':number(left-immediate-local)+' EXP 필요');
+  else estimate=(immediate>=left?'보고':work)+'만으로 '+target+'레벨에 도달할 수 있어요.';
+  const map=Number.isInteger(fieldMap)?'<button type="button" data-prep-map="'+fieldMap+'" title="'+escape(area)+' 지도 보기">'+ico('pin',15)+escape(area)+' 지도</button>':'';
+  const toggle=(suggestion||hunting)&&map?'<button type="button" data-hunt="'+fieldMap+'" aria-pressed="'+!!hunting+'">'+ico('flag',15)+'사냥터 우선'+(hunting?' 해제':'')+'</button>':'';
+  const tasks=data.tasks.map(t=>'<button class="jroffer" type="button" data-offer="'+escape(t.id)+'" title="일반 퀘스트 보기">'+
+   ico('book',15)+'<span><b>'+escape(t.name)+'</b>'+(t.area?' · '+escape(t.area):'')+'<small>'+escape(t.hint)+'</small></span><strong>+'+number(t.xp)+' EXP</strong> ›</button>').join('');
+  return head+(totals?'<div class="jrtotals">'+totals+'</div>':'')+'<div class="jrplan">'+escape(estimate)+
+   (map?'<div class="jrroute">'+map+toggle+'</div>':'')+'</div>'+
+   (tasks?'<div class="jrchoices">선택 활동 · 눌러서 의뢰 보기</div>'+tasks:'')+'</div>';
  }
  function showDetail(q,v){
   if(!q){detail.innerHTML='<div class="blank">'+ico('book',46)+'표시할 퀘스트가 없어요.</div>';return}
@@ -221,7 +247,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const status=complete?'완료':states[q.status];
   const issuedOnAccept=(q.id==='knife'||q.id==='gear')&&q.reward?.items?.length;
   const description=escape(q.description);
-  const offers=opportunities(q,v);
+  const offers=q.oathPlan?[]:opportunities(q,v);
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section>'+preparation(q)+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
@@ -255,10 +281,18 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   for(const button of detail.querySelectorAll('[data-prep-map]'))button.onclick=()=>{
    if(!valid(v.slot))return;
    const map=Number(button.dataset.prepMap);
-   if(!log.snapshot().quests.find(x=>x.id===q.id)?.preparation?.tasks.some(t=>t.map===map)){refresh(true);return}
+   const current=log.snapshot().quests.find(x=>x.id===q.id);
+   if(current?.oathPlan?.fieldMap!==map&&!current?.preparation?.tasks.some(t=>t.map===map)){refresh(true);return}
    if(!locationOf({map})){find('footer small').textContent='아직 방문하지 않은 지역이에요.';return}
    close();
    if(!window.LeafAtlas.locate(map))open(q.id);
+  };
+  for(const button of detail.querySelectorAll('[data-hunt]'))button.onclick=()=>{
+   if(!valid(v.slot))return;
+   const on=button.getAttribute('aria-pressed')!=='true';
+   const changed=log.prioritizeHunt(q.id,Number(button.dataset.hunt),on,v.slot);
+   notice=changed?(on?'사냥터를 먼저 안내해요.':'선택 활동 안내를 다시 켰어요.'):'';
+   refresh(true);
   };
   find('.jrwhere').onclick=()=>{
    if(!valid(v.slot))return;
@@ -303,7 +337,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   }
   showDetail(q,v);list.scrollTop=oldScroll;detail.scrollTop=detailScroll;
   if(focus&&!focus.isConnected){
-   const next=[...dialog.querySelectorAll('button')].find(b=>focus.dataset.id?b.dataset.id===focus.dataset.id:
+   const next=[...dialog.querySelectorAll('button')].find(b=>focus.dataset.hunt?b.dataset.hunt===focus.dataset.hunt:
+    focus.dataset.id?b.dataset.id===focus.dataset.id:
     focus.dataset.type?b.dataset.type===focus.dataset.type:b.className===focus.className);
    next?.focus({preventScroll:true});
   }
@@ -314,7 +349,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const side=q.type==='side',ready=q.status==='ready';
    const late=q.id.startsWith('lastleaf:')||q.id.startsWith('twins:');
    const tip=late&&!side&&q.surveyTip;
-   const offer=v&&opportunities(q,v).find(o=>!o.tracked);
+   const plan=q.oathPlan,next=plan?.next??(plan?.suggestion&&!window.LeafQuestLog?.prefersHunt?.(plan.fieldMap)?plan.suggestion:null);
+   const offer=plan?(next&&!v?.tracked?.includes(next.id)&&!p.story?.journal?.muted?.includes(next.id)?
+    {id:next.id,line:next.label}:null):v&&opportunities(q,v).find(o=>!o.tracked);
    const localRequest=(q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'));
    const oath=q.id.startsWith('oath:');
    const harvest=late||localRequest||oath||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
@@ -325,7 +362,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const interact=late&&(via==='기억의 길'||via==='기억의 길 · 수호자 앞'||via==='중앙 금빛 표식 · 거점 귀환');
    const place=gate?(gate.x<600?'← 왼쪽':gate.x>MAPS[p.map].width-420?'오른쪽 →':'중앙')+' 포탈 · '+via:q.region;
    const localFinish=vow&&ready&&(q.objectives[0].kind!=='talk'||q.id.endsWith(':11'));
-   const report=ready&&!localFinish&&!q.objectives.some(o=>o.label.includes('에게 보고'));
+   const report=ready&&!localFinish&&!q.id.startsWith('wayboard:')&&!q.objectives.some(o=>o.label.includes('에게 보고'));
    const goals=q.objectives.map(o=>{
     const tally=number(o.count)+' / '+number(o.total)+(o.eliteCredit?'점':o.kind==='kill'&&!(late&&!side&&o.total===1)?'마리':'');
     const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
@@ -339,6 +376,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
      (gate&&via!==q.region?'<span class="jrturn">'+escape(place)+'</span>':
       via&&via!==q.region?'<span class="jrturn">'+(interact?escape(Story.control('talk')):'다음 포탈')+' · '+escape(via)+'</span>':''):'')+goals+
     (q.preparation?'<span class="jrturn">'+number(q.preparation.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 수호자 준비</span>':'')+
+    (plan?'<span class="jrturn">'+number(plan.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 전직 준비</span>':'')+
     (side&&q.fieldNote?'<span class="jrturn">'+escape(q.fieldNote)+'</span>':'')+
     (offer?'<span class="jrguide jrsurvey" data-offer="'+escape(offer.id)+'">선택 · '+escape(offer.line)+' ›</span>':'')+
     (late&&!side&&q.practice?'<span class="jrguide jrsurvey">첫 실전 · <b>'+escape(q.practice.heading)+'</b><br>'+escape(q.practice.detail)+'<br>선택 보상 · '+escape(q.practice.reward)+'</span>':'')+

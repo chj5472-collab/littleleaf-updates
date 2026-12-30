@@ -292,3 +292,19 @@
 #jrwin .jrprep button small{display:block;font-size:12px;color:#70502f}
 #jrwin .jrprep button strong{color:#245d3c;font-size:13px;white-space:nowrap}
 #jrwin .jrprep .jrplan{color:#573a20;font-size:13px;padding:7px 11px;background:#f8e6b7}
+#jrwin .jroath .jrtotals{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;padding:7px 10px;font-size:12px;color:#694421}
+#jrwin .jroath .jrtotals span{white-space:nowrap}
+#jrwin .jroath .jrtotals b{color:#206043;font-variant-numeric:tabular-nums}
+#jrwin .jroath .jrtotals button{width:auto;padding:2px 5px;gap:3px;font-size:inherit;color:#174636;border:1px solid #91a78b;border-radius:4px;background:#e4f3e2}
+#jrwin .jroath .jrroute{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#jrwin .jroath .jrroute button{width:auto;flex:1 1 130px;justify-content:center;border:1px solid #b1894d;background:#fff5d9;border-radius:5px;padding:5px 8px;color:#4e331a}
+#jrwin .jroath .jrroute button[aria-pressed=true]{background:#215942;color:#fff3bf;border-color:#805420}
+#jrwin .jroath .jrchoices{padding:4px 10px;background:#ead39d;font-size:12px;color:#5c3919}
+#jrwin .jroath .jroffer{margin:0}
+#jrwin .jroath .jroffer:last-child{border-bottom-width:0}
+
+@media (max-height:580px){
+ #jrwin .jroath .jroffer{padding-block:3px}
+ #jrwin .jroath .jrtotals,#jrwin .jroath .jrplan{padding-block:4px}
+ #jrwin .jroath>div:first-child{padding-block:5px}
+}

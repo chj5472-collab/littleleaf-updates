@@ -2,6 +2,20 @@
 // The original story and job scripts remain the sole owners of their payouts.
 window.LeafQuestLog=(()=>{
  const definitions=new Map();
+ // A routing preference belongs to the current character session, not a quest receipt.
+ const hunt=new WeakMap();
+ function prefersHunt(map){
+  if(!usable()||p.level>=30||p.secondJob)return false;
+  const route=hunt.get(p);
+  return !!route&&route.slot===activeCharacterSlot&&route.map===map;
+ }
+ function prioritizeHunt(id,map,on,slot){
+  if(!usable()||slot!==activeCharacterSlot||!Number.isInteger(map)||typeof on!=='boolean')return false;
+  const plan=snapshot().quests.find(q=>q.id===id&&q.status==='active')?.oathPlan;
+  if(plan?.fieldMap!==map||on&&!plan.suggestion)return false;
+  if(on)hunt.set(p,{slot,map});else hunt.delete(p);
+  return true;
+ }
  const npcIds={'엘리나':'elina','베론':'veron','루미':'lumi','로빈':'robin','미아':'mia','던컨':'duncan','레온':'leon','모험가':'player'};
  const monsters={grass:'grass_slime',stone:'grass_slime',rage:'grass_slime',patrol:'grass_slime',
   drill:'grass_slime',hunt:'mushroom_slime',watch:'mushroom_slime',
@@ -59,6 +73,17 @@ window.LeafQuestLog=(()=>{
  function splitTracking(){
   return !!window.LeafFirstOath?.plan()||!!(p.job&&(p.secondJob||p.story?.journal?.windhaven?.palaceStep>=17||window.LeafJobChapters?.active?.()));
  }
+ // Maren opens several towns' notebooks at once during the second oath.
+ // Keep the next local errand in view without persisting an automatic pin.
+ function oathSide(rows){
+  const region=MAPS[p.map]?.journey?.key;
+  if(!region)return;
+  const here=rows.filter(q=>q.map===p.map);
+  const nearby=rows.filter(q=>MAPS[q.map]?.journey?.key===region);
+  const ready=q=>q.status==='ready';
+  return here.find(ready)??here.find(q=>q.id.startsWith('dispatch:'))??
+   here.find(q=>q.fieldNote)??here[0]??nearby.find(ready)??nearby[0]??rows.find(ready);
+ }
  function snapshot(){
   if(!usable())return {slot:null,completedIds:[],dailyHistory:{},quests:[],tracked:[],guidance:null};
   const a=p.story,j=journal(),today=day(),quests=[],current=Story.current();
@@ -88,10 +113,12 @@ window.LeafQuestLog=(()=>{
   const split=splitTracking();
   if(split){
    const running=live.filter(q=>q.status==='active'||q.status==='ready');
+   const training=running.some(q=>q.type==='main'&&q.oathPlan);
    const picked=['main','side'].map(type=>{
     const rows=running.filter(q=>q.type===type&&!j.muted.includes(q.id));
     if(type==='main')return rows.at(-1);
-    return j.pins.map(id=>rows.find(q=>q.id===id)).find(Boolean)??rows.find(q=>q.id.startsWith('dispatch:')&&q.map===p.map)??
+    return j.pins.map(id=>rows.find(q=>q.id===id)).find(Boolean)??(training?oathSide(rows):undefined)??
+     rows.find(q=>q.id.startsWith('dispatch:')&&q.map===p.map)??
      rows.find(q=>q.status==='active'&&q.fieldNote&&q.map===p.map)??
      rows.find(q=>q.status==='ready'&&q.map===p.map)??
      rows.find(q=>q.id.startsWith('lastleaf:post:')&&q.map===p.map)??rows[0];
@@ -146,7 +173,7 @@ window.LeafQuestLog=(()=>{
   }
   return commit(j);
  }
- return Object.freeze({snapshot,splitTracking,track,register,accept:(id,slot)=>change('accept',id,slot),
+ return Object.freeze({snapshot,splitTracking,track,register,prefersHunt,prioritizeHunt,accept:(id,slot)=>change('accept',id,slot),
   progress:(id,index,count,slot)=>change('progress',id,slot,index,count),report:(id,slot)=>change('report',id,slot)});
 })();
 // Counts are also the quest bag. No saleable materials or separate inventory copies.

@@ -225,8 +225,9 @@ window.LeafJobChapters=(()=>{
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
   if(leveling){
-   const area=MAPS[id]?.name,who=teachers[job()],town=all.get(key).plan().places[key];
-   baseRow.description='30레벨까지 '+missing()+' EXP 남음\n'+(area||town)+'에서 수련하고, 30레벨이 되면 '+town+'에서 '+who+' 교관을 찾아가세요.';
+   const town=all.get(key).plan().places[key];
+   baseRow.description='30레벨이 되면 '+town+'의 '+teachers[job()]+(job()==='fighter'?' 사범':' 교관')+'에게 돌아가세요. 수련 방법은 자유예요.';
+   baseRow.objectives[0].label='30레벨 달성';
   }
   window.LeafFirstTrails?.describe(q,done,baseRow);
   return window.LeafHearth?.description(q,done,baseRow)??window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
@@ -489,6 +490,100 @@ window.LeafJobChapters=(()=>{
   });
   return true;
  }
+ // A preview shares the existing receipt rules. Reporting is always explicit.
+ // The board estimate includes later lessons and the current unclaimed page.
+ let adviceCache;
+ // Stay on the road after accepting a local commission. The right-hand
+ // entrance is the first stop. Gather on the way out and turn in together.
+ function fieldAdvice(hub,rows,left,immediate,desktop){
+  const j=map()?.journey;
+  if(!rows.length||!j||j.key!==hub||immediate>=left)return;
+  const stop=row=>{
+   const target=MAPS[row.map],region=target?.journey;
+   if(!region?.i||region.key!==hub)return;
+   const spot=row.map===p.map;
+   const base={id:row.id,map:row.map,label:row.objectives[0].label};
+   if(row.id.startsWith('dispatch:')){
+    const task=spot&&window.LeafDispatch?.spot?.();
+    if(spot&&!task?.field)return;
+    return {...base,x:task?.x,radius:108};
+   }
+   if(row.id.endsWith(':1')){
+    const node=window.LeafRoads?.gatherNodes(target)?.at(-1);
+    if(node)return {...base,x:node.x,radius:65,label:'이곳에서 재료 채집'};
+   }else if(row.id.endsWith(':2'))return {...base,x:310,label:'푸른 탁본 조사'};
+  };
+  const stops=rows.map(stop).filter(Boolean);
+  const here=stops.find(t=>t.map===p.map);
+  if(here)return here;
+  if(!j.i&&desktop)return;
+  // Do not turn back after the first success if another site is ahead.
+  const forward=stops.filter(t=>MAPS[t.map].journey.i>j.i).sort((a,b)=>MAPS[a.map].journey.i-MAPS[b.map].journey.i);
+  return forward[0]||(!desktop?stops[0]:undefined);
+ }
+ function trainingPlan(hub,aim,rows){
+  const fieldMap=aim.map,area=aim.region,town=Story.ids[hub],left=missing();
+  const open=rows.filter(r=>!r.claimed&&r.status!=='completed');
+  const surveys=open.filter(r=>r.id.startsWith('survey:'));
+  const ready=r=>r.status==='ready'||r.status==='available'&&r.objectives.some(o=>o.total>0&&o.count>=o.total);
+  const records=surveys.filter(ready),pending=surveys.filter(r=>!ready(r));
+  const home=pending.filter(r=>mapKey(r)===hub);
+  const field=open.filter(r=>r.id.startsWith('dispatch:'+hub+':'));
+  const reports=field.filter(ready),errands=field.filter(r=>!ready(r));
+  const page=open.find(r=>r.id.startsWith('wayboard:'+hub+':'));
+  const board=page?Math.max(page.reward.xp,window.LeafWayboard?.estimate?.()||0):0;
+  const sum=list=>list.reduce((n,r)=>n+r.reward.xp,0);
+  const signed=page&&ready(page)?page.reward.xp:0;
+  const immediate=sum(records)+sum(reports)+signed;
+  const local=sum(home)+sum(errands)+board-signed;
+  const other=sum(pending)-sum(home);
+  const tasks=[],muted=journal().muted||[],allowed=r=>!muted.includes(r.id);
+  let suggestion=null;
+  function task(group,name,hint,x,label,xp=sum(group)){
+   if(!group.length||!xp)return;
+   const row=group.find(allowed)||group[0];
+   tasks.push({id:row.id,map:row.map,area:row.region,name,hint,xp});
+   if(!suggestion&&Number.isFinite(x)&&label&&allowed(row))
+    suggestion={id:row.id,map:town,x,label};
+  }
+  const signing=surveys.some(r=>r.status==='available');
+  const maren=signing?'수락 후 다시 말 걸어 보고':'기록관에게 보고';
+  task(records,'마렌 · 기록 '+records.length+'건',maren,archiveX,'마렌 · '+(signing?'수락 후 ':'')+records.length+'건 보고');
+  const client=window.LeafDispatch?.client?.(hub);
+  if(reports.length)task(reports,reports[0].npc+' · '+reports.length+'건','마을 중앙 오른쪽에서 보고',client?.x,reports[0].npc+'에게 보고');
+  const exercise=()=>{
+   const tip=signed?'결과 보고':page.status==='available'?'실습 시작':'실습 이어 하기';
+   task([page],'교관의 작전판','오른쪽 끝에서 '+tip+(board>page.reward.xp?' · 다음 실습 포함':''),window.LeafWayboard?.client?.(hub)?.x,'작전판 · '+tip,board);
+  };
+  if(signed)exercise();
+  if(errands.length){
+   const who=errands[0].npc,offer=errands[0].status==='available';
+   task(errands,who+' · 부탁 '+errands.length+'건',offer?'마을 중앙 오른쪽에서 수락':'현장을 조사하고 마을에서 보고',client?.x,offer?who+'에게 부탁 받기':'');
+  }
+  if(home.length){
+   const offer=home[0].status==='available';
+   task(home,'마렌 · 현장 조사 '+home.length+'건',offer?'의뢰를 받은 뒤 현장 조사':home[0].objectives[0].label,archiveX,offer?'마렌 · 조사 수락':'');
+  }
+  if(page&&!signed)exercise();
+  const visits=errands.concat(home).filter(r=>r.status==='active'&&allowed(r));
+  suggestion=fieldAdvice(hub,visits,left,immediate,suggestion)||suggestion;
+  const hunt=!!window.LeafQuestLog?.prefersHunt?.(fieldMap);
+  const next=hunt?null:suggestion;
+  const huntOnly=window.LeafRoads?.trainingKills?.(fieldMap)??null;
+  const kills=immediate+local?window.LeafRoads?.trainingKills?.(fieldMap,immediate+local)??null:huntOnly;
+  const earlier=pending.find(r=>mapKey(r)!==hub&&allowed(r))?.id||null;
+  aim.oathPlan={target:30,left,immediate,local,other,earlier,area,fieldMap,kills,huntOnly,tasks,suggestion,next};
+  if(next){aim.map=next.map;aim.region=MAPS[next.map].name}
+  adviceCache={owner:p,story:p.story,map:p.map,level:p.level,xp:p.xp,fieldMap,hunt,next,time:Date.now()};
+ }
+ // Signs are drawn every frame. A fresh quest snapshot also refreshes the arrow.
+ function trainingAdvice(){
+  if(!trainingTown())return;
+  const a=adviceCache;
+  if(a&&a.owner===p&&a.story===p.story&&a.map===p.map&&a.level===p.level&&a.xp===p.xp&&
+     a.hunt===!!window.LeafQuestLog?.prefersHunt?.(a.fieldMap)&&Math.abs(Date.now()-a.time)<220)return a.next;
+  return log().find(r=>r.oathPlan)?.oathPlan.next;
+ }
  function log(){
   if(!valid())return masteryLog();
   const rows=paths[job()].flatMap(k=>all.get(k)?.log()||[]);
@@ -512,30 +607,10 @@ window.LeafJobChapters=(()=>{
     rows.push(row);
    }
   }
-  if(hub){
-   const aim=rows.find(r=>r.id==='vow:'+hub);
-   const side=rows.filter(r=>!r.claimed&&/^(survey|dispatch):/.test(r.id));
-   if(aim&&side.length){
-    const full=side.reduce((n,r)=>n+r.reward.xp,0);
-    const early=side.filter(r=>r.status==='ready'||r.status==='available'&&r.objectives[0].count===r.objectives[0].total);
-    const now=early.reduce((n,r)=>n+r.reward.xp,0);
-    const town=all.get(hub).plan().places[hub];
-    if(side.some(r=>r.id.startsWith('survey:')))aim.description+='\n'+town+'의 마렌에게 지난 현장 조사도 한꺼번에 수락하고 보고할 수 있어요.';
-    aim.description+='\n남은 의뢰 '+side.length+'건 · 총 '+full+' EXP'+(now?' (기록이 있는 '+early.length+'건 포함 · '+now+' EXP)':'');
-    if(!window.LeafWayboard?.estimate())aim.description+='\n'+(full>=missing()?'의뢰 보상만으로 30레벨에 도달할 수 있어요.':'전부 보고하면 30레벨까지 '+(missing()-full)+' EXP가 남아요. 추가 사냥 경험치는 별도예요.');
-   }
-  }
-  const pages=window.LeafWayboard?.log()||[];
+  rows.push(...(window.LeafWayboard?.log()||[]));
   const vow=hub&&rows.find(r=>r.id==='vow:'+hub);
-  if(vow&&pages.some(q=>!q.claimed)){
-   const amount=LeafWayboard.estimate();
-   const ready=rows.filter(r=>!r.claimed&&(r.id.startsWith('dispatch:'+hub+':')||r.id.startsWith('survey:'+hub+':')||
-    r.id.startsWith('survey:')&&r.objectives.some(o=>o.total>0&&o.count>=o.total)));
-   const earned=ready.reduce((n,r)=>n+r.reward.xp,amount);
-   vow.description+='\n오른쪽 끝 포탈 왼편 작전판 · 남은 실습 보상 '+amount+' EXP';
-   vow.description+='\n지난 조사 기록과 이 마을의 의뢰, 실습만 합치면 '+earned+' EXP예요. '+(earned>=missing()?'30레벨에 도달할 수 있어요.':'30레벨까지 '+(missing()-earned)+' EXP가 더 필요해요.');
-  }
-  return rows.concat(pages,masteryLog());
+  if(vow)trainingPlan(hub,vow,rows);
+  return rows.concat(masteryLog());
  }
  const near=x=>Math.abs(p.x-x)<=150&&Math.abs(p.y-GROUND)<20;
  const landing=()=>valid()&&!p.job&&at('landing_'+job());
@@ -612,6 +687,8 @@ window.LeafJobChapters=(()=>{
    lines.push([name,leads[api.key]]);
    const hint=window.LeafFirstTrails?.clue(api.key);
    if(hint)lines.push([name,hint]);
+   const invitation=window.LeafDispatch?.invitation?.(api.key);
+   if(invitation)lines.push(['모험가',invitation]);
   }else if(q.kind==='talk'){
    if(paths[job()].at(-1)===api.key)lines.push(...memory(api.key));
    const echo=window.LeafFirstTrails?.recall(api.key);
@@ -627,7 +704,7 @@ window.LeafJobChapters=(()=>{
    save();hud();
    const teacher=teachers[job()];
    msg(!next&&active()?.current()?.promotion?
-    '+'+xp+' EXP · '+(p.level<30?'30레벨까지 '+missing()+' EXP · 마렌에게 기록 확인':teacher+' 교관에게 2차 전직 신청'):q.title+' · '+xp+' EXP');
+    '+'+xp+' EXP · '+(p.level<30?'30레벨까지 '+missing()+' EXP · '+(trainingAdvice()?.label||'퀘스트 창에서 수련 방법 확인'):teacher+' 교관에게 2차 전직 신청'):q.title+' · '+xp+' EXP');
    if(result==='complete'&&q.kind==='inspect'&&q.total===3)window.LeafRoadCases?.offer();
   };
   if(q.kind==='talk'&&!next){
@@ -730,6 +807,6 @@ window.LeafJobChapters=(()=>{
   });
   return true;
  }
- return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
+ return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
   townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();

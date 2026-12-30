@@ -752,9 +752,17 @@ window.LeafRoads=(()=>{
   if(m.journey?.district)return [];
   if(!q||!q.id.startsWith('vow:'))return;
   const exercise=window.LeafWayboard?.spot();
-  if(exercise&&close(exercise.x,113))return [];
-  if(q.map!==m.storyId){
-   const d=routeGate(MAPS[index(q.map)]);
+  if(q.training&&exercise&&close(exercise.x,113))return [];
+  const tip=q.training&&LeafJobChapters.trainingAdvice?.();
+  const target=tip?MAPS[tip.map]:MAPS[index(q.map)];
+  if(tip&&target===m){
+   if(!Number.isFinite(tip.x))return [];
+   const here=close(tip.x,tip.radius??112);
+   // Above the field label and the blue !, including at interaction distance.
+   return [here?'talk':tip.x<p.x?'left':'right',tip.label,tip.x,m.journey.i?GROUND-266:GROUND-294,'',!!m.journey.i||!here];
+  }
+  if(target!==m){
+   const d=routeGate(target);
    if(!d)return;
    const near=close(d.x,103);
    const dest=MAPS[d.to],hunt=dest.journey?.hunt;
@@ -782,7 +790,10 @@ window.LeafRoads=(()=>{
   const a=window.LeafFirstOath?.plan();
   if(a)return LeafFirstOath.doors(a);
   const edge=approach();if(edge)return [edge];
-  if(current().journey&&LeafJobChapters.eligible?.(current().journey.key))return roadGates(current().journey,objective());
+  if(current().journey&&LeafJobChapters.eligible?.(current().journey.key)){
+   const raw=objective(),advice=raw?.training&&LeafJobChapters.trainingAdvice?.();
+   return roadGates(current().journey,advice?{map:MAPS[advice.map].storyId}:raw);
+  }
   if(current().journey&&current().harvest)return current().harvest.links.map(d=>({...d,to:Story.ids[d.to]}));
   const j=current().journey;
   if(!j&&!entry())return [];
@@ -1474,6 +1485,7 @@ window.LeafRoads=(()=>{
   const j=current().journey;
   if(!j&&!entry()&&!LeafJobChapters.intro?.())return false;
   const q=objective(),doors=gates();
+  const tip=q?.training&&LeafJobChapters.trainingAdvice?.();
   const door=!q?(j?.i===0?null:doors[0]):doors.at(-1);
   if(!j&&(!door||!q))return false;
   const panel=$('questPanel'),here=q?.map===current().storyId&&!!j;
@@ -1486,6 +1498,12 @@ window.LeafRoads=(()=>{
   $('questText').textContent=here?(ready()?'대화 · '+Story.control('talk'):q.label+(n?' · '+n+'번부터':'')+(q.kind!=='kill'?'  '+Story.control('talk'):'')):
     (door?(door.x<200?'← ':'→ ')+MAPS[door.to].name+' · '+Story.control('dropThrough'):'직업 이야기 완료');
   $('questProgress').max=q?.total||1;$('questProgress').value=here?count():0;
+  if(q?.training){
+   $('count').textContent=p.level+' / 30';
+   $('questProgress').max=30;$('questProgress').value=p.level;
+   if(tip?.map===p.map)$('questText').textContent=tip.label;
+   else if(here&&!tip)$('questText').textContent=q.label;
+  }
   const field=window.LeafFieldStories?.field();
   if(field&&!field.choice&&count()){
    $('questText').textContent=field.event.npc+' 만나기 · '+Story.control('talk');
@@ -1913,11 +1931,40 @@ window.LeafRoads=(()=>{
   }
   g.restore();
  }
+ // Forecast one circuit at a time with the real spawn mix. Never write
+ // routeCarry from a preview. Skip whole circuits only below the next level.
+ function roadAmount(level,hero){
+  const n=Math.min(29,level,hero);
+  const goal=150+80*Math.max(0,Math.floor((n-10)/5));
+  return xpToNextLevel(n)/goal*(hero>level+4?.1:1);
+ }
+ function trainingKills(field,bonus=0){
+  const map=MAPS[field],j=map?.journey,slots=j?.hunt?.slots,book=books.get(j?.key);
+  if(!slots?.length||!book||!Number.isFinite(bonus))return null;
+  const names=Object.keys(book.plan.enemies);
+  const levels=slots.map(s=>s.level??map.min+(s.species??names.indexOf(s.monsterId))%3);
+  let xp=(p.xp||0)+bonus,carry=p.story?.journal?.routeCarry||0,total=0;
+  for(let hero=p.level;hero<30;hero++){
+   const limit=xpToNextLevel(hero);
+   if(xp<limit){
+    const drops=levels.map(level=>roadAmount(level,hero)),sum=drops.reduce((a,b)=>a+b,0);
+    if(!(sum>0))return null;
+    const rounds=Math.max(0,Math.ceil((Math.ceil(limit-xp)-carry-1e-8)/sum)-1);
+    total+=rounds*drops.length;
+    carry+=rounds*sum;
+    do{
+     carry+=drops[total%drops.length];total++;
+     const amount=Math.floor(carry+1e-8);
+     xp+=amount;carry=Math.max(0,carry-amount);
+    }while(xp<limit);
+   }
+   xp-=limit;
+  }
+  return total;
+ }
  function roadXP(level,boss,credit=true){
   if(boss)return Math.round(xpToNextLevel(level)*.1);
-  const n=Math.min(29,level,p.level);
-  const goal=150+80*Math.max(0,Math.floor((n-10)/5));
-  const amount=xpToNextLevel(n)/goal*(p.level>level+4?.1:1);
+  const amount=roadAmount(level,p.level);
   if(!credit)return Math.round(amount);
   const ledger=p.story.journal,paid=amount+(ledger.routeCarry||0);
   const value=Math.floor(paid+1e-8);
@@ -2751,7 +2798,8 @@ window.LeafRoads=(()=>{
    if(!['ag_road','ag_under'].includes(map.storyId)&&Math.abs(o.x-p.x)<420)tag(g,o.x,455,o.label+(close(o.x,92)?'  '+Story.control('talk'):''),'#ffe5a1');
   }
   const doors=gates();
-  const target=globalThis.LeafFirstOath?.plan()?.map||objective()?.map;
+  const raw=objective(),advice=raw?.training&&LeafJobChapters.trainingAdvice?.();
+  const target=globalThis.LeafFirstOath?.plan()?.map||(advice?MAPS[advice.map]?.storyId:raw?.map);
   for(const {x,to} of doors){
    if(x<cam-150||x>cam+W+150)continue;
    const lit=close(x,103),c=lit?'#ffe498':'#91f6fa';
@@ -3022,5 +3070,5 @@ window.LeafRoads=(()=>{
    draw(g){if(art.vista?.naturalWidth)g.drawImage(art.vista,Math.floor((art.vista.naturalWidth-960)/2),art.top+54,960,376,0,0,960,376)}
   };
  }
- return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt,witnessArt});
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt,witnessArt});
 })();
