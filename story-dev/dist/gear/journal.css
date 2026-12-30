@@ -350,3 +350,13 @@
  #jrwin article:has(.jrscroll) .speech{margin-bottom:8px}
  #jrwin article:has(.jrscroll) section{padding-block:10px}
 }
+
+/* Keep class training and its doorway visible above the 4-row hotbar. */
+@media(max-height:680px),(max-width:980px){
+ #jrhud:has(.jrside[data-id^="mastery:"]) .jrsection{line-height:1.28}
+ #jrhud:has(.jrside[data-id^="mastery:"]) .jrsection .jrkind{
+  display:inline-flex;vertical-align:middle;margin-right:6px;gap:3px
+ }
+ #jrhud:has(.jrside[data-id^="mastery:"]) .jrsection strong{display:inline;vertical-align:middle}
+ #jrhud:has(.jrside[data-id^="mastery:"]) .jrsection :is(.jrturn,.jrline){margin-top:2px}
+}
