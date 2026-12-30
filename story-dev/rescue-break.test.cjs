@@ -47,8 +47,10 @@ function patrol(chapter=0,stage=1,build=builds[chapter%builds.length]){
  function target(){
   run.star=null;rescue.draw(c.ctx,c.time);rescue.focus(c.ctx);
   if(!run.star)return;
-  const m=c.mobs.find(m=>m.alive&&m.x===run.star.x&&m.y===run.star.y+131);
-  assert(m,'별표가 가리키는 실제 적');return m;
+  const m=c.mobs.find(m=>m.alive&&m.x===run.star.x&&m.y===pin().y);
+  assert(m,'별표가 가리키는 실제 적');
+  assert.equal(run.star.y,m.y-(m.role==='fly'?(m.elite?144:119):98)-33);
+  return m;
  }
  const walk=({x,y})=>Object.assign(c.p,{x,y});
  async function speak(result='complete'){

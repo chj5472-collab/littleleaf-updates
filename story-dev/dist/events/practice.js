@@ -7,7 +7,7 @@ window.LeafPractice=(()=>{
   "crossfire": "줄지은 적을 검기로 꿰뚫어요"
  },
  "bladeDancer": {
-  "bladeFlurry": "정면에 붙어서 6번 연속 베어요",
+  "bladeFlurry": "한 걸음 물러서서 정면을 여섯 번 베어요",
   "spiralDash": "방향키로 돌진하고 한 번은 아껴요",
   "bladeRing": "적 사이를 누비며 5초간 베어요",
   "bladeStep": "홀로 남은 보스에겐 검흔이 더 강해요",
@@ -118,5 +118,32 @@ window.LeafPractice=(()=>{
   }
   return accepted;
  };
- return Object.freeze({hint});
+ // The K panel remains useful after the first field exercise. Never
+ // consult the training reward or modify a key binding when reading a tip.
+ const fieldNotes={
+  abyssJudgment:'적을 한쪽으로 모은 뒤 그쪽을 바라보고 소환하세요.',
+  druidWorldTree:'적이 몰려오는 길목에 심고 마지막 강타까지 나무 곁에서 싸우세요.',
+  siegeMarch:'황금 활 뒤에 서서 활 너머로 화살을 쏘세요.',
+  shadowLegion:'적이 흩어지면 군단에 맡기세요. 앞에 모이면 다시 눌러 일제 사격하세요.',
+  cardSnap:'먼저 기본 공격으로 적에게 카드를 꽂으세요.',
+  elementBurst:'익스플로젼으로 불을 붙인 뒤 그 적을 바라보고 사용하세요.',
+  bladeStep:'베고 난 뒤 발판이 바뀌면 같은 층의 적부터 노리세요. 혼자 남은 보스에게는 검흔이 더 강해요.',
+  moonGlaive:'적이 줄지어 있으면 칼날을 더 날려 보내세요. 적이 흩어지면 다시 눌러 칼날을 나누세요.',
+  airship:'위아래 발판에 적이 흩어졌을 때 띄우세요. 비공선이 공격하는 동안 다른 적을 노릴 수 있어요.',
+  steamWalker:'맵 가장자리에서 반대편을 바라보고 보내면 더 멀리 걸어가요.',
+  royalTitan:'통통이가 싸우는 동안 다른 발판에서 적을 상대하세요.'
+ };
+ function advice(id){
+  if(!p?.secondJob||!Object.hasOwn(tips,p.secondJob)||!(p.jobSkills?.[id]>0)||
+     JOB_SKILLS[id]?.type!=='active'||!advancementSkills().includes(id))return '';
+  if(id==='bladeRing'&&p.jobSkills.moonGlaive>0){
+   const control=keyboardControl('moonGlaive');
+   const code=control&&Object.values(bindings).find(k=>k&&controlOnKey(k)===control);
+   if(code)return '월륜비검('+keyName(code)+')을 먼저 던지고, 칼날이 돌아오는 동안 적 사이를 베며 이동하세요.';
+  }
+  if(Object.hasOwn(fieldNotes,id))return fieldNotes[id];
+  const table=tips[p.secondJob];
+  return Object.hasOwn(table,id)?table[id]+'.':'';
+ }
+ return Object.freeze({hint,advice});
 })();

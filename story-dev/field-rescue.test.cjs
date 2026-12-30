@@ -58,8 +58,9 @@ function world(chapter=0,stage=1,job='warrior',options={}){
   walk(post.x,post.y);
   if(mark){
    assert(f.talk());assert.equal(page().step,n);
-   const m=c.mobs.find(m=>m.alive&&m.x===mark.x&&m.y===mark.y+131);
-   assert(m);kill(m);assert(page().ready);
+   const m=c.mobs.find(m=>m.alive&&m.x===mark.x&&m.y===post.y);
+   assert(m);assert.equal(mark.y,m.y-(m.role==='fly'?(m.elite?144:119):98)-33);
+   kill(m);assert(page().ready);
   }
   assert(f.talk());assert.equal(page().step,n+1);
   assert(!f.talk(),'no second interaction at the same coordinates');
@@ -115,6 +116,8 @@ test('전투 예고가 끝나기 전·피격·다른 높이는 무효이며 실�
  await g.offer();
  const {post,mark}=render();
  const m=c.mobs.find(m=>m.x===mark.x&&m.y===post.y);
+ // Travel to the ledge after the short doorway protection has elapsed.
+ assert.equal(c.immune,1.2);c.immune=Math.max(0,c.immune-1.3);
  g.walk(post.x,post.y);m.cd=0;
  f.strike(m,.01);assert(m.warn);assert(!page().ready);
  f.strike(m,.55);assert(!page().ready);
@@ -162,7 +165,8 @@ test('저장 실패, 대화 취소, 슬롯 전환과 재접속이 지급 또는 
 test('실제 무리 대장 처치 3점과 조사 기록을 그대로 보존하고 피난길은 남은 점수만 지급한다',async()=>{
  const g=world(0,1,'mage',{trail:[0,24,0,0]}),{c,f,book,page,render}=g;
  await g.offer();
- const {mark}=render(),first=c.mobs.find(m=>m.x===mark.x&&m.y===mark.y+131);
+ const {mark,post}=render(),first=c.mobs.find(m=>m.x===mark.x&&m.y===post.y);
+ assert.equal(mark.y,first.y-131);
  g.walk(first.x,first.y);
  g.kill(c.mobs.find(m=>m!==first&&m.base===first.base));assert(first.echo);
  g.clear();assert.equal(book().first,4);assert.equal(book().trail[1],26);
@@ -208,14 +212,15 @@ test('옛 계약은 그대로, 피난길 미수락과 도중 일반 토벌 완�
 test('마지막 토벌이 표식 적이면 구조 후속 작업과 보고는 유지하고 추가 점수는 주지 않는다',async()=>{
  const g=world(0,1),{c,f,book,page,render}=g;await g.offer();
  book().first=f.goal(0,1)-1;
- const {mark}=render(),m=c.mobs.find(m=>m.x===mark.x&&m.y===mark.y+131);
+ const {mark,post}=render(),m=c.mobs.find(m=>m.x===mark.x&&m.y===post.y);
+ assert.equal(mark.y,m.y-131);
  g.kill(m);assert.equal(book().step,2);assert(page().ready);
  g.refresh();assert(render().post);assert(render().actor);
  while(render().post)g.clear();
  const before=[book().step,book().first,c.p.xp,c.p.coins,c.p.kills];
- g.refresh();g.full=true;await g.finish();assert(!page().done);
- g.full=false;await g.finish();assert(page().done);assert.equal(page().points,0);
- g.refresh();assert(!render().actor);
+ c.immune=0;g.refresh();g.full=true;await g.finish();assert(!page().done);assert.equal(c.immune,0);
+ g.full=false;await g.finish();assert(page().done);assert.equal(page().points,0);assert.equal(c.immune,1.2);
+ c.immune=0;g.refresh();assert(!render().actor);assert.equal(c.immune,0);
  assert.deepEqual([book().step,book().first,c.p.xp,c.p.coins,c.p.kills],before);
 });
 test('미리 마친 피난길은 토벌 후 다음 거점을 열어도 출구에 한 번 보고할 수 있다',async()=>{

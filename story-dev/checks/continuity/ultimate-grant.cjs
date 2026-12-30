@@ -126,6 +126,12 @@ async function run(browser,url,test){
   await page.click('#jobcard-'+skill+' h3');
   assert(await page.isDisabled('#jobcard-'+skill+' .invest-button'));
   assert.match(await page.locator('#jobcard-'+skill).innerText(),/1\s*\/\s*1/);
+  const detail=page.locator('#skillsPanel .ls-now');
+  assert.doesNotMatch(await detail.innerText(),/퀘스트 습득|원정 마을 교관 수련/);
+  const combatHint=detail.locator('.ls-combo');
+  await combatHint.waitFor();await combatHint.scrollIntoViewIfNeeded();
+  assert((await combatHint.innerText()).length>12);
+  await page.screenshot({path:path.join(output,tag+'-hint.jpg'),quality:86});
   let binding=after.key;
   if(!binding){
    await page.click('#skillsPanel .ls-bind:visible');

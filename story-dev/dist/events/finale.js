@@ -962,6 +962,13 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
+ // Feet stay on the ledge. Reserve the highest flight frame (21px lift)
+ // so names, health bars and rescue markers stay still over flapping wings.
+ function enemyBarHeight(m){
+  if(m.boss)return 192;
+  if(m.role==='fly')return m.elite?144:119;
+  return m.passage&&m.elite?138:98;
+ }
  function drawEnemy(m){
   const left=StoryCamera.left();if(!m.warn&&!m.boss&&(m.x<left-180||m.x>left+W+180))return;
   const f=now().finale;
@@ -973,7 +980,7 @@ window.LeafFinale=(()=>{
    }
    ctx.restore();
   }
-  drawKeeper(m,f.chapter);drawFireballBurn(m);drawMobHealth(m,m.boss?192:m.passage&&m.elite?138:98);
+  drawKeeper(m,f.chapter);drawFireballBurn(m);drawMobHealth(m,enemyBarHeight(m));
   if(!m.boss||!m.alive)return;
   if(m.finaleBoss)window.LeafKeepers?.paint(ctx,m,artFor);
   ctx.save();ctx.translate(StoryCamera.left(),46);
@@ -1490,5 +1497,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,guidance,nextStop,nextGate,portalHint,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
+ return {debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,guidance,nextStop,nextGate,portalHint,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,enemyBarHeight,board,log,strike,tick,killed,goal,warningHit};
 })();

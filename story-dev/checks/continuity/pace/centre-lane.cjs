@@ -5,7 +5,13 @@
 // Once the player enters, use game keys only. No HP changes or clock control.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright');
 let url;
-const follow=false;
+// LANE_FOLLOW=1 redirects attacks to the current ledge after a dash,
+// descending with the regular down key once no nearby target is left.
+const follow=process.env.LANE_FOLLOW==='1';
+// Optional experiment. Only the order of ready hotbar keys changes, after
+// allocating the exact same SP and equipment in each profile.
+const priority=process.env.LANE_ORDER?.split(',').filter(Boolean)||[];
+const audit=process.env.LANE_AUDIT==='1';
 const span=Number(process.env.LANE_SEC||116);
 assert(Number.isFinite(span)&&span>=30&&span<=116); // game seconds, checked against wall time below
 assert(process.env.OUTPUT&&process.env.CHROME&&process.env.GAME);
@@ -71,7 +77,7 @@ function prep({job,second,weapon,level,c,skills,stage}){
  save();return {hot,ranks:{...p.jobSkills},keys:Object.entries(hot).map(([id,k])=>[id,k,controlOnKey(k),p.jobSkills[id]]),stats:p.stats,power:basicPower(),maxHP:maxHP(),maxMP:maxMP(),second:p.secondJob,sp:jobPoints(),sp2:advancementPoints()};
 }
 
-function view({c,hot,stage,level,follow}){
+function view({c,hot,stage,level,follow,finish,audit}){
  const a=p.story.journal.finale.books[c];
  // Do not keep firing at enemies on the floor below after a dodge.
  const enemies=mobs.filter(v=>v.alive&&v.finale).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x));
@@ -79,7 +85,7 @@ function view({c,hot,stage,level,follow}){
  const m=here||enemies.find(v=>v.base===GROUND)||(follow&&enemies[0]);
  let total=p.xp;for(let i=level;i<p.level;i++)total+=xpToNextLevel(i);
  const kills=a.trail?.[stage]||0,earned=Math.round(xpToNextLevel(MAPS[p.map].min)*.2)*(Number(kills>=20)+Number(kills>=40)+Number(a.step>stage));
- return {paid:huntRows.length,nativeXP:huntRows.reduce((n,m)=>n+m.xp,0),hits:null,hpLeft:p.story.consumables.counts.hp_potion,mpLeft:p.story.consumables.counts.mp_potion,coins:p.coins,total,earned,kills,score:a.last,level:p.level,x:p.x,y:p.y,dir:p.dir,ground:GROUND,hp:p.hp,mp:p.mp,pots:p.potions,step:a.step,boss:a.boss,area:MAPS[p.map].storyId,
+ return {paid:huntRows.length,nativeXP:huntRows.reduce((n,m)=>n+m.xp,0),hits:finish?huntRows:null,profile:finish&&audit?contactLog:null,hpLeft:p.story.consumables.counts.hp_potion,mpLeft:p.story.consumables.counts.mp_potion,coins:p.coins,total,earned,kills,score:a.last,level:p.level,x:p.x,y:p.y,dir:p.dir,ground:GROUND,hp:p.hp,mp:p.mp,pots:p.potions,step:a.step,boss:a.boss,area:MAPS[p.map].storyId,
   skill:action?.kind,cool,paused:Story.paused,loading:window.leafLoading,seconds:time,
   drop:follow&&!here&&p.y<GROUND-5&&Math.abs(p.vy)<.01,
   m:m&&{x:m.x,y:m.y,base:m.base,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
@@ -123,6 +129,28 @@ async function hunt(browser,role,c,stage){
    p.hp=maxHP();p.mp=maxMP();save();hud();return {items,power:basicPower(),maxHP:maxHP(),maxMP:maxMP()}
   });
   Object.assign(build,kit);console.log('GEAR',prefix,JSON.stringify(kit));console.log('PLAN',prefix,JSON.stringify(build));
+  if(audit)await page.evaluate(()=>{
+   window.contactLog={};
+   const deal=damageMob,cast=castJobSkill;
+   const row=id=>contactLog[id]??={attempt:0,trigger:0,hits:0,upper:0,damage:0,lastHits:0};
+   castJobSkill=function(id,...args){
+    row(id).attempt++;
+    const result=cast.call(this,id,...args);
+    if(result)row(id).trigger++;
+    return result;
+   };
+   damageMob=function(m,id,...args){
+    const before=m.hp,live=m.alive,above=m.base<GROUND;
+    const result=deal.call(this,m,id,...args);
+    if(live&&before>m.hp){
+     const r=row(id);r.hits++;r.upper+=Number(above);
+     r.damage+=before-Math.max(0,m.hp);r.lastHits+=Number(!m.alive);
+    }
+    return result;
+   }
+  });
+  const order=priority.filter(id=>hot[id]);
+  if(priority.length)assert(order.length,second+' no matching skill to prioritize');
   await page.evaluate(({c,stage})=>{
    loadMap(Story.ids['finale_'+c+'_'+stage]);
  if(Story.god||p.invincible===true)throw Error('Invalid test conditions');
@@ -136,7 +164,7 @@ async function hunt(browser,role,c,stage){
   return r;
  };
   },{c,stage:stage});
-  await load();const read=()=>page.evaluate(view,{c,hot,stage,level,follow});
+  await load();const read=(finish=false)=>page.evaluate(view,{c,hot,stage,level,follow,finish,audit});
   state=await read();assert(state.m.max>0);
   assert(state.actions.length>0);const region=await page.evaluate(()=>({map:MAPS[p.map].name,role:mobs[0].role,name:mobs[0].name,base:mobs[0].maxHP,slots:mobs.length,min:MAPS[p.map].min}));
   assert.equal(region.min,level);
@@ -174,21 +202,25 @@ async function hunt(browser,role,c,stage){
    const delta=desired-state.x;
    if(!trace.length||elapsed-trace.at(-1)[0]>=.5)trace.push([elapsed,state.x,state.y,desired,state.kills]);
    build.trace=trace;
-   if(Math.abs(delta)>92){
+   if(state.drop&&!state.skill){await press('ArrowDown',105);await pause(92);continue}
+   const ledge=follow&&state.y<state.ground-5&&Math.abs(m.base-state.y)<30;
+   if(Math.abs(delta)>92&&!(ledge&&dist<=165)){
     await press(delta>0?'ArrowRight':'ArrowLeft',Math.round(Math.min(248,Math.max(64,Math.abs(delta)*3.1))));continue;
    }
-   if(dist>66&&Math.abs(m.x-desired)<106){
+   if(dist>66&&(Math.abs(m.x-desired)<106||ledge&&dist>165)){
     await press(dir,Math.round(Math.min(195,Math.max(45,(dist-41)*3))));continue;
    }
    if(dist>165){await press(delta>0?'ArrowRight':'ArrowLeft',76);continue;}
    if(dx*state.dir<0&&!state.skill&&dist>8){await press(dir,60);continue}
-   const id=state.actions[0];
+   const id=order.find(id=>state.actions.includes(id))||state.actions[0];
    if(!state.skill&&state.cool<=0&&id&&state.seconds-attack>.36){await press(hot[id]);attack=state.seconds;await pause(70)}
    else await press('KeyX',122);
    await pause(45);
   }
-  state=await read();await page.keyboard.up('KeyZ');assert.equal(state.area,'finale_'+c+'_'+stage);assert.equal(errors.length,0);
-  const wall=(Date.now()-startedAt)/1000,hits=await page.evaluate(()=>huntRows);state.hits=hits;
+  // Capture kills, XP and skill contacts in the same frame. A delayed
+  // projectile can hit between a key release and a second evaluation.
+  state=await read(true);await page.keyboard.up('KeyZ');assert.equal(state.area,'finale_'+c+'_'+stage);assert.equal(errors.length,0);
+  const wall=(Date.now()-startedAt)/1000,hits=state.hits;
   assert(state.kills>0&&state.total>state.earned);
   assert.equal(hits.length,state.kills);assert(state.step===stage||state.step===4);assert(state.seconds-begin<=120);assert(state.level>=level&&state.level<=60);
   if(state.level<60)assert.equal(state.total-state.earned,state.nativeXP);
@@ -197,6 +229,12 @@ async function hunt(browser,role,c,stage){
   const extras={elite:hits.filter(m=>m.elite&&!m.echo).length,echo:hits.filter(m=>m.echo).length,upper:hits.filter(m=>m.y<state.ground).length};
   cost=(15-state.pots)*8+(60-state.hpLeft-state.mpLeft)*10;
   const sample={job,second,c,stage,region,taken,...(follow?{follow}:{}),...extras,start:level,hpLost,mpLost,hp:30-state.hpLeft,mp:30-state.mpLeft,coins:state.coins-700,cost,net:state.coins-700-cost,finalHP:state.hp,finalMP:state.mp,maxHP:build.maxHP,maxMP:build.maxMP,seconds:state.seconds-begin,wall,xp:state.nativeXP,total:state.total,bonus:state.total-state.nativeXP,kills:state.kills,points:state.score,level:state.level,mixed:15-state.pots,uses};
+  if(order.length)sample.order=order;
+  if(audit){
+   sample.power=build.power;sample.items=build.items;
+   sample.profile=state.profile;
+   for(const row of Object.values(sample.profile))row.damage=Math.round(row.damage);
+  }
   fs.writeFileSync(path.join(output,prefix+'-sample.json'),JSON.stringify({...sample,build:process.env.SAMPLE_BUILD||path.basename(process.env.GAME)}));
   console.log('SAMPLE',JSON.stringify(sample));
   await shot('end');

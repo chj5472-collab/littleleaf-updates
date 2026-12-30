@@ -253,7 +253,8 @@ window.LeafFieldRescue=(()=>{
   const dialogue={type:'dialogue',lines:lines.map(line=>({speaker:r.name,npcId:r.id,expression:'neutral',line}))};
   Promise.resolve(play([dialogue],()=>{
    if(!valid(r)||!r.waiting||page(r)!==before)return;
-   commit();
+   // Only a saved acceptance or report grants time to leave the doorway.
+   if(commit()&&typeof immune==='number')immune=Math.max(immune,1.2);
   })).finally(()=>{r.waiting=false});
  }
  // Mark the credit before handing XP to the host. gainXP saves immediately,
@@ -262,8 +263,9 @@ window.LeafFieldRescue=(()=>{
   const a=page(r),points=left(r),stage=r.stage;
   if(a.step!==r.posts.length||a.points||a.done)return;
   if(points===0&&finishing(r,a)){
-   if(write(r,{...a,done:true})){notice(r.title+' 완료 · 구조 소식을 전했어요.',true);hud()}
-   return;
+   if(!write(r,{...a,done:true}))return;
+   notice(r.title+' 완료 · 구조 소식을 전했어요.',true);hud();
+   return true;
   }
   if(points<=0)return;
   const old=r.book.rescue,kind=phaseKey(stage),count=r.book[kind],step=r.book.step;
@@ -282,6 +284,7 @@ window.LeafFieldRescue=(()=>{
   const next=r.book.step===stage?'':stage===1?' · 두 번째 사냥터로 이동':
    p.level<target?' · '+target+'레벨 필요 · Q에서 의뢰 확인':' · 수호자 입구 확인';
   notice(r.title+' 완료 · 토벌 +'+points+'점'+next,true);hud();
+  return true;
  }
  function talk(play,credit){
   const r=room;
@@ -290,7 +293,9 @@ window.LeafFieldRescue=(()=>{
   if(!a){
    if(!talkAt(390,GROUND,92))return false;
    speak(r,play,[r.request,r.plan],()=>{
-    if(write(r,{v:1,step:0,ready:false,points:0}))notice(detail(r));
+    if(!write(r,{v:1,step:0,ready:false,points:0}))return;
+    notice(detail(r));
+    return true;
    });
   }else if(!b){
    if(!talkAt(shelter(r,a.step),GROUND,92))return false;
@@ -356,7 +361,10 @@ window.LeafFieldRescue=(()=>{
   if(!a.ready&&(b.action===guard||b.action===breakSeal)){
    const foe=target(r,b);
    if(foe&&foe.x>=left&&foe.x<=right){
-    Story.npcName(g,'★',Math.round(foe.x),Math.round(foe.y-131),'#87eaff');
+    const bar=window.LeafFinale.enemyBarHeight(foe);
+    // Match the extra name clearance above shadow marks and card stacks.
+    const gap=foe.darkMarks?64:foe.cardStacks?59:33;
+    Story.npcName(g,'★',Math.round(foe.x),Math.round(foe.y-bar-gap),'#87eaff');
    }
    return;
   }

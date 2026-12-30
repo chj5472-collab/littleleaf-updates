@@ -139,8 +139,8 @@
   const current=describe(row,rank);
   const effects=el('div','ls-effects');
   effects.append(compare(rank?'현재 Lv. '+rank:'현재','ls-now',current));
-  if(rank&&id==='cardSnap')effects.children[0].append(el('div','ls-combo','먼저 기본 공격으로 적에게 카드를 꽂으세요.'));
-  if(rank&&id==='elementBurst')effects.children[0].append(el('div','ls-combo','익스플로젼으로 불을 붙인 뒤 그 적을 바라보고 사용하세요.'));
+  const advice=rank&&!passive&&skillTab==='advancement'&&window.LeafPractice?.advice?.(id);
+  if(advice)effects.children[0].append(el('div','ls-combo',advice));
   if(!full){
    const after=describe(row,next);
    effects.append(compare(rank?'다음 Lv. '+next:'습득 시 Lv. 1','ls-next',after,rank?current:null));

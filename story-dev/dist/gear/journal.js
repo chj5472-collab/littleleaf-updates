@@ -387,7 +387,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    '<section>'+training+preparation(q,training)+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
    '<div class="speech"><div class="leon"></div><div><strong>'+escape(q.npcName||q.npc)+'</strong> <small>의뢰인</small><p>'+((q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('vow:')||(q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'))||q.id.startsWith('survey:'))?description.replace(/\n/g,'<br>'):description)+'</p></div></div>'+
    (v.dailyHistory?.[q.id]?.length?'<p>완료 기록 · '+escape(v.dailyHistory[q.id].join(', '))+'</p>':'')+'<h3>퀘스트 목표</h3>'+q.objectives.map(o=>goal(o)).join('')+reportLine(q)+
-   (scroll?'<p class="jrscroll">인벤토리 → 소비 → <b>'+escape(scroll)+'</b> 더블 클릭</p>':'')+
+   (scroll?'<p class="jrscroll">인벤토리 → 소비 → <b>'+escape(scroll)+'</b> 더블 클릭'+returnLeg(q)+'</p>':'')+
    (q.reward?'<h3>완료 보상'+(q.claimed?'<em>수령 완료</em>':'')+'</h3><div class="rewards"></div>':'')+
    (offers.length?'<h3>함께 할 수 있는 일반 퀘스트</h3>'+offers.map(o=>
     '<button class="jroffer" data-offer="'+escape(o.id)+'">'+ico('book',16)+'<span>'+escape(o.detail)+'</span> ›</button>').join(''):'')+
@@ -557,15 +557,28 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (q.trek&&!gate&&!ready?'<span class="jrturn">'+escape(q.description.split('\n')[0])+'</span>':'')+
     (localFinish?'<span class="jrturn">'+(q.trek?'발판이나 바닥에서 ':'바닥에서 ')+escape(Story.control('talk'))+' · 조사 마무리</span>':
      report?'<span class="jrturn">'+escape(q.npc)+'에게 보고하기</span>':'')+
-    (scroll?'<span class="jrguide jrscroll">소비 · '+escape(scroll)+'</span>':'')+'</button>';
+    (scroll?'<span class="jrguide jrscroll">소비 · '+escape(scroll)+returnLeg(q)+'</span>':'')+'</button>';
   }).join('');
  }
  // Match the inventory preview, including blocked rooms and which towns
  // this slot has visited. A nearby town isn't necessarily the reporter's.
  function returnScroll(q,slot){
   const supplies=window.LeafConsumables;
-  if(!Number.isInteger(slot)||!supplies?.previewReturn||q?.status!=='ready'||!Number.isInteger(q.map)||q.map===p.map)return '';
+  // The gate captain hands over the leaf immediately. This single talk
+  // objective stays active until the commander receives it in the academy.
+  const handoff=q?.id==='harvest:22'&&q.status==='active'&&q.objectives?.[0]?.kind==='talk'&&
+   MAPS[q.map]?.storyId==='caldeonAcademy';
+  if(!Number.isInteger(slot)||!supplies?.previewReturn||(!handoff&&q?.status!=='ready')||!Number.isInteger(q.map)||q.map===p.map)return '';
   const target=MAPS[q.map];
+  if(target?.storyId==='caldeonAcademy'){
+   if(q.type!=='main'||q.targetNpcId!=='knightCommander'||q.claimed||p.job!=='warrior')return '';
+   const city=Story.ids.caldeonCity;
+   for(const id of ['return_nearest','return_caldeon']){
+    const route=supplies.previewReturn(id,slot);
+    if(route?.ok&&route.map===city)return academyShortcut(city,q.map)?supplies.catalog()[id].name:'';
+   }
+   return '';
+  }
   if(!target||!(target.journey?.i===0||target.finale?.stage===0||['boriyeoul','ashgate','caldeonCity'].includes(target.storyId)))return '';
   const named=target.storyId==='boriyeoul'?'return_boriyeoul':target.storyId==='caldeonCity'?'return_caldeon':null;
   for(const id of named?['return_nearest',named]:['return_nearest']){
@@ -573,6 +586,27 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    if(route?.ok&&route.map===q.map)return supplies.catalog()[id].name;
   }
   return '';
+ }
+ function returnLeg(q){
+  return MAPS[q.map]?.storyId==='caldeonAcademy'?'<br>시가지 귀환 후 훈련소 포탈로 이동':'';
+ }
+ // A scroll and the academy gate cost two transfers. Avoid recommending
+ // them for a tie, disconnected paths or a closed gate. Never move the player.
+ function academyShortcut(city,academy){
+  const open=map=>map?.fieldLinks?.filter(e=>window.LeafChapter?.open?.(e))||
+   map?.localLinks||map?.harvest?.links||[];
+  if(!MAPS[city]||MAPS[city].closed||MAPS[academy].closed||
+   !open(MAPS[city]).some(e=>e.to==='caldeonAcademy'))return false;
+  const queue=[[p.map,0]],seen=new Set([p.map]);
+  for(const [at,n] of queue){
+   for(const edge of open(MAPS[at])){
+    const to=Story.ids[edge.to];
+    if(seen.has(to)||!MAPS[to]||MAPS[to].closed)continue;
+    if(to===academy)return n+1>2;
+    seen.add(to);queue.push([to,n+1]);
+   }
+  }
+  return false;
  }
  function academyGoal(q){
   if(q?.type!=='main'||q.status!=='active'||!['caldeon:patrolLevel','caldeon:training15','harvest:12','harvest:20'].includes(q.id))return;

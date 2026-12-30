@@ -253,7 +253,8 @@ window.LeafJobChapters=(()=>{
   for(const [id] of Object.values(lessons)){
    const skill=JOB_SKILLS[id],desc=skill?.desc;
    if(!desc)continue;
-   skill.desc=(...args)=>'Lv.50 이상 원정 마을 교관 수련 · '+desc(...args).replace(/^(?:Lv\.50 새벽의 마중뜰 전직관 )?퀘스트 습득[. ·]*/,'');
+   // Read the current character on every call, including after switching slots.
+   skill.desc=(...args)=>(p?.jobSkills?.[id]>0?'':'Lv.50 이상 원정 마을 교관 수련 · ')+desc(...args).replace(/^(?:Lv\.50 새벽의 마중뜰 전직관 )?퀘스트 습득[. ·]*/,'');
   }
  }
  function mastery(){
