@@ -1,0 +1,64 @@
+name: LittleLeaf quest transitions
+on:
+  push:
+    branches: [review/journey]
+permissions:
+  contents: read
+jobs:
+  progress:
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [warrior, mage, archer, fighter]
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify fresh game, independent story, ending and saved return
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
+          Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
+          if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
+          $dir = Join-Path $env:RUNNER_TEMP 'leaf675'
+          $p=Start-Process $base -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Base install failed'}
+          if (!(Test-Path "$dir/resources/dist/game.js")) {throw 'Missing runtime'}
+          if (!(Test-Path "$dir/LittleLeaf.exe")) {
+            $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -NotMatch '^(Uninstall|unins|elevate|chrome)' | Select-Object -First 1
+            Copy-Item $exe.FullName "$dir/LittleLeaf.exe"
+          }
+          npm install --no-save --ignore-scripts playwright@1.56.1 @napi-rs/canvas@0.1.100
+          $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
+          $env:GAME="$dir/resources/dist"
+          Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
+          node story-dev/patch.cjs $env:GAME $env:GAME
+          $env:LEAF_ROUTE="${{ matrix.job }}"
+          $env:LEAF_FULL='1'
+          $env:LEAF_ROAD_SKILL='1'
+          $env:OATH_AUDIO='1'
+          if ($env:LEAF_ROUTE -in 'warrior','archer') { $env:LEAF_MALE='1' }
+          $env:LEAF_PROFILE=Join-Path $env:RUNNER_TEMP 'profile'
+          $env:OUTPUT=Join-Path $PWD 'route'
+          $env:PATROL_OUT=$env:OUTPUT
+          mkdir $env:OUTPUT
+          node story-dev/checks/continuity/first-play.cjs
+          if ($LASTEXITCODE) {throw "Journey"}
+          node story-dev/checks/continuity/after-play.cjs
+          if ($LASTEXITCODE) {throw "After"}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LittleLeaf-route-${{ matrix.job }}-be53b9c6
+          path: route/
+          retention-days: 5
+          if-no-files-found: warn
