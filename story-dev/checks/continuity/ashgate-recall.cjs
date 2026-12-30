@@ -8,7 +8,8 @@ const scenarios=[
  ['ag_span',23,1068,19,0,false],
  ['boarGlen',19,83,23,16,true],
  ['ag_wall',21,1017,26,7,true],
- ['ag_span',24,83,19,0,false]
+ ['ag_span',24,83,19,0,false],
+ ['boarGlen',20,87,23,32,true]
 ];
 function inspect(){
  const save=JSON.parse(localStorage.getItem(characterSlotKey(activeCharacterSlot))).p;
@@ -60,13 +61,25 @@ function inspect(){
   await key('Escape');await idle();
   assert.equal((await page.evaluate(inspect)).map,0);
   const ledger=()=>page.evaluate(()=>JSON.stringify([p.story.journal.harvest,p.story.consumables?.counts,p.coins,p.level,p.xp]));
-  const held=await ledger();
+  const claimed=()=>page.evaluate(()=>!!p.story.consumables?.boriyeoulGift);
+  const gift=town==='boriyeoul'&&s[1]===19;
+  if(town==='boriyeoul'){
+   assert.equal(await claimed(),!gift);
+   if(!gift)await page.evaluate(()=>{
+    // Returning character used their only free scroll before the old redirect.
+    delete p.story.consumables.counts.return_boriyeoul;if(!save())throw Error('save');
+   });
+  }
+  const expected=JSON.parse(await ledger());
+  if(gift)expected[1].return_boriyeoul=1;
+  const held=JSON.stringify(expected);
   await key('KeyQ');await panel.waitFor();await panel.click();await idle();
   const arrived=await page.evaluate(inspect);console.log('RECOVERY',JSON.stringify(arrived));
   assert.equal(arrived.id,town);assert.equal(await ledger(),held);assert.equal(arrived.count,s[4]);
   assert(await page.evaluate(()=>LeafHarvest.returnPoint()==null));
   await load();
   const after=await page.evaluate(inspect);
+  if(town==='boriyeoul')assert.equal(await claimed(),true);
   assert.equal(after.id,town);assert.equal(after.savePlace,town);assert.equal(await ledger(),held);
   assert.equal(after.count,before.count);assert.equal(after.xp,before.xp);assert.equal(after.i,before.i);
   records.push({before,lost,after});
