@@ -84,3 +84,30 @@ test('원정 대장간 한 곳에 보고를 우선 표시하고 완료 후 일�
   p.secondJob=null;assert.equal(g.smithMark(),null);p.secondJob=careers.mage;
  }
 });
+test('원정 편지와 생활 의뢰는 바로 옆 포탈과 한 칸 건너는 포탈을 구분한다',()=>{
+ const {c,p,MAPS,f,start}=expedition('mage');
+ const js=fs.readFileSync(__dirname+'/dist/gear/journal.js','utf8');
+ const draw=vm.runInContext(`(()=>{
+  const hud={},summary={},ico=()=>'',symbol=()=>'',escape=String,number=String;
+  const academyGoal=()=>null,returnScroll=()=>null;
+  ${js.slice(js.indexOf(' function splitHud('),js.indexOf(' function returnScroll('))}
+  return quest=>{splitHud([quest],'Q');return hud.innerHTML};
+ })()`,c);
+ for(let chapter=0;chapter<6;chapter++){
+  const {town,first,second,guild,row,book}=start(chapter);
+  book.seals=[];p.level=MAPS[second].min;guild.jobs.explore.sites[MAPS[first].storyId]=true;
+  const letter=f.extras().find(q=>q.id==='lastleaf:post:'+chapter);
+  assert.equal(letter.map,second);
+  for(const q of [letter,row()]){
+   assert.equal(q.map,second);
+   p.map=town;let card=draw(q);
+   assert(card.includes('오른쪽 → 포탈 · '+MAPS[first].name),card);
+   assert(card.includes(MAPS[second].name));
+   p.map=first;card=draw(q);
+   assert(card.includes('오른쪽 → 포탈 · '+MAPS[second].name),card);
+   p.map=second;assert(!draw(q).includes('포탈 · '));
+   p.map=c.Story.ids['finale_'+chapter+'_3'];card=draw(q);
+   assert(card.includes('← 왼쪽 포탈 · '+MAPS[second].name),card);
+  }
+ }
+});

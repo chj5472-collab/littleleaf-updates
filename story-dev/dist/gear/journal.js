@@ -531,7 +531,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const passage=!side&&window.LeafChapter?.passageHint?.();
    const road=(oath||localRequest||vow||q.id.startsWith('survey:'))&&window.LeafRoads?.routeGate?.(MAPS[q.map]);
    const via=road?MAPS[road.to]?.name:late?window.LeafFinale?.nextStop?.(MAPS[q.map]):harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
-   const gate=road||late&&(!side||mastery)&&window.LeafFinale?.nextGate?.(via);
+   const gate=road||late&&window.LeafFinale?.nextGate?.(via);
    const interact=late&&(via==='기억의 길'||via==='기억의 길 · 수호자 앞'||via==='중앙 금빛 표식 · 거점 귀환');
    const place=gate?(gate.x<600?'← 왼쪽':gate.x>MAPS[p.map].width-420?'오른쪽 →':'중앙')+' 포탈 · '+via:q.region;
    const localFinish=vow&&ready&&(q.objectives[0].kind!=='talk'||q.id.endsWith(':11'));

@@ -20,7 +20,7 @@ function seed({id,lv,skill,count,keyCase}){
  if(skill){
   if(!JOB_SKILLS[skill].questOnly)throw Error('Expected quest-only skill');
   const meta=LeafJobChapters.debugPlans().mastery.find(x=>x.secondJob===id);
-  if(count!==undefined){(p.story.journal.mastery??={})[skill]=count;p[meta.legacy]=count}
+  if(count!==undefined){(p.story.journal.mastery??={})[skill]=count;p[meta.legacy]=count;p.story.journal.labFirstId='mastery:'+skill}
   const first=JOBS[p.job].skills[0];
   if(!learnJobSkill(first))throw Error('Failed to seed a first-job skill');
   const paid=advancementSkills().find(k=>!JOB_SKILLS[k].questOnly&&!JOB_SKILLS[k].freeSP&&JOB_SKILLS[k].min<=30&&(p.jobSkills[k]||0)<JOB_SKILLS[k].max);
@@ -55,7 +55,8 @@ async function run(browser,url,test){
  page.setDefaultTimeout(24000);
  page.on('pageerror',e=>{console.error('PAGE ERROR',id,e.message);errors.push(e.message)});
  page.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('/favicon.ico'))errors.push([r.status(),r.url()])});
- page.on('dialog',d=>d.accept());
+ const dialogs=[];
+ page.on('dialog',d=>{dialogs.push(d.message());return d.accept()});
  const read=()=>page.evaluate(inspect,skill);
  const key=k=>page.keyboard.press(k,{delay:35});
  const idle=()=>page.waitForFunction(()=>started&&!window.leafLoading&&!menuOpen&&!Story.paused&&!StoryEvents.active()&&!StoryDialogue.active()&&p.hp>0);
@@ -98,7 +99,24 @@ async function run(browser,url,test){
   const before=await read();assert.equal(before.lv,test.lv);assert.equal(before.id,id);assert.equal(before.rank,0);
   assert.equal(before.restorable,false);assert.equal(before.first,59);
   assert.equal(before.progress,test.count??null);assert.equal(before.owned,0);
+  if(test.count!==undefined){
+   await key('KeyQ');
+   await page.locator('#journal[open] .jrlist button[data-id="mastery:'+skill+'"]').click();
+   const rewards=page.locator('#journal article .rewards');
+   assert.equal((await rewards.innerText()).trim(),test.name+' 습득');
+   await rewards.scrollIntoViewIfNeeded();
+   await page.screenshot({path:path.join(output,tag+'-reward.jpg'),quality:86});
+   await key('Escape');await idle();
+  }
   const info=await f8();console.log('F8',id,JSON.stringify(info));assert(!info.disabled);
+  if(test.count!==undefined){
+   const before=dialogs.length;
+   await page.click('#lab-rewards');
+   assert.equal(dialogs.length,before+1);
+   assert.equal(dialogs.at(-1).split('\n')[1],test.name+' 습득');
+   console.log('REWARD_PASS',id,test.count,test.name);
+   await page.locator('#lab-ultimate').scrollIntoViewIfNeeded();
+  }
   assert((info.text+info.note).includes(test.name));
   if(test.lv<50)assert.match(info.note,/50.*EXP.*0/);
   await page.screenshot({path:path.join(output,tag+'-available.png')});
