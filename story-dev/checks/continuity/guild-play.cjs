@@ -19,9 +19,9 @@ function info(){
   life:p.story.life?.guild,act:LeafGuild.motion()?.kind,ui:[menuOpen,Story.paused,StoryEvents.active(),StoryDialogue.active()],
   line:document.querySelector('#ld-line')?.textContent,quests:LeafGuild.log().map(q=>q.status)};
 }
-async function review(b,job){
+async function review(b,job,desktop=null){
  const [school,teacher,market]=areas[job],small=job==='mage'||job==='fighter';
- const t=await b.newPage({viewport:small?{width:960,height:540}:{width:1280,height:720}}),errors=[];
+ const t=desktop||await b.newPage({viewport:small?{width:960,height:540}:{width:1280,height:720}}),errors=[];
  t.setDefaultTimeout(22000);t.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack.slice(0,450))});
  t.on('console',m=>{if(m.type()==='warning'&&m.text().includes('일손 모션'))errors.push(m.text())});
  const read=(f,v)=>t.evaluate(f,v),wait=n=>t.waitForTimeout(n),key=(k='Space')=>t.keyboard.press(k,{delay:36});
@@ -49,7 +49,8 @@ async function review(b,job){
  };
  const people=()=>read(()=>LeafGuild.people(MAPS[p.map]).map(n=>n.x));
  try{
-  await t.goto(file,{waitUntil:'domcontentloaded'});await read(prep,{job,c:0,weapon:skills[job][0],id:skills[job][1]});await still();
+  if(!desktop)await t.goto(file,{waitUntil:'domcontentloaded'});
+  await read(prep,{job,c:0,weapon:skills[job][0],id:skills[job][1]});await still();
   const before=await read(()=>{
    p.level=14;const q=LeafGuild.log().length;p.level=15;
    if(p.job==='warrior')p.story.journal.windhaven.patrol={stage:9,count:0,paid:{}};
@@ -105,6 +106,32 @@ async function review(b,job){
      assert(!await read(()=>LeafGuild.motion()));assert.equal(await read(()=>LeafLife.condition('mine').left),30);await place(node.x-42);
     }
     const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
+    // This sequence used to finish the job despite the hit. Isolate the
+    // event from enemy AI and trigger the actual consumable and damage code.
+    if(id===a&&[1,0,4].includes(kind)){
+     await read(()=>{p.hp=Math.min(100,maxHP()-55);p.potions=1});
+     const start=await read(()=>({hp:p.hp,wear:LeafGuild.motion(),state:JSON.stringify([p.story.life,p.story.gathering,p.story.materials,p.coins,p.gear.forgeShards])}));
+     await key();await t.waitForFunction(()=>!!LeafGuild.motion());
+     const sequence=await read(()=>{
+      const drank=LeafConsumables.use('mixed_potion',activeCharacterSlot);
+      const healed=p.hp,afterUse=!!LeafGuild.motion();
+      showPlayerDamage(0);const shield=!!LeafGuild.motion();
+      p.hp-=20;showPlayerDamage(20);
+      return {drank:drank.ok,healed,afterUse,shield,hp:p.hp,interrupted:!LeafGuild.motion()};
+     });
+     console.log('RECOVER_HIT',job,role,start.hp,JSON.stringify(sequence));
+     assert(sequence.drank&&sequence.afterUse&&sequence.shield&&sequence.hp>start.hp);
+     if(process.env.OLD_HIT==='1'){
+      assert(!sequence.interrupted);await t.waitForFunction(()=>!LeafGuild.motion());
+      const wear=await read(r=>LeafLife.condition(r).left,role);
+      assert.equal(wear,29);console.log('OLD_HIT_PAID',job,role,wear);return;
+     }
+     assert(sequence.interrupted);
+     await wait(710);
+     const after=await read(()=>JSON.stringify([p.story.life,p.story.gathering,p.story.materials,p.coins,p.gear.forgeShards]));
+     assert.equal(after,start.state);
+     await read(()=>{p.hp=maxHP()});
+    }
     await read(film=>{
      workFrames.length=0;
      if(film){
@@ -148,9 +175,32 @@ async function review(b,job){
   const after=await read(info);assert.deepEqual(result.life,after.life);assert.equal(result.coins,after.coins);assert.deepEqual(result.gear,after.gear);
   assert.deepEqual(errors,[]);console.log('GUILD_PASS',job,JSON.stringify(after));
  }catch(e){console.error('GUILD_FAILURE',job,JSON.stringify(await read(info).catch(()=>null)));await shot('problem');throw e}
- finally{await t.close()}
+ finally{if(!desktop)await t.close()}
+}
+async function packaged(job){
+ // Only run on a fresh hosted runner. Never enter a developer's local profile.
+ assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted');
+ const profile=path.join(process.env.APPDATA,'LittleLeaf-StoryDev-v2');
+ assert(!fs.existsSync(profile),'An existing game profile must not be used');
+ const { _electron }=require('playwright');
+ const app=await _electron.launch({executablePath:path.resolve(process.env.LEAF_TEST_EXE),timeout:42000,
+  args:['--disable-gpu'],env:{...process.env,LITTLELEAF_OFFLINE:'1'}});
+ try{
+  const t=await app.firstWindow({timeout:36000});
+  await t.waitForURL('leaf://game/index.html',{timeout:44000});await t.waitForFunction(()=>typeof Story!=='undefined'&&!!document.querySelector('#lab-badge'));
+  const full=()=>app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen());
+  const initial=await full();
+  for(const state of [!initial,initial]){
+   await t.keyboard.press('F11');
+   for(let i=0;i<18&&await full()!==state;i++)await t.waitForTimeout(150);
+   assert.equal(await full(),state);await t.waitForTimeout(340);
+  }
+  console.log('NATIVE_WINDOW',t.url(),await t.title(),initial,await full());
+  await review(null,job,t);console.log('NATIVE_PASS',job);
+ }finally{await app.close()}
 }
 (async()=>{
+ if(process.env.LEAF_TEST_EXE){await packaged(process.argv[2]||'warrior');return}
  const game=await require('./serve-game.cjs')();file=game.url;
  const b=await chromium.launch({executablePath:process.env.CHROME,args:['--allow-file-access-from-files','--no-sandbox','--disable-gpu']});
  try{for(const job of process.argv.length>2?process.argv.slice(2):Object.keys(areas))await review(b,job)}
