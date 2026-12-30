@@ -258,7 +258,7 @@
   [
     "game.js",
     " if(skillPoints()>0)msg('사용 가능한 스킬 포인트 '+skillPoints());",
-    " if(skillPoints()>0)msg('사용 가능한 스킬 포인트 '+skillPoints());\n Story.greet();"
+    " const baseSP=skillPoints(),firstSP=jobPoints(),secondSP=advancementPoints();\n const totalSP=baseSP+firstSP+secondSP;\n if(totalSP>0){\n  const split=p.job?' · 모험가 '+baseSP+' / 1차 '+firstSP+(p.secondJob?' / 2차 '+secondSP:''):'';\n  msg((p.job?'남은 SP ':'사용 가능한 스킬 포인트 ')+totalSP+split);\n }\n Story.greet();"
   ],
   [
     "game.js",
