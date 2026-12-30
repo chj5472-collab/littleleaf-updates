@@ -123,6 +123,14 @@ window.LeafCareerLab=(()=>{
  }
  function level(n){
   if(!allowed(n))return false;
+  const w=p.story.journal?.windhaven;
+  // An F8 demotion can leave the completed sword ceremony on an adventurer.
+  // Reopen the paid voyage, including older lab saves in this state. Keep the
+  // spring, patrol, rewards, inventory and other routes untouched.
+  if((n<10||!p.job)&&w?.arrivedJob==='warrior'&&w.palaceStep===17){
+   Object.assign(w,{gatePermit:false,cityIntro:false,palaceStep:0,broomEquipped:false});
+   for(const key of ['dustCleared','roomDust','academyDust','atonementDust','rabbitKills','rabbitScene'])delete w[key];
+  }
   if(n<10&&(p.job||p.story.chapter&&n<MAPS[p.map]?.min)){
    if(!adventurer(n))return false;
    // A Lv.1–4 adventurer cannot reload in Lv.5 Windhaven. Use the same
