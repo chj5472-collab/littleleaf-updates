@@ -74,6 +74,29 @@ async function run(browser,url,[job,id,index]){
   assert.equal(await info.evaluate(d=>d.scrollWidth>d.clientWidth+2),false);
   await press('Escape');await idle();await read(place,650);await wait(220);
   const near=await verify('at Lin');assert.equal(near.hint[0],'talk');
+  // Use the actual promoted slot, then restore the point after both purchases.
+  const expected=({darkKnight:'abyssJudgment',druid:'druidWorldTree',heavyArcher:'siegeMarch',shadowArcher:'shadowLegion'})[id];
+  const modal=async()=>{await press('F8');await page.locator('#lab-box[open]').waitFor()};
+  await modal();
+  assert.equal(await page.isDisabled('#lab-ultimate'),!expected);
+  assert.equal(await page.getAttribute('#lab-ultimate','data-skill'),expected||'');
+  if(expected){
+   assert.match(await page.innerText('#lab-ultimate-note'),/50.*EXP.*0/);
+   await page.click('#lab-ultimate');await idle();await reload();await hud.waitFor();
+   const boosted=await read(state);
+   assert.equal(boosted.lv,50);assert.equal(boosted.id,id);
+   for(const k of ['map','step','slot','coins','qty'])assert.equal(boosted[k],near[k],k);
+   assert.equal(await read(k=>p.jobSkills[k],expected),1);
+   await modal();assert(await page.isDisabled('#lab-ultimate'));assert.match(await page.innerText('#lab-ultimate'),/완료/);
+   await page.click('#lab-undo');await idle();await reload();
+   const restored=await verify('restore after ultimate');
+   assert.equal(restored.qty,end.qty);assert.equal(restored.coins,end.coins);
+   assert.equal(await read(k=>p.jobSkills[k],expected),0);
+  }else{
+   assert.match(await page.innerText('#lab-ultimate-note'),/퀘스트로 배우는 궁극기가 없어요/);
+   await press('F8');await idle();
+  }
+  console.log('ARRIVAL_ULTIMATE',id,expected||'disabled');
   assert.deepEqual(errors,[]);
   console.log('ARRIVAL_PASS',JSON.stringify({job,id,width,receipts,coins:end.coins-initial.coins,qty:end.qty-initial.qty,near:near.hint}));
  }catch(e){

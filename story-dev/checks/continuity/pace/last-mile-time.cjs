@@ -28,7 +28,7 @@ function audit(main){
  Object.assign(process.env,{MAIN_JOURNEY:+main+'',FIRST_ROUTE:'skill',WAYBOARD:'0',ESCORT:main?'0':'1',
   EARLY_REPORT:main?'0':'1',PASSAGE_RUN:'full',PACE_LEGACY:'0',RESCUE_SKILL:'1',OUTPUT:'-'});
  delete require.cache[require.resolve('./text.cjs')];
- return helpers('audit.cjs','(async()=>{\n const output=','early,late,model,atJob,portal,walk,cps,advance,careers,moveSeconds');
+ return helpers('audit.cjs','(async()=>{\n const output=','early,late,model,atJob,portal,walk,cps,advance,careers,moveSeconds,assisted');
 }
 const primary=audit(true),post=audit(false);
 const {arrive,activate,flush,gap,expected}=helpers('catch-up.cjs','async function mainRoute()','arrive,activate,flush,gap,expected');
@@ -142,13 +142,18 @@ async function estimate(job){
  // Hybrid: substitute only the Lv.30+ practice ledger, retaining the main
  // early route above. Practice already includes Maren and earlier board work.
  const opt=await post.late(job,carry,40),hybrid=post.model(job,next,opt,post.atJob(job,next.keys),'base');
+ const team=primary.model(job,next,after,text,'base',true);
+ const mixedTeam=post.model(job,next,opt,post.atJob(job,next.keys),'base',true);
  const minutes=changed.minutes+added.minutes;
  const mixed=minutes-changed.byZone.late-changed.byZone.dungeon+hybrid.byZone.late+hybrid.byZone.dungeon;
  return {secondJobSample:primary.careers[job],before30Extra:[n,added.stages.at(-1).remaining],carry:[e.carry,carry],
   lateKills:{base:kills(old),recovered:kills(after),withRegionalQuests:kills(opt)},
   minutes:{base:rounded(base.minutes),removedHunt:rounded(n/coeff.earlyKillsPerMinute[job]),
    removedPortals:rounded(10*coeff.portalSeconds/60),lateDelta:rounded(changed.byPart.lateFight-base.byPart.lateFight),
-   added:rounded(added.minutes),recovered:rounded(minutes),withRegionalQuests:rounded(mixed)},
+   added:rounded(added.minutes),recovered:rounded(minutes),withRegionalQuests:rounded(mixed),
+   withCooperation:rounded(team.minutes+added.minutes),regionalCooperation:rounded(mixed-hybrid.byZone.dungeon+mixedTeam.byZone.dungeon)},
+  cooperation:{...primary.assisted,skippedFormations:18,addedMinutes:rounded(team.byPart.dungeonCooperation),
+   removedCombatMinutes:rounded(changed.byPart.dungeonFight-team.byPart.dungeonFight)},
   byZone:{base:base.byZone,recovered:{...changed.byZone,early:changed.byZone.early+added.minutes},
    withRegionalQuests:{...changed.byZone,early:changed.byZone.early+added.minutes,late:hybrid.byZone.late,dungeon:hybrid.byZone.dungeon}},
   added};

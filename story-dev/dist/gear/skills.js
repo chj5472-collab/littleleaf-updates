@@ -133,7 +133,9 @@
   head.append(portrait,title);
   const chips=el('div','ls-chips');
   const facts=describeCost(row);
-  facts.unshift('필요 Lv.'+requirement(row));
+  // A learned one-rank skill can predate a change to the unlock level.
+  const retained=full&&!row.base&&def.max===1&&p.level<def.min;
+  facts.unshift(retained?'기존 습득 유지':full&&def.questOnly?'습득 완료':'필요 Lv.'+requirement(row));
   if(!passive&&rank)facts.push('단축키 '+shortcut(row));
   for(const s of facts)chips.append(el('span','',s));
   const current=describe(row,rank);
@@ -163,7 +165,7 @@
    if(log?.slot===state.slot)return log.quests.find(q=>q.id===trainingId&&q.status!=='completed');
   };
   const quest=def.questOnly&&!rank&&window.LeafQuestUI?.open&&lookup();
-  const hint=quest?quest.status==='active'?'원정지 토벌 · '+quest.objectives[0].count+' / '+quest.objectives[0].total+'마리':
+  const hint=retained?'이전 저장에서 배운 스킬이라 지금도 쓸 수 있어요.':quest?quest.status==='active'?'원정지 토벌 · '+quest.objectives[0].count+' / '+quest.objectives[0].total+'마리':
    quest.region+' · '+quest.npc+(quest.status==='ready'?'에게 보고':''):
    def.questOnly&&!rank&&p.level<requirement(row)?'Lv.'+requirement(row)+'부터 원정 마을 교관에게 수련':
    problem||(def.freeSP?'SP를 소모하지 않아요.':'남은 SP　'+points()+' → '+(points()-1));

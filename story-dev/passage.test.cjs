@@ -260,6 +260,17 @@ test('Every chapter can cooperate on real shelves, recover a field action, and s
    }
    assert.equal(page().teamwork,(1<<n)-1);assert.equal(page().guiding,undefined);
    assert.equal(page().wave,2);g.p.y=574;await tick(.6);
+   const {pad,secondPad}=api.state();
+   assert(pad&&secondPad);assert.notEqual(secondPad.y,pad.y);
+   const upper=pad.y<574?pad:secondPad;
+   assert(g.MAPS[map].platforms.some(k=>k.y===upper.y&&k.x<=upper.x-60&&k.x+k.w>=upper.x+60));
+   assert.equal(Math.max(pad.y,secondPad.y),574);
+   g.save();restart();await tick();assert.deepEqual(api.state().secondPad,secondPad);
+   Object.assign(g.p,secondPad);await tick(.16);
+   assert.equal(api.state().surge,8);assert.equal(api.state().pad,null);assert.equal(api.state().secondPad,null);
+   Object.assign(g.p,pad);await tick(.23);assert(api.state().surge<8);
+   await tick(8.1);await tick(.25);assert.equal(api.state().surge,0);
+   g.p.y=574;
    if(n!==3){
     await win();g.p.x=n*2400-84;await tick();await tick();await tick();
    }else{
@@ -276,7 +287,7 @@ test('Every chapter can cooperate on real shelves, recover a field action, and s
 });
 test('An abandoned or malformed guide restarts only the outstanding formation',async()=>{
  const {g,api,f,enter,win,tick,restart,page}=world(1);
- await enter();await win();g.p.x=1060;assert(f.talk());g.p.x=520;g.choice=2;
+ await enter();await win();g.p.x=1060;assert(f.talk());g.p.x=520;g.choice=1;
  assert(f.talk());await flush();await tick(.6);
  assert.equal(api.state().phase,'battle');assert.equal(page().wave,1);
  assert.equal(page().guiding,undefined);
@@ -293,4 +304,56 @@ test('Edda holds the telegraphed facing through a cancelled strike',async()=>{
  g.p.x=m.x+28;assert.equal(f.absorb(m,100),142);
  g.p.x=m.x-28;assert(Math.abs(f.absorb(m,100)-191.7)<.001);
  await tick(8.1);assert.equal(f.absorb(m,100),100);
+});
+
+test('Second formation shows both choices, rebound key and direction even after support; attacks still take precedence',async()=>{
+ const {g,api,f,enter,win,tick,page}=world(0);
+ await enter();await win();g.Story.control=()=> 'G';await tick(5.5);
+ const lines=[];g.ctx.fillText=t=>lines.push(t);
+ const shown=()=>{lines.length=0;f.draw();return lines.join(' / ')};
+ g.p.x=300;assert.match(shown(),/전투 또는 → 지상 물꼬 돌리기 · G/);
+ assert.match(f.log().at(-1).objectives[0].label,/전투 또는 물꼬 돌리기/);
+ Object.assign(g.p,api.state().pad);await tick(.2);assert(api.state().surge>0);
+ g.p.x=1500;assert.match(shown(),/전투 또는 ← 지상 물꼬 돌리기 · G/);
+ g.p.x=1060;g.p.y=395;assert.match(shown(),/전투 또는 ↓ 지상 물꼬 돌리기 · G/);
+ assert(f.talk());assert.equal(api.state().phase,'battle');
+ g.p.y=574;await win();assert.equal(page().wave,2);assert.equal(api.state().secondPad,null);
+});
+test('Only the current room can add a second support spot, including old and malformed records',async()=>{
+ const {g,api,enter,win,page,restart,tick}=world(1);
+ await enter();await win();await win();
+ for(const v of [undefined,2,4,6,-1,9,1.25,'1',null,1,7]){
+  page().teamwork=v;g.save();restart();await tick();
+  assert.equal(!!api.state().secondPad,v===1||v===7);
+ }
+});
+test('Guide exit warns on save failure and keeps return separate from skip',async()=>{
+ const {g,api,f,enter,win,page}=world(0);
+ await enter();await win();g.p.x=1060;g.save=()=>false;assert(f.talk());
+ assert.equal(api.state().phase,'guide');g.p.x=520;
+ let item;
+ g.StoryEvents.play=async steps=>{item=steps.find(x=>x.type==='choice');if(g.choice!=null)item.select(g.choice);return 'complete'};
+ assert(f.talk());await flush();
+ assert.match(item.prompt,/저장 실패/);assert.match(item.prompt,/엔딩 후/);
+ assert.deepEqual([...item.options],['거점에서 정비하기','전투로 돌아가기','협력 던전 건너뛰기']);
+ assert.equal(api.state().phase,'guide');assert.equal(page().status,'open');
+ g.choice=2;assert(f.talk());await flush();assert.equal(page().status,'skip');
+});
+test('Leon enters opposite the hero for the dawn camp report only and leaves on interruption',async()=>{
+ for(const x of [640,660]){
+  const {g,f,book}=world(4);Object.assign(book(),{step:5,boss:1,response:0});g.p.x=x;
+  g.Windhaven.fieldSpring=()=>{};g.LeafSprings={...g.LeafSprings,draw(){}};
+  g.LeafGateCast={draw(){}};
+  const visits=[];g.StoryActors.sprite=(name,at,dir)=>{if(name==='레온')visits.push([at,dir])};
+  g.StoryEvents.active=()=>true;
+  let actors,finish;
+  g.StoryEvents.play=steps=>{actors=steps.filter(s=>s.type==='actor');return new Promise(r=>finish=r)};
+  assert(f.talk());assert.equal(actors.length,2);f.draw();assert.equal(visits.length,0);
+  actors[0].update(.45);f.draw();actors[0].update(1);f.draw();
+  assert.equal(visits.length,2);const [arrive,stop]=visits;
+  assert(Math.abs(arrive[0]-650)>Math.abs(stop[0]-650));assert((stop[0]-650)*(x-650)<0);
+  assert.equal(stop[1],Math.sign(x-650));
+  if(x===660){actors[1].update(1);f.draw();assert.equal(visits.length,2)}
+  finish('cancel');await flush();f.draw();assert.equal(visits.length,2);assert.equal(book().step,5);
+ }
 });
