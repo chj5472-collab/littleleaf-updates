@@ -151,9 +151,10 @@ async function visit(browser,job){
    await checkIcons();await capture(kind+'-shop');
    await mend(kind);
    // Visit every counter. Test the intermediate rank and direct 1→3.
-   if(i===0){await upgrade(kind,2,catalog,true);await wearAndMend(kind,10)}
+   await upgrade(kind,2,catalog,true);
+   await wearAndMend(kind,10);await wearAndMend(kind,60);
    await upgrade(kind,3,catalog,i!==0);
-   if(i===2)await wearAndMend(kind,10);
+   await wearAndMend(kind,10);await wearAndMend(kind,100);
    await capture(kind+'-equipped');
    const equipped=await read();
    for(const tier of [3,2]){
@@ -176,7 +177,8 @@ async function visit(browser,job){
   assert.deepEqual(restored.tools,{mine:3,gather:3,explore:3});
   await capture('restored');assert.deepEqual(errors,[]);
   fs.writeFileSync(path.join(out,job+'.json'),JSON.stringify({job,width,height,initial,trades,restored,errors},null,2));
-  console.log('RESTORED',job,restored.area,restored.coins);
+  assert.equal(restored.coins,38990);
+  console.log('RESTORED',job,restored.area,restored.coins,JSON.stringify(trades.filter(t=>t.repair).map(t=>t.price)));
  }catch(error){
   await capture('blocked').catch(()=>{});
   console.error('BLOCK',job,JSON.stringify({state:await read().catch(String),trades,errors}));
