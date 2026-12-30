@@ -299,7 +299,29 @@ test('샘·마을 배경 → 생활 NPC → 플레이어 순서와 바람결 두
   const last=['dawnwall','vowelspring','nightpine','openhand'].includes(storyId);
   const staff=G.people({storyId});
   assert.equal(staff.length,3);
-  for(const {x} of staff)for(const other of [330,690,1070,1440,1784,1830,2225,2730,last?2480:2040])assert(Math.abs(x-other)>156,storyId);
+  for(const {x} of staff)for(const other of [330,690,last?850:920,1070,1440,1784,1830,2225,2730,last?2480:2040])assert(Math.abs(x-other)>156,storyId);
   assert(staff[2].x-1830>144+79,storyId);
  }
+});
+
+test('보리여울 카일, 보물, 알베르트의 울타리와 묘비, 이동한 촌장, 샘까지 각각 독립',()=>{
+ const {G,c,maps,give,opened}=world();
+ const m={storyId:'boriyeoul',platforms:[{x:1254,y:245,w:171}]};
+ c.p.map=maps.push(m)-1;
+ const team=G.people(m);
+ assert.equal(team.length,3);
+ for(const n of team)give(n.kind);
+ for(const center of [225,380,493,620,805,1000,1140,1180,1330,1470,1590,1840,1870,2180,2490,2700,2870]){
+  for(let dx=-100;dx<=100;dx++){
+   c.p.x=center+dx;
+   assert(!G.talk(),String(c.p.x));
+  }
+ }
+ assert.equal(opened.length,0);
+ for(const n of team){
+  Object.assign(c.p,{x:n.x,y:n.y});
+  assert(G.talk());assert.equal(opened.at(-1).kind,n.kind);
+ }
+ Object.assign(c.p,{x:1300,y:245});
+ assert(G.atTool('mine'));
 });

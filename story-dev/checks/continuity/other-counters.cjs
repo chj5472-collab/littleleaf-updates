@@ -32,12 +32,16 @@ async function run(browser,job,towns){
    await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await ready();
    await page.locator('#titleStart').waitFor({state:'hidden'});
    const current=await account();assert.equal(current.k,town);assert.equal(current.job,job);
-   const npcs=await page.evaluate(()=>LeafGuild.people(MAPS[p.map]).map(({x,kind,who})=>({x,kind,who,items:LeafLife.tools(kind).map(t=>t.name)})));
+   const npcs=await page.evaluate(()=>LeafGuild.people(MAPS[p.map]).map(({x,y,kind,who})=>({x,y,kind,who,items:LeafLife.tools(kind).map(t=>t.name)})));
    assert.deepEqual(npcs.map(n=>n.kind),kinds);
    const visits=[];
-   for(const {x,who,kind,items} of npcs){
+   for(const {x,y,who,kind,items} of npcs){
     step=kind;
-    await page.evaluate(x=>{Object.assign(p,{x:x-55,y:GROUND,vx:0,vy:0,dir:1});hud()},x);
+    if(y<574){
+     await page.evaluate(()=>{const rope=MAPS[p.map].traversal.climbs[0];Object.assign(p,{x:rope.x,y:GROUND,vx:0,vy:0,dir:1});cam=cameraForPlayer();hud()});
+     await page.keyboard.down('ArrowUp');
+     try{await page.waitForFunction(y=>p.y<=y+1,y,{timeout:6500})}finally{await page.keyboard.up('ArrowUp')}
+    }else await page.evaluate(x=>{Object.assign(p,{x:x-50,y:GROUND,vx:0,vy:0,dir:1});cam=cameraForPlayer();hud()},x);
     await page.waitForFunction(k=>LeafLife.atTool(k),kind,{timeout:2500});
     await page.waitForTimeout(220);
     await screenshot(town+'-'+kind+'-field');

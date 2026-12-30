@@ -43,26 +43,33 @@ window.LeafGuild=(()=>{
  const current=()=>MAPS[p.map];
  const live=()=>started&&eligible()&&!window.leafLoading&&!Story.paused&&!menuOpen&&!window.StoryTrial?.active?.()&&
   !(typeof secondJobTestVisit!=='undefined'&&secondJobTestVisit);
- const near=x=>Math.abs(p.x-x)<=79&&Math.abs(p.y-GROUND)<=22;
+ // In the square two counters flank a spring with a 100 px reach.
+ // Keep both edges outside the treasure and festival speaker ranges, too.
+ const near=(x,y=GROUND,r=79)=>Math.abs(p.x-x)<=r&&Math.abs(p.y-y)<=22;
+ const beside=n=>near(n.x,n.y,n.radius);
  // Keep intervals clear of the springs, gates, smith, archivist, main quest,
  // rematch notice and the eastern board. A travelling team shares receipts.
  const centers={
   caldeonCity:[6940,7310,7710],stillwater_market:[780,1290,1800],pinewatch_market:[780,1290,1800],emberstep_market:[780,1290,1800],
-  boriyeoul:[1340,1600,2450],ashgate:[765,1845,2560],windhaven:[3750,4060,4550]
+  boriyeoul:[1370,2025,2335],ashgate:[765,1845,2560],windhaven:[3750,4060,4550]
  };
  const roadTowns=['dawnwall','wordfall','unbound','vowelspring','reedveil','saltflight','nightpine','tidebreak','cinderpit','openhand'];
  const lastStops=['dawnwall','vowelspring','nightpine','openhand'];
  // Only the last town has the board at 2480. Earlier towns open an exit at 2040.
- for(const k of roadTowns)centers[k]=[509,888,lastStops.includes(k)?2060:2450];
+ for(const k of roadTowns)centers[k]=[509,1255,lastStops.includes(k)?2060:2450];
  function people(m){
   const xs=centers[m?.storyId];if(!xs)return [];
   const n=Object.keys(centers).indexOf(m.storyId);
   return xs.map((x,i)=>{
    const kind=kinds[i],a=roster[kind],v=(n+i+(i===1?1:0))%2;
-   return {x,kind,who:a.name+' '+a.who[v],id:a.art+(v?'2':''),m};
+   // The tree lookout keeps the miner clear of Kyle, fences and the grave.
+   const square=m.storyId==='boriyeoul',loft=square&&kind==='mine';
+   const y=loft?m.platforms?.[0]?.y??245:GROUND;
+   const radius=square&&!loft?54:roadTowns.includes(m.storyId)&&kind==='gather'?69:79;
+   return {x,y,radius,kind,who:a.name+' '+a.who[v],id:a.art+(v?'2':''),m};
   });
  }
- const atTool=kind=>live()&&people(current()).some(n=>n.kind===kind&&near(n.x));
+ const atTool=kind=>live()&&people(current()).some(n=>n.kind===kind&&beside(n));
  function buyTool(kind,tier){
   const row=tools(kind).find(it=>it.tier===tier),fail=reason=>({ok:false,reason});
   if(!row||!atTool(kind)||!tool(kind)||!guild().jobs?.[kind]?.paid)return fail('초급 실습을 마치고 담당자에게 보고하세요.');
@@ -134,13 +141,13 @@ window.LeafGuild=(()=>{
    const patrol=window.LeafChapter?.patrol?.();
    if(patrol&&(patrol.ready||patrol.stage===0)||window.LeafHarvest?.log?.()?.some(q=>q.type==='main'&&q.map===p.map&&q.status==='ready'))return false;
   }
-  const n=people(m).find(n=>near(n.x));
+  const n=people(m).find(beside);
   if(!teach&&!n)return investigate(m);
   if(n&&worn(n.kind)&&!data(n.kind)?.paid){
    const result=repair(n.kind);msg(result.ok?'초급 도구를 무료로 수리했어요. '+roster[n.kind].hint:result.reason);return true;
   }
   if(n&&data(n.kind)?.paid)return !!window.LeafToolShop?.open(n.kind,n.who);
-  const slot=activeCharacterSlot,who=p,valid=()=>live()&&slot===activeCharacterSlot&&p===who&&m===current()&&near(n?.x??x);
+  const slot=activeCharacterSlot,who=p,valid=()=>live()&&slot===activeCharacterSlot&&p===who&&m===current()&&(n?beside(n):near(x));
   speaking=true;
   (teach?explain(null,valid,false):meet(n,valid)).finally(()=>{speaking=false});
   return true;
@@ -246,7 +253,7 @@ window.LeafGuild=(()=>{
  function markers(){
   if(!eligible())return [];
   const m=current(),node=monument(m);
-  const entries=people(m).map(n=>({x:n.x,y:GROUND,kind:data(n.kind)?.paid?'npc':'questNpc',name:n.who,color:'#80cbff'}));
+  const entries=people(m).map(n=>({x:n.x,y:n.y,kind:data(n.kind)?.paid?'npc':'questNpc',name:n.who,color:'#80cbff'}));
   if(node&&!readStone(m))entries.push({x:node.x,y:node.y,kind:'gather',name:'잎맥 길돌',color:'#82e3f7'});
   return entries;
  }
@@ -262,11 +269,13 @@ window.LeafGuild=(()=>{
    if(!read&&near(node.x))window.LeafWorkMotion?.prepare?.(p,custom.gender,'explore',tool('explore'));
    if(!read&&near(node.x))Story.npcName(g,survey?'길돌 조사 '+Math.floor(survey.progress*100)+'%':Story.control('talk')+' · 잎맥 길돌 조사',node.x,GROUND-163);
   }
+  // Kyle walks across the oak and festival square during these scenes.
+  if(m?.storyId==='boriyeoul'&&StoryEvents.active())return;
   for(const n of people(m)){
    if(Math.abs(n.x-cam-W/2)>W/2+100)continue;
    const img=art(n.id),x=n.x,h=128,w=Math.round(h*(img.naturalWidth||1)/(img.naturalHeight||1));
    if(!img.naturalWidth)continue;
-   g.save();g.translate(x,GROUND);
+   g.save();g.translate(x,n.y);
    g.fillStyle='#2d162555';g.beginPath();g.ellipse(0,0,32,5,0,0,2*Math.PI);g.fill();
    if(p.x<x)g.scale(-1,1);
    g.imageSmoothingEnabled=false;
@@ -274,7 +283,7 @@ window.LeafGuild=(()=>{
    g.drawImage(img,-Math.floor(w/2),1-h+rise,w,h-rise);
    g.restore();
    const state=data(n.kind);
-   Story.npcName(g,n.who,x,GROUND-144,undefined,!state?'sideOffer':ready(n.kind)?'report':null);
+   Story.npcName(g,n.who,x,n.y-144,undefined,!state?'sideOffer':ready(n.kind)?'report':null);
   }
  }
  // Choose an accessible field for the map pin, including a fresh second
@@ -312,7 +321,7 @@ window.LeafGuild=(()=>{
     label.map((key,i)=>({label:key,count:Number(!!r?.[i?'b':'a']),total:1}));
    rows.push({id:'guild:'+kind,type:'side',title:a.title,level:15,npc:person.who,npcId:'guild_'+person.id,guildArt:person.id,
     map:area,requestMap:desk,region:doing&&area===desk?'가까운 사냥터':MAPS[area].name,
-    description:(r?'초급 '+a.tool+' 지급 완료. ':'수락 즉시 초급 '+a.tool+' 장착. ')+a.hint+'. 사냥터에서 대상 옆에 서서 '+Story.control('talk')+' 키를 누르세요. 실습 후 '+marketName+' 또는 가까운 마을의 '+a.name+'에게 보고하세요.',
+    description:(person.y<GROUND?'보리여울 광부는 큰 참나무의 밧줄을 타고 올라가면 만날 수 있어요. ':'')+(r?'초급 '+a.tool+' 지급 완료. ':'수락 즉시 초급 '+a.tool+' 장착. ')+a.hint+'. 사냥터에서 대상 옆에 서서 '+Story.control('talk')+' 키를 누르세요. 실습 후 '+marketName+' 또는 가까운 마을의 '+a.name+'에게 보고하세요.',
     status:finished?'completed':back?'ready':r?'active':'available',objectives,claimed:!!finished,reward:{coins:200,xp:0,items:[]}});
   }
   return rows;
