@@ -589,7 +589,7 @@ return Object.freeze({discard(){sheets.clear();frames.clear()},ready,prepare,spr
   if(window.requestIdleCallback)window.requestIdleCallback(()=>done(),{timeout:24});
   else setTimeout(done,0);
  });
- async function bake(sex,mask,copy,signal,portraitOnly=false,loan=false){
+ async function bake(sex,mask,copy,signal,portraitOnly=false,loan=false,select=null){
   if(!['male','female'].includes(sex))throw Error('잘못된 모험가');
   const packs=new Map();
   const check=()=>signal?.throwIfAborted();
@@ -637,8 +637,10 @@ return Object.freeze({discard(){sheets.clear();frames.clear()},ready,prepare,spr
    const kit=renderer(load);
    await kit.ready();
    for(const m of kit.motions){
+    if(select&&!Array.from({length:m.n},(_,k)=>select(m.id,k)).some(Boolean))continue;
     check();await kit.prepare(sex,m.id);
     for(let k=0;k<m.n;k++){
+     if(select&&!select(m.id,k))continue;
      check();
      // The basic blade is already painted on the original body sheet.
      const bodyMask=loan?mask&~1:mask;

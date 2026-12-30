@@ -1262,6 +1262,7 @@ const Story=(()=>{
   if(pt&&Math.abs(p.x-pt[0])<95&&Math.abs(p.y-pt[1])<64){
    if(get().id==='flower'&&(Math.abs(p.y-pt[1])>1||Math.abs(p.vy||0)>1))return hint('발판에 내려선 뒤 별꽃을 따세요.');
    if(get().id==='flower')get().flowers=[...blooms(get()),closestBloom(get())];
+   if(['farm','fruit','flower'].includes(get().id))window.LeafFieldPreview?.harvest?.(get().id,pt);
    progress();return
   }
   const npc=marker();

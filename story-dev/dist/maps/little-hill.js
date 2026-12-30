@@ -81,7 +81,7 @@ const LittleHill=(()=>{
  function fruit(g,t,state){
   const gone=picked(state);
   if(previous!==state||!gone)pickedAt=-1;
-  else if(!wasPicked&&state.id==='fruit')pickedAt=t;
+  else if(!wasPicked&&state.id==='fruit')pickedAt=t+.13;
   previous=state;wasPicked=gone;
   const u=pickedAt<0?1:min(1,max(0,(t-pickedAt)/.58));
   if(gone&&u>=1)return;

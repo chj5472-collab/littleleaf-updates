@@ -299,3 +299,30 @@ test('publish a full idle action early, reuse identical gear and ignore an old a
  assert(!second.clips.idle&&!second.clips.attack);assert.equal(second.mask,129);
  field.discard();sessions[1].resolve();await second.ready;await second.first;
 });
+
+test('early field gestures animate the real actor and end on input, timeout or slot change',async()=>{
+ const {w,draw}=host(),field=w.window.LeafFieldPreview;
+ let clock=0;w.performance={now:()=>clock};w.AbortController=AbortController;
+ w.Story.paused=false;w.p.hp=100;w.p.map=0;w.p.vx=0;
+ w.window.LeafFieldKit={async bake(sex,mask,copy,signal,portrait,loan,select){
+  for(const [id,count] of Object.entries({idle:6,walk:6,attack:7,punch:6,rock:6,jump:7,hit:4}))
+   for(let k=0;k<count;k++)if(!select||select(id,k))copy(id,k,330,{width:560,height:520},280,472);
+ }};
+ const surfaces=new Set();w.ctx.drawImage=img=>surfaces.add(img);
+ for(const id of ['fruit','flower','farm']){
+  w.p.story={id,status:'active',hoe:id==='farm'};w.MAPS[0].storyId={farm:'farm',flower:'flowers',fruit:'hill'}[id];
+  if(id==='flower')w.p.gear={version:1,equipped:{blade:'a'},inventory:[{uid:'a',itemId:'iron_dagger'}]};
+  const before=JSON.stringify(w.p);
+  const actor=field.sync();await actor.ready;draw();surfaces.clear();
+  field.harvest(id,[365,574]);
+  for(let k=0;k<8;k++){clock+=54;assert(draw())}
+  assert(surfaces.size>=4,id+' distinct poses');clock+=100;surfaces.clear();assert(draw());
+  assert.deepEqual([...surfaces],[actor.clips.idle[0].surface]);
+  field.harvest(id,[455,574]);clock+=210;w.p.vx=10;assert(draw());w.p.vx=0;
+  surfaces.clear();assert(draw());assert.deepEqual([...surfaces],[actor.clips.idle[0].surface]);
+  assert.equal(JSON.stringify(w.p),before);
+ }
+ field.harvest('farm',[455,574]);clock+=220;w.activeCharacterSlot=2;
+ const actor=field.sync();await actor.ready;surfaces.clear();assert(draw());
+ assert.deepEqual([...surfaces],[actor.clips.idle[0].surface]);
+});

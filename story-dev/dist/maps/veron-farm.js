@@ -309,7 +309,7 @@ const VeronFarm=(()=>{
  }
  function vegetables(g,t,state,view,width){
   const n=picked(state);
-  if(state===lastState&&state?.id==='farm'&&n===lastCount+1)ripples.push({k:n-1,start:t});
+  if(state===lastState&&state?.id==='farm'&&n===lastCount+1)ripples.push({k:n-1,start:t+.18});
   else if(state!==lastState||n<lastCount)ripples.length=0;
   lastState=state;lastCount=n;
   g.save();g.translate(-view,0);
@@ -323,6 +323,7 @@ const VeronFarm=(()=>{
    const {k,start}=ripples[i],u=(t-start)/.68;
    if(u>=1){ripples.splice(i,1);continue}
    const x=beds[k];
+   if(u<0){carrot(g,x,516,t,k,false);continue}
    g.save();g.globalAlpha=min(1,(1-u)*3);
    g.translate(x+39*u,516-257*u+157*u*u);g.rotate(.32*sin(4*u));
    carrot(g,0,0,t,k,true);g.restore();

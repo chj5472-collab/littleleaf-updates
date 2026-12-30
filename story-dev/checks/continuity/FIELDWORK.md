@@ -1,8 +1,22 @@
-# 채집 동작과 첫 전직 · 40d37d92
+# 모험가부터 엔딩 이후까지 · e31b8aa6
+
+## 2026-12-30 · 개발판 e31b8aa6 · 전직 전 수확과 첫 낚시
+
+베론 농장에서는 호미를 뻗을 때 당근이 올라옵니다. 작은 언덕에서는 열매를 향해 손을 뻗고 별꽃을 딸 때는 무기를 잠시 감추고 몸을 숙입니다. 내 장비와 수량은 그대로 저장되고 움직이면 곧바로 걸을 수 있습니다. 이 세 임무는 초반 이야기이므로 생활 도구의 내구도를 쓰지 않습니다.
+
+야영지에서는 물가에 다가갈 때 현재 복장의 던지기 동작을 미리 준비합니다. 낚시터에 도착하자마자 대화 키를 눌러도 첫 투척을 볼 수 있습니다. 준비 중 이동하면 취소됩니다. 찌가 잠길 때 한 번 더 누르세요.
+
+### 이번 검사
+
+- 남녀 모험가의 퀘스트와 위치를 설정해 당근, 열매, 별꽃을 각각 Space로 수확했습니다. 여섯 번 모두 0개에서 1개로 늘었고 다시 접속해 수량을 확인했습니다. 레벨 4에서 별꽃을 딸 때 무쇠 단검의 장착 기록을 유지했습니다.
+- 기존 모험가로 야영지 낚시터까지 걸어간 직후 낚시를 시작했을 때 680ms의 투척이 전부 보이지 않는 상황을 재현했습니다. 수정 후 모험가와 1차 직업 4개로 찌를 던지고 달빛송어를 한 마리씩 얻었습니다. 투척 중 기록된 모든 화면에서 낚싯대가 표시됐습니다.
+- 바로 전 빌드 40d37d92의 2차 직업 13개 엔딩 직전 저장으로 보고와 엔딩을 두 번 거쳐 첫 원정지에서 채광, 채집, 탐사를 했습니다. 작업 후 재접속과 수리 후 재접속을 각각 확인했습니다. [이전 검사 결과](fieldwork-40d37d92/results.json)의 자동화 범위도 참고하세요. 처음부터 끝까지 조작한 시간 측정과 구분합니다.
+
+## 이전 빌드의 채집 동작과 첫 전직 · 40d37d92
 
 [실행 파일 검사](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52714825617) · [게임 코드](https://github.com/chj5472-collab/littleleaf-updates/tree/17364c0a4b3938a71c4a883acb4b9ac035288e4b) · [변경 사항](https://github.com/chj5472-collab/littleleaf-updates/compare/9a7b8c11b0d020634d8065c81314f7c9072537aa...17364c0a4b3938a71c4a883acb4b9ac035288e4b) · [측정 결과](fieldwork-40d37d92/results.json) · [진행 속도](pace/README.md)
 
-## Windows 개발판
+## 이전 Windows 개발판 40d37d92
 
 - **처음 실행할 때** [LittleLeaf-Windows-Review.zip](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52714825617/artifacts/18225478585) 전체를 풀고 `LittleLeaf.exe`를 실행하세요. 내장된 버전으로 열려면 `Offline.cmd`를 사용하세요.
 - **기존 v1.0.675 설치 환경**에서는 [LittleLeaf-Dev-Tester.zip](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52714825617/artifacts/18226531242) 전체를 풀고 `Start-Story.cmd`를 실행할 수 있어요. 두 패키지 중 한 가지만 받으세요.

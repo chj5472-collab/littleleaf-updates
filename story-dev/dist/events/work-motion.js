@@ -73,7 +73,9 @@ window.LeafWorkMotion=(()=>{
     const u=124/height;
     r.poses[id]={image:cv,x:-rx*u,y:-ry*u,w:src.width*u,h:src.height*u,gx,gy};
    }
-  },r.controller.signal);
+  },r.controller.signal,false,false,(move,k)=>needed.some(id=>{
+   const [clip,frame]=poses.adventurer[id];return clip===move&&frame===k;
+  }));
  }
  // Advanced outfits are baked into each promotion's sheets. Do not switch
  // back to an apprentice uniform while working. The seven grips use the same
@@ -214,6 +216,22 @@ window.LeafWorkMotion=(()=>{
    }
   });
   return r.ready;
+ }
+ // A rod needs five whole poses. Starter outfits publish them one by one,
+ // before baking the remaining jump and hit frames. Do not make a first
+ // cast wait for those unrelated frames or use the idle fallback instead.
+ function rodStatus(actor,gender){
+  const pending=prepare(actor,gender,'fish'),r=owner;
+  if(!pending||r?.actor!==actor||r.retry)return 'failed';
+  const a=r.poses;
+  if(a.rest&&a.step&&a.lift&&a.brace&&a.reach)return 'ready';
+  // Only one shared preparation is ever in flight. Let a stalled asset
+  // retry later, without accumulating callbacks on each approach or tap.
+  const now=performance.now();
+  r.rodSince??=now;
+  if(now-r.rodSince<8000)return 'loading';
+  r.retry=now+4000;r.controller.abort();
+  return 'failed';
  }
  // Impulses run against the interaction's own progress so the wind-up,
  // contact, and release remain in sync even with faster harvesting tools.
@@ -465,5 +483,5 @@ window.LeafWorkMotion=(()=>{
   }finally{g.restore()}
   return true;
  }
- return Object.freeze({prepare,draw});
+ return Object.freeze({prepare,rodStatus,draw});
 })();

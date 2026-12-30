@@ -182,7 +182,7 @@ window.LeafFieldPreview=(()=>{
   // While the first frames decode, and for custom clothing, keep the native
   // layered pose but suppress the old sword layer only for this draw.
   function unarmed(g,x,y,scale,walk,attack){
-    if(typeof drawLayeredAdventurer!=='function'||!p.story?.id||real()&1)return false;
+    if(typeof drawLayeredAdventurer!=='function'||!p.story?.id||(real()&1&&!attack?.gathering))return false;
     const original=adventurerLayerPose;
     let frame,shown;
     try{
@@ -202,6 +202,41 @@ window.LeafFieldPreview=(()=>{
     return shown;
   }
   // Follow the original player's pose clock, airborne check, direction, field scale and hit flash.
+  // The story grants each plant on Space. Keep this short gesture cosmetic:
+  // it never enters the combat clock or changes a save, facing or inventory.
+  const crops={
+    farm:  ['attack0','attack1','attack2','attack3','attack4','attack4','attack5','attack6'],
+    fruit: ['punch0','punch1','punch2','punch3','punch3','punch4','punch5','punch0'],
+    flower:['attack0','jump6','attack4','attack4','attack3','punch2','punch1','attack0']
+  };
+  let picking;
+  function harvest(id,point){
+    if(p.job||!Object.hasOwn(crops,id)||!point||p.hp<=0)return;
+    const dx=point[0]-p.x;
+    picking={...identity(),id,map:p.map,x:p.x,y:p.y,dir:Math.sign(dx)||p.dir||1,
+      distance:Math.abs(dx),start:performance.now()};
+  }
+  function warmHands(actor){
+    if(!actor||!(actor.mask&1)||actor.hands||actor!==automatic||!['fruit','flower'].includes(p.story?.id)||
+       p.story.status!=='active'||!['hill','flowers'].includes(MAPS[p.map].storyId))return;
+    // A sheathed dagger is temporary. Never remove or re-equip the saved blade.
+    const hands=actor.hands={},select=(move,k)=>Object.values(crops).some(row=>row.includes(move+k));
+    window.LeafFieldKit.bake(actor.sex,actor.mask&~16513,(...a)=>buffer(hands,...a),actor.controller.signal,false,false,select)
+      .catch(e=>{if(!actor.controller.signal.aborted)console.warn('채집 자세 준비 실패',e)});
+  }
+  function pickingPose(attack,walk,scene){
+    const s=picking;
+    if(!s)return;
+    const f=(performance.now()-s.start)/(s.id==='farm'?490:460);
+    if(f<0||f>=1||!current(s)||s.map!==p.map||s.id!==p.story?.id||attack||walk||scene||p.hp<=0||
+       menuOpen||Story.paused||p.vx||Math.abs(p.vy||0)>1||Math.abs(s.x-p.x)>2||Math.abs(s.y-p.y)>2||
+       window.LeafFieldReaction?.active?.()){
+      picking=null;return;
+    }
+    const row=crops[s.id],name=row[Math.floor(f*row.length)];
+    const shift=Math.min(1,4*f,4*(1-f))*Math.max(-16,Math.min(15,s.distance-(s.id==='farm'?54:s.id==='fruit'?45:36)));
+    return {state:name.slice(0,-1),index:Number(name.at(-1)),dir:s.dir,shift,f,id:s.id};
+  }
   function bareHands(){
     return !toolInHand()&&!(outfit&&!Number.isInteger(outfit.mask))&&!((outfit?.mask??real())&1);
   }
@@ -214,6 +249,8 @@ window.LeafFieldPreview=(()=>{
        (attack&&!['basic','punch','rock'].includes(attack.kind)))return false;
     const scene=StoryEvents.heroMotion?.();
     const visible=sync(!!scene);
+    warmHands(visible);
+    const hand=pickingPose(attack,walk,scene);
     // Keep basic damage and its impact clock. Pull in, extend at contact, then recoil.
     if(attack?.kind==='basic'&&bareHands()){
       attack={...attack,kind:'punch'};
@@ -224,6 +261,24 @@ window.LeafFieldPreview=(()=>{
       g.save();g.translate(x,y);g.scale(scale/.85,scale/.85);g.translate(-x,-y);
       const drawn=TerrainTraversal.climber(g,MAPS[p.map],p,{mask:visible?.mask??real(),sex:custom.gender,kit:hoe()?"hoe":broom()?"broom":null});
       g.restore();if(drawn)return true;
+    }
+    if(hand){
+      const clips=visible?.mask&1?visible.hands:visible?.clips;
+      const frame=clips?.[hand.state]?.[hand.index];
+      if(frame){
+        const unit=124*scale/.85/176;
+        g.save();
+        try{
+          g.translate(x+hand.dir*hand.shift*scale/.85,y);g.scale(hand.dir*unit,unit);
+          paint(g,frame);
+        }finally{g.restore()}
+        return true;
+      }
+      // A custom head or a cold sheet can still use the player's own layers.
+      // Keep this local to drawing. No basic attack or damage is scheduled.
+      const gesture={kind:hand.id==='farm'?'basic':'punch',dir:hand.dir,duration:1,
+        impactAt:.4,elapsed:hand.f,gathering:true};
+      if(unarmed(g,x+hand.dir*hand.shift*scale/.85,y,scale,0,gesture))return true;
     }
     if(!visible)return unarmed(g,x,y,scale,walk,attack);
     const airborne=p.y<(MAPS[p.map]?.harborFloor ? MAPS[p.map].harborFloor(p.x,performance.now()*.001)-1 : GROUND)-.01&&!platforms.some(b=>Math.abs(p.y-b.y)<.01&&p.x>b.x-12&&p.x<b.x+b.w+12);
@@ -379,7 +434,7 @@ window.LeafFieldPreview=(()=>{
   },true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',attach,{once:true});
   else attach();
-  return Object.freeze({draw,paint,slotPortrait,hoe,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard});
+  return Object.freeze({draw,paint,harvest,slotPortrait,hoe,bareHands,prologue,eligible,snapshot,preview,reset,sync,discard});
 })();
 
 // Preserve the same equipped body renderer for recoil and knockdown. The

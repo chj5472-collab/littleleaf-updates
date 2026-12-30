@@ -151,7 +151,7 @@ const StarflowerGrove=(()=>{
   const n=picked(a),active=a?.id==='flower'&&a.status==='active';
   if(lastState!==a||n<lastCount||t-lastTime>1.5||t<lastTime)petals=[];
   else if(active&&n===lastCount+1){
-   if(!reduced)petals.push({i:a.flowers?.[n-1]??n-1,start:t});
+   if(!reduced)petals.push({i:a.flowers?.[n-1]??n-1,start:t+.13});
    chime(n);
   }
   lastState=a;lastTime=t;lastCount=n;
@@ -159,10 +159,11 @@ const StarflowerGrove=(()=>{
   for(let i=0;i<Story.flowerPath.length;i++){
    if(Story.flowerPath[i][0]<view-58||Story.flowerPath[i][0]>view+width+58)continue;
    const cut=a?.id==='flower'&&a.flowers?a.flowers.includes(i):i<n;
-   patch(g,i,clock,cut,active&&!cut);
+   patch(g,i,clock,cut&&!petals.some(p=>p.i===i&&t<p.start),active&&!cut);
   }
   for(let k=petals.length-1;k>=0;k--){
    const {i,start}=petals[k],u=(t-start)/.78;
+   if(u<0&&!reduced)continue;
    if(u>=1||reduced){petals.splice(k,1);continue}
    g.save();g.translate(Story.flowerPath[i][0],Story.flowerPath[i][1]-56);
    g.globalAlpha=min(1,3*(1-u));
@@ -174,7 +175,7 @@ const StarflowerGrove=(()=>{
    g.rotate(.42*sin(PI*u));bloom(g,48-28*u);g.restore();
   }
   if(active&&n===5&&view+width>950){
-   const u=reduced||!petals.length?1:min(1,(t-petals[petals.length-1].start)/.78);
+   const u=reduced||!petals.length?1:max(0,min(1,(t-petals[petals.length-1].start)/.78));
    g.save();g.translate(1000,ground-74+sin(clock*2)*3);
    g.globalAlpha=max(0,2*u-1);
    haze(g,0,0,54,'#ffef89db');

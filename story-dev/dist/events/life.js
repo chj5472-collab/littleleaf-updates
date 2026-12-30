@@ -113,12 +113,32 @@ window.LeafLife=(()=>{
  let cast=null,landing=null;
  const atPier=()=>MAPS[p.map]?.storyId==='camp'&&MAPS[p.map].width>=1700&&
   Math.abs(p.x-pier)<=76&&Math.abs(p.y-GROUND)<=20&&!menuOpen&&usable(p,activeCharacterSlot);
- const fishingHere=s=>s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map&&atPier()&&
+ const angler=()=>({owner:p,slot:activeCharacterSlot,map:p.map,job:p.job,second:p.secondJob,x:p.x});
+ const fishingHere=s=>s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map&&s.job===p.job&&s.second===p.secondJob&&atPier()&&
   Math.abs(p.x-s.x)<=8&&Math.abs(p.y-GROUND)<=3&&!(typeof action!=='undefined'&&action)&&
   !window.StoryDialogue?.active?.()&&!window.StoryEvents?.active?.();
  function rod(){
   if(cast&&!fishingHere(cast))cast=null;
   return cast;
+ }
+ // Stage one local request. No bite timer, reward roll or splash runs
+ // until the visible angler can perform the whole cast. Never let an old
+ // promise launch a fishing action after leaving this pier or save slot.
+ function rodStatus(){
+  if(!window.LeafWorkMotion?.rodStatus)return 'ready';
+  return LeafWorkMotion.rodStatus(p,typeof custom==='undefined'?'male':custom.gender);
+ }
+ function launch(s,now){
+  const status=rodStatus();
+  if(status==='loading')return false;
+  if(status!=='ready'){
+   cast=null;
+   msg('낚시 동작을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
+   return false;
+  }
+  s.time=now;s.bite=now+1700+Math.floor(Math.random()*1600);s.end=s.bite+1700;
+  splash('cast');msg('찌가 잠기면 '+Story.control('talk')+' 키로 낚아채세요.');
+  return true;
  }
  function fishing(){
   if(!cast&&!landing)return;
@@ -128,7 +148,7 @@ window.LeafLife=(()=>{
    landing=null;
   }
   const s=rod();
-  if(!s||now>s.end)return;
+  if(!s||s.time===null||now>s.end)return;
   if(now>=s.bite)return {phase:'bite',ms:now-s.bite};
   if(now<s.time+680)return {phase:'throw',ms:now-s.time};
   return {phase:'wait',ms:now-s.time-680};
@@ -164,11 +184,11 @@ window.LeafLife=(()=>{
  function fish(){
   const current=rod(),now=Date.now();
   if(!atPier()||Math.abs(p.y-GROUND)>3||typeof action!=='undefined'&&action)return false;
+  if(current?.time===null)return true;
   if(!current||now>current.end){
-   const bite=now+1700+Math.floor(Math.random()*1600);
    landing=null;
-   cast={owner:p,slot:activeCharacterSlot,map:p.map,x:p.x,time:now,bite,end:bite+1700};
-   splash('cast');msg('찌가 잠기면 '+Story.control('talk')+' 키로 낚아채세요.');
+   cast={...angler(),time:null};
+   if(!launch(cast,now)&&cast)msg('낚싯대를 준비하고 있어요.');
    return true;
   }
   if(now<current.bite){msg('아직 입질이 없어요.');return true}
@@ -180,7 +200,7 @@ window.LeafLife=(()=>{
    bag[fishId]=stock(p,fishId)+1;return true;
   });
   if(ok){
-   landing={owner:p,slot:activeCharacterSlot,map:p.map,x:p.x,time:now};
+   landing={...angler(),time:now};
    splash('reel');sound('questDone');msg('달빛송어 × 1 · 도감의 제작 탭에서 요리할 수 있어요.');
    window.LeafHuntLog?.push('달빛송어 × 1');
   }else msg('저장하지 못해 송어를 놓아줬어요.');
@@ -190,9 +210,12 @@ window.LeafLife=(()=>{
   const current=rod(),now=Date.now();
   if(current&&now>current.end){cast=null;msg('송어가 달아났어요. 다시 낚싯대를 드리우세요.')}
   if(MAPS[p.map].storyId!=='camp'||MAPS[p.map].width<1700)return;
+  // Warm the current outfit while walking up to the bank. Keep the actual
+  // interaction radius unchanged and keep menu/paused frames side-effect free.
+  if(cast?.time===null)launch(cast,now);
+  else if(!cast&&!landing&&!menuOpen&&usable(p,activeCharacterSlot)&&Math.abs(p.x-pier)<=460)rodStatus();
   const here=atPier(),state=fishing(),bite=state?.phase==='bite';
-  if(here&&window.LeafWorkMotion&&typeof custom!=='undefined')LeafWorkMotion.prepare(p,custom.gender,'fish');
-  if(cast&&!cast.landed&&now>=cast.time+680){cast.landed=true;if(!bite)splash('float')}
+  if(cast&&cast.time!==null&&!cast.landed&&now>=cast.time+680){cast.landed=true;if(!bite)splash('float')}
   if(bite&&!cast.signaled){cast.signaled=true;splash('bite')}
   const box=(ink,x,y,w,h)=>{g.fillStyle=ink;g.fillRect(x,y,w,h)};
   g.save();g.translate(pier+48,GROUND);
@@ -208,7 +231,7 @@ window.LeafLife=(()=>{
    box('#e3f0eb',71,-106,1,66);
    box(dark,67,-49,10,20);box('#fe5c31',69,-47,6,7);box('#ffecb1',69,-40,6,7);
   }
-  const label=!here?'송어 낚시터':!state?Story.control('talk')+' · 낚시':
+  const label=!here?'송어 낚시터':cast?.time===null?'낚싯대 준비 중…':!state?Story.control('talk')+' · 낚시':
     bite?Story.control('talk')+' · 낚아채기!':state.phase==='reel'?'달빛송어를 낚았어요!':
     state.phase==='throw'?'찌를 던지는 중':'입질을 기다리는 중';
   g.font='bold 16px sans-serif';g.textAlign='center';

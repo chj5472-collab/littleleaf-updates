@@ -321,3 +321,126 @@ test('제자리 낚시 중단 · 이동, 공격, 점프, 메뉴, 사망, 캐릭�
  }
  assert(life.fish());life.stopFishing();assert(!life.fishing());assert.equal(p.story.materials,undefined);
 });
+
+// A local cast is pending until the angler, not just the clock, is ready.
+// Stub image decoding and WebAudio only. Use the production animation cache,
+// five starter poses, world draw loop, catch transaction and dialog timers.
+function pier(){
+ const w=world(),{p,c,life}=w;
+ p.map=c.MAPS.push({storyId:'camp',width:1800})-1;
+ Object.assign(p,{x:1410,y:574,job:null,secondJob:null,level:7});
+ c.custom={gender:'female'};
+ const sounds=[];
+ c.leafSound={play(){},storyBus:()=>({out:{},ac:{
+  state:'running',sampleRate:1000,currentTime:0,
+  createBuffer:(_,n)=>({n,getChannelData:()=>new Float32Array(n)}),
+  createBufferSource:()=>({connect(){},start(){sounds.push(this.buffer.n)}}),
+  createOscillator:()=>({frequency:c.ctx,connect(){},start(){},stop(){}}),
+  createGain:()=>({gain:c.ctx,connect(){}})
+ }})};
+ return {...w,sounds,paint:()=>life.drawFishing(c.ctx)};
+}
+function motion(c){
+ c.AbortController=AbortController;
+ c.LeafStoryOutfit={maskOf:()=>0};
+ c.document={createElement:()=>({getContext:()=>c.ctx})};
+ vm.runInContext(fs.readFileSync(__dirname+'/dist/events/work-motion.js','utf8'),c,{filename:'work-motion.js'});
+ return c.LeafWorkMotion;
+}
+test('첫 투척 · 모험가의 다섯 실제 자세가 준비될 때까지 Space를 보존하고 입질과 효과음은 그때부터 진행한다',()=>{
+ const {p,c,life,advance,paint,sounds}=pier(),renderer=motion(c);
+ const started=[],drawn=[];let rolls=0;
+ c.Math.random=()=>{rolls++;return .5};
+ c.LeafFieldKit={bake(sex,mask,copy){started.push({sex,mask,copy});return new Promise(()=>{})}};
+ p.x=920;paint();assert.equal(started.length,0);
+ p.x=1100;paint();paint();assert.equal(started.length,1);assert(!life.fish());
+ const {sex,mask,copy}=started[0];assert.equal(sex,'female');assert.equal(mask,0);
+ p.x=1410;assert(life.fish());assert.match(c.last,/준비/);
+ const send=(name,k)=>copy(name,k,320,{width:560,height:520},280,472);
+ for(let k=0;k<=3;k++)send('attack',k);
+ // A second tap while waiting must not consume the bite or start a second load.
+ advance(5100);paint();assert(life.fish());assert.equal(started.length,1);
+ assert.equal(life.fishing(),undefined);assert.equal(rolls,0);assert.deepEqual(sounds,[]);
+ send('punch',2);paint();paint();
+ assert.equal(life.fishing().phase,'throw');assert.equal(life.fishing().ms,0);
+ assert.equal(rolls,1);assert.deepEqual(sounds,[210]);assert.equal(started.length,1);
+ c.ctx.drawImage=image=>drawn.push(image);
+ for(const elapsed of [0,80,80,100,75]){
+  advance(elapsed);assert(renderer.draw(c.ctx,p,sex,c.MAPS[p.map]));
+ }
+ assert.equal(new Set(drawn).size,5);
+ advance(344);paint();assert.equal(life.fishing().phase,'throw');assert.deepEqual(sounds,[210]);
+ advance(1);paint();paint();assert.equal(life.fishing().phase,'wait');assert.deepEqual(sounds,[210,130]);
+ advance(1819);paint();assert.equal(life.fishing().phase,'wait');
+ advance(1);paint();paint();assert.equal(life.fishing().phase,'bite');assert.deepEqual(sounds,[210,130,130]);
+ assert(life.fish());assert.equal(life.fishing().phase,'reel');assert.deepEqual(sounds,[210,130,130,270]);
+ assert.equal(p.story.materials.gather_trout,1);assert.equal(p.story.life.xp,1);
+});
+test('낚시 준비 취소 · 이동·사망·맵·슬롯·직업·메뉴·대화·명시적 취소 뒤에는 뒤늦게 던지지 않는다',()=>{
+ for(const patch of [
+  (p)=>p.x+=12,(p)=>p.y-=4,(p)=>p.hp=0,(p)=>p.map=0,(p)=>p.job='mage',
+  (p)=>p.secondJob='druid',(p,c)=>c.p={...p},(p,c)=>c.activeCharacterSlot=1,
+  (p,c)=>c.action={},(p,c)=>c.menuOpen='inventory',(p,c)=>c.Story.paused=true,
+  (p,c)=>c.StoryEvents={active:()=>true},(p,c)=>c.StoryDialogue={active:()=>true},
+  (p,c)=>c.LeafLife.stopFishing()
+ ]){
+  const {p,c,life,advance,paint,sounds}=pier(),back={...p};
+  let ready=false;c.LeafWorkMotion={rodStatus:()=>ready?'ready':'loading'};
+  assert(life.fish());patch(p,c);paint();advance(800);
+  Object.assign(p,back);Object.assign(c,{p,activeCharacterSlot:0,action:null,menuOpen:null,StoryEvents:null,StoryDialogue:null});
+  c.Story.paused=false;ready=true;paint();advance(2600);paint();
+  assert.equal(life.fishing(),undefined);assert.equal(p.story.materials,undefined);assert.deepEqual(sounds,[]);
+ }
+});
+test('낚시 준비 실패·정지 · 오류 뒤 입력을 새로 받아 복구하며 이전 요청은 저장하지 않는다',async()=>{
+ for(const mode of ['failed','stalled']){
+  const {p,c,life,advance,paint,sounds}=pier(),renderer=motion(c);
+  const timers=[],errors=[];
+  c.performance={now:()=>c.Date.now()};c.console={warn:line=>errors.push(line)};
+  c.LeafFieldKit={bake:async(sex,mask,copy,signal)=>{
+   timers.push(signal);
+   if(timers.length===1){
+    if(mode==='failed')throw Error('missing animation');
+    return new Promise(()=>{});
+   }
+   for(const [key,n] of [['attack',4],['punch',3]])for(let k=0;k<n;k++)copy(key,k,310,{width:560,height:520},280,472);
+  }};
+  assert(life.fish());await new Promise(resolve=>setImmediate(resolve));
+  if(mode==='stalled')advance(8050);
+  paint();assert.match(c.last,/다시 시도/);assert.equal(life.fishing(),undefined);
+  assert.equal(c.saved,undefined);assert.equal(errors.length,mode==='failed'?1:0);
+  if(mode==='stalled')assert(timers[0].aborted);
+  advance(4100);paint();await renderer.prepare(p,'female','fish');paint();
+  assert.equal(timers.length,2);assert.deepEqual(sounds,[]);assert.equal(life.fishing(),undefined);
+  assert(life.fish());assert.equal(life.fishing().phase,'throw');assert.deepEqual(sounds,[210]);
+ }
+});
+test('1차 4직업·2차 13직업 · 인물 그림이 늦어도 첫 입력 한 번으로 실제 투척 준비를 완료한다',async()=>{
+ const roles={warrior:['darkKnight','bladeDancer','paladin'],archer:['mechanic','shadowArcher','heavyArcher'],
+  mage:['scholar','druid','elementalMaster','yokai'],fighter:['wildcard','breaker','qigong']};
+ for(const [job,specialists]of Object.entries(roles))for(const secondJob of [null,...specialists]){
+  const {p,c,life,advance,paint,sounds}=pier();
+  Object.assign(p,{job,secondJob,level:secondJob?40:12,equipment:{armor:true}});
+  let release,loads=0;
+  const pending=new Promise(resolve=>{release=resolve});
+  c.Image=class{width=1200;height=400;decode(){return pending}};
+  c.setTimeout=done=>queueMicrotask(done);
+  c.LeafFirstJob={load:()=>({visible:{}}),starterReady(){}};
+  c.LeafFieldOutfit={loadProfiles(){},workFrame:()=>({image:{},x:0,y:0,w:240,h:300})};
+  c.LeafSharedArmor={ready:true};c.DRUID_DATA=c.YOKAI_ART={clips:{}};
+  c['Leaf'+job[0].toUpperCase()+job.slice(1)+'Parts']={loadPack:async()=>{
+   loads++;
+   const moves=['basic','jump','punch','field-basic','field-jump','field-punch','field-rock'];
+   return new Map(moves.map(move=>[move,{ref:240,move,path:move,frames:Array.from({length:7},()=>({
+    rig:{root:[0,0],gripZone:[45,35]}}))}]));
+  }};
+  const renderer=motion(c);
+  assert(life.fish());advance(2800);paint();assert.equal(life.fishing(),undefined);
+  assert.deepEqual(sounds,[]);assert.equal(c.saved,undefined);
+  release();await renderer.prepare(p,c.custom.gender,'fish');paint();
+  assert.equal(life.fishing()?.phase,'throw',secondJob||job);
+  assert.equal(life.fishing().ms,0);assert.deepEqual(sounds,[210]);
+  assert(renderer.draw(c.ctx,p,c.custom.gender,c.MAPS[p.map]));
+  assert.equal(loads,secondJob?0:1);
+ }
+});
