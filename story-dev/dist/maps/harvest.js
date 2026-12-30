@@ -47,6 +47,31 @@ window.LeafHarvestMaps=(()=>{
   const im=cache.get(id);
   cache.delete(id);cache.set(id,im);return im;
  }
+ // The oak's foot is occupied by Albert's fence and memorial. The counter
+ // stands east of Kyle and west of Howard, not on the miner's platform.
+ const forgeX=1715;
+ function atForge(x=forgeX){
+  if(!started||menuOpen||window.leafLoading||!p?.story||p.job!=='warrior'||!(p.level>=15)||!(p.hp>0))return false;
+  const map=MAPS[p.map],desk=map?.harvest?.forge;
+  if(x!==forgeX||map?.storyId!=='boriyeoul'||desk?.x!==x||!map.npcs?.includes(desk)||
+     !(Math.abs(p.y-GROUND)<20&&Math.abs(p.x-x)<=82))return false;
+  // Give both quest conversations their complete 100px ranges. Once Kyle
+  // leaves, the full western approach opens up. Howard moves at the feast.
+  const step=p.story.journal?.harvest?.i;
+  if((step===0||step===1||step===7)&&Math.abs(p.x-map.harvest.hosts.kyle)<=100)return false;
+  const chief=map.npcs.find(n=>n.npcId==='barley_howard');
+  return Math.abs(p.x-(chief?.x??1840))>100;
+ }
+ function talkForge(){
+  if(!atForge()||Story.paused||window.LeafHarvest?.festival?.()||
+     (typeof StoryEvents!=='undefined'&&StoryEvents.active?.())||
+     (typeof StoryDialogue!=='undefined'&&StoryDialogue.active?.()))return false;
+  return !!window.LeafFirstWorkshop?.open(forgeX);
+ }
+ function smithArt(){
+  const page=window.LeafRoads?.smithImage?.();
+  return page?[page]:[];
+ }
  const evening=()=>typeof p!=='undefined'&&(!!night.get(p)||!!window.LeafHarvest?.festival?.());
  const plates=on=>[image(on?'evening':'farm'),image(on?'festival':'boriyeoul'),image('oak')];
  async function setFestival(on,hero=p){
@@ -56,7 +81,7 @@ window.LeafHarvestMaps=(()=>{
   night.set(hero,!!on);return true;
  }
  function village(map){
-  const images=()=>[...(map.harvest?.people||[]).map(n=>LeafGateCast.image(n.npcId)),...plates(false),image('evening'),image('festival'),Windhaven.springImage()];
+  const images=()=>[...(map.harvest?.people||[]).map(n=>LeafGateCast.image(n.npcId)),...smithArt(),...plates(false),image('evening'),image('festival'),Windhaven.springImage()];
   function draw(g,view,w,t){
    const [farm,square,oak]=plates(evening());
    if(!farm.naturalWidth||!square.naturalWidth||!oak.naturalWidth)return false;
@@ -191,7 +216,7 @@ window.LeafHarvestMaps=(()=>{
  function renderer(map,base){
   const id=map.storyId,config=fields[id],boss=id==='ag_keep';
   const images=()=>[image(id),...(map.harvest?.people||[]).map(n=>LeafGateCast.image(n.npcId)),...(config?[image('platforms'),...config.slice(4).map(image),...LeafHarvestAttacks.images(config.slice(4)),...(config[2]?[image(config[2])]:[])]:[]),
-   ...(map.spring?[Windhaven.springImage()]:[]),...(boss?[image('arden'),...(window.LeafArdenFX?.images()||[])]:[])];
+   ...(map.spring?[Windhaven.springImage(),...smithArt()]:[]),...(boss?[image('arden'),...(window.LeafArdenFX?.images()||[])]:[])];
   function draw(g,view,w,t,state,lift=0){
    const bg=image(id);if(!bg.naturalWidth)return false;
    const fy=floor[id],u=Math.max(0,Math.min(1,view/Math.max(1,map.width-w)));
@@ -304,6 +329,10 @@ window.LeafHarvestMaps=(()=>{
    ['barley_lucy','루시',1000],['barley_theo','테오',1140],['barley_howard','촌장 하워드',1840],
    ['barley_marta','요리사 마르타',2700],['barley_rosie','로지',2870]
   ]);
+  // The map owns the interaction. LeafRoads.sign paints the same smith
+  // sheet as Ashgate, so it does not go through the gate-cast roster.
+  town.harvest.forge={npcId:'barley_smith',npcName:'대장장이 · 보급품',x:forgeX,y:574};
+  town.npcs.push(town.harvest.forge);
   const rosie=town.npcs.find(n=>n.npcId==='barley_rosie');
   if(rosie){
    rosie.role='잡화상점';
@@ -342,5 +371,5 @@ window.LeafHarvestMaps=(()=>{
   const obj=MAPS[p.map]?.harvest?.objects.find(o=>o.x===x);
   if(obj&&MAPS[p.map].storyId===mapId)emit('harvest-inspect',obj);
  }
- return {install,route,hunts,gateFields,image,site,setFestival,evening,entered,inspect,defeated};
+ return {install,route,hunts,gateFields,image,site,setFestival,evening,entered,inspect,defeated,atForge,talkForge};
 })();

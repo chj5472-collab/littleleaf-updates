@@ -97,6 +97,7 @@ const LeafAtlasData=(()=>{
   if(map.landingJob)return {monster:'',npcs:[]};
   if(map.journey)return LeafRoads.info(map);
   for(const n of map.harvest?.people||[])npcs.add(n.npcName);
+  if(map.harvest?.forge)npcs.add(map.harvest.forge.npcName);
   let monster='',level;
   if(id){
    const local=Story.stages.filter(q=>q.place===id);

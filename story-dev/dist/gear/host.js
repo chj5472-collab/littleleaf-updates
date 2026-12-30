@@ -178,11 +178,13 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    current,capacity:model.capacity,counterName:workshopName(counter),
    // The tutorial saves its quest credit and first upgrade together below.
    start:()=>window.LeafForge.session({player,slot,current,lessonUid,first:!!job,
-    persist:!lessonUid&&typeof save==='function'?()=>save():null}),
+    persist:typeof save==='function'?(ticket,success)=>{
+     if(lessonUid&&ticket.uid===lessonUid&&success&&ticket.level===0)
+      return window.LeafChapter.record('enhance',ticket.itemId,{uid:ticket.uid});
+     return save();
+    }:null}),
    // The session already settled the cost and rank, even for a failed roll.
    settled:result=>{
-    if(lessonUid&&result.uid===lessonUid&&result.success&&result.before===0&&result.level===1&&current())
-     window.LeafChapter.record('enhance',result.itemId,{uid:result.uid});
     changed({player,slot,kind:'forge',uid:result.uid,shop,persisted:result.persisted});
    }
   });
@@ -197,13 +199,16 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   return window.LeafOptionScreen.mount(root,{
    tips,lessonUid,jobItem:job?jobItem:null,
    current,counterName:workshopName(counter),
-   start:()=>optionPolicy.session({player,slot,current,lessonUid,first:!!job}),
+   start:()=>optionPolicy.session({player,slot,current,lessonUid,first:!!job,
+    persist:typeof save==='function'?(phase,result)=>{
+     if(lessonUid&&result.uid===lessonUid&&phase==='replace')
+      return window.LeafChapter.record('option','steel_hunting_knife',{uid:lessonUid,phase,
+       before:result.before.text,after:result.after.text});
+     return save();
+    }:null}),
    // Save the fee even if the new result is discarded. No second debit on replace.
    settled:result=>{
-    if(lessonUid&&result.uid===lessonUid&&result.phase==='replace'&&current())
-     window.LeafChapter.record('option','steel_hunting_knife',{uid:lessonUid,phase:result.phase,
-      before:result.before.text,after:result.after.text});
-    changed({player,slot,kind:'options',uid:result.uid,shop,phase:result.phase});
+    changed({player,slot,kind:'options',uid:result.uid,shop,phase:result.phase,persisted:result.persisted});
    }
   });
  }

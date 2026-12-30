@@ -2,7 +2,9 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(__dirname+'/dist/maps/roads30.js','utf8');
 // Access closure helpers only in this isolated test; no new public game APIs.
-const instrumented=source.replace('return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,','return Object.freeze({roles,roleOf,fieldStats,respawnDelay,rememberRespawn,respawnLeft,prepareCast,advanceCast,drawCast,detail,behavior,palette,resumeTown,');
+const instrumented=source.replace('return Object.freeze({dialogueFace:face,',
+ 'return Object.freeze({roles,roleOf,fieldStats,respawnDelay,rememberRespawn,respawnLeft,prepareCast,advanceCast,drawCast,detail,behavior,palette,dialogueFace:face,');
+assert.notEqual(instrumented,source,'inject the test-only field helpers');
 function setup(){
  const MAPS=[{width:1980,platforms:[],journey:{key:'stonewind',style:0,part:0,i:6}}],p={map:0,x:990,y:574};
  const c={MAPS,p,Image:class{naturalWidth=1536;naturalHeight=1024},GROUND:574,W:1280,cam:0,immune:0,Story:{paused:false},menuOpen:null};

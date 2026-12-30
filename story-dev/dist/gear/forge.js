@@ -134,7 +134,7 @@ window.LeafForge=(()=>{
    // Both outcomes are paid once. A failed write cannot strand an upgraded
    // weapon in memory or let a later automatic save charge for a rejected roll.
    if(persist){
-    try{saveFailed=persist()===false}catch{saveFailed=true}
+    try{saveFailed=persist(ticket,success)===false}catch{saveFailed=true}
     if(saveFailed){
      player.coins=ticket.coins;
      if(ticket.basic)gear.forgeShards=ticket.basicOwned;

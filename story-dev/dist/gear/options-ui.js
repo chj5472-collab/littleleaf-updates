@@ -233,6 +233,11 @@ window.LeafOptionScreen=(()=>{
    if(!active()||result!==offer){busy=false;return}
    result=null;
    const ok=working.resolve(offer,accept);
+   if(!ok&&working.saveFailed){
+    result=offer;busy=false;
+    render('저장 실패 · 기존 옵션을 유지했어요. 추가 비용 없이 다시 적용할 수 있어요.');
+    return;
+   }
    if(ok&&accept&&lessonUid===offer.uid)finished=true;
    if(ok&&accept&&live)settled({phase:'replace',...offer});
    busy=false;
@@ -256,7 +261,7 @@ window.LeafOptionScreen=(()=>{
    }
    if(result&&live)settled({phase:'draw',...result});
    busy=false;
-   render(result?'새 옵션을 적용하거나 기존 옵션을 유지하세요.':'장비와 잔액을 다시 확인해 주세요.',result?'draw':'');
+   render(result?'새 옵션을 적용하거나 기존 옵션을 유지하세요.':working.saveFailed?'저장 실패 · 코인을 돌려드렸어요.':'장비와 잔액을 다시 확인해 주세요.',result?'draw':'');
   }
   function render(status,phase=''){
    if(!active())return;
