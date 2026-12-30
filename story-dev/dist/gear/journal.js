@@ -69,7 +69,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  const reports=new Map([['knightCommander','기사단장'],['leon','레온'],['windhaven_general','잡화 상인'],['camp','야영지 상인']]);
  const reporter=q=>q.type==='side'?q.npc:window.LeafWindhavenField?.npc(q.reportNpcId)?.npcName||reports.get(q.reportNpcId);
  function reportLine(q){
-  if(q.id?.startsWith('wayboard:'))return '';
+  if(q.id==='guild:letter'||q.id?.startsWith('departure:')||q.id?.startsWith('wayboard:')||q.id?.startsWith('oath:'))return '';
   if(q.id?.startsWith('twins:'))return '<div class="jr-report">'+(q.status==='completed'?ico('check',16)+'현장 보상 수령 완료':ico('flag',16)+'세 장면 복원 시 바로 지급')+'</div>';
   const who=reporter(q);
   if(!who||q.objectives.some(o=>o.kind==='deliver'&&o.targetNpcId===q.reportNpcId))return '';
@@ -482,11 +482,12 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const special=mode.startsWith('route-')||p.story.huntTrip||Story.finished()&&mode==='story';
   const split=log.splitTracking()&&!mode.startsWith('route-')&&!p.story.huntTrip;
   const direction=windDirection();
-  if(direction){
+  const showTrip=!!direction||!!window.LeafFirstOath?.returnTrip?.();
+  if(showTrip){
    if(!showingDirection)board.open=true;
    board.hidden=false;
   }
-  showingDirection=!!direction;
+  showingDirection=showTrip;
   const hint=direction+'|'+split+'|'+$('count').textContent+'|'+$('questText').textContent+'|'+mode+'|'+p.map+'|'+key+'|'+board.classList.contains('la-hunt');
   const now=performance.now();
   // Native HUD updates can run every frame. Poll only as a backstop for side-quest changes.

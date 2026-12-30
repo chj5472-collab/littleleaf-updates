@@ -711,7 +711,7 @@ window.LeafRoads=(()=>{
    const forward=target?.key===j.key?target?.i>j.i:target?.part>j.part;
    // Take the short exit through an empty keep, never route a traveller
    // into a guardian fight. From inside the keep one step leads home.
-   const homeward=target&&(!target.i||target.key!==j.key);
+   const homeward=target&&(!target.i||target.district||target.key!==j.key);
    const quietExit=j.i===6||j.i>=4&&book.api.completed()&&!rematch(book);
    const desired=j.i?(homeward?(quietExit?150:far):forward?150:far):target?.key===j.key?150:forward?2040:far;
    const n=out.findIndex(d=>d.x===desired);
@@ -949,7 +949,9 @@ window.LeafRoads=(()=>{
   if(guild&&!guild.canUse(kind))return true;
   gathering={hero:p,slot:activeCharacterSlot,map,node,x:p.x,hp:p.hp,elapsed:0,dir:node.x===p.x?p.dir||1:node.x>p.x?1:-1,
     seconds:node.seconds/(guild?.speed(node)||1)};
-  msg(item.name+(kind==='mine'?' 채광 중':' 채집 중'));return true;
+  const tip=guild?.tool&&!guild.tool(kind)?' · '+(p.level<15?'Lv.15부터 ':'')+
+   (kind==='mine'?'광부에게 곡괭이를 받으면 강화석도 나와요.':'채집가에게 낫을 받으면 더 빨리 모을 수 있어요.'):'';
+  msg(item.name+(kind==='mine'?' 채광 중':' 채집 중')+tip);return true;
  }
  function cancelGather(notice=false){
   if(!gathering)return;
@@ -997,13 +999,16 @@ window.LeafRoads=(()=>{
  let pendingGatherTag;
  // Draw the interaction above nearby enemies, including those on the ledge
  // immediately above the player. Never reuse a previous map's camera.
+ function fieldPrompt(node,text,color){
+  pendingGatherTag={map:current(),x:node.x,y:node.y-220,text,color};
+ }
  function gatherHint(){
   const label=pendingGatherTag;
   pendingGatherTag=null;
   if(!label||label.map!==current()||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
   const left=Story.camera?.left?.()??Math.floor(cam/2)*2;
   const lift=Story.camera?.lift?.()??0;
-  tag(ctx,Math.max(136,Math.min(W-136,label.x-left)),label.y+lift,label.text,label.color);
+  tag(ctx,Math.max(180,Math.min(W-180,label.x-left)),label.y+lift,label.text,label.color);
  }
  function drawGather(g,map,t){
   if(!fieldEligible(map))return;
@@ -1050,9 +1055,14 @@ window.LeafRoads=(()=>{
     g.globalAlpha=.45;g.fillRect(14,-39+glow,3,3);g.globalAlpha=1;
    }
    g.restore();
-   if(node===near&&!active)pendingGatherTag={map,x:node.x,y:node.y-186,
-    text:left>0?item.name+' · '+Math.ceil(left)+'초':item.name+' · '+Story.control('talk')+([1,2].includes(node.kind)?' 채광':' 채집'),
-    color:left>0?'#a8b6b4':'#d0f7a5'};
+   if(node===near&&!active){
+    const mine=node.kind===1||node.kind===2,kind=mine?'mine':'gather',team=window.LeafGuild;
+    const status=team?.tool?.(kind)?team.condition?.(kind):null;
+    const label=!status?(mine?' · 원재료만':' · 기본 속도'):' · '+(mine?'곡괭이':'낫')+' '+status.left+'/'+status.max;
+    const blocked=!!status&&!status.left;
+    fieldPrompt(node,left>0?item.name+' · '+Math.ceil(left)+'초':blocked?(mine?'곡괭이':'채집낫')+' 수리 필요':item.name+' · '+Story.control('talk')+(mine?' 채광':' 채집')+label,
+     left>0?'#a8b6b4':blocked?'#ffc493':'#d0f7a5');
+   }
    if(active){
     const f=Math.min(1,a.elapsed/a.seconds);
     g.fillStyle='#14252e';g.fillRect(p.x-43,p.y-114,86,8);
@@ -2704,9 +2714,11 @@ window.LeafRoads=(()=>{
   let row=top;
   // Only compare visible labels from this draw. Do not feed screen offsets
   // back into the enemy's position or into the next frame.
-  for(let i=0;i<labelRects.length+3;i++){
+  for(let i=0;i<labelRects.length+4;i++){
    let next=row;
-   if(hint&&Math.abs(hint.x-m.x)<208&&Math.abs(row-hint.y)<36)next=Math.min(next,hint.y-38);
+   // The direction chevron sits between the hero name and tool prompt.
+   if(hint&&Math.abs(m.x-p.x)<half+37&&Math.abs(row-p.y+172)<43)next=Math.min(next,p.y-218);
+   if(hint&&Math.abs(hint.x-m.x)<half+180&&Math.abs(row-hint.y)<36)next=Math.min(next,hint.y-38);
    if(Math.abs(p.x-m.x)<124&&Math.abs(row-p.y+124)<40)next=Math.min(next,p.y-166);
    for(const r of labelRects)if(Math.abs(r.x-m.x)<half+r.half+4&&Math.abs(r.y-row)<34)next=Math.min(next,r.y-36);
    if(next===row)break;
@@ -3153,5 +3165,5 @@ window.LeafRoads=(()=>{
   const a=gathering;
   if(a&&p===a.hero&&current()===a.map&&activeCharacterSlot===a.slot)return {node:a.node,dir:a.dir,progress:Math.min(1,a.elapsed/a.seconds)};
  }
- return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt,witnessArt});
+ return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt});
 })();
