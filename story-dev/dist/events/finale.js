@@ -449,7 +449,7 @@ window.LeafFinale=(()=>{
   const dusk=window.LeafDusk?.offer(c,a);
   if(dusk){
    plan.dusk={...dusk,steps:Math.min(6-dusk.i,Math.ceil(left/dusk.reward)),kills:finish(left-dusk.xp),together:finish(left-dusk.xp-optional)};
-   tasks.unshift({map:idx(c,3),area:mob.name,name:dusk.title,hint:'오른쪽 지상 검은 잎 · '+dusk.i+'/6 · 한 장면마다',xp:dusk.reward});
+   tasks.unshift({map:idx(c,3),area:mob.name,name:dusk.title,hint:'오른쪽 지상 검은 잎 · '+dusk.i+'/6 · 다음 장면',xp:Math.min(left,dusk.next??dusk.reward)});
   }
   if(kills<2||tally(1)>=40&&tally(2)>=40)return plan;
   // Compare the next and final milestones of each earlier field. A detour
@@ -558,8 +558,10 @@ window.LeafFinale=(()=>{
     letter&&!letter.done&&now()?.finale?.stage===3&&now().finale.chapter===c?'선택 · 오른쪽 끝에서 '+letter.npc+'의 전갈 확인':'';
    const location=letter&&!letter.done?'\n'+r.places[3]+' 오른쪽 끝에 '+letter.npc+'의 전갈이 있어요. 수호자 처치 전에 다녀오면 전투 중 한 번 도움을 받아요.':'';
    const dusk=window.LeafDusk?.offer(c,a);
-   const atLeaf=!!dusk&&now()===MAPS[idx(5,3)];
-   const light=dusk&&(gate||atLeaf)?'선택 · '+dusk.title+' '+(dusk.i+1)+'/6 · 오른쪽 검은 잎':'';
+   const memory=window.LeafDusk?.memory?.(c,a);
+   const atLeaf=(dusk||memory)&&now()===MAPS[idx(5,3)];
+   const light=memory&&atLeaf?'회상 · '+memory.title+' '+(memory.i+1)+'/6 · 오른쪽 검은 잎':
+    dusk&&(gate||atLeaf)?'선택 · '+dusk.title+' '+(dusk.i+1)+'/6 · 오른쪽 검은 잎':'';
    const atLetter=errand&&!visitor&&Math.abs(p.x-(now().width-280))<=55&&Math.abs(p.y-GROUND)<=20;
    const practice=c===0?window.LeafPractice?.hint():undefined;
    const grove=window.LeafGroves?.guide?.(p,MAPS[idx(c,0)]);
@@ -567,7 +569,8 @@ window.LeafFinale=(()=>{
    const day=window.LeafTownDays?.journal(c,a);
    const localDay=day&&step===5&&now()===MAPS[map]&&!a.homeShift?.finished?'선택 · 마을 일손은 잡화상점 오른쪽':'';
    const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
-    (light?'\n'+light+' · '+dusk.name:'')+
+    (memory?'\n회상 · '+r.places[3]+' 오른쪽 검은 잎에서 '+memory.title+' '+(memory.i+1)+'/6':
+     light?'\n'+light+' · '+dusk.name:'')+
     (rescue?'\n'+rescue.long:'')+
     awayRescues.map(i=>'\n'+r.places[i]+' · 피난길 이어가기').join('')+
     (escort?'\n선택 · '+r.places[3]+' 입구 쪽 지상에서 기록 속 아이와 대화 · '+escort+(p.level<60?' (구간마다 '+LeafEscort.reward(c)+' EXP)':''):'')+
@@ -1087,6 +1090,8 @@ window.LeafFinale=(()=>{
    const letter=a.posted?'의뢰 완료':a.seals?.length===3?'보고 가능':a.seals?'조사 '+a.seals.length+'/3':'새 의뢰';
    const remaining=window.LeafAfterword?.pending?.(i+1);
    add(text,'small',letters[i][1]+' · '+letter+(remaining?' · 전갈 '+remaining.step+'/3':''));
+   const memory=window.LeafDusk?.memory?.(i,a);
+   if(memory)add(text,'small',r.places[3]+' 오른쪽 검은 잎 · '+memory.title+' '+(memory.i+1)+'/6 회상');
    const day=window.LeafTownDays?.journal(i,a);
    if(day)add(text,'small',day);
    const grove=groves?.pending?.(p,i);
@@ -1234,6 +1239,7 @@ window.LeafFinale=(()=>{
   if(stage===2&&a.step===2&&s.chapter===c){
    const i=pos.findIndex((x,j)=>near(x)&&!a.clues.includes(j));
    if(i<0)return false;
+   if(window.LeafPassage?.beforeClue?.(c,play))return true;
    const claim=()=>{
     if(a.clues.includes(i))return;
     // On returning from a scene the camera may reveal a monster exactly

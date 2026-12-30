@@ -102,6 +102,7 @@
 }
 #menuBackdrop #skillsPanel.ls-book .ls-kind[data-kind=passive]{background:#20466b}
 #menuBackdrop #skillsPanel.ls-book .ls-kind[data-kind=quest]{background:#5e327b}
+#menuBackdrop #skillsPanel.ls-book .ls-kind[data-kind=unbound]{background:#913e1f;color:#fff3bb}
 #skillsPanel.ls-book .ls-progress{
  grid-row:3;display:block;width:96%;height:4px;background:linear-gradient(to right,#47804b var(--progress),#cdb586 var(--progress));
  box-shadow:0 1px 0 #fff5ca;border-radius:4px;pointer-events:none
@@ -266,3 +267,5 @@
  #menuBackdrop #skillsPanel.ls-book #jobCards .skill-card :is(.ls-progress,.invest-button){grid-column:1/-1}
  #menuBackdrop #skillsPanel.ls-book #jobCards .skill-card.ls-missing:before{top:14px;left:26px;width:40px;height:40px}
 }
+
+#skillsPanel.ls-book .ls-combo{margin-top:6px;padding-top:5px;border-top:1px solid #ad7c393d;color:#225f49;font-size:13px;line-height:1.45;font-weight:700}
