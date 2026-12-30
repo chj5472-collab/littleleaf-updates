@@ -76,3 +76,43 @@ test('F8 궁극기 습득 뒤 지정된 키가 없으면 현재 스킬창 열기
  bindings.skills=null;assert.equal(help(),'스킬창 → 퀵슬롯 배치');
  bindings.job10='KeyH';assert.equal(help(),'단축키 H');
 });
+
+test('F8 keeps the original slot and a separate pre-ultimate snapshot through cancellation, rollback and save errors',()=>{
+ const file=fs.readFileSync(__dirname+'/lab.js','utf8');
+ const methods=file.slice(file.indexOf(' const pointKey='),file.indexOf(' function ultimateKey('));
+ const slot='char0',backup=slot+'-f8-restore',skill='siegeMarch';
+ const mem=new Map(),status={};let limited=false,allow=true,n=0;
+ const g={p:{level:12,story:{},job:'archer',coins:700,jobSkills:{}},custom:{name:'하늘'},
+  localStorage:{
+   getItem:key=>mem.get(key)??null,
+   setItem(key,val){if(limited&&key===backup)throw Error('storage full');mem.set(key,val)},
+   removeItem:key=>mem.delete(key)
+  },
+  full:()=>true,canEdit:()=>true,activeCharacterSlot:0,characterSlotKey:i=>'char'+i,
+  panel:{open:true},close(){},el:()=>status,confirm:()=>allow,
+  crypto:{randomUUID:()=>'token-'+(++n)},console:{error(){}},
+  save(){mem.set(slot,JSON.stringify({p:g.p,custom:g.custom}));return true},
+  readCharacterSlot:()=>JSON.parse(mem.get(slot)),
+  activateCharacterSlot(){Object.assign(g,g.readCharacterSlot())},
+  LeafCareerLab:{ultimate:()=>({skill,name:'공성 행진',learned:!!g.p.jobSkills[skill]})},
+  msg(){},prepareChangedPlayerArt(){},refreshMenus(){},hud(){}
+ };
+ const {change,undo,checkpoint}=vm.runInNewContext('(()=>{'+methods+';return {change,undo,checkpoint}})()',g);
+ change(()=>{g.p.level=30;g.p.secondJob='heavyArcher';return true});
+ g.p.coins-=50;g.p.potions=10;
+ const original=mem.get(backup);
+ const grant=()=>{g.p.level=50;g.p.jobSkills[skill]=1;return true};
+ limited=true;change(grant,skill);limited=false;
+ assert.match(status.textContent,/저장 공간/);assert.equal(g.p.level,30);assert.equal(mem.get(backup),original);
+ change(()=>{grant();return false},skill);assert.equal(g.p.level,30);assert.equal(mem.get(backup),original);
+ change(grant,skill);
+ assert.equal(checkpoint().p.level,12);assert.equal(checkpoint(skill).p.level,30);assert.equal(g.p.level,50);
+ assert.equal(checkpoint('shadowLegion'),undefined);
+ g.activeCharacterSlot=1;assert.equal(checkpoint(skill),undefined);g.activeCharacterSlot=0;
+ g.custom.name='다른 캐릭터';assert.equal(checkpoint(skill),undefined);g.custom.name='하늘';
+ g.p.secondJob='shadowArcher';assert.equal(checkpoint(skill),undefined);g.p.secondJob='heavyArcher';
+ allow=false;undo(true);assert.equal(g.p.level,50);allow=true;
+ undo(true);assert.equal(g.p.level,30);assert.equal(g.p.potions,10);assert.equal(g.p.coins,650);
+ assert.equal(checkpoint(skill),undefined);assert.equal(checkpoint().p.level,12);
+ undo();assert.equal(g.p.level,12);assert.equal(g.p.coins,700);assert.equal(checkpoint(),undefined);
+});

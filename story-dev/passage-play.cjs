@@ -9,7 +9,7 @@ const opts=process.argv.slice(2),[from=0,to=6]=opts.filter(a=>!a.startsWith('--'
 const team=opts.includes('--team');
 const skipOnly=opts.includes('--skip-only'),clearOnly=opts.includes('--clear-only'),read=opts.includes('--read'),lean=opts.includes('--lean');
 assert(Number.isInteger(from)&&Number.isInteger(to)&&0<=from&&from<to&&to<=6&&!(skipOnly&&clearOnly));
-const D=path.resolve(__dirname,'proof'),run=from+'-'+to+'-'+(skipOnly?'skip':clearOnly?'clear':'both');
+const D=path.resolve(process.env.PASSAGE_OUT||path.join(__dirname,'proof')),run=from+'-'+to+'-'+(skipOnly?'skip':clearOnly?'clear':'both');
 fs.mkdirSync(D,{recursive:true});
 const args=['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage'];
 function prep(){
@@ -65,6 +65,7 @@ function place(point){
  if(point==='left'){x=150;dir=-1}
  if(point==='barrier')x=r.room*2400-199;
  if(point==='pad'){x=r.pad.x;y=r.pad.y}
+ if(point==='extra'){x=r.secondPad.x;y=r.secondPad.y}
  if(point==='chief'){
   const f=mobs.find(e=>e.alive&&e.chief&&e.passage);
   if(!f||!r.target||f.hp!==r.target.hp)throw Error('no live marked enemy');
@@ -142,14 +143,14 @@ function place(point){
  async function choose(which){
   await idle();await press('Space');
   const panel=t.locator('.ls-crossroads');await panel.waitFor({state:'visible'});await wait(395);
-  assert.equal(await panel.locator('button').count(),which==='retry'?3:2);assert.match(await panel.locator('button').nth(1).innerText(),/건너뛰기/);
-  await snap(which);
+  assert.equal(await panel.locator('button').count(),which==='retry'?3:2);assert.match(await panel.locator('button').nth(which==='retry'?2:1).innerText(),/건너뛰기/);
+  await snap(which,team&&from===0&&tag==='0-clear'&&which==='retry');
   if(which==='cancel')await press('Escape');
   else{
    if(which==='skip')await press('ArrowDown');
    if(which==='retry'){
-    assert.match(await panel.locator('button').last().innerText(),/전투로/);
-    await press('ArrowUp');
+    assert.match(await panel.locator('button').nth(1).innerText(),/전투로/);
+    await press('ArrowDown');
    }
    await press('Space');
   }
@@ -297,8 +298,21 @@ function place(point){
      assert.equal(loaded.map,before.map);assert.deepEqual(loaded.a,before.a);assert.deepEqual(loaded.progress,baseline);
      await battle(n,k);
     }
-    if(team&&k===1)await trail(c,n,baseline);
-    else await defeat(n,k,baseline);
+    if(team&&k===1){
+     assert.match((await t.evaluate(state)).goal.label,/전투 또는/);
+     if(n===1&&(c===0||c===4)){await locate(944);await wait(180);await snap('choice',true)}
+     await trail(c,n,baseline);
+    }
+    else{
+     if(team&&k===2){
+      const s=await observe('support-'+n);
+      assert(s.r.secondPad&&s.r.pad);assert.notEqual(s.r.pad.y,s.r.secondPad.y);
+      if(n===1&&(c===0||c===4)){await locate(2400*(n-1)+1560);await wait(160);await snap('support',true)}
+      await locate('extra');await t.waitForFunction(()=>LeafPassage.state()?.surge>0);
+      const after=await t.evaluate(state);assert(!after.r.pad&&!after.r.secondPad);
+     }
+     await defeat(n,k,baseline);
+    }
    }
    if(n!==3)await advance(n);
   }

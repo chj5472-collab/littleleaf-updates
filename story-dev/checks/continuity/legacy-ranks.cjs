@@ -37,14 +37,41 @@ async function check(browser,url,job,id){
   await page.goto(url,{waitUntil:'domcontentloaded'});await page.evaluate(seed,{job,id});await idle();await join();
   const before=await read();
   assert.deepEqual(before,{job,rank:1,level:45,xp:47,coins:1512,key:'KeyJ',map:'finale_0_0',slot:0});
+  const skillWindow=async()=>{
+   await page.keyboard.press('KeyK',{delay:40});await page.waitForFunction(()=>LeafWindows.has('skills'));
+   await page.click('#tabQigong');await page.click('#jobcard-'+id+' h3');
+   const chips=await page.locator('#skillsPanel .ls-chips:visible').innerText();
+   assert.match(chips,/기존 습득 유지/);assert.doesNotMatch(chips,/필요 Lv/);
+   assert.match(await page.locator('#skillsPanel .ls-hint:visible').innerText(),/지금도 쓸 수/);
+   assert(await page.isDisabled('#jobcard-'+id+' .invest-button'));
+   if(process.env.OUTPUT)await page.screenshot({path:require('node:path').join(process.env.OUTPUT,'kept-'+id+'.jpg'),quality:87});
+   console.log('LEGACY_CARD',id,(await read()).level,JSON.stringify(chips));
+   await page.keyboard.press('Escape',{delay:40});await idle();
+  };
   for(const lv of [45,49]){
    await open();await page.fill('#lab-level',String(lv));await page.click('#lab-apply');await idle();
    const expected={...before,level:lv,xp:lv===45?47:0};
    assert.deepEqual(await read(),expected,'level change '+lv);
    await join();assert.deepEqual(await read(),expected,'rejoin '+lv);
+   await skillWindow();assert.deepEqual(await read(),expected,'read-only skill details');
   }
   await open();await page.click('#lab-undo');await idle();await join();
   assert.deepEqual(await read(),before,'checkpoint');
+  await page.evaluate(()=>{
+   Story.god=true;loadMap(Story.ids.finale_0_1);
+   const original=castJobSkill;
+   castJobSkill=(skill,...rest)=>{
+    const mp=p.mp,ok=original(skill,...rest);
+    window.oldCast={skill,ok,mp:mp-p.mp,cost:JOB_SKILLS[skill].mp,cooldown:jobCooldowns[skill]};
+    return ok;
+   };
+  });
+  await idle();await page.waitForFunction(()=>!action&&p.vy===0&&cool<=0);
+  await page.keyboard.press('KeyJ',{delay:50});
+  await page.waitForFunction(k=>window.oldCast?.skill===k,id,{timeout:4200});
+  const cast=await page.evaluate(()=>window.oldCast);assert(cast.ok,JSON.stringify(cast));
+  assert.equal(cast.mp,cast.cost);assert(cast.cooldown>0);
+  console.log('LEGACY_CAST',job,JSON.stringify(cast));
   assert.deepEqual(errors,[]);
   console.log('LEGACY_PASS',job,id,JSON.stringify(before),'45 49 restored');
  }catch(e){console.error('LEGACY_FAIL',job,JSON.stringify(await read().catch(()=>null)),JSON.stringify(errors));throw e}

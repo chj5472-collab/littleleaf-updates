@@ -83,6 +83,12 @@ async function run(browser,url,[job,key,c,pick,second,n]){
     if(v?.full&&v.text){
      lines.push(v.text);speech.push({id,...v});
      if(expect.includes(v.text)){
+      if(n===4&&id==='late'){
+       const visit=await read(()=>({hero:p.x,leon:StoryActors.minimapEntries().filter(e=>e.name==='레온')}));
+       assert.equal(visit.leon.length,1,JSON.stringify(visit));
+       assert((visit.hero-650)*(visit.leon[0].x-650)<0,JSON.stringify(visit));
+       console.log('LEON_REPORT',JSON.stringify(visit));
+      }
       await shot(id+'-'+expect.indexOf(v.text));
       assert(v.art&&!v.overflow,JSON.stringify(v));
       console.log('ANSWER_LINE',job,id,v.speaker,v.text);
@@ -127,7 +133,10 @@ async function run(browser,url,[job,key,c,pick,second,n]){
   assert.equal(after.late,5);
   const echo=await read(n=>LastLeaf.lines(LeafRoadAnswers.expedition(p.story.journal,p.job,n)).map(v=>v.line),n);
   assert.equal(echo.length,2);
+  const countLeon=()=>read(()=>StoryActors.minimapEntries().filter(e=>e.name==='레온').length);
+  if(n===4)assert.equal(await countLeon(),0);
   await read(position,660);await visit('late',null,echo);
+  if(n===4){await wait(240);assert.equal(await countLeon(),0)}
   assert.equal(await read(n=>p.story.journal.finale.books[n].step,n),6);
   assert.deepEqual(errors,[]);
   console.log('ANSWER_PASS',job,key,pick,before.map,after.map,second,keys.length,speech.length);

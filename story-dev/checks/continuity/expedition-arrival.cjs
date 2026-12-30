@@ -23,7 +23,7 @@ function state(){
 async function run(browser,url,[job,id,index]){
  const width=index%2?960:1280;
  const page=await browser.newPage({viewport:{width,height:width*9/16}}),errors=[];
- page.setDefaultTimeout(16000);page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ page.setDefaultTimeout(16000);page.on('pageerror',e=>errors.push(e.message));let cancel=false;page.on('dialog',d=>cancel?d.dismiss():d.accept());
  const read=(fn,arg)=>page.evaluate(fn,arg),wait=n=>page.waitForTimeout(n),press=(k='Space')=>page.keyboard.press(k,{delay:42});
  const idle=()=>page.waitForFunction(()=>started&&!window.leafLoading&&!Story.paused&&!menuOpen&&!StoryEvents.active()&&!StoryDialogue.active()&&p.hp>0);
  const reload=async()=>{
@@ -45,6 +45,7 @@ async function run(browser,url,[job,id,index]){
  try{
   const [weapon,first]=skills[job];await page.goto(url,{waitUntil:'domcontentloaded'});
   await read(prep,{job,weapon,id:first,c:0});await idle();await reload();
+  const origin=await read(state);
   await press('F8');await page.locator('#lab-box[open]').waitFor();
   const list=await page.locator('#lab-career option').evaluateAll(os=>os.map(v=>v.value).filter(Boolean));
   assert.deepEqual([...new Set(list)].sort(),Object.values(paths).flat().sort());
@@ -74,6 +75,41 @@ async function run(browser,url,[job,id,index]){
   assert.equal(await info.evaluate(d=>d.scrollWidth>d.clientWidth+2),false);
   await press('Escape');await idle();await read(place,650);await wait(220);
   const near=await verify('at Lin');assert.equal(near.hint[0],'talk');
+  // Use the actual promoted slot, then restore the point after both purchases.
+  const expected=({darkKnight:'abyssJudgment',druid:'druidWorldTree',heavyArcher:'siegeMarch',shadowArcher:'shadowLegion'})[id];
+  const modal=async()=>{await press('F8');await page.locator('#lab-box[open]').waitFor()};
+  await modal();
+  assert.equal(await page.isDisabled('#lab-ultimate'),!expected);
+  assert.equal(await page.getAttribute('#lab-ultimate','data-skill'),expected||'');
+  if(expected){
+   assert.match(await page.innerText('#lab-ultimate-note'),/50.*EXP.*0/);
+   await page.click('#lab-ultimate');await idle();await reload();await hud.waitFor();
+   const boosted=await read(state);
+   assert.equal(boosted.lv,50);assert.equal(boosted.id,id);
+   for(const k of ['map','step','slot','coins','qty'])assert.equal(boosted[k],near[k],k);
+   assert.equal(await read(k=>p.jobSkills[k],expected),1);
+   await modal();assert(await page.isDisabled('#lab-ultimate'));assert.match(await page.innerText('#lab-ultimate'),/완료/);
+   await page.locator('#lab-ultimate-undo:visible').waitFor();
+   assert.match(await page.innerText('#lab-ultimate-undo'),/궁극기 습득 전 복원 · Lv.30/);
+   assert.equal(await page.innerText('#lab-undo'),'첫 변경 전 복원 · Lv.'+origin.lv);
+   if(id==='druid'||id==='shadowArcher')await shot('undo');
+   cancel=true;await page.click('#lab-ultimate-undo');await wait(170);cancel=false;
+   assert.equal(await read(k=>p.jobSkills[k],expected),1);
+   await page.click('#lab-ultimate-undo');await idle();await reload();
+   const restored=await verify('restore after ultimate');
+   assert.equal(restored.qty,end.qty);assert.equal(restored.coins,end.coins);
+   assert.equal(await read(k=>p.jobSkills[k]||0,expected),0);
+   await modal();assert(!(await page.isVisible('#lab-ultimate-undo')));
+   assert(!(await page.isDisabled('#lab-ultimate')));
+   await page.click('#lab-undo');await idle();await reload();
+   const firstState=await read(state);
+   assert.equal(firstState.lv,origin.lv);assert(!firstState.id);assert.equal(firstState.job,job);
+   assert.equal(firstState.qty,origin.qty);assert.equal(firstState.coins,origin.coins);assert.equal(firstState.map,origin.map);
+  }else{
+   assert.match(await page.innerText('#lab-ultimate-note'),/퀘스트로 배우는 궁극기가 없어요/);
+   await press('F8');await idle();
+  }
+  console.log('ARRIVAL_ULTIMATE',id,expected||'disabled');
   assert.deepEqual(errors,[]);
   console.log('ARRIVAL_PASS',JSON.stringify({job,id,width,receipts,coins:end.coins-initial.coins,qty:end.qty-initial.qty,near:near.hint}));
  }catch(e){
