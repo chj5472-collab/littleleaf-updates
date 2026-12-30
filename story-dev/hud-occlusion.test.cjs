@@ -117,6 +117,9 @@ test('퀘스트 목록은 단축키 크기와 겹치는 가로 구간을 읽고 
  nodes.questPanel.querySelector=id=>id==='#jrhud'?hud:null;
  run(110);assert.equal(limits['--jr-room'],'199px');
  hud.offsetHeight=199;resize();run(110);assert.equal(limits['--jr-room'],'199px');
+ const log=nodes['leaf-hunt-log']={childElementCount:1,getBoundingClientRect:()=>({left:650,right:936,top:304,height:19})};
+ run(110);assert.equal(limits['--jr-room'],'174px');
+ log.childElementCount=0;run(110);assert.equal(limits['--jr-room'],'199px');
  rack.y-=65;resize();run(110);assert.equal(limits['--jr-room'],'134px');
  const changes=writes();run(110);assert.equal(writes(),changes);
  nodes.quickStack.hidden=true;run(110);assert.deepEqual(limits,{});

@@ -18,7 +18,7 @@ window.LeafQuestOverlap=(()=>{
  let hoveredRoom;
  rack?.addEventListener('pointermove',()=>{if(typeof MAPS!=='undefined'&&typeof p!=='undefined'&&!menuOpen&&!window.leafLoading)hoveredRoom=MAPS[p?.map]});
  rack?.addEventListener('pointerleave',()=>{hoveredRoom=undefined});
- let previousHud,previousRoom;
+ let previousHud,previousRoom,feed,feedCount=0;
  // Keep both objectives scrollable above the player's actual key layout.
  // Measure from the stationary top edge, even when the list is scrolled.
  function fitTracker(){
@@ -32,7 +32,12 @@ window.LeafQuestOverlap=(()=>{
    const r=rack.getBoundingClientRect();
    if(box.left<r.right&&r.left<box.right&&r.top>box.top){
     const ratio=hud.offsetHeight?box.height/hud.offsetHeight:1;
-    room=Math.max(40,Math.floor((r.top-box.top-9)/ratio))+'px';
+    // Up to three pickup notices sit directly above the keys. Leave room
+    // for the lines actually shown, including when the feed first mounts.
+    const log=feedCount&&feed.getBoundingClientRect();
+    const boundary=log?.height&&box.left<log.right&&log.left<box.right&&log.top>box.top?
+     Math.min(r.top,log.top):r.top;
+    room=Math.max(40,Math.floor((boundary-box.top-9)/ratio))+'px';
    }
   }
   if(hud===previousHud&&room===previousRoom)return;
@@ -181,6 +186,9 @@ window.LeafQuestOverlap=(()=>{
   update.passageViewY=typeof p!=='undefined'&&Number.isFinite(p?.y)?y-p.y:0;
   let visible=false;
   const windows=window.LeafWindows;
+  feed??=document.getElementById('leaf-hunt-log');
+  const lines=feed&&!feed.hidden&&feed.childElementCount||0;
+  if(lines!==feedCount){feedCount=lines;invalidate()}
   const editing=windows&&(windows.has('skills')||windows.has('settings')||windows.has('inventory')||windows.has('character'));
   const message=toast&&!toast.hidden&&!menuOpen&&!window.leafLoading&&toast.style?.opacity==='1'?toast.textContent:'';
   if(message!==caption){caption=message;positioned=false;if(caption)invalidate()}

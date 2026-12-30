@@ -109,7 +109,7 @@ function setup(integrated=false){
     match:()=>true,lesson:()=>true,practice:id=>c.practice=id},save:()=>assert.fail('preview tried to save')});
  c.window=c;
  Object.assign(c,{currentJobName:()=>c.p.job||'모험가',basicPower:()=>18.25,attackPowerMultiplier:()=>1,fighterConditioning:()=>0,defense:()=>0,
-  attackInterval:()=>.42,isDarkKnight:no,skillPoints:()=>3,jobPoints:()=>0});
+  attackInterval:()=>.42,isDarkKnight:no,skillPoints:()=>3,jobPoints:()=>0,advancementPoints:()=>0});
  c.p.hp=86;c.p.mp=45;c.p.stats={};
  const run=code=>vm.runInContext(code,c);
  const field=run(read('dist/maps/story-field.js')+'\n;StoryField');
@@ -2951,4 +2951,18 @@ test('광부 상점 · 실제 길드의 수리·구매 저장이 실패하면 �
  assert.equal(stored.coins,12000-120-c.LeafLife.tools('mine')[2].price);
  assert.deepEqual(stored.story.life.guild.tools,{mine:3,gather:1});
  assert.deepEqual(stored.story.life.guild.wear,{mine:0,gather:3});
+});
+
+test('O distinguishes unspent second-career points from a fully trained first job',()=>{
+ const {c,details}=setup();c.menuOpen='character';
+ Object.assign(c.p,{level:58,job:'mage'});
+ const view=()=>{
+  c.refreshCharacter();
+  return Object.fromEntries(details.querySelectorAll('.ll-value').map(n=>[n.querySelector('dt').textContent,n.querySelector('dd').textContent]));
+ };
+ assert.equal(view()['직업 SP'],'0');
+ c.p.secondJob='druid';c.advancementPoints=()=>24;
+ assert.equal(view()['1차 / 2차 SP'],'0 / 24');
+ c.advancementPoints=()=>0;c.jobPoints=()=>2;
+ assert.equal(view()['1차 / 2차 SP'],'2 / 0');
 });

@@ -284,10 +284,12 @@ window.LeafJobChapters=(()=>{
  function masteryLog(){
   const m=mastery();if(!m||m.target==null)return [];
   const teacher=m.who+' 교관';
+  const fieldNote=m.status==='active'&&map()?.finale?.passage?
+   '협력 던전에서 쓰러뜨린 적은 수련에 포함되지 않아요. 새벽지기 야영지나 마지막 샘 주변 사냥터로 가세요.':undefined;
   const objective=m.status==='available'?{kind:'talk',label:teacher+'에게 수련 요청',count:0,total:1}:
    {kind:'kill',label:'원정지 몬스터 토벌',count:m.count,total:20};
   return [{id:'mastery:'+m.id,type:'side',level:50,title:m.name+' 수련',npc:teacher,map:m.target,region:MAPS[m.target]?.name,
-   description:'새벽지기 야영지와 마지막 샘 중 가까운 마을로 가자. 회복 샘 오른쪽에 있는 '+teacher+'에게 수련을 받고, 두 지역의 사냥터에서 몬스터를 합쳐 20마리 처치한 뒤 보고하면 '+m.name+' 기술을 배운다.',status:m.status,
+   description:'새벽지기 야영지와 마지막 샘 중 가까운 마을로 가자. 회복 샘 오른쪽에 있는 '+teacher+'에게 수련을 받고, 두 지역의 사냥터에서 몬스터를 합쳐 20마리 처치한 뒤 보고하면 '+m.name+' 기술을 배운다.'+(fieldNote?'\n'+fieldNote:''),fieldNote,status:m.status,
    objectives:[objective],claimed:m.done,reward:{itemLabel:m.name+' 습득'}}];
  }
  const trained=new WeakSet();

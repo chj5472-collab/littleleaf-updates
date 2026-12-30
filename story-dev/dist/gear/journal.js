@@ -540,7 +540,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     const tally=number(o.count)+' / '+number(o.total)+(o.eliteCredit?'점':o.kind==='kill'&&!(late&&!side&&o.total===1)?'마리':'');
     const width=Math.min(100,Math.max(0,100*o.count/(o.total||1)));
     // Keep the turn-in and 20/20 on the same line on a 540px screen.
-    const label=mastery&&ready?q.npc+'에게 보고':side&&q.siteHint&&q.status==='active'?'오른쪽 · '+o.label:o.label;
+    const label=mastery&&q.fieldNote?'협력 던전 밖 토벌':mastery&&ready?q.npc+'에게 보고':side&&q.siteHint&&q.status==='active'?'오른쪽 · '+o.label:o.label;
     return '<span class="jrline"><span>'+escape(label)+'</span><b>'+tally+'</b></span>'+
      '<span class="jrtrack"><i style="width:'+width+'%"></i></span>'+(o.eliteCredit?'<span class="jrturn">일반 1점 · 무리 대장 3점</span>':'');
    }).join('');
@@ -558,7 +558,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (plan?'<span class="jrturn">'+number(plan.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 전직 준비</span>':'')+
     (next&&plan.path?.noHunt?'<span class="jrvow">'+(plan.left<=plan.immediate?'보고만으로 Lv.30 가능':
      plan.path.townOnly?'마을에서 Lv.30 가능':'추가 토벌 없이 Lv.30 가능')+'</span>':'')+
-    (side&&q.fieldNote?'<span class="jrturn">'+escape(q.fieldNote)+'</span>':'')+
+    (side&&!mastery&&q.fieldNote?'<span class="jrturn">'+escape(q.fieldNote)+'</span>':'')+
     (offer?'<span class="jrguide jrsurvey" data-offer="'+escape(offer.id)+'">선택 · '+escape(offer.line)+' ›</span>':'')+
     (late&&!side&&q.practice?'<span class="jrguide jrsurvey">첫 실전 · <b>'+escape(q.practice.heading)+'</b><br>'+escape(q.practice.detail)+'<br>선택 보상 · '+escape(q.practice.reward)+'</span>':'')+
     (q.survey&&late&&!side&&q.survey!==tip?.line?'<span class="jrguide">'+escape(q.survey)+'</span>':'')+

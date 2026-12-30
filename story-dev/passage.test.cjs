@@ -375,3 +375,34 @@ test('Actual passage fields expose support, choice, active objectives and warnin
   g.activeCharacterSlot++;assert.deepEqual(seen(),[]);
  }
 });
+
+test('협력 던전의 궁극기 수련과 보고는 실제 출구만 안내한다',async()=>{
+ for(const c of [4,5]){
+  const {g,f,enter,book,page,go}=world(c,'mage','druid');
+  await enter();
+  vm.runInContext(read('events/job-chapters.js'),g);
+  const m=g.MAPS[g.p.map],at=i=>g.MAPS[g.Story.ids['finale_'+c+'_'+i]];
+  const check=(target,x,to)=>{
+   const name=f.nextStop(target),gate=f.nextGate(name);
+   assert.equal(name,to.name);assert.equal(gate?.x,x);assert.equal(gate.to,to.storyId);
+  };
+  const j=g.p.story.journal;
+  j.mastery={druidWorldTree:19};
+  const before=JSON.stringify(g.p);
+  const active=g.LeafJobChapters.log().find(q=>q.id==='mastery:druidWorldTree');
+  assert.match(active.fieldNote,/협력 던전/);assert(active.description.includes(active.fieldNote));
+  check(g.MAPS[active.map],150,at(1));
+  assert.equal(f.nextStop(at(2)),undefined);assert.equal(f.nextGate(at(2).name),undefined);
+  assert.equal(f.nextStop(at(4)),undefined);assert.equal(JSON.stringify(g.p),before);
+  j.mastery.druidWorldTree=20;
+  const ready=g.LeafJobChapters.log().find(q=>q.id==='mastery:druidWorldTree');
+  assert.equal(ready.status,'ready');assert.equal(ready.fieldNote,undefined);
+  check(g.MAPS[ready.map],150,at(1));g.p.x=150;assert(f.portal());assert.equal(g.MAPS[g.p.map],at(1));
+  Object.assign(page(),{status:'done',room:3,wave:3,seen:true});
+  go(m.storyId);check(at(2),m.width-150,at(2));check(at(4),m.width-150,at(2));
+  g.p.x=m.width-150;assert(f.portal());assert.equal(g.MAPS[g.p.map],at(2));
+  j.finale.ended=true;Object.assign(book(),{step:6,boss:1});page().returned=true;
+  go(m.storyId);check(at(2),m.width-150,at(0));
+  g.p.x=m.width-150;assert(f.portal());assert.equal(g.MAPS[g.p.map],at(0));
+ }
+});

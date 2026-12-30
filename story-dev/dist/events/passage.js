@@ -146,6 +146,10 @@ window.LeafPassage=(()=>{
   const f=current()?.finale;
   if(f?.stage===1&&e.dir===1&&receipt(f.chapter))return byId(key(f.chapter))?.name;
  }
+ function safeTown(){
+  const c=arc()?.chapter;
+  return road(Number.isInteger(c)?clamp(c,0,5):0,0);
+ }
  function portal(){
   const m=current(),f=m?.finale,c=f?.chapter;
   if(!f||!ready())return !!f?.passage;
@@ -157,8 +161,7 @@ window.LeafPassage=(()=>{
   // Always consume travel inside a passage. A generic local link must never
   // let a dash cross a sealed room or send a damaged save to another chapter.
   if(!active(room)){
-   const safe=clamp(Number.isInteger(arc()?.chapter)?arc().chapter:0,0,5);
-   jump(road(safe,0),520);return true;
+   jump(safeTown(),520);return true;
   }
   if(room.back&&(at(150,139)||room.phase==='done'&&at(m.width-150,139))){jump(road(c,0),520);return true}
   if(at(150,139)){jump(road(c,1),byId(road(c,1)).width-310,-1);return true}
@@ -166,10 +169,30 @@ window.LeafPassage=(()=>{
   else if(at(room.left+span-145,139)&&room.phase==='battle')msg('금빛 표식이 있는 적부터 막아 주세요.');
   return true;
  }
+ // The town shortcut uses conversation. Only point at a usable door.
+ function passageExit(forward){
+  const [left,right]=current().localLinks||[];
+  if(!active(room))return {...left,x:150,dir:-1,to:safeTown()};
+  const done=room.phase==='done';
+  if(room.back)return {...(done?right:left),to:road(room.c,0)};
+  if(!forward)return left;
+  if(done)return right;
+ }
+ function nextGate(via){
+  const f=current()?.finale;
+  if(!f?.passage||!via)return;
+  const exit=passageExit(via===byId(road(f.chapter,2))?.name);
+  if(exit&&byId(exit.to)?.name===via)return exit;
+ }
  function nextStop(target){
   const f=current()?.finale,c=f?.chapter;
   if(!f||current()===target)return;
-  if(f.passage)return target?.finale?.chapter===c&&target.finale.stage===2?target.name:datum(c).places[0];
+  if(f.passage){
+   const goal=target?.finale,d=goal?.host?byId(goal.host)?.finale:goal;
+   if(!d)return;
+   const exit=passageExit(d.chapter>c||d.chapter===c&&d.stage>=2);
+   return exit&&byId(exit.to)?.name;
+  }
   // A spring in a later town can put the traveler beyond the entrance.
   // The passage's stage (6) is not its position along the main road.
   if(f.stage>=2&&f.stage<=4&&target===byId(key(c))&&receipt(c))return byId(road(c,f.stage-1))?.name;
@@ -312,7 +335,7 @@ window.LeafPassage=(()=>{
   if(!f||!ready())return false;
   const a=receipt(c),inRoom=f.passage;
   if(!inRoom&&!fromClue&&!(f.stage===0&&at(650,98)&&a?.status==='open'))return false;
-  if(inRoom&&!active(room)){jump(road(clamp(arc()?.chapter||0,0,5),0),520);return true}
+  if(inRoom&&!active(room)){jump(safeTown(),520);return true}
   if(inRoom&&room.locked)return true;
   // A confirmed final takedown is irrevocable, including the interval
   // between the last hit and the player coming to rest for the closing scene.
@@ -878,5 +901,5 @@ window.LeafPassage=(()=>{
    guide:r.phase==='guide'?{...guideSpot(r),echo:!!r.echo}:null,
    surge:r.surge,locked:r.locked};
  }
- return Object.freeze({recover,install,enter,portal,gateName,talk,beforeClue,scene,fresh,nextStop,canResume,hint,log,tick,killed,absorb,strike,draw,state,combatCues});
+ return Object.freeze({recover,install,enter,portal,gateName,talk,beforeClue,scene,fresh,nextStop,nextGate,canResume,hint,log,tick,killed,absorb,strike,draw,state,combatCues});
 })();
