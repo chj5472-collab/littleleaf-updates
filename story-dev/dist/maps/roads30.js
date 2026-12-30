@@ -3051,7 +3051,9 @@ window.LeafRoads=(()=>{
      for(let n=1;n<=q.total;n++){
       const x=siteX(n,q.total),key=q.target+'_'+n,done=(LeafJobChapters.eligible?.(current().journey?.key)?LeafJobChapters.seen(current().journey.key):status()?.seen)?.includes(key),next=!done&&(!q.order||q.order[count()]===key);
       clue(g,j,x,t,n,q.total,done);
-      if(canPrompt)tag(g,x,close(x,130)?(meeting?325:395):456,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
+      // The direction arrow hovers above the name at ground level.
+      // Use the same clear band as the witness caption near a clue.
+      if(canPrompt)tag(g,x,close(x,130)?325:456,done?'✓':(q.sites?.[n-1]||n+'번')+(next?'  '+Story.control('talk'):''),next?'#ffe688':'#abcfdf');
      }
     }
     if(!trek&&!reunion&&q.kind!=='talk'&&count()===q.total&&canPrompt)
