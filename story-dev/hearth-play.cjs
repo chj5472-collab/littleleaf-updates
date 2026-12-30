@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const [job,partArg='0',mode='full',screen='1280']=process.argv.slice(2);
 const part=Number(partArg),i=0;
 const weapons={mage:'staff',archer:'shortbow',fighter:'handWrap'};
-const base=path.resolve(process.env.GAME||'shortqa/game'),D=path.join(__dirname,'recheck');
+const base=path.resolve(process.env.GAME||'shortqa/game'),D=process.env.PATROL_OUT||path.join(__dirname,'recheck');
 const label=[job,part,mode,screen].join('-');
 const chrome=process.env.CHROME||chromium.executablePath(),url=require('node:url').pathToFileURL(path.join(base,'index.html')).href;
 const args=['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox',
@@ -38,7 +38,7 @@ function stage({part,mode}){
  if(!old&&q.id!=='vow:'+key+':12')throw Error('Wrong report '+q.id);
  p.level=14+part*5;p.xp=0;initializeStats();p.hp=maxHP();p.mp=maxMP();immune=90;
  loadMap(Story.ids[key]);
- return {key,id:'vow:'+key+':12',after:'vow:'+keys[part+1]+':0',next:keys[part+1],level:p.level,xp:Math.round(xpToNextLevel(p.level)*.2)};
+ return {key,id:'vow:'+key+':12',after:part===3?'vow:'+key:'vow:'+keys[part+1]+':0',next:keys[part+1],level:p.level,xp:Math.round(xpToNextLevel(p.level)*.2)};
 }
 function observe({key,id}){
  const j=p.story.journal,site=LeafHearth.spot(),r=LeafJobChapters.log().find(o=>o.id===id);
@@ -122,7 +122,7 @@ function observe({key,id}){
   await t.evaluate(prep,{job,weapon:weapons[job]});await ready();
   await t.evaluate(()=>{StoryLedger.session(p,0);save()});
   await rejoin();expected=await t.evaluate(stage,{part,mode});await ready();
-  await jumpTo(mode==='old'?1700:part===1?1490:1340);await t.evaluate(()=>save());await snap('start');
+  await jumpTo(mode==='old'?(part===3?800:1700):part===1?1490:1340);await t.evaluate(()=>save());await snap('start');
   await play();
   if(mode==='skip') {await press('Escape');await ready()}
   else{
@@ -136,15 +136,34 @@ function observe({key,id}){
   assert.equal(after.xp,mode==='old'?0:expected.xp);assert(after.site?.done);
   if(mode!=='skip'&&mode!=='hand')assert(after.site?.ready&&after.mark?.read);
   await snap('claimed');
-  if(mode==='full')await jumpTo(1784),await snap('overlap'),await jumpTo(1682),await t.evaluate(()=>save());
+  if(mode==='full'){
+   if(part===3){
+    // A second talk must still go to the mentor. The keepsake must
+    // never cover the courier, the spring or the archive.
+    assert.equal(after.site.x,856);
+    assert(Math.abs(after.x-1440)<=150);
+    await play();await seek('talk');await snap('teacher');await seek('end');await ready();
+    assert.equal((await state()).xp,after.xp);
+    await walk(872);await snap('overlap');
+    assert(Math.abs((await state()).x-856)<=60);
+   }else{await jumpTo(1784);await snap('overlap');await jumpTo(1682)}
+   await t.evaluate(()=>save());
+  }
   if(mode!=='skip'&&mode!=='hand'){
    await rejoin();const reopened=await state();
    assert.deepEqual(reopened.mark,after.mark);assert.equal(reopened.xp,after.xp);
-   assert.equal(reopened.x,1682,'Table restore position');
+   assert.equal(reopened.x,part===3?800:1682,'Table restore position');
    await play();await seek('talk');await snap('visit');await seek('end');
    assert.equal((await state()).xp,after.xp);
   }
-  if(mode!=='old'){
+  if(part===3){
+   await walk(1760);await snap('courier');
+   await play();await select(0,'receive');await seek('end');await ready();
+   assert.equal((await state()).xp,after.xp);assert.equal((await state()).q,expected.after);
+   assert.equal(await t.evaluate(()=>LeafDispatch.log().filter(o=>o.status==='active').length),4);
+   await snap('contracts');
+   console.log('FAREWELL HANDOFF',label,after.xp,after.q);
+  }else if(mode!=='old'){
    await walk(2010);await snap('portal');
    await press('ArrowDown',90);await t.waitForFunction(key=>MAPS[p.map].storyId===key,expected.next,{timeout:14000});await ready();
    assert.equal((await state()).xp,after.xp);
@@ -164,7 +183,7 @@ function observe({key,id}){
     }
    }
   }
-  if(mode==='hand'){
+  if(mode==='hand'&&part!==3){
    await t.evaluate(({key})=>{
     const j=p.story.journal;j.pilgrimage[key]={step:11,count:1,seen:[]};
     loadMap(Story.ids[key]);save();hud()
