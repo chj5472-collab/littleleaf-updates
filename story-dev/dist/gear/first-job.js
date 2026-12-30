@@ -307,13 +307,56 @@ window.LeafFirstJob=(()=>{
    window.LeafFieldOutfit?.prepare(a,custom.gender==='female'?'female':'male',visible);
   return l;
  }
- function stat(a,k){return load(a).stats[k]||0}
+ // A keepsake is bound to the report that awarded it. No extra inventory
+ // rows, duplicate rewards or retroactive edits to old collections.
+ const keepsakes=Object.freeze([
+  ['bell','종나루 방울','줍기 범위 +36','작은 방울 안에 강 건너에서 돌아온 이름 하나가 들었다.','radius',36],
+  ['seal','유리등 봉인','물약 회복량 +8%','편지를 열고 나면 봉인은 버리는 줄 알았다. 피오는 그걸 꿰어 주었다.','healing',8],
+  ['spoke','밤나무 고리','채집·채광 속도 +20%','렌이 고장 난 바퀴의 가장 단단한 곳을 깎아 만들었다.','gatherSpeed',20],
+  ['signal','불씨 휘장','보스 피해 +4%','불빛 하나면 된다. 성벽 위에서 밤을 새운 이들이 보낸 대답이다.','boss',4],
+  ['hinge','새벽 문고리','이동 속도 +4%','가람이 문을 열어 둔 덕에 바깥의 새벽빛이 여기까지 들어왔다.','walkPct',4],
+  ['vein','잎맥 펜던트','공격력 +3%','까맣게 마른 잎맥 한쪽에서 아주 작은 싹이 보인다.','attackPct',3]
+ ].map(([id,name,description,memory,key,value],chapter)=>Object.freeze({id,name,description,memory,key,value,chapter})));
+ function hasKeepsake(a,item){
+  if(!advanced(a)||!item||keepsakes[item.chapter]!==item)return false;
+  const books=a.story?.journal?.finale?.books;
+  if(!Array.isArray(books))return false;
+  const b=books[item.chapter];
+  return b?.step===6||b?.labPaidStep===6;
+ }
+ function wornKeepsake(a){
+  const id=a?.story?.journal?.finale?.keepsake;
+  if(typeof id!=='string')return;
+  const item=keepsakes.find(it=>it.id===id);
+  if(hasKeepsake(a,item))return item;
+ }
+ function keepsakeBonus(a,key){
+  const item=wornKeepsake(a);
+  return item?.key===key?item.value:0;
+ }
+ function setKeepsake(a,slot,id){
+  if(!started||window.leafLoading||menuOpen!=='character'||a!==p||a.hp<=0||!advanced(a)||
+     !Number.isInteger(slot)||slot<0||slot!==activeCharacterSlot)return false;
+  const book=a.story?.journal?.finale;
+  if(!book||!Array.isArray(book.books))return false;
+  const before=book.keepsake,existed=Object.hasOwn(book,'keepsake');
+  if(id===null?!existed:id===before||!hasKeepsake(a,keepsakes.find(it=>it.id===id)))return false;
+  try{
+   if(id===null)delete book.keepsake;else book.keepsake=id;
+   if(save()===false)throw Error('No save');
+  }catch{
+   if(existed)book.keepsake=before;else delete book.keepsake;
+   return false;
+  }
+  hud();return true;
+ }
+ function stat(a,k){return (load(a).stats[k]||0)+keepsakeBonus(a,k)}
  function bonus(a,base){
   const {stats:s,buffs:b}=load(a);
   if(!eligible(a))return base;
   return {...base,attackFlat:base.attackFlat+(s.attackFlat||0),
-   attackPct:base.attackPct+(s.attackPct||0)+(b.power>0&&s.combo||0),
-   walkPct:base.walkPct+(s.walkPct||0)+(b.haste>0&&s.haste||0)};
+   attackPct:base.attackPct+(s.attackPct||0)+keepsakeBonus(a,'attackPct')+(b.power>0&&s.combo||0),
+   walkPct:base.walkPct+(s.walkPct||0)+keepsakeBonus(a,'walkPct')+(b.haste>0&&s.haste||0)};
  }
  function clear(a,part){
   if(!eligible(a))return;
@@ -516,13 +559,16 @@ window.LeafFirstJob=(()=>{
  }
  function hit(a,m,kind,amount,basic=kind==='basic'||kind==='bolt'||kind==='arrow'){
   const current=load(a),{stats:s,buffs:b}=current;
-  if(current===empty||m.trialTarget||amount<=0||!a.gear?.firstEquipped)return amount;
+  if(m.trialTarget||amount<=0)return amount;
+  const boss=m.boss||m.finaleBoss||m.roadBoss||m.king||m.storyBoss;
+  const seal=boss?keepsakeBonus(a,'boss'):0;
+  if(current===empty||!a.gear?.firstEquipped)return seal?amount*(1+seal/100):amount;
   b.combat=5;b.hits=(b.hits||0)+1;b.chain=2;
   if(s.combo&&b.hits%10===0)b.power=5;
   if(s.haste&&Math.random()<.1)b.haste=3;
   let pct=basic?s.basic:s.skill;
   pct=pct||0;
-  if(s.boss&&(m.boss||m.finaleBoss||m.roadBoss||m.king||m.storyBoss))pct+=s.boss;
+  if(boss)pct+=(s.boss||0)+seal;
   if(s.rage&&a.hp<=maxHP()*.3)pct+=s.rage;
   if(s.pierce&&['piercing','piercingShot'].includes(kind))pct+=s.pierce;
   if(s.air&&a.vy!==0)pct+=s.air;
@@ -786,6 +832,6 @@ window.LeafFirstJob=(()=>{
  return Object.freeze({
   get roadStock(){return scholar()?scholarRoad:roadStock},
   get tradeStock(){return scholar()?scholarTrade:tradeStock},
-  broomArt,advanced,wearer,weaponRole,fieldPatterns,craftPool,expeditionPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon
+  broomArt,advanced,keepsakes,hasKeepsake,wornKeepsake,setKeepsake,keepsakeBonus,wearer,weaponRole,fieldPatterns,craftPool,expeditionPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon
  });
 })();
