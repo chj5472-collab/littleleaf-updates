@@ -165,6 +165,7 @@ window.LeafHarvestCombat=(()=>{
   }
   if(c?.started&&c.special&&d.move==='flail')chain(g,x,y-63,x+dir*146,y-35);
   g.translate(x,y);g.scale(-dir,1);
+  if(!b&&m.alive)g.globalAlpha*=globalThis.LeafGuild?.workAlpha?.(m,d.half)??1;
   const paint=()=>g.drawImage(im,sx,sy,cell,cell,-Math.round(s/2),-s+Math.round(3*s/cell),s,s);
   paint();
   if(f===12){g.globalCompositeOperation='lighter';g.globalAlpha=.49;paint()}

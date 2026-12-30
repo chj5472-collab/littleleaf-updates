@@ -71,7 +71,7 @@ window.LeafQuestLog=(()=>{
    status:status(!!e,ready,!!e?.receipt)};
  }
  function splitTracking(){
-  return !!window.LeafFirstOath?.plan()||!!(p.job&&(p.secondJob||p.story?.journal?.windhaven?.palaceStep>=17||window.LeafJobChapters?.active?.()));
+  return !!window.LeafFirstOath?.plan()||!!window.LeafFirstOath?.returnTrip?.()||!!(p.job&&(p.secondJob||p.story?.journal?.windhaven?.palaceStep>=17||window.LeafJobChapters?.active?.()));
  }
  // Maren opens several towns' notebooks at once during the second oath.
  // Keep the next local errand in view without persisting an automatic pin.

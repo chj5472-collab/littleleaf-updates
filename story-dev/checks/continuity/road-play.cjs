@@ -126,7 +126,7 @@ async function checkVolley(page,id,shot){
  }finally{await cast.dispose().catch(()=>{})}
 }
 
-async function continueRoad(page,job){
+async function continueRoad(page,job,{untilGuild=false}={}){
  if(!['mage','archer','fighter'].includes(job))throw Error('Unsupported route: '+job);
  const [card,secondJob]=promotion(job),start=Date.now();
  const output=process.env.OUTPUT||os.tmpdir(),prefix=path.join(output,'road-'+job);
@@ -218,6 +218,9 @@ async function continueRoad(page,job){
    }
    if(s.paused||s.busy||chosen){await wait(70);continue}
    if(s.menu)throw Error('Unexpected menu '+s.menu);
+   if(untilGuild&&s.level>=15&&s.progress[0]===13&&!s.to&&s.area===0&&s.quest?.endsWith(':0')&&s.progress[1]===0){
+    log('first-section',s,{...totals});return s;
+   }
    if(!s.input)throw Error('Missing road action '+JSON.stringify(s));
    totals.addedXP+=s.addedXP||0;
    if(skill&&!volley&&!s.to&&s.level>=25&&s.kind==='talk'&&s.area===0){

@@ -171,6 +171,7 @@ const BarleyHunt=(()=>{
   g.imageSmoothingEnabled=false;
   if(dead){g.translate(0,(m.base-m.y)*clamp(fade*3));g.globalAlpha*=clamp((1-fade)*3)}
   g.save();g.scale(-1,1);
+  if(!dead)g.globalAlpha*=globalThis.LeafGuild?.workAlpha?.(m,38)??1;
   g.drawImage(art,f%4*112,Math.floor(f/4)*104,112,104,-56,-100-hop,112,104);
   g.restore();
   if(a){

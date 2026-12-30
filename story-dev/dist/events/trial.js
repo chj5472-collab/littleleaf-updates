@@ -297,7 +297,7 @@ const StoryTrial=(()=>{
   save();clearHeldInputs();
   const quest=hall&&window.LeafChapter?.current?.();
   const tested=quest&&quest.id===window.LeafWindhaven?.trialId?quest.objectives.flatMap((o,i)=>o.count?[i]:[]):[];
-  saved={hall,hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab,visited:new Set(tested),hits:[0,0,0,0]};
+  saved={hall,practice:hall&&(!quest||quest.id!==window.LeafWindhaven?.trialId||quest.status==='available'),hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab,visited:new Set(tested),hits:[0,0,0,0]};
   activeCharacterSlot=null;
   document.body.classList.add('trying-job');box.hidden=false;
   try{choose(initial)}catch(e){exit(false);throw e}
@@ -326,7 +326,7 @@ const StoryTrial=(()=>{
    b.setAttribute('aria-pressed',String(i===index));
    b.classList.toggle('tested',saved.visited.has(i))
   }
-  bar.querySelector('output').textContent='적중 '+saved.hits[index]+'회　·　체험 '+saved.visited.size+'/4';
+  bar.querySelector('output').textContent='적중 '+saved.hits[index]+'회　·　'+(saved.practice?'연습 ':'체험 ')+saved.visited.size+'/4';
  }
  function frame(){
   if(!saved)return;
@@ -347,7 +347,7 @@ const StoryTrial=(()=>{
   clearHeldInputs();
   ({hero:p,slot:activeCharacterSlot,mobs,platforms,projectiles,floats,action,cam,jobEvents,jobFX,jobCooldowns,cool,skillCool,rockCool,jumpCool,jumpFX,immune,attack,diagonalJumpDirection,fighterHighJump,skillTab}=original);
   box.hidden=true;document.body.classList.remove('trying-job');
-  if(original.hall&&window.LeafChapter?.current?.()?.id===window.LeafWindhaven?.trialId&&window.LeafWindhaven?.trialId){
+  if(original.hall&&!original.practice&&window.LeafChapter?.current?.()?.id===window.LeafWindhaven?.trialId&&window.LeafWindhaven?.trialId){
    // Commit only after restoring the real character and its save slot.
    for(const i of original.visited)if(original.hits[i])LeafChapter.record('trial',choices[i][0]);
   }
@@ -356,7 +356,12 @@ const StoryTrial=(()=>{
    else {Story.accept(true);Story.complete()}
   }
   refreshMenus();hud();$('world').focus({preventScroll:true});
-  if(original.hall)msg(original.visited.size===4?'네 직업 체험 완료 · 오른쪽 출구로 나가 바람결 마을의 레온을 만나세요.':'직업 체험 '+original.visited.size+'/4 · 각 직업으로 수련 상대를 맞혀 보세요.');else if(!finish)msg('모험가로 돌아왔어요. 레온에게 다시 말을 걸면 체험할 수 있어요.')
+  if(original.hall){
+   const q=window.LeafChapter?.current?.();
+   if(original.practice||!q||q.id!==window.LeafWindhaven?.trialId)
+    msg(p.story?.journal?.windhaven?.destinationJob?'자유 연습을 마쳤어요. 오른쪽 출구로 나가세요.':'자유 연습을 마쳤어요. 레온에게 체험 의뢰를 받은 뒤부터 기록돼요.');
+   else msg(q.status==='ready'?'네 직업 체험 완료 · 오른쪽 출구로 나가 바람결 마을의 레온을 만나세요.':'직업 체험 '+q.objectives.filter(o=>o.count).length+'/4 · 각 직업으로 수련 상대를 맞혀 보세요.');
+  }else if(!finish)msg('모험가로 돌아왔어요. 레온에게 다시 말을 걸면 체험할 수 있어요.')
  }
  function run(key){
   if(!saved)return;
@@ -389,6 +394,9 @@ const StoryTrial=(()=>{
  }
  window.addEventListener('keydown',input,true);window.addEventListener('keyup',input,true);
  window.addEventListener('blur',()=>{if(saved)clearHeldInputs()});
+ // On reload, restore the original slot before recording contact. A Lv.16
+ // practice avatar must never become the saved character.
+ window.addEventListener('pagehide',()=>{if(saved?.hall&&activeCharacterSlot===null){dismiss();exit(false)}});
  function mentorSpeaking(){return sheet.open}
  return {choosePath,mentorSpeaking,firstLesson:job=>lessons[job]?.slice(),open,active,frame,contact,chapterTalk,firstBoard,firstTalk,drawPaths,interact,welcome}
 })();
