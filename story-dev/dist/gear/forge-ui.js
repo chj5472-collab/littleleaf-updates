@@ -81,13 +81,14 @@ window.LeafForgeScreen=(()=>{
    session.close();session=start();chosenByTier.length=0;uid=null;render();
   });
   bar.append(el('strong','lf-label',lab?'연습 장비':'보유 장비'),balance);
+  const stones=el('div','lf-stones');
   const tabs=el('div','lf-tabs');
   if(lab)['1세트','2세트','3세트'].forEach((label,i)=>tabs.append(button('lf-tab',label,()=>{
    if(!active()||busy)return;
    chosenByTier[tier]=uid;tier=i;uid=chosenByTier[tier];render();
   })));
   const grid=el('div','lf-grid');grid.setAttribute('role','group');grid.setAttribute('aria-label','강화 대상 선택');
-  rack.append(bar);
+  rack.append(bar,stones);
   const targetCount=el('span','lf-target-count');
   const filter=button('lf-filter','강화 대상만',()=>{
    if(!active()||busy)return;
@@ -99,7 +100,7 @@ window.LeafForgeScreen=(()=>{
    filterBar.append(filter,targetCount);rack.append(filterBar);
   }
   if(lab)rack.append(tabs);
-  rack.append(grid,el('p','lf-help',jobItem?'전직 장비와 모험가 무기·장갑·신발을 +3까지 강화할 수 있어요.':'무기 · 장갑 · 신발을 +3까지 강화할 수 있어요.'));
+  rack.append(grid,el('p','lf-help',(jobItem?'전직 장비와 모험가 무기·장갑·신발':'무기 · 장갑 · 신발')+'은 +'+F.limit+'까지 강화할 수 있어요. +5부터 기본 강화석, +9부터 고급 강화석도 필요해요.'));
   if(!connected)rack.append(reset);
   const title=el('strong','lf-name'),tag=el('span','lf-tag'),top=el('div','lf-top');
   top.append(title,tag);
@@ -156,10 +157,12 @@ window.LeafForgeScreen=(()=>{
    line('성공 확률',q.chance+'%','lf-confirm-up');
    line('강화 비용',coins(q.cost)+' 코인','lf-balance');
    line('보유 코인',coins(q.coins)+' → '+coins(q.coins-q.cost));
+   if(q.basic)line('기본 강화석 '+q.basic+'개',coins(q.basicOwned)+' → '+coins(q.basicOwned-q.basic));
+   if(q.high)line('고급 강화석 '+q.high+'개',coins(q.highOwned)+' → '+coins(q.highOwned-q.high));
    card.append(item,terms);
    if(!projection.hidden&&projection.dataset.capped==='true')
     card.append(el('p','lf-confirm-warning','능력치 상한에 도달해 성공해도 실제 수치는 오르지 않아요.'));
-   if(q.chance<100)card.append(el('p','lf-confirm-warning','실패하면 코인만 소모되고 장비와 강화 단계는 유지돼요.'));
+   if(q.chance<100)card.append(el('p','lf-confirm-warning',F.warning(q)));
    const actions=el('div','lf-confirm-actions');
    function finish(accept){
     if(prompt!==modal)return;
@@ -184,7 +187,7 @@ window.LeafForgeScreen=(()=>{
   function attempt(q){
    if(!active()||busy||ticket!==q)return;
    const result=session.attempt(q);
-   if(!result){render();message.textContent='장비와 잔액을 다시 확인해 주세요.';return}
+   if(!result){render();message.textContent=session.saveFailed?'저장하지 못해 비용과 강화 단계를 되돌렸어요.':'장비와 보유 수량을 다시 확인해 주세요.';return}
    busy=true;
    if(connected)settled(result);
    render(result,q);
@@ -205,7 +208,7 @@ window.LeafForgeScreen=(()=>{
    },result.success?1150:820);
   }
   desk.append(top,stage,steps,quote,run,message,projection);
-  const note=el('p','lf-note',connected?(counterName?counterName+' · ':'')+'NPC 강화 서비스 · 실패하면 코인만 소모돼요. 장비와 단계는 유지돼요.':lab?'시험용 장비와 200코인으로 연습해요. 실제 캐릭터에는 반영되지 않아요.':
+  const note=el('p','lf-note',connected?(counterName?counterName+' · ':'')+'실패해도 표시된 비용은 소모되며 장비와 강화 단계는 유지돼요.':lab?'연습용 장비와 500코인, 기본 강화석 30개, 고급 강화석 5개로 연습해요. 실제 캐릭터에는 반영되지 않아요.':
    '강화 연습 중 · 실제 장비와 코인은 그대로예요. 거래로 돌아가면 연습이 끝나요.');
   box.append(rack,desk,note);root.replaceChildren(box);
   function lock(){
@@ -224,15 +227,15 @@ window.LeafForgeScreen=(()=>{
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(revealSelected):null;
   observer?.observe(grid);
   function terms(q){
-   const canTry=!q.reason||q.reason==='funds';
+   const canTry=q.chance>0;
    balanceAfter.textContent='';
    if(canTry&&q.coins>=q.cost)balanceAfter.textContent='강화 후 잔액 '+(q.coins-q.cost).toLocaleString('ko-KR')+' 코인';
-   cost.textContent=canTry?'비용 '+q.cost+' 코인':'';
+   cost.textContent=canTry?'비용 '+F.costText(q):'';
    chance.textContent=canTry?'성공 확률 '+q.chance+'%':q.reason==='max'?'+'+q.level+' 강화 성공 확률 '+F.rateAt(q.level-1)+'% · 최고 단계':'강화 대상 아님';
    run.textContent=canTry?'+'+(q.level+1)+(connected?' 강화하기':' 강화 연습'):q.reason==='max'?'최고 단계':'강화 불가';
   }
   function compare(q,won=false){
-   const canTry=!q.reason||q.reason==='funds';
+   const canTry=q.chance>0;
    const stat=q.index<0?jobItem?.(q).stat:null;
    const unit=stat?.unit??(q.stat==='attackFlat'?'':'%'),step=stat?.key==='maxHp'?5:1;
    const option=session.optionText?.(q.uid);
@@ -275,6 +278,8 @@ window.LeafForgeScreen=(()=>{
    const chosen=rows.find(r=>r.uid===uid)??rows.find(r=>r.worn&&!r.locked)??rows.find(r=>!r.locked)??rows[0];
    uid=chosen?.uid;ticket=chosen?session.quote(uid):null;
    balance.textContent=(connected?'잔액 ':'연습 잔액 ')+session.coins.toLocaleString('ko-KR')+' 코인';
+   stones.hidden=!ticket||!!(lessonUid||optionLesson);
+   if(!stones.hidden)stones.replaceChildren(el('span','lf-basic','기본 강화석 '+ticket.basicOwned+'개'),el('span','lf-high','고급 강화석 '+ticket.highOwned+'개'));
    for(const [i,b] of Array.from(tabs.children).entries())b.setAttribute('aria-pressed',String(i===tier));
    const tiles=rows.map((r,index)=>{
     const b=button('lf-piece','',()=>{
@@ -324,11 +329,11 @@ window.LeafForgeScreen=(()=>{
     cost.textContent='';balanceAfter.textContent='';
     run.textContent='강화 성공  +'+q.level;
    }
-   let hint=errors[q.reason]||'실패해도 장비와 강화 단계는 유지돼요.';
-   if(q.reason==='funds')hint=(connected?'코인이 ':'연습 코인이 ')+(q.cost-session.coins)+'개 부족해요.';
+   const missing=F.shortfall(q);
+   let hint=errors[q.reason]||missing||(q.chance===100?'첫 강화는 반드시 성공해요.':F.warning(q));
    if(result){
-    const outcome=result.success?(result.level===3?'최대 강화 달성!  +':'성공!  +')+result.before+' → +'+result.level:'실패 · +'+result.level+' 유지';
-    hint=outcome+' · '+result.cost+' 코인 사용'+(q.reason==='funds'?' · 다음 시도 잔액 부족':'');
+    const outcome=result.success?(max?'최대 강화 달성!  +':'성공!  +')+result.before+' → +'+result.level:'실패 · +'+result.level+' 유지';
+    hint=outcome+' · '+F.costText(result)+' 사용'+(missing?' · 다음 시도 '+missing:'');
    }
    message.textContent=hint;lock();
    if(!result)coach();
@@ -343,7 +348,7 @@ window.LeafForgeScreen=(()=>{
   }};
  }
  function lab(root){
-  const player={coins:200,gear:{version:1,equipped:{},inventory:E.allIds.map((itemId,i)=>({uid:'sample-'+i,itemId,enhance:0}))}};
+  const player={coins:500,gear:{version:1,forgeShards:30,forgeHighShards:5,equipped:{},inventory:E.allIds.map((itemId,i)=>({uid:'sample-'+i,itemId,enhance:0}))}};
   const current=()=>true;
   return mount(root,{lab:true,current,start:()=>F.practice(player,0,current)});
  }

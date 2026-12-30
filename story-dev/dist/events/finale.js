@@ -920,7 +920,7 @@ window.LeafFinale=(()=>{
   return [...walk,{type:'focus',x:600,zoom:1.15,ms:640},
    {type:'fade',opacity:1,ms:470},{type:'fade',opacity:0,ms:610,supper:'in'},dialogue(ending[0]),
    {type:'fade',opacity:1,ms:650},{type:'wait',ms:4800,still:'assets/story/finale/homecoming.webp'},
-   {type:'fade',opacity:0,ms:850},dialogue(ending[1]),
+   {type:'fade',opacity:0,ms:850},dialogue(LastLeaf.farewell?.(p.job)??ending[1]),
    ...(tea?.won&&tea.state?.extra===true?[dialogue('엘 작은 잔을 하나 더 꺼내 놨더구나. 누가 오기로 했니?|나 아주머니 거예요. 맨날 제가 다 먹고 나서야 앉으셨잖아요.|엘 그럼 빵부터 잘라 줄게.|나 오늘은 제가 자를게요. 차 식기 전에 앉아요.')]:[]),
    ...(window.LeafEscort?.finished?.(current().books[5])?
     [dialogue('엘 심부름을 보내면 넌 꼭 두 번씩 인사를 했잖니.|나 아주머니도 두 번째엔 반대 손으로 흔들어 주셨잖아요.|엘+네가 모퉁이를 돌 때쯤엔 나도 팔이 아팠거든.|나+……저도 오늘 그랬어요.')]:[]),
@@ -1083,7 +1083,8 @@ window.LeafFinale=(()=>{
    if(s.ended&&a.step===6){openRoutes(c);return true}
    if(a.step===0){
     const prior=c?LastLeaf.news[c-1][s.books[c-1]?.response]:'나 '+origins[p.job];
-    const briefing=[prior,r.begin,c<5?r.clue:null,r.guide+' '+warnings[c]].filter(Boolean);
+    const clue=c===0?LastLeaf.riverClue?.(p.job,p.secondJob)??r.clue:r.clue;
+    const briefing=[prior,r.begin,c<5?clue:null,r.guide+' '+warnings[c]].filter(Boolean);
     const passage=window.LeafPassage?.scene(c,'brief');
     void play([dialogue(briefing.join('|')),...(passage?.steps||[])],()=>{
      const episode=window.LeafEpisodes?.begin(c);

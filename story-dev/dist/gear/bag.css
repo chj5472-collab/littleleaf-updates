@@ -332,3 +332,39 @@ dialog.lb-sale button:disabled{opacity:.52;cursor:default}
 .lm-history .leaf-buyback button{flex-wrap:wrap;font-size:13px}
 .ll-shop .lm-nav .lm-tab[aria-pressed=true]{background:linear-gradient(#28654b,#163d30);color:#fff0bf;border-color:#b17c39}
 @media(max-width:700px){.lm-cart{--cart-cols:3;--cart-gap:3px}.lm-proceeds{padding:3px 6px;font-size:12px}}
+/* Instructors share the equipment counter. Their current tool is a permanent
+   slot above the bag, outside the draggable cells and the sale basket. */
+.lm-tool-icon{display:block;width:48px;height:48px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.lm-tool-slot{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;padding:4px 8px;color:#245235;
+ border:1px solid #9d945b;border-radius:6px;background:#eff0ce;font-size:13px;word-break:keep-all}
+.lm-tool-slot .lm-tool-icon{width:32px;height:32px}
+.lm-tool-slot strong{color:#473117;font-size:14px}
+.lm-tool-info{display:flex;align-items:center;gap:0 8px;flex-wrap:wrap;flex:1;min-width:120px}
+.lm-tool-condition{flex-basis:100%;font-variant-numeric:tabular-nums}
+.lm-tool-condition[data-low=true],.ll-shop .lm-tool-slot button.lm-repair[data-short=true]{color:#94290f}
+.ll-shop .lm-tool-slot button.lm-repair{flex:none;padding:6px 8px;font-size:13px}
+.ll-shop .lm-tool-slot button.lm-repair:disabled{cursor:default;font-size:12px;background:#dfe4c8;color:#335537;opacity:1;box-shadow:none}
+.ll-shop .lm-stock button.lm-tool{
+ grid-template-rows:auto auto auto;gap:3px 10px;padding:10px 12px;text-align:left;line-height:1.4;white-space:normal;
+}
+.lm-tool .lm-tool-icon{grid-row:1/3;background:#fff6dd;border:1px solid #c29859;border-radius:6px}
+.lm-tool :is(.lm-tool-level,.lm-tool-detail){grid-column:2/-1;word-break:keep-all;overflow-wrap:anywhere;font-size:13px}
+.lm-tool .lm-tool-level{color:#276438;font-weight:700}
+.lm-tool .lm-tool-detail{color:#604320;font-weight:500}
+.lm-tool .lm-tool-terms{grid-column:2/-1;font-size:12px;color:#5e492e;word-break:keep-all;font-weight:500}
+.ll-shop .lm-stock button.lm-tool[aria-disabled=true]{cursor:default;background:#eee3ca;box-shadow:none}
+.lm-tool[aria-disabled=true] .lm-tool-level{color:#863f1d}
+.ll-shop .lm-stock button.lm-tool[data-worn=true]{background:#e1f1d0;border-color:#6d8b44}
+.lm-tool[data-worn=true] .lm-tool-level{color:#265b36}
+.lm-tool-rule{display:grid;gap:4px;padding:8px 6px;color:#553814;word-break:keep-all;
+ overflow-wrap:anywhere;font-size:13px;font-weight:500;line-height:1.45}
+.lm-tool-rule strong{color:#234630}
+.lm-tool-rule span+span{border-top:1px solid #a47947;padding-top:7px;margin-top:3px}
+@media(max-width:900px),(max-height:600px){
+ .ll-shop .lm-stock button.lm-tool{padding:6px;gap:2px 6px}
+ .lm-tool .lm-tool-icon{width:34px;height:34px}
+ .lm-tool-slot .lm-tool-icon{width:25px;height:25px}
+ .ll-shop .lm-tool-slot button.lm-repair{padding:5px;font-size:12px}
+ .lm-tool-slot,.lm-tool-slot strong,.lm-tool-rule,.lm-tool :is(.lm-tool-level,.lm-tool-detail){font-size:12px}
+ .lm-tool :is(.lm-tool-detail,.lm-tool-terms){grid-column:1/-1}
+}

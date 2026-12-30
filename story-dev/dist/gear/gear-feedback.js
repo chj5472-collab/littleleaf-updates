@@ -82,7 +82,7 @@ window.LeafGearFeedback=(()=>{
  function forge(node,result){
   if(!result||!node)return;
   active.get(node)?.();
-  const ok=result.success,max=ok&&result.level===3;
+  const ok=result.success,max=ok&&result.level===(window.LeafForge?.limit??10);
   try{strike(max?'max':ok?'success':'miss')}catch{}
   const center=node.querySelector('.lf-center'),target=center||node.querySelector('canvas');
   if(!target||!target.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;

@@ -106,6 +106,7 @@ window.LeafQuestLog=(()=>{
   const bracelet=window.LeafMilly.quest();if(bracelet)quests.push(bracelet);
   quests.push(...window.LeafErrands.quests(),...(window.LeafHarvestErrands?.quests()||[]));
   for(const d of definitions.values()){const row=extra(d,j,today);if(row)quests.push(row)}
+  quests.push(...(window.LeafGuild?.log?.()||[]));
   const live=quests.filter(q=>q.status!=='completed');
   const focus=live.find(q=>q.type==='main');
   const tracked=[...new Set(j.pins.filter(id=>live.some(q=>q.id===id)))].slice(0,3);

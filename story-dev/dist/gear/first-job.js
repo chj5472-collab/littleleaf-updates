@@ -141,7 +141,7 @@ window.LeafFirstJob=(()=>{
  }
  function starterStat(row){
   const d=window.LeafEquipment.intrinsic(row);
-  const extra=['attackFlat','haste','walkPct'].includes(d.key)&&Number.isInteger(row.enhance)&&row.enhance>0&&row.enhance<=3?row.enhance:0;
+  const extra=['attackFlat','haste','walkPct'].includes(d.key)&&Number.isInteger(row.enhance)&&row.enhance>0&&row.enhance<=(window.LeafForge?.limit??10)?row.enhance:0;
   return {...d,value:d.value+extra};
  }
  const jobs=window.LeafFirstJobDrops.jobs;
@@ -243,7 +243,7 @@ window.LeafFirstJob=(()=>{
   save();return true;
  }
  function power(stat,n){
-  const level=Number.isInteger(n)&&n>=1&&n<=3?n:0;
+  const level=Number.isInteger(n)&&n>=1&&n<=(window.LeafForge?.limit??10)?n:0;
   return stat.value+level*(stat.key==='maxHp'?5:1);
  }
  function load(a,preview=false){
@@ -393,10 +393,11 @@ window.LeafFirstJob=(()=>{
   }else return '저장된 조합을 선택하세요.';
   a.gear.firstPresets=entries;save();return '';
  }
- function changed(a){
+ function changed(a,persisted=false){
   cache.delete(a);
   a.hp=Math.min(a.hp,maxHP());a.mp=Math.min(a.mp,maxMP());
-  save();hud();window.LeafWindows?.refresh();
+  if(!persisted)save();
+  hud();window.LeafWindows?.refresh();
  }
  const table=new Map(),seen=new WeakSet();
  const desertStock=Object.freeze(stock.filter(window.LeafFirstJobDrops.isDesert));

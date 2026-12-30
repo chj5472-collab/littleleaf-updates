@@ -1,6 +1,6 @@
 'use strict';
 window.LeafFirstWorkshop=(()=>{
- const api=window.LeafFirstJob;
+ const api=window.LeafFirstJob,F=window.LeafForge;
  const copyKey=r=>JSON.stringify([r.itemId,r.options??[]]);
  function extras(rows){
   const seen=new Set();
@@ -25,7 +25,7 @@ window.LeafFirstWorkshop=(()=>{
   let closed=false;
   const current=()=>!closed&&near()&&live.gear===a.gear;
   const config={player:a,slot,current,first:true,random};
-  const forge=window.LeafForge.session(config),options=window.LeafOptions.session(config);
+  const forge=F.session({...config,persist:()=>save()}),options=window.LeafOptions.session(config);
   let offer=null;
   function salvageTerms(row){
    if(!current()||!api.rows(a).includes(row)||a.gear.inventory.filter(r=>r.uid===row.uid).length!==1)
@@ -37,7 +37,7 @@ window.LeafFirstWorkshop=(()=>{
    const option=window.LeafOptions.describe(row.options),rank=window.LeafEquipment.gradeOf(row);
    const balance=a.gear.forgeShards??0,count=[0,1,2,4,8,16][rank];
    if(!Number.isSafeInteger(balance)||balance<0||!Number.isSafeInteger(balance+count)||
-      !Number.isInteger(row.enhance)||row.enhance<0||row.enhance>3||option.rank<0)
+      !Number.isInteger(row.enhance)||row.enhance<0||row.enhance>F.limit||option.rank<0)
     return {reason:'장비 또는 강화석 정보를 확인하세요.'};
    return {uid:row.uid,itemId:row.itemId,level:row.enhance,options:JSON.stringify(row.options),
     balance,count,extra:!!api.get(row.itemId).chapter||!!row.enhance||option.protected||rank>=3};
@@ -146,7 +146,7 @@ window.LeafFirstWorkshop=(()=>{
    icon.setAttribute('style','--rim:'+E.gradeColors[rank-1]);
    return icon;
   }
-  const dialog=el('dialog','lfw'),wallet=el('strong',''),list=el('div','lfw-list'),detail=el('section','');
+  const dialog=el('dialog','lfw'),wallet=el('strong','lf-stones'),list=el('div','lfw-list'),detail=el('section','');
   dialog.setAttribute('aria-label',services?title:'여행 보급품');
   let pending=null,selected=null,done=false;
   function close(){
@@ -169,6 +169,32 @@ window.LeafFirstWorkshop=(()=>{
      herb.name+' '+heal.cost[0][1]+'개로 '+heal.name+' '+heal.amount+'개를 만들 수 있어요.'));
    }
    const expedition=MAPS[p.map]?.finale;
+   // The six late camps have no spare counters. The on-site smith accepts
+   // the same repairs, with the same cost and receipt as a guild instructor.
+   if(expedition?.stage===0&&window.LeafGuild){
+    const guild=window.LeafGuild;
+    for(const kind of ['mine','gather','explore']){
+     const tier=guild.tool(kind),row=guild.tools(kind)[tier-1];
+     if(!row)continue;
+     const {left,max,cost}=guild.condition(kind),fee=cost?cost+'코인':'무료';
+     const title=row.name+' · '+left+'/'+max;
+     const label=left===max?'수리 완료':cost>p.coins?'코인 부족':'수리 '+fee;
+     const repair=button(title,()=>{
+      const balance=p.coins;
+      list.scrollTop=0;
+      list.replaceChildren(el('strong','',row.name+' 수리'),el('p','','내구도 '+left+' → '+max+' · '+fee),
+       el('p','','보유 '+balance+' → '+(balance-cost)+' 코인'),
+       button('취소',()=>draw()),button('수리 확정',()=>{
+        const now=guild.condition(kind);
+        if(guild.tool(kind)!==tier||left!==now.left||max!==now.max||cost!==now.cost||balance!==p.coins)return draw('도구 상태와 잔액을 다시 확인해 주세요.');
+        draw(guild.repair(kind).reason);
+       }));
+     },left===max||cost>p.coins);
+     repair.dataset.repair=kind;
+     repair.append(el('small','',label));
+     list.append(repair);
+    }
+   }
    if(expedition?.stage===0&&window.LeafMaterials&&window.LeafLife?.recipes){
     const local=window.LeafLife.recipes(p,4+expedition.chapter);
     const tips=[];
@@ -252,27 +278,27 @@ window.LeafFirstWorkshop=(()=>{
     }));
    }
    actions.append(button('선택 초기화',()=>{duplicatesOnly=false;chosen.clear();draw()},!ticket),
-    button('분해 검토 · 강화석 +'+(ticket?.count||0),()=>{
-     detail.replaceChildren(el('h3','',(duplicatesOnly?'중복 장비 · ':'')+ticket.size+'개 분해 · 강화석 +'+ticket.count),
+    button('분해 검토 · 기본 강화석 +'+(ticket?.count||0),()=>{
+     detail.replaceChildren(el('h3','',(duplicatesOnly?'중복 장비 · ':'')+ticket.size+'개 분해 · 기본 강화석 +'+ticket.count),
       el('p','lfw-result',(ticket.extra?'영웅 이상 장비 포함 · ':'')+'장비와 옵션이 사라지며 되돌릴 수 없어요.'),
       button('취소',()=>draw()),button('일괄 분해 확정',()=>{
        const ok=v.dismantle(ticket,true);chosen.clear();bulk=false;
-       draw(ok?'분해 완료 · 강화석 +'+ticket.count:'장비 상태가 바뀌어 분해하지 않았어요.');
+       draw(ok?'분해 완료 · 기본 강화석 +'+ticket.count:'장비 상태가 바뀌어 분해하지 않았어요.');
       }));
      for(const r of selected)detail.append(el('p','',api.get(r.itemId).name+' · '+window.LeafOptions.describe(r.options).text));
      detail.scrollTop=0;
     },!ticket));
   }
-  function finishForge(result,stale,stones=0){
-   if(!result)return draw(stale);
-   api.changed(p);
-   const max=result.success&&result.level===3;
+  function finishForge(result){
+   if(!result)return draw(v.forge.saveFailed?'저장하지 못해 비용과 강화 단계를 되돌렸어요.':'장비와 보유 수량을 다시 확인하세요.');
+   api.changed(p,result.persisted);
+   const max=result.success&&result.level===F.limit;
    const outcome=result.success?(max?'✦ 최대 강화 달성':'강화 성공')+' · +'+result.before+' → +'+result.level:'강화 실패 · +'+result.level+' 유지';
    draw();
    const line=el('div','lfw-outcome',outcome);
    line.setAttribute('role','status');
    line.setAttribute('style','padding:6px;margin-bottom:8px;border:1px solid currentColor;border-radius:6px;background:#081a20;color:'+(max?'#ffda76':result.success?'#87fbd1':'#ffab91'));
-   const cost=el('small','',stones?'강화석 '+stones+'개 사용':result.cost+' 코인 사용');
+   const cost=el('small','',F.costText(result)+' 사용');
    cost.setAttribute('style','display:block;color:#e2e9ea');
    line.append(cost);detail.prepend(line);detail.scrollTop=0;
    window.LeafGearFeedback?.forge?.(detail,result);
@@ -281,7 +307,8 @@ window.LeafFirstWorkshop=(()=>{
    back.disabled=!!pending||bulk;back.textContent=buyback?'돌아가기':'재구매';
    multi.disabled=!!pending||supplies||buyback;multi.textContent=bulk?'개별 관리':'일괄 분해';
    tab.disabled=!!pending||bulk||buyback;tab.textContent=supplies?'장비 관리':'보급품';
-   wallet.textContent=p.coins+' 코인'+(services?' · 강화석 '+(p.gear.forgeShards??0)+'개':'');
+   wallet.replaceChildren(el('span','',p.coins+' 코인'));
+   if(services)wallet.append(el('span','lf-basic','기본 강화석 '+(p.gear.forgeShards??0)+'개'),el('span','lf-high','고급 강화석 '+(p.gear.forgeHighShards??0)+'개'));
    const owned=api.rows(p),offset=list.scrollTop,supplyOffset=detail.scrollTop;
    const rows=window.LeafBag?.workshopOrder?.(p,activeCharacterSlot,owned)??owned;
    if(!rows.includes(selected))selected=rows[0];
@@ -322,7 +349,9 @@ window.LeafFirstWorkshop=(()=>{
     return;
    }
    const r=selected,item=api.get(r.itemId),d=api.detail(p,r),plan=api.plan(item);
-   detail.append(gearIcon(item,r),el('h3','',(rows.indexOf(r)+1)+'번 · '+d.title),el('p','',d.tag),el('p','',d.detail));
+   const summary=el('div','lfw-summary');
+   summary.append(gearIcon(item,r),el('h3','',(rows.indexOf(r)+1)+'번 · '+d.title),el('small','',d.tag));
+   detail.append(summary,el('p','',d.detail));
    if(item.chapter)detail.append(el('p','lfw-result',item.skill+' · '+item.description+' (옵션 재설정 시 유지)'));
    const actions=el('div','lfw-actions');
    const identity=()=>({name:d.title,tag:d.tag,icon:api.icon(item)});
@@ -344,15 +373,30 @@ window.LeafFirstWorkshop=(()=>{
     function confirm(label,fn){
      actions.replaceChildren(button('취소',()=>draw()),button(label,fn));
     }
-    if(quote.level<3){
+    if(quote.chance){
      const next=api.power(plan.stat,quote.level+1);
-     detail.append(el('p','lfw-next',plan.stat.label+' '+quote.value+' → '+next+plan.stat.unit));
+     detail.append(el('p','lfw-next','+'+quote.level+' → +'+(quote.level+1)+' · '+plan.stat.label+' '+quote.value+' → '+next+plan.stat.unit));
+     if(quote.basic)detail.append(el('p','lfw-cost',F.costText(quote)));
+     if(quote.chance<100)detail.append(el('small','',F.warning(quote)));
+     if(quote.reason)detail.append(el('p','lfw-result',F.shortfall(quote)));
     }
-    const upgrade=quote.reason==='max'?'최대 강화': '강화 · '+quote.cost+' 코인 · '+quote.chance+'%';
-    actions.append(button(upgrade,()=>confirm('강화 확정',()=>{
-     const result=v.forge.attempt(quote);
-     finishForge(result,'장비를 다시 확인하세요.');
-    }),!!quote.reason),button('옵션 재설정 · '+option.cost+' 코인',async()=>{
+    const upgrade=quote.reason==='max'?'최대 강화 +'+F.limit:quote.chance?'강화 · +'+(quote.level+1)+' · 성공 확률 '+quote.chance+'%'+(quote.basic?'':' · '+F.costText(quote)):'강화 불가';
+    actions.append(button(upgrade,()=>{
+     // Present this roll by itself. The last result and option odds must never
+     // look like the terms for the new attempt, even on a 960x540 display.
+     const next=api.power(plan.stat,quote.level+1),unit=plan.stat.unit;
+     const amounts=el('div','lfw-payment');
+     const line=(what,have,need)=>amounts.append(el('span','',what),el('strong','',have.toLocaleString('ko-KR')+' → '+(have-need).toLocaleString('ko-KR')));
+     line(quote.cost+' 코인',quote.coins,quote.cost);
+     if(quote.basic)line('기본 강화석 '+quote.basic+'개',quote.basicOwned,quote.basic);
+     if(quote.high)line('고급 강화석 '+quote.high+'개',quote.highOwned,quote.high);
+     actions.className='lfw-actions lfw-verify';
+     actions.replaceChildren(el('strong','','+'+quote.level+' → +'+(quote.level+1)+' 강화 · 성공 확률 '+quote.chance+'%'),
+      el('span','',plan.stat.label+' +'+quote.value+unit+' → +'+next+unit),amounts,
+      el('small','lfw-result',quote.chance===100?'첫 강화는 반드시 성공해요.':F.warning(quote)),
+      button('취소',()=>draw()),button('강화 확정',()=>finishForge(v.forge.attempt(quote))));
+     detail.replaceChildren(summary,actions);detail.scrollTop=0;
+    },!!quote.reason),button('옵션 재설정 · '+option.cost+' 코인',async()=>{
      if(!await window.LeafOptionScreen.ask(dialog,identity(),option)||!valid()||pending)return;
      pending=v.options.draw(option);
      if(pending){api.changed(p);window.LeafGearFeedback?.option?.('draw',pending.after.rank)}
@@ -363,31 +407,20 @@ window.LeafFirstWorkshop=(()=>{
      const entry={source:r,name:d.title,quoted:price,art:()=>api.icon(item)};
      window.LeafOptions.confirmSale(dialog,[entry],p,price,1,valid,sell);
     },!v.canSell(r)));
-    if(quote.required){
-     actions.append(button('강화석 '+quote.required+'개로 강화 · '+quote.chance+'%',()=>{
-      const stone=v.forge.quote(r.uid,true);
-      if(!stone||stone.reason||stone.required!==quote.required||stone.level!==quote.level)return draw('강화 조건을 다시 확인하세요.');
-      detail.append(el('p','lfw-result','실패해도 강화석은 소모되며 단계는 유지돼요.'));
-      confirm('강화석 '+stone.required+'개 사용',()=>{
-       const result=v.forge.attempt(stone);
-       finishForge(result,'강화 조건이 바뀌었어요.',stone.required);
-      });
-     },(p.gear.forgeShards??0)<quote.required));
-    }
-    const breakButton=button(scrap.reason?'분해 불가 · '+scrap.reason:'분해 · 강화석 +'+scrap.count,()=>{
+    const breakButton=button(scrap.reason?'분해 불가 · '+scrap.reason:'분해 · 기본 강화석 +'+scrap.count,()=>{
      const warn=el('p','lfw-result',d.title+' 1개를 분해하면 장비와 옵션이 사라집니다. 되돌릴 수 없어요.');
      detail.append(warn);warn.scrollIntoView?.({block:'nearest'});
-     const finish=()=>draw(v.salvage(scrap,true)?'분해 완료 · 강화석 +'+scrap.count:'장비 상태가 바뀌어 분해하지 않았어요.');
+     const finish=()=>draw(v.salvage(scrap,true)?'분해 완료 · 기본 강화석 +'+scrap.count:'장비 상태가 바뀌어 분해하지 않았어요.');
      if(scrap.extra)confirm('분해 주의사항 확인',()=>{
       warn.textContent='보스 고유·고등급·강화·보호 옵션 중 하나에 해당해요. '+d.title+'을 정말 분해할까요?';
-      confirm('최종 분해 · 강화석 +'+scrap.count,finish);
+      confirm('최종 분해 · 기본 강화석 +'+scrap.count,finish);
      });
-     else confirm('분해 확정 · 강화석 +'+scrap.count,finish);
+     else confirm('분해 확정 · 기본 강화석 +'+scrap.count,finish);
     },!!scrap.reason);
     breakButton.className='lfw-salvage';actions.append(breakButton);
     const policy=window.LeafOptions, rates=policy.distribution(option.limit).odds;
-    detail.append(el('small','','공격력 30% · 보행 속도 50% · 치명타 20%\n'+
-     rates.flatMap((rate,i)=>rate?[policy.ranks[i+1]+' '+rate+'%']:[]).join(' · ')));
+    actions.append(el('small','lfw-odds','옵션 재설정 확률 · '+rates.flatMap((rate,i)=>rate?[policy.ranks[i+1]+' '+rate+'%']:[]).join(' · ')+
+     '\n공격력 30% · 보행 속도 50% · 치명타 20%'));
    }
    detail.append(actions,el('p','lfw-result',message));
   }

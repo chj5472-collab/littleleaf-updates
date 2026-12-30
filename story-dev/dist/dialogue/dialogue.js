@@ -419,7 +419,14 @@ const StoryDialogue=(()=>{
   const road=entry.roadSpeaker&&window.LeafRoads?.dialogueFace?.(speaker);
   const bust=entry.roadSpeaker&&window.LeafRoads?.dialogueBust?.(speaker);
   portrait.style.aspectRatio=road&&!bust?'136 / 160':'';
-  if(bust){
+  if(entry.guildArt&&/^(miner|herbalist|scout)2?$/.test(entry.guildArt)){
+   setPortrait('assets/story/guild/'+entry.guildArt+'.webp');
+   portrait.style.backgroundSize='85% auto';
+   portrait.style.backgroundPosition='center top';
+   portrait.style.transform='none';
+   portrait.dataset.face=entry.guildArt;
+   portrait.dataset.expression='neutral';
+  }else if(bust){
    setPortrait(bust.url,2,2,bust.cell);
    portrait.style.transform='none';
    portrait.dataset.face=bust.url+'-'+bust.cell;

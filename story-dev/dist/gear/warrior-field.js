@@ -245,7 +245,9 @@ window.LeafFieldOutfit=(()=>{
      s.move==='thrust'&&(k===0||k===6)))return 'front';
   return 'side';
  }
- function template(s,k,gear,atlas,image){
+ // Work poses use a separate, weapon-free sheet. Accept its owner and
+ // attachments explicitly so the equipped combat pack never gets replaced.
+ function template(s,k,gear,atlas,image,actor=frames.actor,attachments=pack){
   const f=window.LeafJobLayers.frame(s,k),cell=s.frames[k],r=cell.rig,R=s.ref;
   const {hat,cape,shirt,pants,gloves,boots,weapon}=gear;
   const {l,t,W,H,mask}=cell;
@@ -261,7 +263,7 @@ window.LeafFieldOutfit=(()=>{
   const g=out.getContext('2d',{willReadFrequently:true}),sx=w/W,sy=h/H;
   g.drawImage(image,f.sx+l,f.sy+t,W,H,pad,pad,w,h);
   const px=g.getImageData(pad,pad,w,h),d=px.data;
-  const bare=!shirt&&frames.actor.equipment?.armor===false;
+  const bare=!shirt&&actor.equipment?.armor===false;
   if(bare){
    const reduced=new Uint8Array(w*h);
    for(let y=0;y<h;y++)for(let x=0;x<w;x++)
@@ -271,7 +273,7 @@ window.LeafFieldOutfit=(()=>{
   const metal=weapon?.set==="lion"?[255,157,60]:weapon&&metals[weapon.tier];
   const palettes=[null,null,tint(shirt,0),tint(pants,1),tint(boots,3),tint(gloves,2),
    metal,s.job==='warrior'?metal:cape?.rgb];
-  let head=hat&&(!hat.starter||pack.hatArt?.naturalWidth)&&window.LeafHatFit.job(s,k);
+  let head=hat&&(!hat.starter||attachments.hatArt?.naturalWidth)&&window.LeafHatFit.job(s,k);
   const profile=hatIndex(hat),direction=facing(s,k);
   const banded=hat?.roadBasic&&(s.job==='fighter'||s.job==='mage'&&hat.index===6);
   // The brow joint sits toward the leading temple on a turn. Centre
@@ -461,14 +463,14 @@ window.LeafFieldOutfit=(()=>{
    // Put only the grip behind the knuckles. Keep the guard outside the fist.
    g.beginPath();g.rect(-84,-84,168,168);g.moveTo(8,0);g.arc(0,0,8,0,Math.PI*2);g.clip('evenodd');
    const stage=weapon.stage;
-   if(pack.bladeArt&&stage===2){
-    g.drawImage(pack.bladeArt,0,0,128,128,-66,-28,86,86);
-   }else if(pack.bladeArt){
+   if(attachments.bladeArt&&stage===2){
+    g.drawImage(attachments.bladeArt,0,0,128,128,-66,-28,86,86);
+   }else if(attachments.bladeArt){
     const crop=stage===0?[55,745,170,170]:[251,8,165,172];
     const outline=stage===0?'M27 160L39 119L80 76L69 68L78 58L93 60L119 26L129 16L144 19L152 32L148 43L116 74L125 87L119 101L106 95L74 132Z':
      'M9 165L31 109L77 69L62 63L68 52L90 53L121 20L132 7L148 9L161 23L159 36L145 45L114 77L130 95L121 106L104 98L73 133L28 164Z';
     g.scale(.48,.48);g.translate(stage===0?-118:-120,stage===0?-44:-43);
-    g.clip(new Path2D(outline));g.drawImage(pack.bladeArt,...crop,0,0,170,170);
+    g.clip(new Path2D(outline));g.drawImage(attachments.bladeArt,...crop,0,0,170,170);
    }else stamp(weapon,-59,-20,84,84);
    g.restore();
   }
@@ -505,8 +507,8 @@ window.LeafFieldOutfit=(()=>{
   }else if(head&&hat.starter&&direction!=='front'&&s.move!=='front'){
    g.save();
    if(direction==='left'){g.translate(head.x*2,0);g.scale(-1,1)}
-   g.globalCompositeOperation='destination-over';window.LeafHatFit.draw(g,head,hat.id,true,pack.hatArt);
-   g.globalCompositeOperation='source-over';window.LeafHatFit.draw(g,head,hat.id,false,pack.hatArt);g.restore();
+   g.globalCompositeOperation='destination-over';window.LeafHatFit.draw(g,head,hat.id,true,attachments.hatArt);
+   g.globalCompositeOperation='source-over';window.LeafHatFit.draw(g,head,hat.id,false,attachments.hatArt);g.restore();
   }else if(head&&direction==='front'&&hat.warriorBasic&&window.LeafFrontHat){
    g.save();g.translate(head.x,head.y);g.rotate(head.angle);
    const unit=head.width/112;
@@ -724,5 +726,5 @@ window.LeafFieldOutfit=(()=>{
   try{return native.call(this,view(g),x,y,scale,walk,pose,npc,front)}
   finally{painting=false}
  };
- return Object.freeze({prepare,scene,loadProfiles,rearHat,get painting(){return painting}});
+ return Object.freeze({prepare,scene,loadProfiles,rearHat,workFrame:template,get painting(){return painting}});
 })();

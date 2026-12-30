@@ -320,8 +320,10 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
   const tools=root.closest('#inventoryPanel').querySelector('.lc-search');
   const input=tools.querySelector('input');
   input.value=view.query||'';
+  let releaseCards;
   function select(mode,clicked=false){
    if(!live())return;
+   releaseCards?.();releaseCards=null;
    info.hide();view.catalogMode=mode;
    const equipment=mode==='known';
    for(const b of tabs.children)pressed(b,b.dataset.mode===mode);
@@ -333,7 +335,13 @@ window.LeafCodex=({ids,items,read,info,el,btn,glyph,head,pressed,portrait,tryBut
     list();
     if(clicked)Story.viewedCodex();
    }else if(mode==='intro')empty.textContent='장비 도감 탭을 눌러 수집한 장비를 확인하세요.';
-   else window.LeafLife.mount(extra,mode,view,()=>live()&&view.catalogMode===mode,select);
+   else if(mode==='monster'&&window.LeafMonsterCodex){
+    // Floating menus release menuOpen between input events. Sprite decoding
+    // and scrolling must still belong to this visible pane and this slot.
+    const mounted=()=>view.catalogMode===mode&&(live()||window.LeafWindows?.has('inventory')&&
+     inventoryTab==='도감'&&player===p&&slot===activeCharacterSlot&&root.isConnected&&root.contains(box));
+    releaseCards=LeafMonsterCodex.mount(extra,player,mounted,view);
+   }else window.LeafLife.mount(extra,mode,view,()=>live()&&view.catalogMode===mode,select);
   }
   for(const [id,title] of modes){
    const b=btn(title,()=>select(id,true),'ll-button lc-library-tab');

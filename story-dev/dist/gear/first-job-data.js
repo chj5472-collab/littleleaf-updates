@@ -133,7 +133,7 @@
    stat:Object.freeze({key:stat[1],label:stat[0],value,unit}),
    statText:stat[0]+' +'+value+unit,
    questTitle,acquisition:item.roadBasic?'직업별 사냥터 · 지역 보스':item.late?'원정 지역 전리품 · 제작':questTitle??(item.warriorBasic?'칼데온 '+(item.kit?'무기':'방어구')+' 상점':acquisition(level,quality.rank,item)),
-   enhancement:'최대 +3 · 단계마다 '+stat[0]+' +'+(stat[1]==='maxHp'?5:1)+unit,
+   enhancement:'최대 +10 · 단계마다 '+stat[0]+' +'+(stat[1]==='maxHp'?5:1)+unit,
    randomOption:'공격력 30% · 보행 속도 50% · 치명타 20%',
    setEffects:set(item),
    status:'balance-proposal'

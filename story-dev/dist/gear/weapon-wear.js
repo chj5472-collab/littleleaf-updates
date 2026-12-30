@@ -21,7 +21,9 @@
  const valid=(item,job,kit)=>!!item&&catalog.get(item.id,job)===(originals.get(item)||item)&&item.kit===kit;
  // Stable identity per appearance and level invalidates only the affected field frames.
  function enhanced(item,level){
-  if(!item||!Number.isInteger(level)||level<1||level>3)return item;
+  if(!item||!Number.isInteger(level)||level<1||level>(globalThis.LeafForge?.limit??10))return item;
+  // Higher ranks retain the gold tint. Reuse its cached frames.
+  level=Math.min(3,level);
   const base=originals.get(item)||item;
   if(!valid(base,base.job,base.kit))return item;
   if(!variants.has(base))variants.set(base,[]);

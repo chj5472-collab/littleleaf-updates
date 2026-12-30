@@ -114,9 +114,13 @@ test('actual field routes supply equipment at each tier and ore for workshop upg
   const recipe=life.recipes(p,part).find(v=>v.gear?.level===level&&v.gear.slot==='weapon');
   assert(life.craft(p,0,part,recipe.key));assert(life.craft(p,0,part,'forge'));
   const live=c.LeafFirstWorkshop.visit(400),row=p.gear.inventory.find(r=>r.itemId===recipe.gear.id);
-  const before=p.gear.forgeShards,ticket=live.forge.quote(row.uid,true);
-  assert.equal(ticket.required,2);assert(live.forge.attempt(ticket).success);
-  assert.equal(row.enhance,1);assert.equal(p.gear.forgeShards,before-2);live.close();
+  const before=p.gear.forgeShards,balance=p.coins,ticket=live.forge.quote(row.uid);
+  assert.equal(ticket.basic,0);assert.equal(ticket.high,0);assert(live.forge.attempt(ticket).success);
+  assert.equal(row.enhance,1);assert.equal(p.gear.forgeShards,before);assert.equal(p.coins,balance-ticket.cost);
+  row.enhance=4;
+  const upgrade=live.forge.quote(row.uid);
+  assert.equal(upgrade.basic,1);assert.equal(upgrade.high,0);assert(live.forge.attempt(upgrade));
+  assert.equal(p.gear.forgeShards,before-1);assert.equal(p.coins,balance-ticket.cost-upgrade.cost);live.close();
  }
 });
 test('each expedition smith supplies local recipes and bulk potions, with ordinary price and stack limits',()=>{

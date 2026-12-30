@@ -9,14 +9,18 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  const wind=['windhaven_weapon','windhaven_armor','windhaven_smith'];
  const onSite=target=>!wind.includes(target)||(typeof Story!=='undefined'&&Story.shopAt()?.target===target&&
   player===p&&slot===activeCharacterSlot);
- let shop=null,scene=null,closed=false,city=null;
+ let shop=null,scene=null,closed=false,city=null,tool=null;
  const job=player.job;
  const atCity=at=>player===p&&slot===activeCharacterSlot&&started&&!window.leafLoading&&!menuOpen&&
   window.LeafEquipment.cityDesk(at,MAPS[player.map],player)&&Story.shopAt()===at;
+ const atTool=at=>player===p&&slot===activeCharacterSlot&&started&&player.hp>0&&!window.leafLoading&&!menuOpen&&
+  at.target==='life_'+at.toolKind&&at.scene===MAPS[player.map]?.storyId&&
+  ['mine','gather','explore'].includes(at.toolKind)&&window.LeafLife?.atTool?.(at.toolKind);
  const valid=()=>!closed&&player.job===job&&gear===player.gear&&
+  (!tool||tool.map===MAPS[player.map]&&tool.second===player.secondJob&&atTool(tool.at))&&
   (!city||city.map===MAPS[player.map]&&city.second===player.secondJob&&atCity(city.at));
  function price(kind,counter,itemId){
-  if(!valid()||shop!==counter||!shop)return null;
+  if(!valid()||shop!==counter||!shop||tool&&kind==='buy')return null;
   const offer=window.LeafFirstJob?.offer?.(itemId);
   if(wind.includes(shop)&&(!onSite(shop)||Story.shopAt()?.scene!==scene||shop==='windhaven_smith'))return null;
   // Registered materials use the same sell tab, but are never equipment stock.
@@ -44,6 +48,11 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  }
  function open(at){
   if(!valid()||shop)return false;
+  if(at?.toolKind){
+   if(at.replay||!atTool(at)||!model.openShop({shop:at.target,scene:at.scene}))return false;
+   tool={at,map:MAPS[player.map],second:player.secondJob};
+   scene=at.scene;shop=at.target;return true;
+  }
   if(at?.cityMarket){
    if(!['weapon','armor'].includes(at.kind)||!atCity(at)||at.replay||
       !model.openShop({shop:at.target,scene:at.scene}))return false;
@@ -60,7 +69,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  }
  function close(){
   if(!shop)return;
-  shop=scene=city=null;model.closeWindow();
+  shop=scene=city=tool=null;model.closeWindow();
  }
  function soldLessonPair(row){
   const a=player.story;
@@ -167,12 +176,14 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   return window.LeafForgeScreen.mount(root,{
    tips,lessonUid,jobItem:job?jobItem:null,optionLesson,
    current,capacity:model.capacity,counterName:workshopName(counter),
-   start:()=>window.LeafForge.session({player,slot,current,lessonUid,first:!!job}),
+   // The tutorial saves its quest credit and first upgrade together below.
+   start:()=>window.LeafForge.session({player,slot,current,lessonUid,first:!!job,
+    persist:!lessonUid&&typeof save==='function'?()=>save():null}),
    // The session already settled the cost and rank, even for a failed roll.
    settled:result=>{
     if(lessonUid&&result.uid===lessonUid&&result.success&&result.before===0&&result.level===1&&current())
      window.LeafChapter.record('enhance',result.itemId,{uid:result.uid});
-    changed({player,slot,kind:'forge',uid:result.uid,shop});
+    changed({player,slot,kind:'forge',uid:result.uid,shop,persisted:result.persisted});
    }
   });
  }
@@ -199,7 +210,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  // Validate the complete basket again before changing any inventory.
  function checkout(counter,cart){
   if(!valid()||!shop||shop!==counter||player!==p||slot!==activeCharacterSlot||
-     !started||!(player.hp>0)||window.leafLoading||Story.shopAt()?.target!==shop||
+     !started||!(player.hp>0)||window.leafLoading||(!tool&&Story.shopAt()?.target!==shop)||
      !cart.length||!Number.isSafeInteger(player.coins)||player.coins<0)return false;
   const keys=new Set(),rows=[],stacks=[],a=player.story;
   let total=0;

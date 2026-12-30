@@ -33,7 +33,7 @@ test('eighteen expedition fields have a full set of reachable resources, never a
   if([0,4].includes(map.finale.stage)){assert.equal(nodes.length,0);continue}
   assert.equal(nodes.length,4);
   for(const n of nodes){
-   ids.add(n.itemId);assert(c.LeafMaterials.get(n.itemId).image.src.startsWith('data:image/'));
+   ids.add(n.itemId);assert.equal(c.LeafMaterials.get(n.itemId).image.src,'assets/story/guild/'+n.itemId+'.webp');
    assert(n.x>=330&&n.x<=map.width-330&&n.y===574);
    assert(!nodes.some(other=>other!==n&&Math.abs(other.x-n.x)<150));
    if(map.finale.stage===2)assert(![740,1590,2430].some(x=>Math.abs(x-n.x)<190));

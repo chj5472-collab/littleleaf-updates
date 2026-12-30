@@ -880,6 +880,15 @@ window.LeafGearUI=(()=>{
  function available(request){
   if(!started||menuOpen||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
+  // Life instructors choose between a quest and a counter in their own
+  // dialogue. Never turn a nearby instructor into an automatic shop prompt.
+  if(request?.toolKind){
+   const life=window.LeafLife,kind=request.toolKind;
+   if(!['mine','gather','explore'].includes(kind)||request.target!=='life_'+kind||
+      request.scene!==MAPS[p.map]?.storyId||!Number.isInteger(activeCharacterSlot)||activeCharacterSlot<0||
+      !p.story||!(p.hp>0)||!life?.atTool?.(kind)||!life.tools||!life.tool||!life.buyTool)return null;
+   return request;
+  }
   const s=Story.shopAt();
   if(!s)return null;
   // These NPCs are greeted by their district. Only that exact counter may
@@ -928,28 +937,36 @@ window.LeafGearUI=(()=>{
  function teachTrade(){
   return trading()&&available()?.target==='duncan'&&openShop();
  }
+ window.LeafToolShop=Object.freeze({
+  open(kind,npcName){
+   if(!started||!p?.story||!['mine','gather','explore'].includes(kind)||typeof npcName!=='string'||!npcName.trim())return false;
+   return openShop(Object.freeze({toolKind:kind,target:'life_'+kind,scene:MAPS[p.map]?.storyId,name:npcName+' · 생활 도구'}));
+  }
+ });
  function openShop(request){
   const at=available(request);
   if(!at||store)return false;
   if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(at))return LeafHarbor.residentTalk();
-  const only=!!supplyShop(at),host=only?null:bound(true);
+  const only=!at.toolKind&&!!supplyShop(at),host=only?null:bound(true);
   if(only&&!(window.LeafMarket&&window.LeafSupplyUI?.market))return false;
   // Never alias Windhaven to another merchant or enable preview trading here.
   const smith=at.target==='windhaven_smith';
-  if((windGear(at.target)||at.cityMarket&&!only)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
+  if((at.toolKind||windGear(at.target)||at.cityMarket&&!only)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
   if(host?.open&&!host.open(at))return false;
   window.LeafBuyback?.clear?.(p);
   store={...owner(),paused:Story.paused,host,target:at.target,scene:at.scene,lesson:trading()&&at.target==='duncan',
-   bagTab:'장비'};
+   toolKind:at.toolKind,bagTab:'장비'};
   try{
    prompt.hidden=true;if(!window.LeafWindows){Story.paused=true;clearHeldInputs()}
    label.textContent=(at.name||(only?'잡화상점':'장비 상점'))+(host||only?'':' · 외형 시험');
-   if(p.job&&at.scene==='windhaven'&&!only&&!smith)
+   if(p.job&&at.scene==='windhaven'&&!only&&!smith&&!at.toolKind)
     label.textContent+=at.target==='windhaven_weapon'&&p.secondJob?' · 모험가용 (2차 직업 착용 불가)':' · 모험가용';
    dialog.setAttribute('aria-label',label.textContent);
    const visit=store,job=p.job,second=p.secondJob,map=MAPS[p.map];
    const atCounter=()=>{
     if(store!==visit||!same(visit)||!started||job!==p.job)return false;
+    if(at.toolKind)return map===MAPS[p.map]&&second===p.secondJob&&p.hp>0&&!window.leafLoading&&
+     !menuOpen&&!!window.LeafLife?.atTool?.(at.toolKind);
     const desk=Story.shopAt();
     if(at.cityMarket)return desk===at&&map===MAPS[p.map]&&second===p.secondJob&&!window.leafLoading&&
      !menuOpen&&window.LeafEquipment.cityDesk(at,map,p);
@@ -973,7 +990,7 @@ window.LeafGearUI=(()=>{
     if(dialog.open)explainHat(visit);
    };
    bar.replaceChildren(label);
-   if(supplies&&!only&&!at.cityMarket&&!windGear(at.target)){
+   if(supplies&&!only&&!at.toolKind&&!at.cityMarket&&!windGear(at.target)){
     const swap=btn('잡화',()=>{
      if(visit!==store||!same(visit)||visit.forge)return;
      visit.feedback='';visit.stockScroll=0;visit.bagScroll=0;supplyMode=!supplyMode;swap.textContent=supplyMode?'장비':'잡화';redraw();dialog.scrollTop=0;

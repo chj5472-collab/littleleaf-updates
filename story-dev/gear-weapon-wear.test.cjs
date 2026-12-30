@@ -52,6 +52,8 @@ test('all 26 weapons have stable +1/+2/+3 colors without moving any mask or affe
    colors.add(bytes.slice(0,3).join());
   }
   assert.equal(colors.size,4);
+  for(let n=4;n<=10;n++)assert.equal(A.enhanced(item,n),A.enhanced(item,3));
+  assert.equal(A.enhanced(item,11),item);
  }
 });
 test('development motion index keeps paired anchors and all source frames within sheet bounds',()=>{

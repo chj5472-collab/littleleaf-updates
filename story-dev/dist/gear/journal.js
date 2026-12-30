@@ -263,6 +263,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(area&&views.has(area.id))find('.jrhero').style.setProperty('--scenery','url("../assets/story/world-atlas/views/'+area.id+'.webp")');
   find('.leon').style.background='#e0bb7f url(dialogue/'+portrait(q);
   if(typeof StoryDialogue!=='undefined')StoryDialogue.paintSpeaker?.(find('.leon'),q.npcName||q.npc,q.description,'neutral',q.npcId);
+  if(q.guildArt&&/^(miner|herbalist|scout)2?$/.test(q.guildArt))find('.leon').style.background='#e0bb7f url("assets/story/guild/'+q.guildArt+'.webp") center top / 95% auto no-repeat';
   if(q.id.startsWith('vow:')||(q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'))||q.id.startsWith('survey:')){
    const f=window.LeafRoads?.dialogueFace?.(q.npc);
    if(f)find('.leon').style.background='#e0bb7f url('+f.url+') '+(f.x/136*25)+'% '+(f.y/160/((f.page?7:6)-1)*100)+'% / 500% '+(f.page?700:600)+'% no-repeat';
@@ -352,7 +353,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const plan=q.oathPlan,next=plan?.next??(plan?.suggestion&&!window.LeafQuestLog?.prefersHunt?.(plan.fieldMap)?plan.suggestion:null);
    const offer=plan?(next&&!v?.tracked?.includes(next.id)&&!p.story?.journal?.muted?.includes(next.id)?
     {id:next.id,line:next.label}:null):v&&opportunities(q,v).find(o=>!o.tracked);
-   const localRequest=(q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'));
+   const localRequest=(q.id.startsWith('guild:')||q.id.startsWith('dispatch:')||q.id.startsWith('wayboard:'));
    const oath=q.id.startsWith('oath:');
    const harvest=late||localRequest||oath||q.id.startsWith('vow:')||q.id.startsWith('survey:')||q.id.startsWith('mastery:')||q.id.startsWith('harvest:')||q.id.startsWith('side:ashgate-')||['side:lost-sheep','side:mill-repair','side:boar-glen','side:shadow-cloak'].includes(q.id);
    const vow=q.id.startsWith('vow:');

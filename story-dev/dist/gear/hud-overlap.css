@@ -54,7 +54,7 @@
  opacity:.10!important;mask-image:none;transition-duration:80ms
 }
 @media (max-width:1100px), (max-height:620px){
- #game #quickRack[data-city-street]:not(:hover):not(:active):not(:has(:focus-visible)){
+ #game #quickRack[data-city-street]:not([data-city-hover]:hover):not(:active):not(:has(:focus-visible)){
   opacity:.14!important;mask-image:none
  }
 }

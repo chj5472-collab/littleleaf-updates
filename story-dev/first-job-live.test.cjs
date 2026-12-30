@@ -271,7 +271,7 @@ test('all ranks use the displayed fee and cannot spend twice',()=>{
    const q=v.forge.quote(r.uid);assert.equal(q.cost,i*cost);assert.ok(v.forge.attempt(q).success);
    assert.equal(v.forge.attempt(q),null);
   }
-  assert.equal(v.forge.quote(r.uid).reason,'max');
+  assert.equal(v.forge.quote(r.uid).cost,4*cost);
   const quote=v.options.quote(r.uid);assert.equal(quote.cost,cost);const proposal=v.options.draw(quote);
   assert.ok(v.options.resolve(proposal,false));assert.equal(before-p.coins,7*cost);
  }
@@ -303,13 +303,14 @@ test('smith supply tab confirms price, rejects stale clicks, buys one stack and 
  assert.equal(p.coins,50);assert.equal(c.LeafConsumables.snapshot().counts.hp_potion,5);
  const m=c.L.session(p,0).model;
  m.receive('warrior_basic_10_hat');const keep=m.receive('warrior_basic_10_hat');
- find('장비 관리').onclick();find('분해 · 강화석 +1').onclick();find('취소').onclick();
+ find('장비 관리').onclick();find('분해 · 기본 강화석 +1').onclick();find('취소').onclick();
  assert.equal(c.F.rows(p).length,2);
- find('분해 · 강화석 +1').onclick();const scrap=find('분해 확정 · 강화석 +1');scrap.onclick();scrap.onclick();
+ find('분해 · 기본 강화석 +1').onclick();const scrap=find('분해 확정 · 기본 강화석 +1');scrap.onclick();scrap.onclick();
  assert.equal(c.F.rows(p).length,1);assert.equal(p.gear.forgeShards,1);
- find('강화석 1개로 강화 · 100%').onclick();find('강화석 1개 사용').onclick();
- assert.ok(find('강화 성공 · +0 → +1'));assert.ok(find('강화석 1개 사용'));
- assert.equal(keep.enhance,1);assert.equal(p.gear.forgeShards,0);assert.equal(p.coins,50);
+ assert(!find('강화석 1개로 강화 · 100%'));
+ find('강화 · +1 · 성공 확률 100% · 4 코인').onclick();find('강화 확정').onclick();
+ assert.ok(find('강화 성공 · +0 → +1'));assert.ok(find('4 코인 사용'));
+ assert.equal(keep.enhance,1);assert.equal(p.gear.forgeShards,1);assert.equal(p.coins,46);
  find('닫기').onclick();assert.equal(c.Story.paused,false);assert.equal(body.children.length,0);
 });
 
@@ -373,7 +374,7 @@ for(const job of ['warrior','mage','archer','fighter'])test(job+' · three prese
  assert.ok(F.preset(a,0,0,'store',stale));assert.equal(key(0),'null');
 });
 
-test('salvage all ranks once, preserve collection and appearance, restore and spend stones without coins',()=>{
+test('salvage all ranks once, restore and spend stones with coins, never instead of them',()=>{
  const c=setup(),{p,L,F}=c,m=L.session(p,0).model;
  p.coins=0;c.menuOpen=null;
  const v=c.LeafFirstWorkshop.visit(330,()=>.99);
@@ -392,14 +393,15 @@ test('salvage all ranks once, preserve collection and appearance, restore and sp
  const shop=c.LeafFirstWorkshop.visit(330,()=>.99),r=F.rows(a)[0];
  assert.equal(a.gear.forgeShards,15);
  assert.equal(shop.forge.quote(r.uid).reason,'funds');
+ assert.equal(shop.forge.attempt(shop.forge.quote(r.uid,true)),null);
+ assert.equal(a.gear.forgeShards,15);assert.equal(r.enhance,0);
+ a.coins=100;r.enhance=4;
  const q=shop.forge.quote(r.uid,true);
- assert.ok(shop.forge.attempt(q).success);assert.equal(shop.forge.attempt(q),null);
- assert.equal(a.gear.forgeShards,14);assert.equal(r.enhance,1);
- assert.equal(shop.forge.attempt(shop.forge.quote(r.uid,true)).success,false);
- assert.equal(r.enhance,1);assert.equal(a.gear.forgeShards,12);assert.equal(a.coins,0);
- const stale=shop.forge.quote(r.uid,true);a.gear.forgeShards=0;
+ assert.equal(shop.forge.attempt(q).success,false);assert.equal(shop.forge.attempt(q),null);
+ assert.equal(r.enhance,4);assert.equal(a.gear.forgeShards,14);assert.equal(a.coins,80);
+ const stale=shop.forge.quote(r.uid);a.gear.forgeShards=0;
  assert.equal(shop.forge.attempt(stale),null);
- assert.equal(shop.forge.quote(r.uid,true).reason,'shards');
+ assert.equal(shop.forge.quote(r.uid).reason,'basic');
 });
 test('salvage respects protected rows, stale tickets, pending rewards and NPC distance',()=>{
  const c=setup(),{p,L,F}=c,m=L.session(p,0).model;
@@ -519,11 +521,13 @@ test('first job forge uses the same growth as the equipped stats, prices and odd
   const item=c.basic.find(it=>it.level===30&&it.slot==='pants');
   assert.ok(item);
   const r=m.receive(item.id),plan=F.plan(item);assert.ok(c.LeafOptions.acquired(r,'drop',()=>.1,rank));
-  for(let i=0;i<3;i++){
+  Object.assign(p.gear,{forgeShards:21,forgeHighShards:3});
+  for(let i=0;i<10;i++){
    const q=v.forge.quote(r.uid);
    assert.equal(q.value,plan.stat.value+5*i);
    assert.equal(q.cost,[0,4,6,9,12][rank]*(i+1));
-   assert.equal(q.chance,[100,85,65][i]);assert.equal(q.required,rank*(i+1));
+   assert.equal(q.chance,[100,85,65,60,55,50,45,40,35,30][i]);
+   assert.equal(q.basic,Math.max(0,i-3));assert.equal(q.high,Math.max(0,i-7));
    assert.ok(v.forge.attempt(q).success);
   }
   assert.equal(v.forge.quote(r.uid).reason,'max');
@@ -785,4 +789,34 @@ test('all thirteen active class hubs keep their local and mainland scroll routes
   }
  }
  assert.equal(trips,26);
+});
+
+test('all four smith routes apply one point per rank on weapons and armor and restore only successful payment',()=>{
+ for(const job of ['warrior','mage','archer','fighter']){
+  const c=setup(job),{p,L,F}=c;installMarkets(c);
+  const model=L.session(p,0).model;
+  const pieces=['weapon','shirt'].map(slot=>c.basic.find(it=>it.slot===slot&&it.level===10));
+  p.coins=900;Object.assign(p.gear,{forgeShards:42,forgeHighShards:6});
+  const rows=pieces.map(it=>model.receive(it.id));
+  for(const [i,row] of rows.entries())assert.ok(F.equip(p,0,pieces[i].slot,row.uid),job+' '+i);
+  c.menuOpen=null;merchant(c,'smith');
+  const visit=c.LeafFirstWorkshop.visit(p.x,()=>0);
+  assert.ok(visit?.current(),job);
+  for(const [i,row] of rows.entries()){
+   const {key,value}=F.plan(pieces[i]).stat;
+   assert.equal(F.stat(p,key),value);
+   for(let n=1;n<=10;n++){
+    const q=visit.forge.quote(row.uid);assert.equal(q.reason,null);
+    const result=visit.forge.attempt(q);assert.equal(result.success,true);
+    F.changed(p,result.persisted);assert.equal(F.stat(p,key),value+n);
+   }
+  }
+  visit.close();
+  c.p=JSON.parse(c.saved);assert.ok(L.restore(c.p)!==false);
+  assert.deepEqual([c.p.coins,c.p.gear.forgeShards,c.p.gear.forgeHighShards],[460,0,0]);
+  for(const it of pieces){
+   const {key,value}=F.plan(it).stat;
+   assert.equal(F.stat(c.p,key),value+10);
+  }
+ }
 });

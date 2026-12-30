@@ -145,7 +145,7 @@
       if(!uid||player.job||!Array.isArray(gear.inventory))return 0;
       const row=gear.inventory.find(r=>r?.uid===uid);
       if(!row||row.pending||!canWear(player,row.itemId)||slots[allIds.indexOf(row.itemId)%7]!==part)return 0;
-      return intrinsic(row).value+(part==='gloves'&&Number.isInteger(row.enhance)&&row.enhance>0&&row.enhance<=3?row.enhance:0);
+      return intrinsic(row).value+(part==='gloves'&&Number.isInteger(row.enhance)&&row.enhance>0&&row.enhance<=(globalThis.LeafForge?.limit??10)?row.enhance:0);
     }
     function itemPlan(id){
       const it=first(id);
@@ -262,6 +262,7 @@
       }
       items.forEach(item=>rememberGrade(restored,item));
       if(Number.isSafeInteger(data?.forgeShards)&&data.forgeShards>=0)restored.forgeShards=data.forgeShards;
+      if(Number.isSafeInteger(data?.forgeHighShards)&&data.forgeHighShards>=0)restored.forgeHighShards=data.forgeHighShards;
       if(Array.isArray(data?.firstPresets)){
         restored.firstPresets=data.firstPresets.slice(0,3).map(entry=>{
           if(!entry||typeof entry.job!=='string'||!Array.isArray(entry.pieces)||entry.pieces.length!==7)return null;
@@ -484,8 +485,11 @@
       return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,visualMask,grantOnce,buy,sell,discardBatch,
         ...(pinned?{getWeaponAtk}:{}),getBonuses,bag,pending,protectLesson,onDefeat,collectPending,onWindowClosed,closeWindow,
         openEquipment:()=>open({kind:'equipment'}),
-        openShop:({shop,scene}={})=>(marketJob(scene)?marketJob(scene)===p.job&&marketShop(scene,shop):
-          ['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop)) && open({kind:'shop',shop,scene}),
+        // The trade window also serves life instructors. Their tools are
+        // permanent upgrades, never entries in stockedBy or the gear bag.
+        openShop:({shop,scene}={})=>(['life_mine','life_gather','life_explore'].includes(shop)||(
+          marketJob(scene)?marketJob(scene)===p.job&&marketShop(scene,shop):
+          ['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop))) && open({kind:'shop',shop,scene}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
     function lessonKnifeUid(story) {

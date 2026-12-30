@@ -943,8 +943,11 @@ window.LeafRoads=(()=>{
   const left=remaining(node);
   if(left>0){msg('채집물이 다시 자라는 중 · '+Math.ceil(left)+'초');return true}
   if(typeof action!=='undefined'&&action){msg('전투 동작이 끝나면 채집할 수 있어요.');return true}
-  gathering={hero:p,slot:activeCharacterSlot,map,node,x:p.x,hp:p.hp,elapsed:0};
-  msg(item.name+' 채집 중');return true;
+  const guild=window.LeafGuild,kind=guild?.profession(node.kind);
+  if(guild&&!guild.canUse(kind))return true;
+  gathering={hero:p,slot:activeCharacterSlot,map,node,x:p.x,hp:p.hp,elapsed:0,dir:node.x===p.x?p.dir||1:node.x>p.x?1:-1,
+    seconds:node.seconds/(guild?.speed(node)||1)};
+  msg(item.name+(kind==='mine'?' 채광 중':' 채집 중'));return true;
  }
  function cancelGather(notice=false){
   if(!gathering)return;
@@ -959,7 +962,20 @@ window.LeafRoads=(()=>{
  function stepGather(dt){
   const a=gathering;if(!a)return;
   if(!gatheringValid(a)){cancelGather(a.hero===p&&a.map===current());return}
-  a.elapsed+=Math.max(0,Math.min(.25,dt));if(a.elapsed<a.node.seconds)return;
+  const before=a.elapsed/a.seconds;
+  a.elapsed+=Math.max(0,Math.min(.25,dt));
+  // Use the two contact frames of the pick and the closing stroke of the
+  // sickle. Elapsed time also covers fast tools and skipped render frames.
+  if(typeof leafSound!=='undefined'){
+   const after=a.elapsed/a.seconds;
+   if(a.node.kind===1||a.node.kind===2){
+    if(before<.309&&after>=.309)leafSound.play('mechanicBoltClack');
+    if(before<.742&&after>=.742)leafSound.play('wrenchBounce');
+   }else if(before<.49&&after>=.49){
+    leafSound.play('crowWing');leafSound.play('crowPin');
+   }
+  }
+  if(a.elapsed<a.seconds)return;
   gathering=null;const {node}=a,item=window.LeafMaterials?.get(node.itemId),now=Date.now();
   if(!item||remaining(node,p,now)>0)return;
   if(window.LeafLife)return window.LeafLife.collect(a,item,now+1000*gatherRespawn[node.kind]);
@@ -997,25 +1013,22 @@ window.LeafRoads=(()=>{
     g.fillStyle='#52605e';g.fillRect(-13,-4,26,4);g.fillRect(-6,-8,12,4);
    }else{
     g.imageSmoothingEnabled=false;
-    if(item.image?.naturalWidth)g.drawImage(item.image,-25,-50,50,50);
-    else {g.fillStyle=['#85d578','#b8b8cb','#8ce5e1'][node.kind];g.fillRect(-12,-26,24,26)}
+    if(item.image?.naturalWidth){
+     const w=[69,80,74,82][node.kind],h=Math.round(w*(item.image.naturalHeight||item.image.naturalWidth)/item.image.naturalWidth);
+     g.drawImage(item.image,-Math.floor(w/2),2-h,w,h);
+    }
+    if(node===near&&window.LeafGuild&&window.LeafWorkMotion){
+     const kind=LeafGuild.profession(node.kind);LeafWorkMotion.prepare?.(p,custom.gender,kind,LeafGuild.tool(kind)||1);
+    }
     g.fillStyle='#fff2ae';const glow=Math.sin(t*2+node.x)*4;
     g.globalAlpha=.45;g.fillRect(14,-39+glow,3,3);g.globalAlpha=1;
    }
    g.restore();
    if(node===near&&!active)pendingGatherTag={map,x:node.x,y:node.y-186,
-    text:left>0?item.name+' · '+Math.ceil(left)+'초':item.name+' · '+Story.control('talk')+' 채집',
+    text:left>0?item.name+' · '+Math.ceil(left)+'초':item.name+' · '+Story.control('talk')+([1,2].includes(node.kind)?' 채광':' 채집'),
     color:left>0?'#a8b6b4':'#d0f7a5'};
    if(active){
-    const f=Math.min(1,a.elapsed/node.seconds),dir=p.x<node.x?1:-1;
-    g.save();g.translate(p.x+dir*25,p.y-43);g.scale(dir,1);
-    // Small held-tool swing with a cut/strike on each beat. The original hero art is unchanged.
-    const swing=Math.sin(f*Math.PI*5);
-    g.rotate(-.85+swing*.75);
-    g.fillStyle='#46342c';g.fillRect(-2,-30,6,43);
-    g.fillStyle='#c59665';g.fillRect(0,-29,3,41);
-    g.fillStyle=node.kind===0?'#8bd6a0':'#c7d4e6';g.fillRect(-13,-34,26,8);
-    g.fillStyle='#eefbdb';g.fillRect(-11,-34,22,2);g.restore();
+    const f=Math.min(1,a.elapsed/a.seconds),swing=Math.sin(f*Math.PI*5);
     g.fillStyle='#14252e';g.fillRect(p.x-43,p.y-114,86,8);
     g.fillStyle='#9be5ac';g.fillRect(p.x-41,p.y-112,82*f,4);
     if(swing>.6){g.fillStyle='#ffefac';for(let k=0;k<3;k++)g.fillRect(node.x-8+k*8,node.y-35-k*5,4,4)}
@@ -1324,7 +1337,7 @@ window.LeafRoads=(()=>{
    fieldNotes[roleOf(row,row.species)];
  }
  // Use the native idle strip for each atlas, never the impact or death frames.
- function showPortrait(row,portrait,serial,hero){
+ function portraitSheet(row){
   const boss=row.kind==='boss',harvest=row.key==='ashgate'&&window.LeafHarvestCombat?.spec?.[row.monsterId];
   const cell=row.key==='finale'?(boss?288:192):(boss?320:144);
   // width, height, columns, first pose, idle count, frames per second
@@ -1332,6 +1345,15 @@ window.LeafRoads=(()=>{
    (boss?[320,320,3,0,2,2]:row.species<3?[128,128,4,0,4,4]:[160,96,10,0,36,24]):
    row.key==='east'?[112,104,4,0,4,4]:row.key==='finale'?[cell,cell,4,8,4,3]:
    harvest?[cell,cell,4,0,4,4]:[boss?192:112,boss?172:100,0,0,1,8];
+  const src=row.sprite||(harvest?'assets/story/harvest/'+row.monsterId+'.webp':'assets/story/roads30/cast-'+row.style+row.part+'.webp');
+  return {src,w,h,cols,start,n,fps,boss};
+ }
+ function fieldDetails(hero,row){
+  const items=getFieldDrops(row);
+  return {notes:fieldDescription(row),found:lootNotes(hero,row),guide:dropGuide(row,items),items:items.map(item=>dropLabel(row,item))};
+ }
+ function showPortrait(row,portrait,serial,hero){
+  const {src,w,h,cols,start,n,fps,boss}=portraitSheet(row);
   const image=new Image(),scale=Math.min(132/w,116/h),dw=Math.round(w*scale),dh=Math.round(h*scale);
   image.onload=()=>{
    const g=portrait.getContext('2d');if(!g)return;
@@ -1351,7 +1373,7 @@ window.LeafRoads=(()=>{
    }
    draw(0);
   };
-  image.src=row.sprite||(harvest?'assets/story/harvest/'+row.monsterId+'.webp':'assets/story/roads30/cast-'+row.style+row.part+'.webp');
+  image.src=src;
  }
  let bookButton=null,bookDialog=null,bookOwner=null,bookSerial=0;
  const jobLabels={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
@@ -1370,7 +1392,7 @@ window.LeafRoads=(()=>{
  }
  function closeFieldBook(){
   if(!bookOwner)return;
-  const owner=bookOwner;bookOwner=null;bookSerial++;
+  const owner=bookOwner;bookOwner=null;bookSerial++;owner.dispose?.();
   if(bookDialog?.open)bookDialog.close();
   if(!window.LeafWindows&&owner.hero===p&&owner.slot===activeCharacterSlot){Story.paused=false;if(typeof clearHeldInputs==='function')clearHeldInputs()}
  }
@@ -1391,6 +1413,18 @@ window.LeafRoads=(()=>{
   const all=monsterBook();
   const title=element('header',null,'display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px');
   title.append(element('h2','몬스터 도감','font-size:23px;margin:0;color:#dfebbf'),makeButton('닫기',closeFieldBook));
+  if(window.LeafMonsterCodex){
+   const body=element('div'),owner=bookOwner;
+   bookDialog.className='mc-window';
+   bookDialog.style.cssText=title.style.cssText=title.firstChild.style.cssText=title.lastChild.style.cssText='';
+   bookDialog.replaceChildren(title,body);
+   try{
+    owner.dispose=LeafMonsterCodex.mount(body,hero,()=>bookOwner===owner&&p===hero&&slot===activeCharacterSlot);
+    if(window.LeafWindows)LeafWindows.show(bookDialog,closeFieldBook);
+    else bookDialog.showModal();
+   }catch(e){closeFieldBook();throw e}
+   return true;
+  }
   const filter=element('div',null,'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px');
   const select=(choices,value)=>{const s=element('select',null,'width:auto;font:inherit;background:#203943;color:#e6efe9;border:1px solid #6a8178;border-radius:6px;padding:7px');
    for(const [v,label] of choices){const o=element('option',label);o.value=v;s.append(o)}s.value=value;return s};
@@ -3070,5 +3104,9 @@ window.LeafRoads=(()=>{
    draw(g){if(art.vista?.naturalWidth)g.drawImage(art.vista,Math.floor((art.vista.naturalWidth-960)/2),art.top+54,960,376,0,0,960,376)}
   };
  }
- return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt,witnessArt});
+ function work(){
+  const a=gathering;
+  if(a&&p===a.hero&&current()===a.map&&activeCharacterSlot===a.slot)return {node:a.node,dir:a.dir,progress:Math.min(1,a.elapsed/a.seconds)};
+ }
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt,witnessArt});
 })();

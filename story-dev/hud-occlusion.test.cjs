@@ -136,3 +136,16 @@ for(const [w,h] of [[960,540],[1280,720]])test('promotion message clears an achi
  assert(toast.getBoundingClientRect().bottom<h*.44,'Teacher and training prompt need room below both banners');
  badge.hidden=true;run();assert.deepEqual(toast.getBoundingClientRect(),pos);
 });
+
+test('마을의 생활 NPC와 단축키 · 출구를 지나면 전투 표시로 복원',()=>{
+ const {rack,ctx,run}=fixture(960,540,450,176);
+ rack.toggleAttribute=(attr,enabled)=>{if(enabled)rack.attrs[attr]='';else delete rack.attrs[attr]};
+ ctx.p={map:0};
+ for(const map of [{cityDistrict:'market'},{storyId:'caldeonCity'},{storyId:'windhaven'},{storyId:'boriyeoul'},
+  {journey:{i:0},harvest:{}},{journey:{i:0}},{finale:{stage:0}}]){
+  ctx.MAPS=[map];run();assert('data-city-street' in rack.attrs);
+  for(const out of [undefined,{journey:{i:4}},{journey:{i:6}},{finale:{stage:1}},{finale:{stage:4}},{finale:{stage:6,passage:true}}]){
+   ctx.MAPS=[out];run();assert(!('data-city-street' in rack.attrs));
+  }
+ }
+});

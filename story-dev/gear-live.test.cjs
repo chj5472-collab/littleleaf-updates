@@ -650,11 +650,11 @@ test('F8 workshop uses its own 21 items, lab wallet and reset, with failure and 
  click(root,'+1 강화 연습');c.finishHit();
  click(root,'+2 강화 연습');c.finishHit();
  assert.match(label('result'),/실패.*유지/);
- assert.equal(label('balance'),'연습 잔액 182 코인');
+ assert.equal(label('balance'),'연습 잔액 482 코인');
  run('Math.random=()=>0');click(root,'연습 초기화');
- for(const n of [1,2,3]){click(root,'+'+n+' 강화 연습');c.finishHit()}
- assert.equal(label('run'),'최고 단계');assert.equal(label('balance'),'연습 잔액 164 코인');
- click(root,'1세트');click(root,'3세트');assert.equal(label('name'),'자수정 송곳니 +3');
+ for(let n=1;n<=10;n++){click(root,'+'+n+' 강화 연습');c.finishHit()}
+ assert.equal(label('run'),'최고 단계');assert.equal(label('balance'),'연습 잔액 170 코인');
+ click(root,'1세트');click(root,'3세트');assert.equal(label('name'),'자수정 송곳니 +10');
  panel.close();assert.equal(JSON.stringify(c.p),before);assert.equal(c.saved,undefined);
 });
 test('opt-in adapter on a separate fixture confirms first and reports both paid outcomes once',()=>{
@@ -2073,7 +2073,7 @@ test('forge feedback aims at the item, separates outcomes and releases frames on
  vm.runInNewContext(gear('gear-feedback'),c);
  const fire=(success,level)=>c.window.LeafGearFeedback.forge(panel,{success,level});
  function tick(ms){assert.equal(queue.size,1);const f=[...queue.values()][0];queue.clear();f(ms)}
- for(const [success,level,color,hz] of [[true,1,'#54ffd3',1319],[false,1,'#ff6041',133],[true,3,'#ffda54',1661]]){
+ for(const [success,level,color,hz] of [[true,3,'#54ffd3',1319],[false,1,'#ff6041',133],[true,10,'#ffda54',1661]]){
   pixels.length=notes.length=0;fire(success,level);
   assert.ok(notes.some(n=>n[0]===hz));assert.deepEqual(notes[0],[385,.16]);
   tick(50);tick(240);assert.ok(pixels.includes(color));tick(1120);
@@ -2753,4 +2753,198 @@ test('상점가 · 전문 직업은 자기 무기만 다시 구매하며 판매�
  click(dialog,'재구매');dialog.querySelector('.leaf-buyback button').onclick({detail:1});
  assert.equal(c.p.coins,wallet-Math.ceil(price/10));
  assert.equal(JSON.stringify(m.bag()[0]),snapshot);click(dialog,'닫기');
+});
+
+// The instructors own payment and persistence. Exercise the real NPC window,
+// gear ledger, inventory, receipt and confirmation UI against their public API.
+function instructorMarket(kind='mine',rank=1){
+ const lab=catalogLab('warrior'),{c,dialog,click,run}=lab;
+ bagStorage(c);
+ Object.assign(c,{DEFAULT_BINDINGS:{},validKey:()=>true,ACTION_NAMES:{},setInterval(){},controlArt:()=>({}),
+  quickButtons:[],controlOnKey:()=>null,queueMicrotask(){},msg(){},refreshMenus(){}});
+ for(const module of ['market','supplies','buyback'])run(gear(module));
+ Object.assign(c,{currentArmor:()=>null,currentWeapons:()=>({}),
+  LeafWindows:{show(dlg,close,current){c.stillHere=current;dlg.showModal()},refresh(){}}});
+ c.MAPS=[{storyId:'caldeonCity'},{storyId:'caldeonCity'}];
+ Object.assign(c.p,{map:0,x:800,coins:12000});
+ c.p.story.tools={[kind]:rank};
+ c.Story.shopAt=()=>null;
+ const label={mine:'곡괭이',gather:'채집낫',explore:'탐사경'}[kind],calls=[];
+ let price=420,fail=false,used=0;
+ c.LeafLife={
+  atTool:k=>k===kind&&c.p.x===800,
+  tool:k=>c.p.story.tools[k]||0,
+  tools:k=>k===kind?[1,2,3].map(tier=>({tier,name:['나무','철','금'][tier-1]+' '+label,
+   detail:'작업 속도 +'+tier*10+'%',icon:k+tier+'.webp',level:[15,20,30][tier-1],price:[0,price,2000][tier-1]})):[],
+  condition(k){
+   const rank=this.tool(k),max=10*rank;
+   return {left:max-used,max,cost:rank>1?rank*used:0};
+  },
+  repair(k){
+   calls.push([k,'repair']);
+   if(fail)return {ok:false,reason:'저장 실패'};
+   c.p.coins-=this.condition(k).cost;used=0;c.save();return {ok:true};
+  },
+  buyTool(k,tier){
+   calls.push([k,tier]);
+   if(fail)return {ok:false,reason:'저장 실패'};
+   c.p.coins-=this.tools(k).find(t=>t.tier===tier).price;
+   c.p.story.tools[k]=tier;used=0;c.save();return {ok:true};
+  }
+ };
+ const open=()=>c.LeafToolShop.open(kind,'선생님');
+ const stock=tier=>dialog.querySelectorAll('.lm-tool').find(n=>n.dataset.tier===String(tier));
+ const pick=tier=>stock(tier).onclick({detail:1});
+ const confirm=()=>click(dialog.querySelector('.lm-quantity'),'구매하기');
+ return {...lab,open,stock,pick,confirm,label,calls,reprice:()=>price++,fail:()=>fail=true,wear:n=>used=n};
+}
+for(const kind of ['mine','gather','explore']){
+ test('생활 도구 · '+kind+' 전용 진열과 1→3단계 교체, 취소·재구매·강등 방지',()=>{
+  const {c,dialog,click,open,stock,pick,confirm,label,calls,m}=instructorMarket(kind);
+  assert(!c.LeafToolShop.open('smith','상인'));assert(!c.LeafToolShop.open(kind,''));
+  c.p.x=900;assert(!open());c.p.x=800;assert(open());assert(!open());
+  assert.equal(dialog['aria-label'],'선생님 · 생활 도구');
+  assert.deepEqual(dialog.querySelectorAll('.lm-tab').map(b=>b.textContent),['구매','판매','재구매']);
+  assert(!dialog.querySelector('.lsu-toggle'));assert(!dialog.querySelector('.lf-toggle'));
+  assert.deepEqual(dialog.querySelectorAll('.lm-buy').map(n=>n.dataset.tier),['2','3']);
+  assert.equal(dialog.querySelector('.lm-tool-slot strong').textContent,'나무 '+label);
+  assert.match(dialog.querySelector('.lm-tool-rule strong').textContent,/나무/);
+  assert.equal(dialog.querySelector('.lb-empty').textContent,'상점에 표시할 장비가 없어요.');
+  assert.equal(stock(3).querySelector('img').src,kind+'3.webp');
+  assert.match(stock(2)['aria-label'],/작업 속도 \+20%/);
+  assert.equal(m.buy('straw_hat',1),null);
+  pick(3);assert.match(dialog.querySelector('.lm-tool-note').textContent,/1단계 → 3단계/);
+  click(dialog,'취소');assert.equal(calls.length,0);
+  pick(3);const yes=dialog.querySelector('.lm-confirm');confirm();yes.onclick({detail:1});
+  assert.deepEqual(calls,[[kind,3]]);assert.equal(c.p.coins,10000);
+  assert.equal(JSON.parse(c.saved).story.tools[kind],3);
+  assert.equal(dialog.querySelector('.lm-wallet').textContent,'보유 10,000 코인');
+  assert.equal(dialog.querySelector('.lm-tool-slot strong').textContent,'금 '+label);
+  assert.equal(stock(3).dataset.worn,'true');assert.match(dialog.querySelector('.lm-notice').textContent,/장착 완료/);
+  pick(3);pick(2);assert(!dialog.querySelector('.lm-quantity'));assert.equal(calls.length,1);
+  assert.equal(m.bag().length,0);click(dialog,'닫기');assert(open());
+  assert.equal(stock(3).getAttribute('aria-disabled'),'true');assert.match(stock(2)['aria-label'],/상위 도구/);
+ });
+}
+test('생활 도구 · 초급 의뢰와 캐릭터 레벨, 잔액, 저장 실패를 구분하고 승급을 다시 시도한다',()=>{
+ const {c,dialog,click,open,pick,stock,calls,confirm,fail}=instructorMarket('mine',0);
+ assert(open());pick(2);assert.match(dialog.querySelector('.lm-notice').textContent,/초급 의뢰/);
+ click(dialog,'닫기');c.p.story.tools.mine=1;c.p.level=19;assert(open());pick(2);
+ assert.match(stock(2)['aria-label'],/Lv.20부터/);
+ c.p.level=20;c.p.coins=419;pick(2);
+ assert.match(dialog.querySelector('.lm-notice').textContent,/코인 부족/);
+ c.p.coins=12000;pick(3);assert.match(stock(3)['aria-label'],/Lv.30부터/);
+ assert(!dialog.querySelector('.lm-quantity'));assert.equal(calls.length,0);
+ pick(2);confirm();assert.equal(c.p.coins,11580);assert.equal(c.p.story.tools.mine,2);
+ c.p.level=30;fail();pick(3);confirm();
+ assert.match(dialog.querySelector('.lm-notice').textContent,/저장 실패/);
+ assert.equal(c.p.story.tools.mine,2);assert.equal(c.p.coins,11580);
+});
+test('생활 도구 · 구매 확인 후 슬롯·직업·거리·지도·상품·잔액 변경 시 이전 결제는 무효다',()=>{
+ for(const change of [
+  c=>c.activeCharacterSlot++,c=>c.p={...c.p},c=>c.p.job='archer',c=>c.p.secondJob='darkKnight',
+  c=>c.p.x++,c=>c.p.map++,c=>c.p.hp=0,c=>c.p.gear={...c.p.gear},c=>c.p.coins--,
+  c=>c.p.level=19,c=>c.p.story.tools.mine=2,(_,lab)=>lab.reprice()
+ ]){
+  const lab=instructorMarket(),{c,open,pick,confirm,calls}=lab;
+  assert(open());pick(2);change(c,lab);confirm();assert.equal(calls.length,0,String(change));
+ }
+});
+test('생활 도구 · 장비 50칸이 차도 교체 가능하며 기존 장비 판매와 재구매가 동작한다',()=>{
+ const {c,m,dialog,open,click,pick,confirm}=instructorMarket('explore');
+ for(let i=0;i<50;i++)assert(m.receive(c.LeafFirstJob.stock[3].id));
+ const first=m.bag()[0],before=JSON.stringify(m.bag());
+ assert(open());pick(2);confirm();assert.equal(JSON.stringify(m.bag()),before);
+ assert.equal(c.p.coins,11580);
+ click(dialog,'판매');
+ const cell=dialog.querySelector('.lm-grid .ll-cell');assert(cell.dataset.rimRank);
+ cell.ondblclick();dialog.querySelector('.lm-checkout').onclick();
+ assert(!m.bag().some(item=>item.uid===first.uid));assert(c.p.coins>11580);
+ const fee=Math.ceil((c.p.coins-11580)/10);
+ click(dialog,'재구매');dialog.querySelector('.leaf-buyback button').onclick({detail:1});
+ assert.equal(m.bag().length,50);assert(m.bag().some(item=>item.uid===first.uid));
+ assert.equal(c.p.coins,11580-fee);assert.equal(c.p.story.tools.explore,2);
+});
+
+test('Caldeon smith confirms both stone costs, settles only once and restores +10 on the same slot',()=>{
+ const {c,model,id,dialog,run,click}=promotedCounter();
+ const item=model.receive(id);
+ item.enhance=8;Object.assign(c.p.gear,{forgeShards:11,forgeHighShards:3});c.p.coins=1000;
+ const price=c.LeafFirstJob.price(c.LeafFirstJob.get(id),item);
+ const smith={scene:'caldeonCity',target:'windhaven_smith',name:'칼데온 대장간'};
+ c.Story.shopAt=()=>smith;
+ run('Math.random=()=>0');
+ let saves=0;c.save=()=>{saves++;c.saved=JSON.stringify(c.p);return true};
+ assert.ok(c.LeafGearUI.openShop());
+ assert.equal(dialog.querySelectorAll('.lf-step').length,10);
+ assert.match(dialog.querySelector('.lf-cost').textContent,/기본 강화석 5개 · 고급 강화석 1개/);
+ const prompt=upgrade(dialog,'+9 강화하기',false);
+ assert.ok(prompt.all().some(n=>n.textContent==='11 → 6'));
+ assert.ok(prompt.all().some(n=>n.textContent==='3 → 2'));
+ assert.match(prompt.querySelector('.lf-confirm-warning').textContent,/실패해도 코인과 강화석은 소모/);
+ assert.equal(saves,0);
+ upgrade(dialog,'+9 강화하기');c.finishHit();
+ assert.equal(dialog.querySelector('.lf-basic').textContent,'기본 강화석 6개');
+ assert.equal(dialog.querySelector('.lf-high').textContent,'고급 강화석 2개');
+ upgrade(dialog,'+10 강화하기');c.finishHit();
+ assert.equal(dialog.querySelector('.lf-run').textContent,'최고 단계');
+ assert.equal(saves,2);click(dialog,'닫기');
+ c.p=JSON.parse(c.saved);run('StoryLedger.restore(p)');
+ assert.equal(c.p.gear.inventory.find(r=>r.uid===item.uid).enhance,10);
+ assert.deepEqual([c.p.coins,c.p.gear.forgeShards,c.p.gear.forgeHighShards],[1000-19*price,0,0]);
+});
+test('생활 도구 · 내구도 0에서도 초급 무료 수리, 상급은 필요 비용만 한 번 결제한다',()=>{
+ for(const tier of [1,2,3]){
+  const {c,dialog,open,wear,click,calls}=instructorMarket('gather',tier);
+  const max=tier*10,cost=tier===1?0:tier*max;
+  wear(max);assert(open());
+  assert.equal(dialog.querySelector('.lm-tool-condition').textContent,'내구도 0 / '+max);
+  const repair=()=>dialog.querySelector('.lm-repair');
+  assert(!repair().disabled);assert.equal(repair().textContent,'수리 · '+(cost?cost+' 코인':'무료'));
+  repair().onclick();assert.match(dialog.querySelector('.lm-tool-note').textContent,/내구도 0/);
+  click(dialog,'취소');assert.equal(calls.length,0);
+  repair().onclick();const yes=dialog.querySelector('.lm-confirm');
+  assert.equal(yes.textContent,'수리하기');yes.onclick();yes.onclick();
+  assert.equal(c.p.coins,12000-cost);assert.deepEqual(calls,[['gather','repair']]);
+  assert.equal(dialog.querySelector('.lm-tool-condition').textContent,'내구도 '+max+' / '+max);
+  assert(repair().disabled);repair().onclick();assert(!dialog.querySelector('.lm-quantity'));
+  assert.equal(JSON.parse(c.saved).coins,12000-cost);assert.equal(c.p.story.tools.gather,tier);
+ }
+});
+test('생활 도구 · 수리 전 내구도·종류나 거리가 바뀌면 무효, 저장 거절과 잔액 부족은 내구도 유지',()=>{
+ const {c,open,dialog,wear,calls,click,fail}=instructorMarket('explore',3);
+ const repair=()=>dialog.querySelector('.lm-repair').onclick(),finish=()=>click(dialog,'수리하기');
+ wear(3);c.p.coins=8;assert(open());repair();assert(!dialog.querySelector('.lm-quantity'));
+ assert.match(dialog.querySelector('.lm-notice').textContent,/코인이 부족/);
+ c.p.coins=25;repair();wear(4);finish();
+ assert.equal(dialog.querySelector('.lm-repair').textContent,'수리 · 12 코인');
+ repair();c.p.story.tools.explore=2;finish();assert.equal(calls.length,0);
+ repair();c.p.x=950;finish();assert.equal(calls.length,0);c.p.x=800;
+ repair();fail();finish();
+ assert.equal(c.p.coins,25);assert.deepEqual(calls,[['explore','repair']]);
+ assert.equal(dialog.querySelector('.lm-tool-condition').textContent,'내구도 16 / 20');
+ assert.equal(dialog.querySelector('.lm-notice').textContent,'저장 실패');
+});
+test('광부 상점 · 실제 길드의 수리·구매 저장이 실패하면 코인·도구·내구도를 복구하고 같은 창에서 재시도한다',()=>{
+ const {c,dialog,pick,run,click}=instructorMarket();
+ run(gear('materials'));run(read('dist/events/guild.js'));run(read('dist/events/life.js'));
+ c.GROUND=574;c.p.x=6940;
+ c.p.story.life={guild:{introduced:true,tools:{mine:2,gather:1},wear:{mine:60,gather:3},jobs:{mine:{paid:true}}}};
+ const before=JSON.stringify(c.p),saveOK=()=>{c.saved=JSON.stringify(c.p);return true};
+ c.save=()=>false;
+ assert(c.LeafGuild.talk());assert(dialog.open);
+ const repair=()=>{dialog.querySelector('.lm-repair').onclick();click(dialog,'수리하기')};
+ repair();assert.match(dialog.querySelector('.lm-notice').textContent,/저장/);
+ assert.equal(JSON.stringify(c.p),before);
+ c.save=saveOK;repair();
+ assert.equal(c.p.coins,12000-120);assert.equal(c.LeafLife.condition('mine').left,60);
+ assert.match(dialog.querySelectorAll('.lm-tool-terms')[1].textContent,/100.*3코인/);
+ const repaired=JSON.stringify(c.p);
+ c.save=()=>false;pick(3);click(dialog,'구매하기');
+ assert.equal(JSON.stringify(c.p),repaired);
+ c.save=saveOK;pick(3);click(dialog,'구매하기');
+ const stored=JSON.parse(c.saved);
+ assert.equal(stored.coins,12000-120-c.LeafLife.tools('mine')[2].price);
+ assert.deepEqual(stored.story.life.guild.tools,{mine:3,gather:1});
+ assert.deepEqual(stored.story.life.guild.wear,{mine:0,gather:3});
 });

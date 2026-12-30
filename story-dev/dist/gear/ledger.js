@@ -342,15 +342,16 @@ const StoryLedger=(()=>{
     if(player.story?.id==='gear'&&player.story.status==='active'&&!player.story.count&&
        player===p&&slot===activeCharacterSlot)Story.practice('gear',uid);
    },
-   changed({kind}){
+   changed({kind,persisted=false}){
     live.bonus=null;
-    if(player.job&&(kind==='forge'||kind==='options'))return window.LeafFirstJob.changed(player);
+    if(player.job&&(kind==='forge'||kind==='options'))return window.LeafFirstJob.changed(player,persisted);
     if(kind==='equip'||kind==='unequip'){
      if(typeof maxHP==='function')player.hp=Math.min(player.hp,maxHP());
      if(typeof maxMP==='function')player.mp=Math.min(player.mp,maxMP());
     }
     if(kind==='sell')model.collectPending();
-    save();hud();window.LeafWindows?.refresh();
+    if(!persisted)save();
+    hud();window.LeafWindows?.refresh();
    }
   });
   mounted={player,slot,sex,gear,detach,job:player.job};

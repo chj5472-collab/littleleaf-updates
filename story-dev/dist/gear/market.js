@@ -101,10 +101,10 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   visit.bagScroll=reset?0:grid.scrollTop;
   visit.feedback=message;redraw();
  }
- function askTrade(name,price,icon,buy,commit,guide=false,offer=null){
+ function askTrade(name,price,icon,commit,{guide=false,offer=null,note='',repair=false}={}){
   if(!active()||box.querySelector('.lm-quantity'))return;
   info.hide();
-  const verb=buy?'구매':'판매',balance=player.coins;
+  const verb=repair?'수리':'구매',balance=player.coins;
   const dialog=el('dialog','lm-quantity lm-trade'),actions=el('div','lm-choice');
   dialog.setAttribute('aria-label',name+' '+verb+' 확인');
   const format=n=>n.toLocaleString('ko-KR')+' 코인';
@@ -122,8 +122,8 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   const item=el('div','lm-product');
   item.append(icon,el('strong','',name));
   dialog.append(el('strong','lm-heading',verb+' 확인'),item,
-   el('div','lm-total',format(price)+'에 '+verb+'할까요?'),
-   el('div','lm-after','보유 '+format(balance)+' → '+verb+' 후 '+format(balance+(buy?-price:price))),actions);
+   el('div','lm-total',(repair&&!price?'무료로 ':format(price)+'에 ')+verb+'할까요?'),
+   el('div','lm-after','보유 '+format(balance)+' → '+verb+' 후 '+format(balance-price)),actions);
   if(offer){
    const api=window.LeafFirstJob,item=offer.item;
    const job={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'}[item.job];
@@ -131,6 +131,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
     job+' Lv.'+api.plan(item).level+' 이상':'현재 착용 불가';
    dialog.insertBefore(el('div','lm-after',requirement+' · 판매가 '+offer.sell+' 코인'),actions);
   }
+  if(note)dialog.insertBefore(el('div','lm-after lm-tool-note',note),actions);
   dialog.oncancel=e=>{e.preventDefault();finish(false)};
   dialog.onclick=e=>{
    if(e.target!==dialog)return;
@@ -153,6 +154,91 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   cell.append(icon,window.LeafMarket.itemName(name),amount);
   stock.append(cell);
  }
+ // Tools live in their own permanent slots. Show their effects without
+ // putting a sellable copy in the bag or reserving a gear inventory cell.
+ if(visit.toolKind){
+  const kind=visit.toolKind,life=window.LeafLife,rank=life.tool(kind),catalog=life.tools(kind);
+  const worn=catalog.find(t=>t.tier===rank);
+  function icon(t){
+   const image=el('img','lm-tool-icon');
+   image.alt='';image.draggable=false;image.src=t.icon;return image;
+  }
+  const slot=el('div','lm-tool-slot');
+  if(worn){
+   const info=el('div','lm-tool-info');
+   info.append(el('span','','장착 중 · '+rank+'단계'),el('strong','',worn.name));
+   slot.append(icon(worn),info);
+   const condition=life.condition?.(kind);
+   if(condition&&life.repair){
+    const {left,max,cost}=condition,full=left===max;
+    const durability=el('span','lm-tool-condition','내구도 '+left+' / '+max);
+    durability.dataset.low=String(left*4<=max);
+    info.append(durability);
+    const amount=cost?cost.toLocaleString('ko-KR')+' 코인':'무료';
+    const valid=()=>{
+     const now=life.condition(kind);
+     return now&&life.tool(kind)===rank&&now.left===left&&now.max===max&&now.cost===cost;
+    };
+    const changed='도구 상태가 바뀌었어요. 다시 확인해 주세요.';
+    const repair=btn(full?'수리 완료':'수리 · '+amount,e=>{
+     if(!active()||e?.detail>1||full)return;
+     if(!valid())return update(changed);
+     if(player.coins<cost)return update('수리할 코인이 부족해요.');
+     askTrade(worn.name,cost,icon(worn),()=>{
+      if(!valid())return update(changed);
+      const result=life.repair(kind);
+      if(!result?.ok)return update(result?.reason||'도구를 수리할 수 없어요.');
+      window.LeafGearFeedback?.trade?.('buy');
+      update(worn.name+' 수리 완료 · '+(cost?'−':'')+amount);
+     },{repair:true,note:'내구도 '+left+' / '+max+' → '+max+' / '+max});
+    },'ll-button lm-repair');
+    repair.disabled=full;
+    repair.dataset.short=String(player.coins<cost);
+    slot.append(repair);
+   }
+  }
+  else slot.append(el('strong','','초급 의뢰를 마치고 첫 도구를 받으세요.'));
+  inventory.insertBefore(slot,tabs);
+  if(mode==='구매'){
+   for(const entry of catalog){
+    const {tier,name,price,level,detail,max,perWear}=entry;
+    if(![2,3].includes(tier)||!Number.isSafeInteger(price)||price<1)continue;
+    const upkeep=max&&perWear!=null?'내구도 '+max+' · 1당 수리비 '+perWear+'코인':'';
+    const status=()=>rank===tier?'장착 중':rank>tier?'상위 도구 장착 중':!rank?'초급 의뢰 필요':
+     player.level<level?'Lv.'+level+'부터 구매 가능':player.coins<price?'코인 부족':'';
+    const cell=btn('',e=>{
+     if(!active()||e?.detail>1)return;
+     const reason=status();
+     if(reason)return update(reason);
+     askTrade(name,price,icon(entry),()=>{
+      const current=life.tools(kind).find(t=>t.tier===tier);
+      if(!current||life.tool(kind)!==rank||current.price!==price||current.level!==level||
+         current.name!==name||current.detail!==detail||current.max!==max||current.perWear!==perWear||status())
+       return update('도구 정보를 다시 확인해 주세요.');
+      const result=life.buyTool(kind,tier);
+      if(!result?.ok)return update(result?.reason||'구매할 수 없어요. 도구 정보를 다시 확인해 주세요.');
+      window.LeafGearFeedback?.trade?.('buy');
+      update(name+' 장착 완료 · −'+price.toLocaleString('ko-KR')+' 코인');
+     },{note:rank+'단계 → '+tier+'단계 · 새 도구를 바로 장착해요.'});
+    },'ll-cell lm-buy lm-tool');
+    addProduct(cell,icon(entry),name,price);
+    const reason=status();
+    cell.dataset.tier=String(tier);
+    cell.dataset.worn=String(rank===tier);
+    cell.setAttribute('aria-disabled',String(!!reason));
+    const line=tier+'단계 · '+(player.level<level&&rank&&rank<tier?'':'Lv.'+level+' · ')+(reason||'구매 가능');
+    cell.append(el('span','lm-tool-level',line),el('span','lm-tool-detail',detail));
+    if(upkeep)cell.append(el('span','lm-tool-terms',upkeep));
+    cell.setAttribute('aria-label',name+' · '+price.toLocaleString('ko-KR')+' 코인 · '+line+' · '+detail+(upkeep?' · '+upkeep:''));
+    info.attach(cell,active,()=>({title:name,tag:'생활 도구 · '+tier+'단계',detail,icon:()=>icon(entry),
+     meta:worn?'현재 장착 · '+worn.name:'첫 도구는 초급 의뢰 보상이에요.',help:reason||'구매 시 자동 장착'}));
+   }
+   const note=el('div','lm-tool-rule');
+   if(worn?.detail)note.append(el('strong','','지금 쓰는 도구 · '+worn.name),el('span','',worn.detail));
+   note.append(el('span','','구매 즉시 장착돼요. 장비 가방은 차지하지 않아요. 도구는 팔거나 낮은 단계로 바꿀 수 없어요.'));
+   stock.append(note);
+  }
+ }
  if(mode==='구매'&&supply)for(const itemId of supply.stock){
   const item=supply.catalog[itemId],quoted=host.price('buy',shop,itemId);
   if(!item||!quoted)continue;
@@ -174,7 +260,7 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   }
   info.attach(cell,active,()=>({title:name,tag:'소비',detail:supply.effect(itemId),meta:'보유 '+owned+'개',icon:()=>supply.icon(itemId),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
  }
- if(mode==='구매'&&!supply)for(let i=0;i<ids.length;i++){
+ if(mode==='구매'&&!supply&&!visit.toolKind)for(let i=0;i<ids.length;i++){
   // Keep the original catalog index for the icon, grade and comparison.
   if(!window.LeafFirstJob?.offer?.(ids[i])&&(shop==='windhaven_weapon'||shop==='windhaven_armor')){
    const weapon=window.LeafEquipment.slots[i%window.LeafEquipment.slots.length]==='blade';
@@ -189,11 +275,11 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    if(player.job&&window.LeafEquipment.allIds.includes(itemId)&&stored>=capacity)
     return update('모험가 장비를 한 칸 비워 주세요.');
    if(used>=capacity)return update('장비 가방을 한 칸 비워 주세요.');
-   askTrade(name,quoted,glyph(i),true,()=>{
+   askTrade(name,quoted,glyph(i),()=>{
     if(host.price('buy',shop,itemId)!==quoted)return update('가격이 바뀌었어요. 다시 확인해 주세요.');
     const ok=host.perform('buy',{shop,itemId,quoted});
     update(ok?name+' 구매 완료 · −'+quoted+' 코인':'보유 코인과 가방을 확인해 주세요.');
-   },buying&&itemId==='straw_hat',window.LeafFirstJob?.offer?.(itemId));
+   },{guide:buying&&itemId==='straw_hat',offer:window.LeafFirstJob?.offer?.(itemId)});
   },'ll-cell lm-buy');
   if(buying&&itemId==='straw_hat'){
    cell.classList.add('ll-objective');
@@ -358,6 +444,10 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
  }else if(bagTab==='장비'){
   const view=organizer.sync(player,slot);
   const controls=organizer.controls({view,bag,objective:pants,items,grades,capacity,usage,el,btn,pressed,list:inventory,active,refresh:reset=>update('',reset)});
+  if(visit.toolKind&&!bag.length){
+   const empty=inventory.querySelector('.lb-empty');
+   if(empty)empty.textContent='상점에 표시할 장비가 없어요.';
+  }
   for(const row of controls.rows){
    const {i,uid}=row,name=items[i].name+(row.level?' +'+row.level:'');
    const cell=btn('',()=>controls.choose(row),'ll-cell');

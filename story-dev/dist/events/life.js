@@ -48,6 +48,16 @@ window.LeafLife=(()=>{
   }
   hud();window.LeafWindows?.refresh();return true;
  }
+ // Guild progress is copied before mutation so a failed save cannot wear a
+ // tool, pay an instructor or advance an objective in just one of the ledgers.
+ function drafts(life){
+  const old=obj(life.guild);
+  return life.guild={...old,jobs:{...obj(old.jobs)},wear:{...obj(old.wear)},tools:{...obj(old.tools)}};
+ }
+ function guildChange(operation){
+  if(!usable(p,activeCharacterSlot))return false;
+  return saveChange(p,life=>operation(drafts(life),life));
+ }
  // Existing kitchen ingredients, not quest items or new gathering discoveries.
  const forage=[{kind:0,id:'field_barley_grain',site:'약초'},{kind:3,id:'hedgehog_burr',site:'마른 가지'}];
  function foodSource(hero,id){
@@ -62,7 +72,7 @@ window.LeafLife=(()=>{
    !Number.isFinite(until)||until<=now||end>now&&end<=until+5000)return false;
   if(stock(hero,it.id)>=999999){msg('이 재료를 더 보관할 수 없어요.');return false}
   let detail;
-  const ok=saveChange(hero,(life,bag)=>{
+  const ok=saveChange(hero,(life,bag,protect)=>{
    const oldRank=rank(life.xp);
    const add=(id,n)=>{
     const before=stock(hero,id),count=Math.min(n,999999-before);
@@ -73,7 +83,11 @@ window.LeafLife=(()=>{
     return count;
    };
    const fresh=!acquired(hero,it.id);
-   const earned=add(it.id,1+Number(Math.random()<(oldRank-1)*.035));
+   const team=window.LeafGuild,kind=team?.profession(node.kind),tier=kind?team.tool(kind):0;
+   const bonus=tier&&kind==='gather'?tier-1:0;
+   const news=tier?team.harvest(drafts(life),node,protect):'';
+   if(news===false)return false;
+   const earned=add(it.id,1+bonus+Number(Math.random()<(oldRank-1)*.035));
    const resin=node.kind===3&&Math.random()<.15&&add('gather_amber',1);
    // Keep the existing yield rolls, node cooldown, and XP. A full side stack
    // never blocks gathering the resource or any resin.
@@ -84,7 +98,7 @@ window.LeafLife=(()=>{
    const state=obj(hero.story.gathering);
    hero.story.gathering={...state,version:1,cooldowns:{...obj(state.cooldowns),[node.id]:until}};
    life.xp+=1;
-   detail=it.name+' × '+earned+(found?' · '+resource(extra.id).name+' × 1':'')+(resin?' · 호박빛 수지 발견':'')+
+   detail=it.name+' × '+earned+news+(found?' · '+resource(extra.id).name+' × 1':'')+(resin?' · 호박빛 수지 발견':'')+
     (rank(life.xp)>oldRank?' · 생활 Lv.'+rank(life.xp):fresh?' · 도감에 등록했어요':'');
    return true;
   });
@@ -447,6 +461,19 @@ window.LeafLife=(()=>{
    const data=recipes(hero,selected);
    if(mode==='gather'){
     notice.textContent='채집물 앞에서 '+Story.control('talk')+' 키를 누르고 잠시 멈춰 서세요. 숙련도가 오르면 추가 획득 확률이 높아져요.';
+    if(window.LeafGuild&&hero.level>=15){
+     const guild=hero.story.life?.guild;
+     notice.textContent=guild?.introduced?'채광과 채집, 길돌 조사를 마치면 내구도가 1씩 줄어요. 마을 담당자나 원정 대장간의 보급품 탭에서 수리할 수 있어요.':'직업 교관이나 마을의 광부, 채집가, 탐험가에게 전갈을 확인하세요.';
+     for(const [k,job] of [['mine','광부'],['gather','채집가'],['explore','탐험가']]){
+      const t=LeafGuild.tool(k),row=LeafGuild.tools(k)[t-1],health=LeafGuild.condition(k);
+      if(row){
+       const img=el('img','gear-icon');img.src=row.icon;
+       card(row.name,row.detail+'\n'+job+'에게 '+(t===1?'무료 수리':'전체 수리 '+health.cost+'코인'),health.left?'내구도 '+health.left+'/'+health.max:'수리 필요',img);
+      }
+     }
+     card('장비 강화석',LeafGuild.tool('mine')?'광석과 수정에서 기본 강화석을 얻어요. 고급 강화석까지 수정 채광 '+Math.max(1,(LeafGuild.tool('mine')===3?2:3)-(guild?.crystals||0))+'회 남음.':'마을 광부에게 초급 곡괭이를 받아야 채광으로 강화석을 얻을 수 있어요.',
+      '기본 '+(hero.gear?.forgeShards??0)+' · 고급 '+(hero.gear?.forgeHighShards??0));
+    }
     const maps=MAPS.filter(m=>m&&!m.retiredFirstJob&&(!m.journey||m.journey.job===hero.job));
     for(let k=0;k<5;k++){
      const id=item(selected,k),it=resource(id),n=acquired(hero,id),where=progress.where[id];
@@ -571,5 +598,5 @@ window.LeafLife=(()=>{
   if(view.lifeNotice){notice.textContent=view.lifeNotice;notice.dataset.result='1';delete view.lifeNotice}
   list.scrollTop=view.lifeScroll||0;delete view.lifeScroll;
  }
- return Object.freeze({fish,drawFishing,stopFishing(){cast=null},recordKill,collect,recipes,craft,eat,tasks,reward,mount,deepReady,deepCount});
+ return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,drawFishing,stopFishing(){cast=null},recordKill,collect,recipes,craft,eat,tasks,reward,mount,deepReady,deepCount});
 })();

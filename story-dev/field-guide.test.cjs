@@ -36,8 +36,8 @@ test('all 64 original hunting layouts supply local herbs, ore, crystal, and a wo
    assert(node.y===574);
    assert(!map.traversal?.climbs?.some(a=>Math.abs(a.x-node.x)<85));
    const icon=c.LeafMaterials.get(node.itemId).image.src;
-   assert(icon.startsWith(node.kind===3?'data:image/svg+xml,':'data:image/png;base64,'));
-   if(node.kind===3)assert.match(decodeURIComponent(icon),/<svg .*<path/);
+   assert.equal(icon,'assets/story/guild/'+node.itemId+'.webp');
+   assert(fs.statSync(__dirname+'/dist/'+icon).size>1000);
   }
   assert.equal(new Set(nodes.map(n=>n.x)).size,4);
  }

@@ -12,6 +12,11 @@ window.LeafQuestOverlap=(()=>{
  for(const node of document.querySelectorAll('[data-leaf-overlap]'))node.removeAttribute('data-leaf-overlap');
  if(!world)return;
  const panels=[];
+ // A click on a slot or a dialogue can leave the pointer over the keys.
+ // Preserve normal hover as soon as the user actually moves over the rack.
+ let hoveredRoom;
+ rack?.addEventListener('pointermove',()=>{if(typeof MAPS!=='undefined'&&typeof p!=='undefined'&&!menuOpen&&!window.leafLoading)hoveredRoom=MAPS[p?.map]});
+ rack?.addEventListener('pointerleave',()=>{hoveredRoom=undefined});
  let previousHud,previousRoom;
  // Keep both objectives scrollable above the player's actual key layout.
  // Measure from the stationary top edge, even when the list is scrolled.
@@ -159,9 +164,12 @@ window.LeafQuestOverlap=(()=>{
   const training=window.LeafCityDrills?.bounds?.(x,y)||window.LeafFirstOath?.bounds(x,y);
   if(rack?.toggleAttribute){
    const field=!editing&&!menuOpen&&!window.leafLoading&&stack&&!stack.hidden&&stack.contains(rack);
-   const city=typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.cityDistrict;
+   const m=typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map];
+   const city=!!(m?.cityDistrict||m?.storyId==='boriyeoul'||m?.storyId==='caldeonCity'||m?.storyId==='windhaven'||m?.journey?.i===0||m?.finale?.stage===0);
    rack.toggleAttribute('data-city-aim',!!(field&&training));
+   if(!field||!city||m!==hoveredRoom)hoveredRoom=undefined;
    rack.toggleAttribute('data-city-street',!!(field&&city&&!training));
+   rack.toggleAttribute('data-city-hover',!!(field&&city&&hoveredRoom===m));
   }
   if(!visible&&!caption)return;
   const now=performance.now();
