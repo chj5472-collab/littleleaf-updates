@@ -498,9 +498,9 @@ const Story=(()=>{
   // Direct stage starts in the forest use the same gates as a regular save.
   if(locations()==='wind'&&p.story&&!p.story.chapter)window.LeafChapter?.restore();
   // loadMap saves immediately after arrive. Complete only the previous owner's
-  // requested boss pickups, even if travel interrupted their toss or flight.
+  // requested expedition pickups, even if travel interrupted their toss or flight.
   for(const d of pickups){
-   if(d.bossOwner!==p||d.slot!==activeCharacterSlot||!(d.requested||d.flight))continue;
+   if(d.expeditionOwner!==p||d.slot!==activeCharacterSlot||!(d.requested||d.flight))continue;
    const notice=credit(d);
    if(notice)window.LeafHuntLog?.push(notice);
   }
@@ -862,8 +862,8 @@ const Story=(()=>{
   const firstDrop=pickups.length;
   const add=(type,value,offset,tile)=>{
    const x=m.x,y=m.base??m.y??GROUND;
-   const bossOwner=m.finaleBoss&&(type==='gear'||type==='coin')?p:null;
-   pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map,bossOwner});
+   const expeditionOwner=(m.finaleBoss||m.finale&&MAPS[p.map]?.finale)&&(type==='gear'||type==='coin')?p:null;
+   pickups.push({type,value,offset,tile,x,y:y-15,ox:x,oy:y,age:0,flight:0,slot:activeCharacterSlot,map:p.map,expeditionOwner,bossGear:!!m.finaleBoss&&type==='gear'});
   };
   // The gate material has its own roll, including on a main quest cog drop.
   const shadow=window.LeafHarvestErrands?.roll(m);
@@ -927,8 +927,16 @@ const Story=(()=>{
   pickupQueued=true;
   // Two inputs (pickup, then return) can arrive before the next simulation frame.
   for(const d of pickups){
-   if(d.bossOwner===p&&d.slot===activeCharacterSlot&&d.map===p.map&&!d.flight&&nearDrop(d))d.requested=true;
+   if(d.expeditionOwner===p&&d.slot===activeCharacterSlot&&d.map===p.map&&!d.flight&&nearDrop(d))d.requested=true;
   }
+ }
+ function keeperLoot(){
+  const gear=pickups.find(d=>d.bossGear&&d.expeditionOwner===p&&d.slot===activeCharacterSlot&&
+   d.map===p.map&&!d.requested&&!d.flight);
+  if(!gear)return;
+  const key=control('pickup'),reach=nearDrop(gear);
+  const label=key==='미지정'?'설정에서 줍기 키 지정':reach?'수호자 장비 줍기':'수호자 장비 가까이 이동';
+  return [reach?'pickup':gear.x<p.x?'left':'right',label,gear.x,gear.oy-135,'',true];
  }
  function firstPickup(){
   const a=get();
@@ -1691,7 +1699,7 @@ const Story=(()=>{
   if(stage&&LeafChapter.number()>3)LeafChapter.debugNear();
   save();hud()
  }
- return {codexLesson,viewedCodex,npcName,npcQuestMark,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,retiredDestination,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
+ return {codexLesson,viewedCodex,npcName,npcQuestMark,npcQuestState,autoRage,refreshChapter:populate,scatter,questDrop:key=>pickups.find(d=>d.type==='quest'&&d.value===key&&!d.flight),crystalWarningTop,installPaths,retiredDestination,camera:StoryCamera,flowerPath,minimapCollectibles,drawField,collectField,pickup,pickupPose,pickupGuide,keeperLoot,localPortals,useLocalPortal,portalX,instruction,control,objective,brief,canHunt,revisit,finished,routeBoard,lesson,practice,wearKnife,register,restore,arrive,here,current,match,marker,board,target,start,converse,greet,scenery,debug,destination,exit,talk,accept,complete,killed,summon,stages,scenes,ids,jump,
   trainingHint,soloLabel,restart,reward,shopAt,villageResidents,veronInVillage,monsters:StoryField.monsters,
   healed(){if(match()&&current().goal==='물약')progress()},
   moveNpc(x){npcX=Math.max(135,Math.min(WORLD-165,x));showNpc=true},toggle(){showNpc=!showNpc},

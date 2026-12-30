@@ -755,13 +755,26 @@ window.LeafFirstJob=(()=>{
  }
  const jobNames={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'};
  const slotNames={weapon:'무기',hat:'투구',shirt:'상의',pants:'하의',gloves:'장갑',boots:'신발',cape:'망토'};
+ // Read the same kit table as equip(). Several early weapons remain
+ // usable before promotion, so their first-job label stays intact then.
+ function weaponRole(item){
+  if(!item?.kit||item.slot!=='weapon'||!kits[item.job]||typeof JOBS==='undefined')return;
+  const table=JOBS[item.job]?.advancements;
+  const roles=Object.keys(kits[item.job]).filter(id=>kits[item.job][id]===item.kit);
+  if(roles.length)return roles.map(id=>table?.[id]?.name).filter(Boolean).join(' · ');
+ }
+ function wearer(item,hero){
+  if(item?.starter)return '모험가 · 모든 1차 직업';
+  const name=(item?.late||advanced(hero))&&weaponRole(forActor(item,hero));
+  return name||jobNames[item?.job]||'공용';
+ }
  function detail(a,row){
   const item=piece(row.itemId,a),d=plan(item),E=window.LeafEquipment;
   const level=row.enhance||0,options=row.options||[];
   const stat=item.starter?starterStat(row):{...d.stat,value:power(d.stat,level)};
   const quality=E.gradeOf(row);
   const rarity=E.gradeNames[quality-1];
-  const job=item.starter?'모험가 · 모든 1차 직업':jobNames[item.job]||'공용';
+  const job=wearer(item,a);
   const facts=[['착용 직업',job],['장착 부위',slotNames[item.slot]],
    ['착용 레벨','Lv. '+d.level,a.level<d.level?'locked':null]];
   if(item.chapter)facts.push([item.skill,item.description,'active']);
@@ -773,6 +786,6 @@ window.LeafFirstJob=(()=>{
  return Object.freeze({
   get roadStock(){return scholar()?scholarRoad:roadStock},
   get tradeStock(){return scholar()?scholarTrade:tradeStock},
-  broomArt,advanced,fieldPatterns,craftPool,expeditionPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon
+  broomArt,advanced,wearer,weaponRole,fieldPatterns,craftPool,expeditionPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon
  });
 })();

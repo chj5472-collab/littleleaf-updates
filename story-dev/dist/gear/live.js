@@ -806,16 +806,23 @@ window.LeafGearUI=(()=>{
  };
  const showBook=window.LeafCodex({ids,items,read,info,grade,shopName,el,btn,glyph,head,pressed,portrait,tryButton,undo,notice});
  let previousTab='장비',bookView=null;
- function openBook(){
+ function openBlueprint(){
+  const plan=window.LeafLife?.blueprint?.(p);
+  if(!plan)return;
+  openBook(plan);
+ }
+ function openBook(request){
   if(!started||!p?.story||p.hp<=0||window.leafLoading||Story.paused||capturing||store||
      menuOpen&&menuOpen!=='inventory'||document.querySelector('dialog:modal'))return;
   const windows=window.LeafWindows;
-  if(inventoryTab==='도감'&&(windows?.has('inventory')||menuOpen==='inventory')){
+  const focus=request?.recipe?.key&&request?.part>=4;
+  if(!focus&&inventoryTab==='도감'&&(windows?.has('inventory')||menuOpen==='inventory')){
    if(windows)windows.hide('inventory');else closeMenu();
    return;
   }
   previousTab=inventoryTab==='도감'?'장비':inventoryTab;
-  bookView=null;inventoryTab='도감';
+  bookView=focus?{...owner(),filter:0,index:0,catalogMode:'craft',lifeBand:request.part}:null;
+  inventoryTab='도감';
   if(windows)windows.open('inventory');else switchWithBook('inventory');
   if(!(windows?.has('inventory')||menuOpen==='inventory'))inventoryTab=previousTab;
  }
@@ -1249,7 +1256,7 @@ window.LeafGearUI=(()=>{
   return {node:root.querySelector(knife?'.lt-knife':'.lt-hat'),
    label:(knife?'무쇠단검을':'밀짚모자를')+' 더블 클릭해 장착하세요',scroll:root.querySelector('.ll-bag')};
  }
- return Object.freeze({near,trackBag,openBook,openShop,tradeGuide,rewardItem(id){
+ return Object.freeze({near,trackBag,openBook,openBlueprint,openShop,tradeGuide,rewardItem(id){
   const i=ids.indexOf(id);return i<0?null:{name:items[i].name,icon:glyph(i)};
  },teachTrade,bind,cancel,refresh:report});
 })();

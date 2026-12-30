@@ -483,7 +483,14 @@ window.LeafGuild=(()=>{
    if(!person)continue;
    const doing=r&&!back&&!finished;
    const repairFirst=doing&&worn(kind);
-   const area=doing&&!repairFirst?fieldFor(kind,desk):desk;
+   const pending=kind==='mine'?[1,2]:[0,3];
+   const source=doing&&!repairFirst&&camp!==null&&kind!=='explore'&&
+    window.LeafRoads?.resourceRoute?.(areaMap.finale.chapter,node=>
+     node.kind===pending[0]&&!r.a||node.kind===pending[1]&&!r.b);
+   const area=source?Story.ids[source.map.storyId]:doing&&!repairFirst?fieldFor(kind,desk):desk;
+   const resource=source&&window.LeafMaterials?.get(source.node.itemId);
+   const point=resource&&(source.wait?' · '+source.wait+'초 후':area!==p.map?'':Math.abs(p.x-source.node.x)<67?
+    ' · '+Story.control('talk'):(source.node.x<p.x?' · 왼쪽':' · 오른쪽'));
    const unlock=camp!==null&&kind==='explore'&&doing&&!repairFirst&&MAPS[area]?.finale&&p.level<MAPS[area].min?
     'Lv. '+MAPS[area].min+'부터 길돌 조사 가능':'';
    const label=kind==='mine'?['광석 채광','수정 채광']:['약초 채집','마른 가지 채집'];
@@ -492,6 +499,7 @@ window.LeafGuild=(()=>{
    rows.push({id:'guild:'+kind,type:'side',title:a.title,level:15,npc:person.who,npcId:'guild_'+person.id,guildArt:person.id,
     map:area,requestMap:desk,region:doing&&!repairFirst&&area===desk?'가까운 사냥터':MAPS[area].name,
     ...(unlock?{fieldNote:unlock}:{}),
+    ...(resource?{fieldNote:resource.name+point}:{}),
     ...(person.y<GROUND&&back?{fieldNote:'큰 참나무 밧줄 위 · '+person.who}:{}),
     ...(repairFirst?{fieldNote:(camp!==null?'원정 대장간 보급품 · ':person.y<GROUND?'큰 참나무 밧줄 위 · ':person.who+' · ')+a.tool+' 무료 수리'}:{}),
     ...(camp!==null&&!doing?{targetNpcId:'otto',fieldNote:'원정 대장간 → 보급품 → '+a.name}:{}),

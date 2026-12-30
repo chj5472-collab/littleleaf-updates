@@ -27,6 +27,11 @@
 }
 .lc-life .life-dish{width:44px;height:44px;image-rendering:pixelated;flex:none}
 .lc-life .life-actions{display:grid;gap:6px}
+.lc-life .life-card.life-pinned{border-color:#11785a;box-shadow:inset 0 0 0 1px #13734f;background:linear-gradient(110deg,#eff7ce,#fff9dd)}
+.lc-life .life-intro strong::before{content:'첫 제작';display:inline-block;background:#876032;color:#fff9d0;padding:1px 5px;font-size:11px;vertical-align:2px;border-radius:3px;margin-right:5px}
+#inventoryDetails .lc-life .ll-button[data-track]{font-size:12px;white-space:nowrap}
+#inventoryDetails .lc-life .ll-button[data-track][aria-pressed=true]{background:#22583c;color:#fff1a5}
+.lc-life .life-deep-actions:has([data-track]){display:grid;grid-template-columns:1fr}
 .lc-life .life-list.life-memories{grid-template-columns:1fr;align-content:start;gap:12px}
 .lc-life .life-memory{background:linear-gradient(105deg,#fff9e6,#fff0ca);color:#382512;border:1px solid #be985b;border-radius:8px;padding:12px 18px}
 .lc-life .life-memory h4{margin:0 0 6px;color:#74501b;font-size:14px}

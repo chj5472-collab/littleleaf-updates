@@ -1,0 +1,25 @@
+name: LittleLeaf isolated review
+on:
+  push:
+    branches: [review/windows-finale]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check expedition equipment and blueprint travel
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          node --test --test-reporter=spec story-dev/late-gear-expedition.test.cjs story-dev/life.test.cjs story-dev/guild.test.cjs story-dev/expedition-guidance.test.cjs story-dev/expedition-market.test.cjs story-dev/gear-first-job.test.cjs story-dev/journal-hud.test.cjs story-dev/finale-guidance.test.cjs story-dev/late-gear-catalog.test.cjs story-dev/roads30-life.test.cjs

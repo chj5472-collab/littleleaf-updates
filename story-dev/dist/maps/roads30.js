@@ -922,6 +922,24 @@ window.LeafRoads=(()=>{
   // Ignore invalid or impossible timestamps in old/corrupt saves.
   return Number.isFinite(t)&&t>now&&t<=now+(gatherRespawn[node.kind]+5)*1000?Math.min(gatherRespawn[node.kind],(t-now)/1000):0;
  }
+ // Both the gathering lessons and pinned recipes use the same real nodes.
+ // Prefer a fresh source on this map, then another unlocked field of the
+ // same expedition. A spent node is only a fallback when none are ready.
+ function resourceRoute(chapter,want){
+  if(!Number.isInteger(chapter)||chapter<0||chapter>5||!p.secondJob)return;
+  const here=current(),now=Date.now(),sites=[];
+  for(let i=1;i<=3;i++){
+   const map=MAPS[Story.ids['finale_'+chapter+'_'+i]];
+   if(!map||map.finale?.chapter!==chapter||map.finale.stage!==i||!fieldEligible(map))continue;
+   for(const node of gatherNodes(map)){
+    if(!want(node))continue;
+    const wait=Math.ceil(remaining(node,p,now));
+    const distance=here===map?Math.abs(p.x-node.x):100000+Math.abs(i-(here?.finale?.chapter===chapter?here.finale.stage:0))*10000+node.x;
+    sites.push({map,node,wait,distance});
+   }
+  }
+  return sites.sort((a,b)=>a.wait-b.wait||a.distance-b.distance)[0];
+ }
  function nearestNode(map=current()){
   if(!fieldEligible(map)||!ground())return;
   let nearest,distance=68;
@@ -1024,6 +1042,7 @@ window.LeafRoads=(()=>{
  }
  function drawGather(g,map,t){
   if(!fieldEligible(map))return;
+  const mark=window.LeafLife?.workTarget?.(map);
   const nearby=nearestNode(map),near=nearby&&!questPriority(map.journey?objective():null,map)?nearby:null,now=Date.now(),a=gathering;
   for(const node of gatherNodes(map)){
    if(node.x<cam-75||node.x>cam+W+75)continue;
@@ -1067,6 +1086,20 @@ window.LeafRoads=(()=>{
     g.globalAlpha=.45;g.fillRect(14,-39+glow,3,3);g.globalAlpha=1;
    }
    g.restore();
+   if(node===mark&&!left&&node!==near&&!active){
+    // A small stepped gold pointer, separate from blue quest markers.
+    const y=node.y-96+Math.round(2*Math.sin(t*3));
+    g.save();g.translate(node.x,y);
+    for(let i=0;i<4;i++){
+     const half=12-i*3;
+     g.fillStyle='#392415';g.fillRect(-half-2,i*3-2,2*half+4,7);
+    }
+    for(let i=0;i<4;i++){
+     const half=12-i*3;
+     g.fillStyle=i===0?'#fff6c5':'#ffc34b';g.fillRect(-half,i*3,2*half,3);
+    }
+    g.restore();
+   }
    if(node===near&&!active){
     const mine=node.kind===1||node.kind===2,kind=mine?'mine':'gather',team=window.LeafGuild;
     const status=team?.tool?.(kind)?team.condition?.(kind):null;
@@ -3223,5 +3256,5 @@ window.LeafRoads=(()=>{
   const a=gathering;
   if(a&&p===a.hero&&current()===a.map&&activeCharacterSlot===a.slot)return {node:a.node,dir:a.dir,progress:Math.min(1,a.elapsed/a.seconds)};
  }
- return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,academyHunt,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt,combatCues});
+ return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,resourceRoute,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,academyHunt,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt,combatCues});
 })();
