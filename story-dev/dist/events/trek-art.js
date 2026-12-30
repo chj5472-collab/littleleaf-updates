@@ -11,13 +11,56 @@ window.LeafTrekArt=(()=>{
   saltflight:{초상화:12,망원경:11,게시판:7,차단줄:200,'짐 그물':210,하역판:409,'젖은 자루':414,'종이 꼬리':100,가림등:311,'등잔 받침':207,'소라 나팔':109,'나팔 고리':203,'말뚝의 소라':109},
   emberstep:{물그릇:310,놋대야:310,'뚜껑 찻잔':310,찻상:314,걸이줄:312,찻독:401,쪽국자:1,쇳조각:3,바위틈:412,빗물문:315,종이배:107,돌계단:404,'젖은 뱃머리':100},
   tidebreak:{발자국:110,널빤지:409,'솔의 손':508,'소라 껍데기':109,'빈 소라':109,'경사진 판':315,'매듭 표시':200,바람받이:415,물받이:310,거름망:210,비단실:106,버팀쇠:207,'앞치마 끈':200},
-  cinderpit:{심판석:114,발구름판:315,판정판:10,'흰 수건':303,통풍구:206,'심판의 손':508,'소풍 바구니':313,'빈 식탁':314,'보온 천':303,'등불 고리':207,'그림자 판':10,줄감개:106}
+  cinderpit:{심판석:114,발구름판:315,판정판:10,'흰 수건':303,통풍구:206,'심판의 손':508,'소풍 바구니':313,'빈 식탁':314,'보온 천':303,'등불 고리':207,'그림자 판':10,줄감개:106,'삐걱이는 선반':315,'작은 나막신':600,'흰 굽 자국':110,'창가의 겉옷':510,외출복:510,'나란한 옷걸이':207,'소매 매듭':200},
+  openhand:{'젖은 탁본':12,'얼굴 탁본':12,'가마 바람개비':201,'흙벽의 못':7,붓통:310,'붓 한 자루':14,'빈 방석':514,'낮은 책상':314}
  };
  const code=(key,item)=>art[key]?.[item]??window.LeafFirstTrails?.code(key,item);
+ // The windmill and brush use the same pixel grid for field and carry sizes.
+ function tool(g,name,x,y,size,t){
+  const u=Math.max(1,Math.round(size/28));
+  const ink='#392330',gold='#ffce62',cream='#fff0ba';
+  g.save();g.translate(Math.round(x),Math.round(y));g.scale(u,u);
+  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  if(name==='가마 바람개비'){
+   box(-2,0,4,14,ink);box(-1,0,2,13,'#c47642');box(-1,0,1,12,gold);
+   const a=Math.floor(t*10)*Math.PI/16;
+   for(let i=0;i<4;i++){
+    const r=a+i*Math.PI/2,dx=Math.cos(r),dy=Math.sin(r);
+    const pix=(j,k,c)=>box(Math.round(dx*j-dy*k)-1,Math.round(dy*j+dx*k)-2,2,2,c);
+    for(let j=1;j<=11;j++){
+     const end=11-j;
+     for(let k=-1;k<=Math.min(6,2*end);k++)pix(j,k,
+      k===-1||k===6||k===2*end?ink:k===0?cream:k>j?'#9a402c':i%2?'#ef5b33':'#ffaf3e');
+    }
+   }
+   box(-3,-4,6,6,ink);box(-2,-3,4,4,gold);box(-1,-3,2,2,cream);
+  }else{
+   const brush=(x,y)=>{
+    for(let j=0;j<20;j++){
+     const k=x-Math.floor(j*.45);
+     box(k-2,y+j,5,1,ink);box(k-1,y+j,3,1,j<2||j>=16?gold:'#bd5227');box(k-1,y+j,1,1,cream);
+    }
+    for(let j=0;j<8;j++){
+     const k=x-9-Math.floor(j*.6),w=j<5?3:7-j;
+     box(k-w,y+20+j,2*w+1,1,ink);
+     if(j<5)box(k-w+1,y+20+j,2*w-2,1,j<3?cream:'#ac8259');
+    }
+   };
+   if(name==='붓통'){
+    brush(1,-13);brush(9,-12);
+    box(-9,-2,18,5,ink);box(-8,0,16,13,ink);box(-7,1,14,11,'#854438');box(-5,1,7,11,'#c76836');
+    for(const h of [-1,9]){box(-8,h,16,2,gold);box(-6,h,5,1,cream)}
+    box(-2,4,4,3,ink);box(-1,3,2,5,gold);
+   }else brush(6,-13);
+  }
+  g.restore();
+ }
  function item(g,key,name,x,y,size,t){
   const {icon,star}=LeafReunionArt,k=code(key,name);
   if(k==null)return;
-  if(name==='날개 물고기'){
+  if(name==='가마 바람개비'||name==='붓통'||name==='붓 한 자루'){
+   tool(g,name,x,y,size,t);
+  }else if(name==='날개 물고기'){
    g.save();g.translate(x,y);g.scale(1,.87);
    const u=Math.round(Math.cos(t*6)*size*.10);
    for(const d of [-1,1]){
@@ -27,6 +70,10 @@ window.LeafTrekArt=(()=>{
   }else{
    icon(g,k,x,y,size);
    const m=Math.round(size*.36);
+   if(name==='흰 굽 자국')for(const d of [-1,1])star(g,x+d*m,y+d*m/2,3,'#fff6d8');
+   if(name==='작은 나막신')icon(g,k,x+m*.64,y+m*.48,Math.round(size*.7));
+   if(name==='나란한 옷걸이')for(const d of [-1,1])icon(g,510,x+d*m*.64,y+m*.69,Math.round(size*(d<0?.77:.52)));
+   if(name==='젖은 탁본')for(const d of [-1,1])star(g,x+d*m*.8,y+m*(.6+.25*Math.sin(t*4+d)),3,'#8ceaff');
    if(name==='붉은 별')star(g,x,y,m,'#ff5532');
    if(name==='흰 깃 화살')icon(g,204,x-m/2,y+m/2,Math.round(size*.46));
    if(name==='꽃바구니')icon(g,611,x,y-m/2,Math.round(size*.68));

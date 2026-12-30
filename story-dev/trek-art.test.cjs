@@ -7,7 +7,7 @@ ctx.window=ctx;
 for(const v of ['trek-art','trek-mage','trek-archer','trek-fighter'])vm.runInNewContext(fs.readFileSync(path.join(folder,v+'.js'),'utf8'),ctx);
 const art=ctx.LeafTrekArt;
 test('All visit and carry labels include a real 4 by 4 clue cell',()=>{
- assert.equal(rows.length,18);
+ assert.equal(rows.length,20);
  let n=0;
  for(const [key,i,s] of rows)for(const b of s.routes)for(const a of b.steps){
   n++;
@@ -16,7 +16,7 @@ test('All visit and carry labels include a real 4 by 4 clue cell',()=>{
    assert(Number.isInteger(cell)&&cell>=0&&cell<700&&cell%100<16,key+' '+i+' '+id);
   }
  }
- assert.equal(n,113);
+ assert.equal(n,125);
 });
 test('Jump prompt is readable when the character stands directly underneath it',()=>{
  const sprites=[],tags=[];
