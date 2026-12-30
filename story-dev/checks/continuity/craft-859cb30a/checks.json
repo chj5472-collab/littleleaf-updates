@@ -1,0 +1,143 @@
+{
+  "build": "859cb30a",
+  "source": "8bd018884d8cac7eef0d05a931efd5bca490b7a0",
+  "ci": 52818080712,
+  "jobs": [
+    [
+      163496536854,
+      "success"
+    ],
+    [
+      163503224405,
+      "failure"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2646",
+    "ℹ pass 2646",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online 859cb30a 1004 downloads 0",
+    "UPGRADE 6b4a8893 to 859cb30a downloads 12 bytes 681602 reopen 0",
+    "UPGRADE 9518d3aa to 859cb30a downloads 17 bytes 970713 reopen 0",
+    "PACE_ROUTE {\"job\":\"warrior\",\"career\":\"darkKnight\",\"minutes\":{\"base\":564.946,\"removedHunt\":15.931,\"removedPortals\":2.333,\"lateDelta\":-0.736,\"added\":5.924,\"recovered\":551.87,\"withRegionalQuests\":554.999,\"withCooperation\":557.254,\"regionalCooperation\":560.383},\"cooperation\":{\"chars\":1483,\"lines\":48,\"inputs\":54,\"extraPixels\":7488,\"hold\":13.680000000000003,\"skippedFormations\":18,\"addedMinutes\":9.43,\"removedCombatMinutes\":4.046},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":285.1609925130425,\"late\":181.312097795341,\"dungeon\":26.993321852025332,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":272.8216595720945,\"late\":180.57561990606473,\"dungeon\":26.993321852025332,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":272.8216595720945,\"late\":183.7046079591156,\"dungeon\":26.993321852025332,\"retry\":0}},\"before30Extra\":[269,0],\"lateKills\":{\"base\":2940,\"recovered\":2931,\"withRegionalQuests\":1489},\"fields\":{\"main\":[{\"level\":35,\"hp\":[144624,0,580970],\"kills\":[99,0,321],\"extra\":199,\"baseHP\":1358,\"kpm\":32.74997441408249,\"carryIn\":1712.5},{\"level\":45,\"hp\":[371683,0,1433213],\"kills\":[117,0,387],\"extra\":237,\"baseHP\":2897,\"kpm\":48.57316332726169,\"carryIn\":2426.5},{\"level\":55,\"hp\":[803265,0,3005047],\"kills\":[135,0,443],\"extra\":267,\"baseHP\":5470,\"kpm\":40.94480341511221,\"carryIn\":3144.5}],\"regional\":[{\"level\":35,\"hp\":[118522,66495,168592],\"kills\":[79,40,94],\"extra\":0,\"baseHP\":1358,\"kpm\":32.74997441408249,\"carryIn\":1991.5},{\"level\":45,\"hp\":[312295,139158,455921],\"kills\":[99,40,122],\"extra\":0,\"baseHP\":2897,\"kpm\":48.57316332726169,\"carryIn\":746.5},{\"level\":55,\"hp\":[694686,257863,1009625],\"kills\":[117,40,150],\"extra\":0,\"baseHP\":5470,\"kpm\":40.94480341511221,\"carryIn\":5303.5}]}}",
+    "PACE_ROUTE {\"job\":\"mage\",\"career\":\"druid\",\"minutes\":{\"base\":549.199,\"removedHunt\":59.464,\"removedPortals\":2.333,\"lateDelta\":-1.347,\"added\":22.204,\"recovered\":508.259,\"withRegionalQuests\":504.268,\"withCooperation\":513.245,\"regionalCooperation\":509.254},\"cooperation\":{\"chars\":1483,\"lines\":48,\"inputs\":54,\"extraPixels\":7488,\"hold\":13.680000000000003,\"skippedFormations\":18,\"addedMinutes\":9.43,\"removedCombatMinutes\":4.444},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":252.31171893604514,\"late\":197.04764693733492,\"dungeon\":28.360021582483245,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":212.7189009111387,\"late\":195.70073560285934,\"dungeon\":28.360021582483245,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":212.7189009111387,\"late\":191.709602221196,\"dungeon\":28.360021582483245,\"retry\":0}},\"before30Extra\":[1065,0],\"lateKills\":{\"base\":2940,\"recovered\":2924,\"withRegionalQuests\":1489},\"fields\":{\"main\":[{\"level\":35,\"hp\":[144624,0,580970],\"kills\":[99,0,321],\"extra\":199,\"baseHP\":1358,\"kpm\":36.51485951922101,\"carryIn\":1724.5},{\"level\":45,\"hp\":[371683,0,1436610],\"kills\":[117,0,388],\"extra\":238,\"baseHP\":2897,\"kpm\":28.574344320849068,\"carryIn\":2405.5},{\"level\":55,\"hp\":[803265,0,3005047],\"kills\":[135,0,443],\"extra\":267,\"baseHP\":5470,\"kpm\":27.93453257649726,\"carryIn\":3158.5}],\"regional\":[{\"level\":35,\"hp\":[118522,66495,168592],\"kills\":[79,40,94],\"extra\":0,\"baseHP\":1358,\"kpm\":36.51485951922101,\"carryIn\":2210.5},{\"level\":45,\"hp\":[312295,139158,455921],\"kills\":[99,40,122],\"extra\":0,\"baseHP\":2897,\"kpm\":28.574344320849068,\"carryIn\":965.5},{\"level\":55,\"hp\":[694686,257863,1009625],\"kills\":[117,40,150],\"extra\":0,\"baseHP\":5470,\"kpm\":27.93453257649726,\"carryIn\":5522.5}]}}",
+    "PACE_ROUTE {\"job\":\"archer\",\"career\":\"shadowArcher\",\"minutes\":{\"base\":546.809,\"removedHunt\":68.148,\"removedPortals\":2.333,\"lateDelta\":-1.067,\"added\":21.679,\"recovered\":496.94,\"withRegionalQuests\":500.084,\"withCooperation\":502.322,\"regionalCooperation\":505.465},\"cooperation\":{\"chars\":1483,\"lines\":48,\"inputs\":54,\"extraPixels\":7488,\"hold\":13.680000000000003,\"skippedFormations\":18,\"addedMinutes\":9.43,\"removedCombatMinutes\":4.049},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":266.5169199089579,\"late\":181.82797211939618,\"dungeon\":26.98489465232648,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":217.7152026691681,\"late\":180.7607080126171,\"dungeon\":26.98489465232648,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":217.7152026691681,\"late\":183.9039815772038,\"dungeon\":26.98489465232648,\"retry\":0}},\"before30Extra\":[1089,0],\"lateKills\":{\"base\":2940,\"recovered\":2928,\"withRegionalQuests\":1489},\"fields\":{\"main\":[{\"level\":35,\"hp\":[144624,0,582610],\"kills\":[99,0,322],\"extra\":200,\"baseHP\":1358,\"kpm\":36.00270261574595,\"carryIn\":1702.5},{\"level\":45,\"hp\":[371683,0,1436610],\"kills\":[117,0,388],\"extra\":238,\"baseHP\":2897,\"kpm\":37.580071174377224,\"carryIn\":2414.5},{\"level\":55,\"hp\":[803265,0,3011285],\"kills\":[135,0,444],\"extra\":268,\"baseHP\":5470,\"kpm\":39.15220940206414,\"carryIn\":3106.5}],\"regional\":[{\"level\":35,\"hp\":[118522,66495,168592],\"kills\":[79,40,94],\"extra\":0,\"baseHP\":1358,\"kpm\":36.00270261574595,\"carryIn\":2089.5},{\"level\":45,\"hp\":[312295,139158,455921],\"kills\":[99,40,122],\"extra\":0,\"baseHP\":2897,\"kpm\":37.580071174377224,\"carryIn\":844.5},{\"level\":55,\"hp\":[694686,257863,1009625],\"kills\":[117,40,150],\"extra\":0,\"baseHP\":5470,\"kpm\":39.15220940206414,\"carryIn\":5401.5}]}}",
+    "PACE_ROUTE {\"job\":\"fighter\",\"career\":\"qigong\",\"minutes\":{\"base\":495.544,\"removedHunt\":64.078,\"removedPortals\":2.333,\"lateDelta\":-1.078,\"added\":20.667,\"recovered\":448.721,\"withRegionalQuests\":468.098,\"withCooperation\":454.994,\"regionalCooperation\":474.371},\"cooperation\":{\"chars\":1483,\"lines\":48,\"inputs\":54,\"extraPixels\":7488,\"hold\":13.680000000000003,\"skippedFormations\":18,\"addedMinutes\":9.43,\"removedCombatMinutes\":3.157},\"byZone\":{\"base\":{\"dock\":71.47947500000002,\"early\":250.9300907236247,\"late\":149.14093700676554,\"dungeon\":23.993947718393862,\"retry\":0},\"recovered\":{\"dock\":71.47947500000002,\"early\":205.18516009203407,\"late\":148.06279873070713,\"dungeon\":23.993947718393862,\"retry\":0},\"withRegionalQuests\":{\"dock\":71.47947500000002,\"early\":205.18516009203407,\"late\":167.4395122964198,\"dungeon\":23.993947718393862,\"retry\":0}},\"before30Extra\":[1082,0],\"lateKills\":{\"base\":2940,\"recovered\":2927,\"withRegionalQuests\":1489},\"fields\":{\"main\":[{\"level\":35,\"hp\":[144624,0,580970],\"kills\":[99,0,321],\"extra\":199,\"baseHP\":1358,\"kpm\":59.815650127475976,\"carryIn\":1730.5},{\"level\":45,\"hp\":[371683,0,1436610],\"kills\":[117,0,388],\"extra\":238,\"baseHP\":2897,\"kpm\":50.7731876925031,\"carryIn\":2411.5},{\"level\":55,\"hp\":[803265,0,3011285],\"kills\":[135,0,444],\"extra\":268,\"baseHP\":5470,\"kpm\":56.25992202771148,\"carryIn\":3103.5}],\"regional\":[{\"level\":35,\"hp\":[118522,66495,168592],\"kills\":[79,40,94],\"extra\":0,\"baseHP\":1358,\"kpm\":59.815650127475976,\"carryIn\":2117.5},{\"level\":45,\"hp\":[312295,139158,455921],\"kills\":[99,40,122],\"extra\":0,\"baseHP\":2897,\"kpm\":50.7731876925031,\"carryIn\":872.5},{\"level\":55,\"hp\":[694686,257863,1009625],\"kills\":[117,40,150],\"extra\":0,\"baseHP\":5470,\"kpm\":56.25992202771148,\"carryIn\":5429.5}]}}",
+    "HIGH SHARD PASS D:\\a\\littleleaf-updates\\littleleaf-updates\\closing56\\high-shard-play",
+    "BLUEPRINT_PASS mage 드루이드 길잡이의 지팡이 3 10",
+    "BLUEPRINT_PASS archer 그림자궁수 길잡이의 단궁 3 10",
+    "BLUEPRINT_PASS warrior 다크나이트 길잡이의 대검 3 10",
+    "DROP_PASS fighter trail_fighter_31_hat 707",
+    "BLUEPRINT_PASS fighter 기공사 길잡이의 권갑 붕대 3 12",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "verified tester 859cb30a",
+    "Checked review build 859cb30a",
+    "Checked Tester build 859cb30a"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1004",
+    "Verified from download Small 1004",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18268788029,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 376965391,
+      "digest": "sha256:35036088e8ed91b1573532c1364bca077441630d077647bc640a0f127dd580b1",
+      "expires": "2027-01-13T19:07:05Z"
+    },
+    {
+      "id": 18268214715,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1223637674,
+      "digest": "sha256:b7ac6fa5478b8a15c52cbcb9b5b96a7942c45ec26efefdc75f148843688eadb1",
+      "expires": "2027-01-13T19:07:19Z"
+    }
+  ],
+  "readback": {
+    "ci": 52820107134,
+    "job": 163503394603,
+    "conclusion": "success"
+  },
+  "firstRun": {
+    "id": 52816981791,
+    "failure": "high-shard.test.cjs selected the tracking button by position. The test now verifies both actions by label and checks for unchanged stocks when tracking."
+  },
+  "encounter": {
+    "ci": 52817295833,
+    "logs": [
+      "PATTERN fighter start finale_0_0 520 325 -",
+      "PATTERN fighter pinned finale_0_0 520 325 제작 · Lv.31 길잡이의 권갑 붕대0/3→ 물잠긴 이정표 · 바람 수정 ›",
+      "PATTERN fighter portal finale_0_1 310 325 제작 · Lv.31 길잡이의 권갑 붕대0/3오른쪽 → · 바람 수정 0/1 ›",
+      "ENCOUNTER fighter gather_4_crystal 588 {\"x\":310,\"y\":574,\"hp\":325,\"mp\":350,\"close\":[[264,897],[439,897]],\"skills\":[[\"fistChain\",\"KeyA\"],[\"skybreaker\",\"KeyF\"],[\"qiWave\",\"KeyR\"]],\"job\":\"fighter\",\"defend\":0.6840000000000019,\"face\":1,\"action\":false}",
+      "ENCOUNTER_ACTION fighter 0 {\"x\":422.6579999999999,\"y\":574,\"hp\":325,\"mp\":350,\"close\":[[179,897],[313,897]],\"skills\":[[\"fistChain\",\"KeyA\"],[\"skybreaker\",\"KeyF\"],[\"qiWave\",\"KeyR\"]],\"job\":\"fighter\",\"defend\":0,\"face\":1,\"action\":false}",
+      "ENCOUNTER_ACTION fighter 5 {\"x\":422.6579999999999,\"y\":574,\"hp\":325,\"mp\":339.9150000000009,\"close\":[[186,897],[331,897]],\"skills\":[[\"fistChain\",\"KeyA\"],[\"skybreaker\",\"KeyF\"],[\"qiWave\",\"KeyR\"]],\"job\":\"fighter\",\"defend\":0,\"face\":1,\"action\":false}",
+      "ENCOUNTER_ACTION fighter 10 {\"x\":422.6579999999999,\"y\":574,\"hp\":325,\"mp\":325.3235000000018,\"close\":[[188,192.3350000000001],[377,333.2680000000001]],\"skills\":[[\"fistChain\",\"KeyA\"],[\"skybreaker\",\"KeyF\"],[\"qiWave\",\"KeyR\"]],\"job\":\"fighter\",\"defend\":0,\"face\":1,\"action\":false}",
+      "PATTERN fighter fought finale_0_1 544 304 제작 · Lv.31 길잡이의 권갑 붕대0/3바람 수정 0/1 · SPACE ›",
+      "PATTERN fighter gathered finale_0_1 544 304 제작 · Lv.31 길잡이의 권갑 붕대0/3바람 수정 0/1 · 채광 중 ›",
+      "PATTERN fighter harvest-saved finale_0_1 220 304 제작 · Lv.31 길잡이의 권갑 붕대1/3오른쪽 → · 녹휘석 0/1 ›",
+      "ENCOUNTER_PASS fighter gather_4_crystal 304 1 제작 · Lv.31 길잡이의 권갑 붕대0/3바람 수정 0/1 · 채광 중 ›"
+    ]
+  },
+  "recipe": [
+    "PATTERN mage start finale_0_0 520 243 -",
+    "PATTERN mage pinned finale_0_0 520 243 제작 · Lv.31 길잡이의 지팡이0/3→ 물잠긴 이정표 · 바람 수정 ›",
+    "PATTERN mage portal finale_0_1 310 243 제작 · Lv.31 길잡이의 지팡이0/3오른쪽 → · 바람 수정 0/1 ›",
+    "PATTERN mage node-2 finale_0_1 561 243 제작 · Lv.31 길잡이의 지팡이1/3오른쪽 → · 녹휘석 0/1 ›",
+    "PATTERN mage node-1 finale_0_1 2047 243 제작 · Lv.31 길잡이의 지팡이2/3오른쪽 → · 마른 가지 0/1 ›",
+    "PATTERN mage node-3 finale_0_1 2845 243 제작 · Lv.31 길잡이의 지팡이3/3재료 준비 완료 · 제작 열기 ›",
+    "PATTERN mage crafted finale_0_1 2845 243 -",
+    "PATTERN mage retained finale_0_1 220 243 -",
+    "PATTERN mage equipped finale_0_1 220 243 -",
+    "PATTERN mage worn finale_0_1 220 243 -",
+    "BLUEPRINT_PASS mage 드루이드 길잡이의 지팡이 3 10",
+    "PATTERN archer start finale_0_0 520 284 -",
+    "PATTERN archer pinned finale_0_0 520 284 제작 · Lv.31 길잡이의 단궁0/3→ 물잠긴 이정표 · 바람 수정 ›",
+    "PATTERN archer portal finale_0_1 310 284 제작 · Lv.31 길잡이의 단궁0/3오른쪽 → · 바람 수정 0/1 ›",
+    "PATTERN archer node-2 finale_0_1 557 284 제작 · Lv.31 길잡이의 단궁1/3오른쪽 → · 녹휘석 0/1 ›",
+    "PATTERN archer node-1 finale_0_1 2048 284 제작 · Lv.31 길잡이의 단궁2/3오른쪽 → · 마른 가지 0/1 ›",
+    "PATTERN archer node-3 finale_0_1 2845 284 제작 · Lv.31 길잡이의 단궁3/3재료 준비 완료 · 제작 열기 ›",
+    "PATTERN archer crafted finale_0_1 2845 284 -",
+    "PATTERN archer retained finale_0_1 220 284 -",
+    "PATTERN archer equipped finale_0_1 220 284 -",
+    "PATTERN archer worn finale_0_1 220 284 -",
+    "BLUEPRINT_PASS archer 그림자궁수 길잡이의 단궁 3 10",
+    "PATTERN warrior start finale_0_0 520 465 -",
+    "PATTERN warrior pinned finale_0_0 520 465 제작 · Lv.31 길잡이의 대검0/3→ 물잠긴 이정표 · 바람 수정 ›",
+    "PATTERN warrior portal finale_0_1 310 465 제작 · Lv.31 길잡이의 대검0/3오른쪽 → · 바람 수정 0/1 ›",
+    "PATTERN warrior node-2 finale_0_1 561 465 제작 · Lv.31 길잡이의 대검1/3오른쪽 → · 녹휘석 0/1 ›",
+    "PATTERN warrior node-1 finale_0_1 2048 465 제작 · Lv.31 길잡이의 대검2/3오른쪽 → · 마른 가지 0/1 ›",
+    "PATTERN warrior node-3 finale_0_1 2845 465 제작 · Lv.31 길잡이의 대검3/3재료 준비 완료 · 제작 열기 ›",
+    "PATTERN warrior crafted finale_0_1 2845 465 -",
+    "PATTERN warrior retained finale_0_1 220 465 -",
+    "PATTERN warrior equipped finale_0_1 220 465 -",
+    "PATTERN warrior worn finale_0_1 220 465 -",
+    "BLUEPRINT_PASS warrior 다크나이트 길잡이의 대검 3 10",
+    "PATTERN fighter start finale_0_0 520 325 -",
+    "PATTERN fighter pinned finale_0_0 520 325 제작 · Lv.31 길잡이의 권갑 붕대0/3→ 물잠긴 이정표 · 바람 수정 ›",
+    "PATTERN fighter portal finale_0_1 310 325 제작 · Lv.31 길잡이의 권갑 붕대0/3오른쪽 → · 바람 수정 0/1 ›",
+    "PATTERN fighter node-2 finale_0_1 561 325 제작 · Lv.31 길잡이의 권갑 붕대1/3오른쪽 → · 녹휘석 0/1 ›",
+    "PATTERN fighter node-1 finale_0_1 2047 325 제작 · Lv.31 길잡이의 권갑 붕대2/3오른쪽 → · 마른 가지 0/1 ›",
+    "PATTERN fighter node-3 finale_0_1 2844 325 제작 · Lv.31 길잡이의 권갑 붕대3/3재료 준비 완료 · 제작 열기 ›",
+    "PATTERN fighter crafted finale_0_1 2844 325 -",
+    "DROP_KEY KeyZ",
+    "PATTERN fighter returned finale_0_0 1040 325 -",
+    "PATTERN fighter drop-saved finale_0_0 520 325 -",
+    "DROP_PASS fighter trail_fighter_31_hat 707",
+    "PATTERN fighter retained finale_0_0 520 325 -",
+    "PATTERN fighter equipped finale_0_0 520 325 -",
+    "PATTERN fighter worn finale_0_0 520 325 -",
+    "BLUEPRINT_PASS fighter 기공사 길잡이의 권갑 붕대 3 12"
+  ]
+}
