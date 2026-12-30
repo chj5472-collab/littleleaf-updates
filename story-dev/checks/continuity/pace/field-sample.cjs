@@ -4,7 +4,11 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright');
 let url;
 const follow=process.env.FOLLOW_LEDGE==='1';
-const span=25; // game seconds, checked against wall time below
+// GEAR_PAIR=1 tests complete sets 10 levels behind and at current tier.
+// Reuse the equipment roll stream only during fixture setup. Restore the
+// game's own randomness before saving the fixture or entering combat.
+const pair=process.env.GEAR_PAIR==='1';
+const span=pair?35:25; // game seconds, checked against wall time below
 const output=path.resolve(process.env.OUTPUT);fs.mkdirSync(output,{recursive:true});
 const plans={
  mage:['druid','staff',['lightningChain','druidLinkBeam','druidThorn','druidSun','druidRain','druidBond','fireball','wisdom','magicBolt']],
@@ -76,8 +80,8 @@ function view({c,hot,stage,level,follow}){
   m:m&&{x:m.x,y:m.y,base:m.base,hp:Math.ceil(m.hp),max:m.maxHP,phase:m.phase||0,avoid:m.warn&&m.warn.t<=.55&&m.warn.t>.07&&m.warn.zones.some(([x,r])=>Math.abs(x-p.x)<r+6),cue:m.warn?.k},
   actions:Object.keys(hot).filter(id=>p.jobSkills[id]>0&&!(jobCooldowns[id]>0)&&p.mp>=(JOB_SKILLS[id]?.mp||0)&&controlOnKey(hot[id])==='job'+(activeJobSkills().indexOf(id)+1))};
 }
-async function hunt(browser,job,c,stage){
- const [second,weapon,skills]=plans[job],level=30+5*c+(stage===2?2:3),prefix=job+'-'+level,errors=[],shots=new Set(),events=[],uses={},signals=new Set();
+async function hunt(browser,job,c,stage,lag=0){
+ const [second,weapon,skills]=plans[job],level=30+5*c+(stage===2?2:3),prefix=job+'-'+level+(pair?'-lag'+lag:''),errors=[],shots=new Set(),events=[],uses={},signals=new Set();
  const page=await browser.newPage({viewport:{width:1280,height:720}});page.on('pageerror',e=>errors.push(e.stack.slice(0,600)));
  const pause=ms=>page.waitForTimeout(ms),press=(k,d=38)=>page.keyboard.press(k,{delay:d});
  const shot=async k=>{if(shots.has(k))return;shots.add(k);await page.screenshot({path:path.join(output,prefix+'-'+k+'.jpg'),quality:77})};
@@ -91,21 +95,26 @@ async function hunt(browser,job,c,stage){
   await page.click('#titleStart');await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await load();
   await page.waitForFunction(()=>document.getElementById('titleStart').offsetParent===null&&!document.getElementById('game').inert);
   assert.deepEqual(await page.evaluate(()=>[p.job,p.secondJob,p.level,!!Story.god,MAPS[p.map].storyId]),[job,second,level,false,'finale_'+c+'_0']);
-  const kit=await page.evaluate(()=>{
-   const F=LeafFirstJob,set=F.craftPool(p,p.level),items=[];
-   const prior=menuOpen;
+  const kit=await page.evaluate(({pair,lag})=>{
+   const F=LeafFirstJob,set=F.craftPool(p,p.level-lag),items=[];
+   const prior=menuOpen,random=Math.random;
    try{
+    if(pair){
+     let seed=890675;
+     Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    }
     for(const item of set){
      if(!['weapon','shirt','pants','hat','boots','gloves','cape'].includes(item.slot)||items.some(r=>r.slot===item.slot))continue;
      const row=F.craft(p,activeCharacterSlot,item.id);if(!row)throw Error('Craft failed '+item.id);
      menuOpen='inventory';
      if(!F.equip(p,activeCharacterSlot,item.slot,row.uid))throw Error('Equip failed '+item.id);
-     menuOpen=prior;items.push({slot:item.slot,name:item.name,grade:LeafEquipment.gradeOf(row)});
+     menuOpen=prior;items.push({slot:item.slot,level:item.level,name:item.name,grade:LeafEquipment.gradeOf(row)});
     }
-   }finally{menuOpen=prior}
+   }finally{if(pair)Math.random=random;menuOpen=prior}
    if(items.length!==7)throw Error('Need seven pieces for level '+p.level);
    p.hp=maxHP();p.mp=maxMP();save();hud();return {items,power:basicPower(),maxHP:maxHP(),maxMP:maxMP()}
-  });
+  },{pair,lag});
+  if(pair)assert(kit.items.every(item=>item.level===Math.floor((level-lag)/5)*5));
   Object.assign(build,kit);console.log('GEAR',prefix,JSON.stringify(kit));console.log('PLAN',prefix,JSON.stringify(build));
   await page.evaluate(({c,stage})=>{
    loadMap(Story.ids['finale_'+c+'_'+stage]);
@@ -116,7 +125,7 @@ async function hunt(browser,job,c,stage){
  LeafFinale.killed=function(m){
   const ok=!m.alive&&!m.paid;
   const r=credit.call(this,m);
-  if(ok&&m.paid)huntRows.push({max:m.maxHP,echo:!!m.echo,elite:!!m.elite,y:m.base,at:time,playerY:p.y});
+  if(ok&&m.paid)huntRows.push({xp:Math.max(1,Math.round(m.xp*(m.echo?3:m.elite?1.65:1))),max:m.maxHP,echo:!!m.echo,elite:!!m.elite,y:m.base,at:time,playerY:p.y});
   return r;
  };
   },{c,stage:stage});
@@ -158,11 +167,13 @@ async function hunt(browser,job,c,stage){
   state=await read();await page.keyboard.up('KeyZ');assert.equal(state.area,'finale_'+c+'_'+stage);assert.equal(errors.length,0);
   const wall=(Date.now()-startedAt)/1000,hits=state.hits;
   assert(state.kills>0&&state.total>state.earned);
-  assert.equal(hits.length,state.kills);assert.equal(state.step,stage);assert.equal(state.level,level);
+  assert.equal(hits.length,state.kills);
+  if(pair)assert.equal(state.total-state.earned,hits.reduce((total,m)=>total+m.xp,0));assert.equal(state.step,stage);assert.equal(state.level,level);
   const taken=hits.reduce((n,m)=>n+m.max,0);
   const extras={elite:hits.filter(m=>m.elite&&!m.echo).length,echo:hits.filter(m=>m.echo).length,upper:hits.filter(m=>m.y<state.ground).length};
   cost=(15-state.pots)*8+(60-state.hpLeft-state.mpLeft)*10;
-  console.log('SAMPLE',JSON.stringify({job,c,stage,region,taken,...(follow?{follow}:{}),...extras,start:level,hpLost,mpLost,hp:30-state.hpLeft,mp:30-state.mpLeft,coins:state.coins-700,cost,net:state.coins-700-cost,finalHP:state.hp,finalMP:state.mp,maxHP:build.maxHP,maxMP:build.maxMP,seconds:state.seconds-begin,wall,xp:state.total-state.earned,bonus:state.earned,kills:state.kills,points:state.score,level:state.level,mixed:15-state.pots,uses}));
+  console.log('SAMPLE',JSON.stringify({job,c,stage,region,taken,
+   ...(pair?{lag,gear:kit.items[0].level,power:kit.power,grades:kit.items.map(row=>row.grade),sp:build.sp,sp2:build.sp2}:{}),...(follow?{follow}:{}),...extras,start:level,hpLost,mpLost,hp:30-state.hpLeft,mp:30-state.mpLeft,coins:state.coins-700,cost,net:state.coins-700-cost,finalHP:state.hp,finalMP:state.mp,maxHP:build.maxHP,maxMP:build.maxMP,seconds:state.seconds-begin,wall,xp:state.total-state.earned,bonus:state.earned,kills:state.kills,points:state.score,level:state.level,mixed:15-state.pots,uses}));
   await shot('end');
  }catch(e){console.error('FAIL',prefix,e.stack,JSON.stringify(errors),JSON.stringify(state));await shot('stop').catch(()=>{});process.exitCode=1}
  finally{fs.writeFileSync(path.join(output,prefix+'.json'),JSON.stringify({job,level,c,build,state,events,errors,uses,signals:[...signals]},null,1));await page.close()}
@@ -171,8 +182,11 @@ async function hunt(browser,job,c,stage){
  const game=await require('../serve-game.cjs')();url=game.url;
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--disable-accelerated-2d-canvas','--disable-gpu','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required'],headless:true});
  const job=process.argv[2];assert(Object.hasOwn(plans,job));
- const keys=process.argv.length>3?process.argv.slice(3):['12','13','32','33','52','53'];
+ const keys=process.argv.length>3?process.argv.slice(3):pair?['33','53']:['12','13','32','33','52','53'];
  try{for(const key of keys){
-  assert(/^[0-5][23]$/.test(key));await hunt(browser,job,+key[0],+key[1]);if(process.exitCode)break;
+  assert(/^[0-5][23]$/.test(key));
+  if(pair)assert(+key[0]>=3);
+  for(const lag of pair?(+key[0]===3?[10,0]:[0,10]):[0])await hunt(browser,job,+key[0],+key[1],lag);
+  if(process.exitCode)break;
  }}finally{await browser.close();game.close()}
 })();

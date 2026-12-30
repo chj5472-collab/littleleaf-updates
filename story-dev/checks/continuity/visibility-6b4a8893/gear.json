@@ -1,0 +1,1773 @@
+{
+  "build": "6b4a8893",
+  "runner": "6dc6cc6112f398e51736a9ff7f4d4f3d77005a37",
+  "ci": 52808934619,
+  "summary": {
+    "review (back)": {
+      "job": 163465360911,
+      "status": "success",
+      "entries": 8
+    },
+    "review (front)": {
+      "job": 163465361397,
+      "status": "success",
+      "entries": 8
+    }
+  },
+  "seconds": 564.5501000000004,
+  "wall": 594.4879999999999,
+  "description": "Two parallel Windows runners with prepared saves. Clock totals are sums across individual samples. Seven pieces of matching tier or 10 levels older. Fixed roll stream only during equipment creation. Key inputs after map setup. No invulnerability, enemy changes, timer overrides or quest grants. xp excludes bonus. Gear acquisition costs not included.",
+  "samples": [
+    {
+      "job": "mage",
+      "c": 3,
+      "stage": 3,
+      "region": {
+        "map": "왕의 빈 방",
+        "role": "archer",
+        "name": "구리 창병",
+        "base": 3397,
+        "slots": 29,
+        "min": 48
+      },
+      "taken": 44161,
+      "lag": 10,
+      "gear": 35,
+      "power": 196.768,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 0,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 5,
+      "start": 48,
+      "hpLost": 284,
+      "mpLost": 297.25900000000365,
+      "hp": 0,
+      "mp": 0,
+      "coins": 70,
+      "cost": 0,
+      "net": 70,
+      "finalHP": 790.4694,
+      "finalMP": 581.5669999999582,
+      "maxHP": 882,
+      "maxMP": 726,
+      "seconds": 35.28939999999991,
+      "wall": 35.469,
+      "xp": 455,
+      "bonus": 0,
+      "kills": 13,
+      "points": 13,
+      "level": 48,
+      "mixed": 0,
+      "uses": {
+        "lightningChain": 6,
+        "basic": 8,
+        "druidLinkBeam": 4,
+        "druidThorn": 2
+      }
+    },
+    {
+      "job": "mage",
+      "c": 3,
+      "stage": 3,
+      "region": {
+        "map": "왕의 빈 방",
+        "role": "archer",
+        "name": "구리 창병",
+        "base": 3397,
+        "slots": 29,
+        "min": 48
+      },
+      "taken": 59958,
+      "lag": 0,
+      "gear": 45,
+      "power": 212.66560000000004,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 0,
+      "follow": true,
+      "elite": 1,
+      "echo": 0,
+      "upper": 8,
+      "start": 48,
+      "hpLost": 89,
+      "mpLost": 297.430500000003,
+      "hp": 0,
+      "mp": 0,
+      "coins": 60,
+      "cost": 0,
+      "net": 60,
+      "finalHP": 912,
+      "finalMP": 593.3029999999475,
+      "maxHP": 912,
+      "maxMP": 726,
+      "seconds": 35.559799999999875,
+      "wall": 35.651,
+      "xp": 618,
+      "bonus": 0,
+      "kills": 17,
+      "points": 17,
+      "level": 48,
+      "mixed": 0,
+      "uses": {
+        "lightningChain": 6,
+        "basic": 8,
+        "druidLinkBeam": 4,
+        "druidThorn": 2
+      }
+    },
+    {
+      "job": "mage",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 93570,
+      "lag": 0,
+      "gear": 55,
+      "power": 288.26952000000006,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 24,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 6,
+      "start": 58,
+      "hpLost": 36,
+      "mpLost": 272.594000000003,
+      "hp": 0,
+      "mp": 0,
+      "coins": 72,
+      "cost": 0,
+      "net": 72,
+      "finalHP": 1089,
+      "finalMP": 726.3289999999473,
+      "maxHP": 1089,
+      "maxMP": 836,
+      "seconds": 35.19889999999987,
+      "wall": 35.394,
+      "xp": 585,
+      "bonus": 0,
+      "kills": 15,
+      "points": 15,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "lightningChain": 6,
+        "basic": 10,
+        "druidLinkBeam": 5,
+        "druidThorn": 1
+      }
+    },
+    {
+      "job": "mage",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 62380,
+      "lag": 10,
+      "gear": 45,
+      "power": 267.1961600000001,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 24,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 5,
+      "start": 58,
+      "hpLost": 80,
+      "mpLost": 181.594000000003,
+      "hp": 0,
+      "mp": 0,
+      "coins": 72,
+      "cost": 0,
+      "net": 72,
+      "finalHP": 1054,
+      "finalMP": 819.60649999995,
+      "maxHP": 1054,
+      "maxMP": 836,
+      "seconds": 35.23759999999992,
+      "wall": 35.363,
+      "xp": 390,
+      "bonus": 0,
+      "kills": 10,
+      "points": 10,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "lightningChain": 5,
+        "basic": 8,
+        "druidLinkBeam": 4
+      }
+    },
+    {
+      "job": "archer",
+      "c": 3,
+      "stage": 3,
+      "region": {
+        "map": "왕의 빈 방",
+        "role": "archer",
+        "name": "구리 창병",
+        "base": 3397,
+        "slots": 29,
+        "min": 48
+      },
+      "taken": 97325,
+      "lag": 10,
+      "gear": 35,
+      "power": 171.46800000000002,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 0,
+      "follow": true,
+      "elite": 1,
+      "echo": 0,
+      "upper": 15,
+      "start": 48,
+      "hpLost": 124,
+      "mpLost": 804.8534999999994,
+      "hp": 0,
+      "mp": 3,
+      "coins": 140,
+      "cost": 30,
+      "net": 110,
+      "finalHP": 383,
+      "finalMP": 316.22650000000544,
+      "maxHP": 507,
+      "maxMP": 520,
+      "seconds": 35.212000000000295,
+      "wall": 38.191,
+      "xp": 1003,
+      "bonus": 1305,
+      "kills": 28,
+      "points": 28,
+      "level": 48,
+      "mixed": 0,
+      "uses": {
+        "fanShot": 6,
+        "shadowEnchant": 3,
+        "basic": 15,
+        "spiralVolley": 3,
+        "crowStrike": 2,
+        "moonHunt": 2,
+        "piercingShot": 4,
+        "keenEye": 1,
+        "twinShot": 1
+      }
+    },
+    {
+      "job": "archer",
+      "c": 3,
+      "stage": 3,
+      "region": {
+        "map": "왕의 빈 방",
+        "role": "archer",
+        "name": "구리 창병",
+        "base": 3397,
+        "slots": 29,
+        "min": 48
+      },
+      "taken": 99534,
+      "lag": 0,
+      "gear": 45,
+      "power": 186.9056,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 0,
+      "follow": true,
+      "elite": 2,
+      "echo": 0,
+      "upper": 18,
+      "start": 48,
+      "hpLost": 216,
+      "mpLost": 781.0074999999997,
+      "hp": 1,
+      "mp": 2,
+      "coins": 110,
+      "cost": 30,
+      "net": 80,
+      "finalHP": 471,
+      "finalMP": 192.26100000000605,
+      "maxHP": 537,
+      "maxMP": 520,
+      "seconds": 35.20220000000025,
+      "wall": 38.564,
+      "xp": 1026,
+      "bonus": 1305,
+      "kills": 28,
+      "points": 28,
+      "level": 48,
+      "mixed": 0,
+      "uses": {
+        "fanShot": 6,
+        "basic": 22,
+        "shadowEnchant": 3,
+        "spiralVolley": 3,
+        "crowStrike": 2,
+        "moonHunt": 2,
+        "piercingShot": 4
+      }
+    },
+    {
+      "job": "archer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 143474,
+      "lag": 0,
+      "gear": 55,
+      "power": 235.84320000000002,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 24,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 15,
+      "start": 58,
+      "hpLost": 140,
+      "mpLost": 873.3345000000008,
+      "hp": 0,
+      "mp": 3,
+      "coins": 96,
+      "cost": 30,
+      "net": 66,
+      "finalHP": 517,
+      "finalMP": 344.5884999999982,
+      "maxHP": 657,
+      "maxMP": 620,
+      "seconds": 35.26760000000002,
+      "wall": 37.727,
+      "xp": 897,
+      "bonus": 1655,
+      "kills": 23,
+      "points": 23,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "fanShot": 6,
+        "shadowEnchant": 3,
+        "spiralVolley": 4,
+        "crowStrike": 2,
+        "moonHunt": 2,
+        "piercingShot": 5,
+        "keenEye": 2,
+        "twinShot": 2,
+        "basic": 14
+      }
+    },
+    {
+      "job": "archer",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 93570,
+      "lag": 10,
+      "gear": 45,
+      "power": 217.1456,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 24,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 10,
+      "start": 58,
+      "hpLost": 195,
+      "mpLost": 729.0690000000006,
+      "hp": 0,
+      "mp": 2,
+      "coins": 84,
+      "cost": 20,
+      "net": 64,
+      "finalHP": 427,
+      "finalMP": 347.51099999999474,
+      "maxHP": 622,
+      "maxMP": 620,
+      "seconds": 35.21880000000001,
+      "wall": 38.214,
+      "xp": 585,
+      "bonus": 0,
+      "kills": 15,
+      "points": 15,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "fanShot": 6,
+        "basic": 21,
+        "shadowEnchant": 2,
+        "spiralVolley": 3,
+        "crowStrike": 2,
+        "moonHunt": 2,
+        "piercingShot": 3
+      }
+    },
+    {
+      "job": "fighter",
+      "c": 3,
+      "stage": 3,
+      "region": {
+        "map": "왕의 빈 방",
+        "role": "archer",
+        "name": "구리 창병",
+        "base": 3397,
+        "slots": 29,
+        "min": 48
+      },
+      "taken": 110404,
+      "lag": 10,
+      "gear": 35,
+      "power": 184.668,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 30,
+      "sp2": 0,
+      "follow": true,
+      "elite": 2,
+      "echo": 1,
+      "upper": 12,
+      "start": 48,
+      "hpLost": 372,
+      "mpLost": 620.0134999999984,
+      "hp": 2,
+      "mp": 1,
+      "coins": 150,
+      "cost": 30,
+      "net": 120,
+      "finalHP": 493,
+      "finalMP": 199.55250000000882,
+      "maxHP": 565,
+      "maxMP": 520,
+      "seconds": 35.310200000000165,
+      "wall": 37.547,
+      "xp": 1166,
+      "bonus": 1305,
+      "kills": 30,
+      "points": 32,
+      "level": 48,
+      "mixed": 0,
+      "uses": {
+        "energyPalm": 2,
+        "basic": 10,
+        "qiWave": 11,
+        "qiVolley": 4,
+        "qiVortex": 2,
+        "fistChain": 3
+      }
+    },
+    {
+      "job": "fighter",
+      "c": 3,
+      "stage": 3,
+      "region": {
+        "map": "왕의 빈 방",
+        "role": "archer",
+        "name": "구리 창병",
+        "base": 3397,
+        "slots": 29,
+        "min": 48
+      },
+      "taken": 105307,
+      "lag": 0,
+      "gear": 45,
+      "power": 200.3456,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 30,
+      "sp2": 0,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 13,
+      "start": 48,
+      "hpLost": 351,
+      "mpLost": 645.8264999999992,
+      "hp": 1,
+      "mp": 2,
+      "coins": 140,
+      "cost": 30,
+      "net": 110,
+      "finalHP": 394,
+      "finalMP": 307.89100000000656,
+      "maxHP": 595,
+      "maxMP": 520,
+      "seconds": 35.16149999999985,
+      "wall": 36.879,
+      "xp": 1085,
+      "bonus": 1305,
+      "kills": 31,
+      "points": 31,
+      "level": 48,
+      "mixed": 0,
+      "uses": {
+        "energyPalm": 2,
+        "basic": 6,
+        "qiWave": 12,
+        "qiVolley": 3,
+        "qiVortex": 2,
+        "fistChain": 6
+      }
+    },
+    {
+      "job": "fighter",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 207102,
+      "lag": 0,
+      "gear": 55,
+      "power": 249.52320000000003,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 30,
+      "sp2": 19,
+      "follow": true,
+      "elite": 0,
+      "echo": 1,
+      "upper": 17,
+      "start": 58,
+      "hpLost": 350,
+      "mpLost": 662.5040000000016,
+      "hp": 1,
+      "mp": 1,
+      "coins": 192,
+      "cost": 20,
+      "net": 172,
+      "finalHP": 825,
+      "finalMP": 234.6064999999916,
+      "maxHP": 1025,
+      "maxMP": 620,
+      "seconds": 35.28790000000005,
+      "wall": 37.935,
+      "xp": 1326,
+      "bonus": 1655,
+      "kills": 32,
+      "points": 34,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "energyPalm": 2,
+        "basic": 4,
+        "qiWave": 10,
+        "qiVolley": 4,
+        "qiVortex": 2,
+        "fistChain": 5,
+        "skybreaker": 1
+      }
+    },
+    {
+      "job": "fighter",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 193378,
+      "lag": 10,
+      "gear": 45,
+      "power": 230.5856,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 30,
+      "sp2": 19,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 12,
+      "start": 58,
+      "hpLost": 273,
+      "mpLost": 621.5855000000001,
+      "hp": 0,
+      "mp": 1,
+      "coins": 252,
+      "cost": 10,
+      "net": 242,
+      "finalHP": 717,
+      "finalMP": 284.4424999999964,
+      "maxHP": 990,
+      "maxMP": 620,
+      "seconds": 35.27180000000003,
+      "wall": 37.245,
+      "xp": 1209,
+      "bonus": 1655,
+      "kills": 31,
+      "points": 31,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "energyPalm": 2,
+        "basic": 6,
+        "qiWave": 11,
+        "qiVolley": 3,
+        "qiVortex": 2,
+        "fistChain": 3,
+        "skybreaker": 1
+      }
+    },
+    {
+      "job": "warrior",
+      "c": 3,
+      "stage": 3,
+      "region": {
+        "map": "왕의 빈 방",
+        "role": "archer",
+        "name": "구리 창병",
+        "base": 3397,
+        "slots": 29,
+        "min": 48
+      },
+      "taken": 93928,
+      "lag": 10,
+      "gear": 35,
+      "power": 190.168,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 0,
+      "follow": true,
+      "elite": 1,
+      "echo": 0,
+      "upper": 14,
+      "start": 48,
+      "hpLost": 254,
+      "mpLost": 986.9819999999999,
+      "hp": 1,
+      "mp": 4,
+      "coins": 180,
+      "cost": 50,
+      "net": 130,
+      "finalHP": 601,
+      "finalMP": 284.898000000004,
+      "maxHP": 705,
+      "maxMP": 520,
+      "seconds": 35.31290000000011,
+      "wall": 37.448,
+      "xp": 968,
+      "bonus": 1305,
+      "kills": 27,
+      "points": 27,
+      "level": 48,
+      "mixed": 0,
+      "uses": {
+        "crossfire": 9,
+        "shadowBlade": 4,
+        "deathRoar": 2,
+        "abyssGrasp": 3,
+        "ironGuard": 1,
+        "basic": 2,
+        "doubleAttack": 2
+      }
+    },
+    {
+      "job": "warrior",
+      "c": 3,
+      "stage": 3,
+      "region": {
+        "map": "왕의 빈 방",
+        "role": "archer",
+        "name": "구리 창병",
+        "base": 3397,
+        "slots": 29,
+        "min": 48
+      },
+      "taken": 110404,
+      "lag": 0,
+      "gear": 45,
+      "power": 205.9456,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 0,
+      "follow": true,
+      "elite": 2,
+      "echo": 1,
+      "upper": 9,
+      "start": 48,
+      "hpLost": 241,
+      "mpLost": 1037.5819999999994,
+      "hp": 1,
+      "mp": 4,
+      "coins": 200,
+      "cost": 50,
+      "net": 150,
+      "finalHP": 644,
+      "finalMP": 215.5245000000048,
+      "maxHP": 735,
+      "maxMP": 520,
+      "seconds": 35.454800000000105,
+      "wall": 37.785,
+      "xp": 1166,
+      "bonus": 1305,
+      "kills": 30,
+      "points": 32,
+      "level": 48,
+      "mixed": 0,
+      "uses": {
+        "crossfire": 9,
+        "shadowBlade": 4,
+        "deathRoar": 2,
+        "abyssGrasp": 4,
+        "ironGuard": 1,
+        "doubleAttack": 3,
+        "basic": 1
+      }
+    },
+    {
+      "job": "warrior",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 130998,
+      "lag": 0,
+      "gear": 55,
+      "power": 255.22320000000002,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 24,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 17,
+      "start": 58,
+      "hpLost": 346,
+      "mpLost": 1100.3445000000004,
+      "hp": 1,
+      "mp": 4,
+      "coins": 132,
+      "cost": 50,
+      "net": 82,
+      "finalHP": 638,
+      "finalMP": 252.56399999999928,
+      "maxHP": 865,
+      "maxMP": 620,
+      "seconds": 35.2127,
+      "wall": 37.156,
+      "xp": 819,
+      "bonus": 1655,
+      "kills": 21,
+      "points": 21,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "crossfire": 10,
+        "shadowBlade": 4,
+        "deathRoar": 2,
+        "abyssGrasp": 4,
+        "ironGuard": 2,
+        "doubleAttack": 5,
+        "basic": 1
+      }
+    },
+    {
+      "job": "warrior",
+      "c": 5,
+      "stage": 3,
+      "region": {
+        "map": "첫 잎의 다리",
+        "role": "fly",
+        "name": "새벽감시학",
+        "base": 6238,
+        "slots": 32,
+        "min": 58
+      },
+      "taken": 130998,
+      "lag": 10,
+      "gear": 45,
+      "power": 236.18560000000002,
+      "grades": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "sp": 20,
+      "sp2": 24,
+      "follow": true,
+      "elite": 0,
+      "echo": 0,
+      "upper": 5,
+      "start": 58,
+      "hpLost": 463,
+      "mpLost": 1044.9735000000012,
+      "hp": 2,
+      "mp": 4,
+      "coins": 204,
+      "cost": 60,
+      "net": 144,
+      "finalHP": 667,
+      "finalMP": 322.67649999999134,
+      "maxHP": 830,
+      "maxMP": 620,
+      "seconds": 35.35199999999992,
+      "wall": 37.92,
+      "xp": 819,
+      "bonus": 1655,
+      "kills": 21,
+      "points": 21,
+      "level": 58,
+      "mixed": 0,
+      "uses": {
+        "crossfire": 10,
+        "basic": 2,
+        "shadowBlade": 4,
+        "deathRoar": 2,
+        "abyssGrasp": 3,
+        "ironGuard": 1,
+        "doubleAttack": 5
+      }
+    }
+  ],
+  "builds": [
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 35,
+          "name": "안개 너머의 고깔모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 35,
+          "name": "안개 너머의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 35,
+          "name": "안개 너머의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 35,
+          "name": "안개 너머의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 35,
+          "name": "안개 너머의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 35,
+          "name": "안개 너머의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 35,
+          "name": "안개 너머의 지팡이",
+          "grade": 2
+        }
+      ],
+      "power": 196.768,
+      "maxHP": 882,
+      "maxMP": 726
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 45,
+          "name": "깊은 맹세의 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 45,
+          "name": "깊은 맹세의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 45,
+          "name": "깊은 맹세의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 45,
+          "name": "깊은 맹세의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 45,
+          "name": "깊은 맹세의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 45,
+          "name": "깊은 맹세의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 45,
+          "name": "깊은 맹세의 지팡이",
+          "grade": 2
+        }
+      ],
+      "power": 212.66560000000004,
+      "maxHP": 912,
+      "maxMP": 726
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 55,
+          "name": "새벽의 불꽃 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 55,
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 55,
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 55,
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 55,
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 55,
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 55,
+          "name": "새벽의 불꽃 지팡이",
+          "grade": 2
+        }
+      ],
+      "power": 288.26952000000006,
+      "maxHP": 1089,
+      "maxMP": 836
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 45,
+          "name": "깊은 맹세의 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 45,
+          "name": "깊은 맹세의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 45,
+          "name": "깊은 맹세의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 45,
+          "name": "깊은 맹세의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 45,
+          "name": "깊은 맹세의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 45,
+          "name": "깊은 맹세의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 45,
+          "name": "깊은 맹세의 지팡이",
+          "grade": 2
+        }
+      ],
+      "power": 267.1961600000001,
+      "maxHP": 1054,
+      "maxMP": 836
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 35,
+          "name": "안개 너머의 두건",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 35,
+          "name": "안개 너머의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 35,
+          "name": "안개 너머의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 35,
+          "name": "안개 너머의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 35,
+          "name": "안개 너머의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 35,
+          "name": "안개 너머의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 35,
+          "name": "안개 너머의 단궁",
+          "grade": 2
+        }
+      ],
+      "power": 171.46800000000002,
+      "maxHP": 507,
+      "maxMP": 520
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 45,
+          "name": "깊은 맹세의 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 45,
+          "name": "깊은 맹세의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 45,
+          "name": "깊은 맹세의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 45,
+          "name": "깊은 맹세의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 45,
+          "name": "깊은 맹세의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 45,
+          "name": "깊은 맹세의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 45,
+          "name": "깊은 맹세의 단궁",
+          "grade": 2
+        }
+      ],
+      "power": 186.9056,
+      "maxHP": 537,
+      "maxMP": 520
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 55,
+          "name": "새벽의 불꽃 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 55,
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 55,
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 55,
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 55,
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 55,
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 55,
+          "name": "새벽의 불꽃 단궁",
+          "grade": 2
+        }
+      ],
+      "power": 235.84320000000002,
+      "maxHP": 657,
+      "maxMP": 620
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 45,
+          "name": "깊은 맹세의 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 45,
+          "name": "깊은 맹세의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 45,
+          "name": "깊은 맹세의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 45,
+          "name": "깊은 맹세의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 45,
+          "name": "깊은 맹세의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 45,
+          "name": "깊은 맹세의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 45,
+          "name": "깊은 맹세의 단궁",
+          "grade": 2
+        }
+      ],
+      "power": 217.1456,
+      "maxHP": 622,
+      "maxMP": 620
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 35,
+          "name": "안개 너머의 머리띠",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 35,
+          "name": "안개 너머의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 35,
+          "name": "안개 너머의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 35,
+          "name": "안개 너머의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 35,
+          "name": "안개 너머의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 35,
+          "name": "안개 너머의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 35,
+          "name": "안개 너머의 권갑 붕대",
+          "grade": 2
+        }
+      ],
+      "power": 184.668,
+      "maxHP": 565,
+      "maxMP": 520
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 45,
+          "name": "깊은 맹세의 머리띠",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 45,
+          "name": "깊은 맹세의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 45,
+          "name": "깊은 맹세의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 45,
+          "name": "깊은 맹세의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 45,
+          "name": "깊은 맹세의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 45,
+          "name": "깊은 맹세의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 45,
+          "name": "깊은 맹세의 권갑 붕대",
+          "grade": 2
+        }
+      ],
+      "power": 200.3456,
+      "maxHP": 595,
+      "maxMP": 520
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 55,
+          "name": "새벽의 불꽃 머리띠",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 55,
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 55,
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 55,
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 55,
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 55,
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 55,
+          "name": "새벽의 불꽃 권갑 붕대",
+          "grade": 2
+        }
+      ],
+      "power": 249.52320000000003,
+      "maxHP": 1025,
+      "maxMP": 620
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 45,
+          "name": "깊은 맹세의 머리띠",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 45,
+          "name": "깊은 맹세의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 45,
+          "name": "깊은 맹세의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 45,
+          "name": "깊은 맹세의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 45,
+          "name": "깊은 맹세의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 45,
+          "name": "깊은 맹세의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 45,
+          "name": "깊은 맹세의 권갑 붕대",
+          "grade": 2
+        }
+      ],
+      "power": 230.5856,
+      "maxHP": 990,
+      "maxMP": 620
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 35,
+          "name": "안개 너머의 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 35,
+          "name": "안개 너머의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 35,
+          "name": "안개 너머의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 35,
+          "name": "안개 너머의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 35,
+          "name": "안개 너머의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 35,
+          "name": "안개 너머의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 35,
+          "name": "안개 너머의 대검",
+          "grade": 2
+        }
+      ],
+      "power": 190.168,
+      "maxHP": 705,
+      "maxMP": 520
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 45,
+          "name": "깊은 맹세의 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 45,
+          "name": "깊은 맹세의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 45,
+          "name": "깊은 맹세의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 45,
+          "name": "깊은 맹세의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 45,
+          "name": "깊은 맹세의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 45,
+          "name": "깊은 맹세의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 45,
+          "name": "깊은 맹세의 대검",
+          "grade": 2
+        }
+      ],
+      "power": 205.9456,
+      "maxHP": 735,
+      "maxMP": 520
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 55,
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 55,
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 55,
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 55,
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 55,
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 55,
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 55,
+          "name": "새벽의 불꽃 대검",
+          "grade": 2
+        }
+      ],
+      "power": 255.22320000000002,
+      "maxHP": 865,
+      "maxMP": 620
+    },
+    {
+      "items": [
+        {
+          "slot": "hat",
+          "level": 45,
+          "name": "깊은 맹세의 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "level": 45,
+          "name": "깊은 맹세의 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "level": 45,
+          "name": "깊은 맹세의 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "level": 45,
+          "name": "깊은 맹세의 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "level": 45,
+          "name": "깊은 맹세의 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "level": 45,
+          "name": "깊은 맹세의 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "level": 45,
+          "name": "깊은 맹세의 대검",
+          "grade": 2
+        }
+      ],
+      "power": 236.18560000000002,
+      "maxHP": 830,
+      "maxMP": 620
+    }
+  ]
+}

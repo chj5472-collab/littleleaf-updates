@@ -129,7 +129,7 @@ function route(job){
 const results=entries.map(route);
 console.log(JSON.stringify({
  scope:'Estimated minutes, not a timed completion. Each with... column adds only that activity to practice. allFour adds each once. No change to the game or reward table.',
- practice:'sensitivity.cjs practice route. Resident reports, rescues, 18 escort boards, early turn-ins, ecology and co-op passages already included. Four reference careers only. No retry surcharge.',
+ practice:'sensitivity.cjs practice route. Resident reports, rescues, 18 escort boards, early turn-ins, ecology and all six passages via combat already included. The 18 cooperative skips replace the second fights only in last-mile-time.cjs. Four reference careers only. No retry surcharge.',
  assumptions:{cps,advance,walk,trace,secondsPerTurn,
   leon:'Six scenes after normal patrols have reached Lv.60. No hunting credit, XP or separate portal. Range varies seconds per puzzle turn only.',
   twins:'One chapter 1 sample reused for six chapters. Screenshot pauses remain. No allowance for portal search or the effect of boss recovery.',

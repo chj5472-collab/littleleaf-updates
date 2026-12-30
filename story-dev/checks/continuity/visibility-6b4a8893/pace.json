@@ -1,0 +1,668 @@
+{
+  "build": "6b4a8893",
+  "source": "34a3d26ef4efde14f4105dede5132584744c9b46",
+  "reference": "../pace/last-mile-time.cjs",
+  "model": "Estimates in minutes, one sample career per job. The main route here replaces remaining pre-promotion hunts with local quests. All 6 passages counted. Regional quests and cooperative routes are optional scenarios.",
+  "routes": {
+    "warrior": {
+      "job": "warrior",
+      "career": "darkKnight",
+      "minutes": {
+        "base": 564.946,
+        "removedHunt": 15.931,
+        "removedPortals": 2.333,
+        "lateDelta": -0.736,
+        "added": 5.924,
+        "recovered": 551.87,
+        "withRegionalQuests": 554.999,
+        "withCooperation": 557.254,
+        "regionalCooperation": 560.383
+      },
+      "cooperation": {
+        "chars": 1483,
+        "lines": 48,
+        "inputs": 54,
+        "extraPixels": 7488,
+        "hold": 13.680000000000003,
+        "skippedFormations": 18,
+        "addedMinutes": 9.43,
+        "removedCombatMinutes": 4.046
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 285.1609925130425,
+          "late": 181.312097795341,
+          "dungeon": 26.993321852025332,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 272.8216595720945,
+          "late": 180.57561990606473,
+          "dungeon": 26.993321852025332,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 272.8216595720945,
+          "late": 183.7046079591156,
+          "dungeon": 26.993321852025332,
+          "retry": 0
+        }
+      },
+      "before30Extra": [
+        269,
+        0
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2931,
+        "withRegionalQuests": 1489
+      },
+      "fields": {
+        "main": [
+          {
+            "level": 35,
+            "hp": [
+              144624,
+              0,
+              580970
+            ],
+            "kills": [
+              99,
+              0,
+              321
+            ],
+            "extra": 199,
+            "baseHP": 1358,
+            "kpm": 32.74997441408249,
+            "carryIn": 1712.5
+          },
+          {
+            "level": 45,
+            "hp": [
+              371683,
+              0,
+              1433213
+            ],
+            "kills": [
+              117,
+              0,
+              387
+            ],
+            "extra": 237,
+            "baseHP": 2897,
+            "kpm": 48.57316332726169,
+            "carryIn": 2426.5
+          },
+          {
+            "level": 55,
+            "hp": [
+              803265,
+              0,
+              3005047
+            ],
+            "kills": [
+              135,
+              0,
+              443
+            ],
+            "extra": 267,
+            "baseHP": 5470,
+            "kpm": 40.94480341511221,
+            "carryIn": 3144.5
+          }
+        ],
+        "regional": [
+          {
+            "level": 35,
+            "hp": [
+              118522,
+              66495,
+              168592
+            ],
+            "kills": [
+              79,
+              40,
+              94
+            ],
+            "extra": 0,
+            "baseHP": 1358,
+            "kpm": 32.74997441408249,
+            "carryIn": 1991.5
+          },
+          {
+            "level": 45,
+            "hp": [
+              312295,
+              139158,
+              455921
+            ],
+            "kills": [
+              99,
+              40,
+              122
+            ],
+            "extra": 0,
+            "baseHP": 2897,
+            "kpm": 48.57316332726169,
+            "carryIn": 746.5
+          },
+          {
+            "level": 55,
+            "hp": [
+              694686,
+              257863,
+              1009625
+            ],
+            "kills": [
+              117,
+              40,
+              150
+            ],
+            "extra": 0,
+            "baseHP": 5470,
+            "kpm": 40.94480341511221,
+            "carryIn": 5303.5
+          }
+        ]
+      }
+    },
+    "mage": {
+      "job": "mage",
+      "career": "druid",
+      "minutes": {
+        "base": 549.199,
+        "removedHunt": 59.464,
+        "removedPortals": 2.333,
+        "lateDelta": -1.347,
+        "added": 22.204,
+        "recovered": 508.259,
+        "withRegionalQuests": 504.268,
+        "withCooperation": 513.245,
+        "regionalCooperation": 509.254
+      },
+      "cooperation": {
+        "chars": 1483,
+        "lines": 48,
+        "inputs": 54,
+        "extraPixels": 7488,
+        "hold": 13.680000000000003,
+        "skippedFormations": 18,
+        "addedMinutes": 9.43,
+        "removedCombatMinutes": 4.444
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 252.31171893604514,
+          "late": 197.04764693733492,
+          "dungeon": 28.360021582483245,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 212.7189009111387,
+          "late": 195.70073560285934,
+          "dungeon": 28.360021582483245,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 212.7189009111387,
+          "late": 191.709602221196,
+          "dungeon": 28.360021582483245,
+          "retry": 0
+        }
+      },
+      "before30Extra": [
+        1065,
+        0
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2924,
+        "withRegionalQuests": 1489
+      },
+      "fields": {
+        "main": [
+          {
+            "level": 35,
+            "hp": [
+              144624,
+              0,
+              580970
+            ],
+            "kills": [
+              99,
+              0,
+              321
+            ],
+            "extra": 199,
+            "baseHP": 1358,
+            "kpm": 36.51485951922101,
+            "carryIn": 1724.5
+          },
+          {
+            "level": 45,
+            "hp": [
+              371683,
+              0,
+              1436610
+            ],
+            "kills": [
+              117,
+              0,
+              388
+            ],
+            "extra": 238,
+            "baseHP": 2897,
+            "kpm": 28.574344320849068,
+            "carryIn": 2405.5
+          },
+          {
+            "level": 55,
+            "hp": [
+              803265,
+              0,
+              3005047
+            ],
+            "kills": [
+              135,
+              0,
+              443
+            ],
+            "extra": 267,
+            "baseHP": 5470,
+            "kpm": 27.93453257649726,
+            "carryIn": 3158.5
+          }
+        ],
+        "regional": [
+          {
+            "level": 35,
+            "hp": [
+              118522,
+              66495,
+              168592
+            ],
+            "kills": [
+              79,
+              40,
+              94
+            ],
+            "extra": 0,
+            "baseHP": 1358,
+            "kpm": 36.51485951922101,
+            "carryIn": 2210.5
+          },
+          {
+            "level": 45,
+            "hp": [
+              312295,
+              139158,
+              455921
+            ],
+            "kills": [
+              99,
+              40,
+              122
+            ],
+            "extra": 0,
+            "baseHP": 2897,
+            "kpm": 28.574344320849068,
+            "carryIn": 965.5
+          },
+          {
+            "level": 55,
+            "hp": [
+              694686,
+              257863,
+              1009625
+            ],
+            "kills": [
+              117,
+              40,
+              150
+            ],
+            "extra": 0,
+            "baseHP": 5470,
+            "kpm": 27.93453257649726,
+            "carryIn": 5522.5
+          }
+        ]
+      }
+    },
+    "archer": {
+      "job": "archer",
+      "career": "shadowArcher",
+      "minutes": {
+        "base": 546.809,
+        "removedHunt": 68.148,
+        "removedPortals": 2.333,
+        "lateDelta": -1.067,
+        "added": 21.679,
+        "recovered": 496.94,
+        "withRegionalQuests": 500.084,
+        "withCooperation": 502.322,
+        "regionalCooperation": 505.465
+      },
+      "cooperation": {
+        "chars": 1483,
+        "lines": 48,
+        "inputs": 54,
+        "extraPixels": 7488,
+        "hold": 13.680000000000003,
+        "skippedFormations": 18,
+        "addedMinutes": 9.43,
+        "removedCombatMinutes": 4.049
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 266.5169199089579,
+          "late": 181.82797211939618,
+          "dungeon": 26.98489465232648,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 217.7152026691681,
+          "late": 180.7607080126171,
+          "dungeon": 26.98489465232648,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 217.7152026691681,
+          "late": 183.9039815772038,
+          "dungeon": 26.98489465232648,
+          "retry": 0
+        }
+      },
+      "before30Extra": [
+        1089,
+        0
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2928,
+        "withRegionalQuests": 1489
+      },
+      "fields": {
+        "main": [
+          {
+            "level": 35,
+            "hp": [
+              144624,
+              0,
+              582610
+            ],
+            "kills": [
+              99,
+              0,
+              322
+            ],
+            "extra": 200,
+            "baseHP": 1358,
+            "kpm": 36.00270261574595,
+            "carryIn": 1702.5
+          },
+          {
+            "level": 45,
+            "hp": [
+              371683,
+              0,
+              1436610
+            ],
+            "kills": [
+              117,
+              0,
+              388
+            ],
+            "extra": 238,
+            "baseHP": 2897,
+            "kpm": 37.580071174377224,
+            "carryIn": 2414.5
+          },
+          {
+            "level": 55,
+            "hp": [
+              803265,
+              0,
+              3011285
+            ],
+            "kills": [
+              135,
+              0,
+              444
+            ],
+            "extra": 268,
+            "baseHP": 5470,
+            "kpm": 39.15220940206414,
+            "carryIn": 3106.5
+          }
+        ],
+        "regional": [
+          {
+            "level": 35,
+            "hp": [
+              118522,
+              66495,
+              168592
+            ],
+            "kills": [
+              79,
+              40,
+              94
+            ],
+            "extra": 0,
+            "baseHP": 1358,
+            "kpm": 36.00270261574595,
+            "carryIn": 2089.5
+          },
+          {
+            "level": 45,
+            "hp": [
+              312295,
+              139158,
+              455921
+            ],
+            "kills": [
+              99,
+              40,
+              122
+            ],
+            "extra": 0,
+            "baseHP": 2897,
+            "kpm": 37.580071174377224,
+            "carryIn": 844.5
+          },
+          {
+            "level": 55,
+            "hp": [
+              694686,
+              257863,
+              1009625
+            ],
+            "kills": [
+              117,
+              40,
+              150
+            ],
+            "extra": 0,
+            "baseHP": 5470,
+            "kpm": 39.15220940206414,
+            "carryIn": 5401.5
+          }
+        ]
+      }
+    },
+    "fighter": {
+      "job": "fighter",
+      "career": "qigong",
+      "minutes": {
+        "base": 495.544,
+        "removedHunt": 64.078,
+        "removedPortals": 2.333,
+        "lateDelta": -1.078,
+        "added": 20.667,
+        "recovered": 448.721,
+        "withRegionalQuests": 468.098,
+        "withCooperation": 454.994,
+        "regionalCooperation": 474.371
+      },
+      "cooperation": {
+        "chars": 1483,
+        "lines": 48,
+        "inputs": 54,
+        "extraPixels": 7488,
+        "hold": 13.680000000000003,
+        "skippedFormations": 18,
+        "addedMinutes": 9.43,
+        "removedCombatMinutes": 3.157
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 250.9300907236247,
+          "late": 149.14093700676554,
+          "dungeon": 23.993947718393862,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 205.18516009203407,
+          "late": 148.06279873070713,
+          "dungeon": 23.993947718393862,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 205.18516009203407,
+          "late": 167.4395122964198,
+          "dungeon": 23.993947718393862,
+          "retry": 0
+        }
+      },
+      "before30Extra": [
+        1082,
+        0
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2927,
+        "withRegionalQuests": 1489
+      },
+      "fields": {
+        "main": [
+          {
+            "level": 35,
+            "hp": [
+              144624,
+              0,
+              580970
+            ],
+            "kills": [
+              99,
+              0,
+              321
+            ],
+            "extra": 199,
+            "baseHP": 1358,
+            "kpm": 59.815650127475976,
+            "carryIn": 1730.5
+          },
+          {
+            "level": 45,
+            "hp": [
+              371683,
+              0,
+              1436610
+            ],
+            "kills": [
+              117,
+              0,
+              388
+            ],
+            "extra": 238,
+            "baseHP": 2897,
+            "kpm": 50.7731876925031,
+            "carryIn": 2411.5
+          },
+          {
+            "level": 55,
+            "hp": [
+              803265,
+              0,
+              3011285
+            ],
+            "kills": [
+              135,
+              0,
+              444
+            ],
+            "extra": 268,
+            "baseHP": 5470,
+            "kpm": 56.25992202771148,
+            "carryIn": 3103.5
+          }
+        ],
+        "regional": [
+          {
+            "level": 35,
+            "hp": [
+              118522,
+              66495,
+              168592
+            ],
+            "kills": [
+              79,
+              40,
+              94
+            ],
+            "extra": 0,
+            "baseHP": 1358,
+            "kpm": 59.815650127475976,
+            "carryIn": 2117.5
+          },
+          {
+            "level": 45,
+            "hp": [
+              312295,
+              139158,
+              455921
+            ],
+            "kills": [
+              99,
+              40,
+              122
+            ],
+            "extra": 0,
+            "baseHP": 2897,
+            "kpm": 50.7731876925031,
+            "carryIn": 872.5
+          },
+          {
+            "level": 55,
+            "hp": [
+              694686,
+              257863,
+              1009625
+            ],
+            "kills": [
+              117,
+              40,
+              150
+            ],
+            "extra": 0,
+            "baseHP": 5470,
+            "kpm": 56.25992202771148,
+            "carryIn": 5429.5
+          }
+        ]
+      }
+    }
+  }
+}

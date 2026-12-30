@@ -1,0 +1,886 @@
+{
+  "warrior": {
+    "career": "darkKnight",
+    "rates": [
+      {
+        "level": 48,
+        "gear": 35,
+        "kills": 27,
+        "seconds": 35.31290000000011,
+        "wall": 37.448,
+        "combatXP": 968,
+        "questXP": 1305,
+        "xpMinute": 1644.725,
+        "wallXPMinute": 1550.951,
+        "killsMinute": 45.876,
+        "hpMinute": 159592.67,
+        "lostHP": 254,
+        "hpPotions": 1,
+        "mpPotions": 4,
+        "mixed": 0,
+        "power": 190.168
+      },
+      {
+        "level": 48,
+        "gear": 45,
+        "kills": 30,
+        "seconds": 35.454800000000105,
+        "wall": 37.785,
+        "combatXP": 1166,
+        "questXP": 1305,
+        "xpMinute": 1973.217,
+        "wallXPMinute": 1851.528,
+        "killsMinute": 50.769,
+        "hpMinute": 186836.197,
+        "lostHP": 241,
+        "hpPotions": 1,
+        "mpPotions": 4,
+        "mixed": 0,
+        "power": 205.9456
+      },
+      {
+        "level": 58,
+        "gear": 55,
+        "kills": 21,
+        "seconds": 35.2127,
+        "wall": 37.156,
+        "combatXP": 819,
+        "questXP": 1655,
+        "xpMinute": 1395.519,
+        "wallXPMinute": 1322.532,
+        "killsMinute": 35.783,
+        "hpMinute": 223211.512,
+        "lostHP": 346,
+        "hpPotions": 1,
+        "mpPotions": 4,
+        "mixed": 0,
+        "power": 255.22320000000002
+      },
+      {
+        "level": 58,
+        "gear": 45,
+        "kills": 21,
+        "seconds": 35.35199999999992,
+        "wall": 37.92,
+        "combatXP": 819,
+        "questXP": 1655,
+        "xpMinute": 1390.02,
+        "wallXPMinute": 1295.886,
+        "killsMinute": 35.642,
+        "hpMinute": 222331.976,
+        "lostHP": 463,
+        "hpPotions": 2,
+        "mpPotions": 4,
+        "mixed": 0,
+        "power": 236.18560000000002
+      }
+    ],
+    "first60": 1.62,
+    "boss": -0.117,
+    "routes": {
+      "main": {
+        "combat": 551.87,
+        "cooperation": 557.254,
+        "current": {
+          "adjustment": -5.693,
+          "combat": 546.177,
+          "cooperation": 551.561,
+          "withLeon": {
+            "kills": 215,
+            "saved": 6.95,
+            "combat": [
+              543.317,
+              545.727
+            ],
+            "cooperation": [
+              548.701,
+              551.111
+            ]
+          }
+        },
+        "earlier": {
+          "adjustment": -4.331,
+          "combat": 547.539,
+          "cooperation": 552.923,
+          "withLeon": {
+            "kills": 215,
+            "saved": 6.977,
+            "combat": [
+              544.652,
+              547.062
+            ],
+            "cooperation": [
+              550.036,
+              552.446
+            ]
+          }
+        },
+        "rows": [
+          {
+            "level": 37,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 38,
+            "kills": 321,
+            "hp": 580970,
+            "before": 13.063,
+            "current": 8.335,
+            "earlier": 8.335
+          },
+          {
+            "level": 47,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 48,
+            "kills": 387,
+            "hp": 1433213,
+            "before": 10.185,
+            "current": 7.671,
+            "earlier": 8.98
+          },
+          {
+            "level": 57,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 58,
+            "kills": 443,
+            "hp": 3005047,
+            "before": 13.417,
+            "current": 13.463,
+            "earlier": 13.516
+          }
+        ]
+      },
+      "regional": {
+        "combat": 554.999,
+        "cooperation": 560.383,
+        "current": {
+          "adjustment": -0.319,
+          "combat": 554.68,
+          "cooperation": 560.064
+        },
+        "earlier": {
+          "adjustment": 0.115,
+          "combat": 555.114,
+          "cooperation": 560.498
+        },
+        "rows": [
+          {
+            "level": 37,
+            "kills": 40,
+            "hp": 66495,
+            "before": 1.495,
+            "current": 1.216,
+            "earlier": 1.216
+          },
+          {
+            "level": 38,
+            "kills": 94,
+            "hp": 168592,
+            "before": 3.791,
+            "current": 2.419,
+            "earlier": 2.419
+          },
+          {
+            "level": 47,
+            "kills": 40,
+            "hp": 139158,
+            "before": 0.989,
+            "current": 1.237,
+            "earlier": 1.237
+          },
+          {
+            "level": 48,
+            "kills": 122,
+            "hp": 455921,
+            "before": 3.24,
+            "current": 2.44,
+            "earlier": 2.857
+          },
+          {
+            "level": 57,
+            "kills": 40,
+            "hp": 257863,
+            "before": 1.151,
+            "current": 1.516,
+            "earlier": 1.516
+          },
+          {
+            "level": 58,
+            "kills": 150,
+            "hp": 1009625,
+            "before": 4.508,
+            "current": 4.523,
+            "earlier": 4.541
+          }
+        ]
+      }
+    }
+  },
+  "mage": {
+    "career": "druid",
+    "rates": [
+      {
+        "level": 48,
+        "gear": 35,
+        "kills": 13,
+        "seconds": 35.28939999999991,
+        "wall": 35.469,
+        "combatXP": 455,
+        "questXP": 0,
+        "xpMinute": 773.603,
+        "wallXPMinute": 769.686,
+        "killsMinute": 22.103,
+        "hpMinute": 75083.736,
+        "lostHP": 284,
+        "hpPotions": 0,
+        "mpPotions": 0,
+        "mixed": 0,
+        "power": 196.768
+      },
+      {
+        "level": 48,
+        "gear": 45,
+        "kills": 17,
+        "seconds": 35.559799999999875,
+        "wall": 35.651,
+        "combatXP": 618,
+        "questXP": 0,
+        "xpMinute": 1042.751,
+        "wallXPMinute": 1040.083,
+        "killsMinute": 28.684,
+        "hpMinute": 101167.048,
+        "lostHP": 89,
+        "hpPotions": 0,
+        "mpPotions": 0,
+        "mixed": 0,
+        "power": 212.66560000000004
+      },
+      {
+        "level": 58,
+        "gear": 55,
+        "kills": 15,
+        "seconds": 35.19889999999987,
+        "wall": 35.394,
+        "combatXP": 585,
+        "questXP": 0,
+        "xpMinute": 997.19,
+        "wallXPMinute": 991.694,
+        "killsMinute": 25.569,
+        "hpMinute": 159499.303,
+        "lostHP": 36,
+        "hpPotions": 0,
+        "mpPotions": 0,
+        "mixed": 0,
+        "power": 288.26952000000006
+      },
+      {
+        "level": 58,
+        "gear": 45,
+        "kills": 10,
+        "seconds": 35.23759999999992,
+        "wall": 35.363,
+        "combatXP": 390,
+        "questXP": 0,
+        "xpMinute": 664.063,
+        "wallXPMinute": 661.709,
+        "killsMinute": 17.027,
+        "hpMinute": 106216.087,
+        "lostHP": 80,
+        "hpPotions": 0,
+        "mpPotions": 0,
+        "mixed": 0,
+        "power": 267.1961600000001
+      }
+    ],
+    "first60": -0.57,
+    "boss": -0.117,
+    "routes": {
+      "main": {
+        "combat": 508.259,
+        "cooperation": 513.245,
+        "current": {
+          "adjustment": -7.373,
+          "combat": 500.886,
+          "cooperation": 505.872,
+          "withLeon": {
+            "kills": 215,
+            "saved": 9.726,
+            "combat": [
+              495.25,
+              497.67
+            ],
+            "cooperation": [
+              500.236,
+              502.656
+            ]
+          }
+        },
+        "earlier": {
+          "adjustment": 7.011,
+          "combat": 515.27,
+          "cooperation": 520.256,
+          "withLeon": {
+            "kills": 215,
+            "saved": 14.605,
+            "combat": [
+              504.755,
+              507.175
+            ],
+            "cooperation": [
+              509.741,
+              512.161
+            ]
+          }
+        },
+        "rows": [
+          {
+            "level": 37,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 38,
+            "kills": 321,
+            "hp": 580970,
+            "before": 11.716,
+            "current": 9.01,
+            "earlier": 9.01
+          },
+          {
+            "level": 47,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 48,
+            "kills": 388,
+            "hp": 1436610,
+            "before": 17.355,
+            "current": 14.2,
+            "earlier": 19.133
+          },
+          {
+            "level": 57,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 58,
+            "kills": 443,
+            "hp": 3005047,
+            "before": 19.666,
+            "current": 18.841,
+            "earlier": 28.292
+          }
+        ]
+      },
+      "regional": {
+        "combat": 504.268,
+        "cooperation": 509.254,
+        "current": {
+          "adjustment": -3.409,
+          "combat": 500.859,
+          "cooperation": 505.845
+        },
+        "earlier": {
+          "adjustment": 1.332,
+          "combat": 505.6,
+          "cooperation": 510.586
+        },
+        "rows": [
+          {
+            "level": 37,
+            "kills": 40,
+            "hp": 66495,
+            "before": 1.341,
+            "current": 1.211,
+            "earlier": 1.211
+          },
+          {
+            "level": 38,
+            "kills": 94,
+            "hp": 168592,
+            "before": 3.4,
+            "current": 2.615,
+            "earlier": 2.615
+          },
+          {
+            "level": 47,
+            "kills": 40,
+            "hp": 139158,
+            "before": 1.681,
+            "current": 1.166,
+            "earlier": 1.166
+          },
+          {
+            "level": 48,
+            "kills": 122,
+            "hp": 455921,
+            "before": 5.508,
+            "current": 4.507,
+            "earlier": 6.072
+          },
+          {
+            "level": 57,
+            "kills": 40,
+            "hp": 257863,
+            "before": 1.688,
+            "current": 1.673,
+            "earlier": 1.673
+          },
+          {
+            "level": 58,
+            "kills": 150,
+            "hp": 1009625,
+            "before": 6.607,
+            "current": 6.33,
+            "earlier": 9.505
+          }
+        ]
+      }
+    }
+  },
+  "archer": {
+    "career": "shadowArcher",
+    "rates": [
+      {
+        "level": 48,
+        "gear": 35,
+        "kills": 28,
+        "seconds": 35.212000000000295,
+        "wall": 38.191,
+        "combatXP": 1003,
+        "questXP": 1305,
+        "xpMinute": 1709.076,
+        "wallXPMinute": 1575.764,
+        "killsMinute": 47.711,
+        "hpMinute": 165838.351,
+        "lostHP": 124,
+        "hpPotions": 0,
+        "mpPotions": 3,
+        "mixed": 0,
+        "power": 171.46800000000002
+      },
+      {
+        "level": 48,
+        "gear": 45,
+        "kills": 28,
+        "seconds": 35.20220000000025,
+        "wall": 38.564,
+        "combatXP": 1026,
+        "questXP": 1305,
+        "xpMinute": 1748.754,
+        "wallXPMinute": 1596.307,
+        "killsMinute": 47.724,
+        "hpMinute": 169649.624,
+        "lostHP": 216,
+        "hpPotions": 1,
+        "mpPotions": 2,
+        "mixed": 0,
+        "power": 186.9056
+      },
+      {
+        "level": 58,
+        "gear": 55,
+        "kills": 23,
+        "seconds": 35.26760000000002,
+        "wall": 37.727,
+        "combatXP": 897,
+        "questXP": 1655,
+        "xpMinute": 1526.047,
+        "wallXPMinute": 1426.565,
+        "killsMinute": 39.129,
+        "hpMinute": 244089.192,
+        "lostHP": 140,
+        "hpPotions": 0,
+        "mpPotions": 3,
+        "mixed": 0,
+        "power": 235.84320000000002
+      },
+      {
+        "level": 58,
+        "gear": 45,
+        "kills": 15,
+        "seconds": 35.21880000000001,
+        "wall": 38.214,
+        "combatXP": 585,
+        "questXP": 0,
+        "xpMinute": 996.627,
+        "wallXPMinute": 918.512,
+        "killsMinute": 25.555,
+        "hpMinute": 159409.179,
+        "lostHP": 195,
+        "hpPotions": 0,
+        "mpPotions": 2,
+        "mixed": 0,
+        "power": 217.1456
+      }
+    ],
+    "first60": -0.92,
+    "boss": -0.05,
+    "routes": {
+      "main": {
+        "combat": 496.94,
+        "cooperation": 502.322,
+        "current": {
+          "adjustment": -10.833,
+          "combat": 486.107,
+          "cooperation": 491.489
+        },
+        "earlier": {
+          "adjustment": -4.085,
+          "combat": 492.855,
+          "cooperation": 498.237
+        },
+        "rows": [
+          {
+            "level": 37,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 38,
+            "kills": 322,
+            "hp": 582610,
+            "before": 11.916,
+            "current": 8.505,
+            "earlier": 8.505
+          },
+          {
+            "level": 47,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 48,
+            "kills": 388,
+            "hp": 1436610,
+            "before": 13.196,
+            "current": 8.468,
+            "earlier": 8.663
+          },
+          {
+            "level": 57,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 58,
+            "kills": 444,
+            "hp": 3011285,
+            "before": 14.061,
+            "current": 12.337,
+            "earlier": 18.89
+          }
+        ]
+      },
+      "regional": {
+        "combat": 500.084,
+        "cooperation": 505.465,
+        "current": {
+          "adjustment": -3.263,
+          "combat": 496.821,
+          "cooperation": 502.202
+        },
+        "earlier": {
+          "adjustment": -1.004,
+          "combat": 499.08,
+          "cooperation": 504.461
+        },
+        "rows": [
+          {
+            "level": 37,
+            "kills": 40,
+            "hp": 66495,
+            "before": 1.36,
+            "current": 1.092,
+            "earlier": 1.092
+          },
+          {
+            "level": 38,
+            "kills": 94,
+            "hp": 168592,
+            "before": 3.448,
+            "current": 2.461,
+            "earlier": 2.461
+          },
+          {
+            "level": 47,
+            "kills": 40,
+            "hp": 139158,
+            "before": 1.278,
+            "current": 1.241,
+            "earlier": 1.241
+          },
+          {
+            "level": 48,
+            "kills": 122,
+            "hp": 455921,
+            "before": 4.188,
+            "current": 2.687,
+            "earlier": 2.749
+          },
+          {
+            "level": 57,
+            "kills": 40,
+            "hp": 257863,
+            "before": 1.204,
+            "current": 2.282,
+            "earlier": 2.282
+          },
+          {
+            "level": 58,
+            "kills": 150,
+            "hp": 1009625,
+            "before": 4.714,
+            "current": 4.136,
+            "earlier": 6.334
+          }
+        ]
+      }
+    }
+  },
+  "fighter": {
+    "career": "qigong",
+    "rates": [
+      {
+        "level": 48,
+        "gear": 35,
+        "kills": 30,
+        "seconds": 35.310200000000165,
+        "wall": 37.547,
+        "combatXP": 1166,
+        "questXP": 1305,
+        "xpMinute": 1981.297,
+        "wallXPMinute": 1863.265,
+        "killsMinute": 50.977,
+        "hpMinute": 187601.316,
+        "lostHP": 372,
+        "hpPotions": 2,
+        "mpPotions": 1,
+        "mixed": 0,
+        "power": 184.668
+      },
+      {
+        "level": 48,
+        "gear": 45,
+        "kills": 31,
+        "seconds": 35.16149999999985,
+        "wall": 36.879,
+        "combatXP": 1085,
+        "questXP": 1305,
+        "xpMinute": 1851.457,
+        "wallXPMinute": 1765.232,
+        "killsMinute": 52.899,
+        "hpMinute": 179697.112,
+        "lostHP": 351,
+        "hpPotions": 1,
+        "mpPotions": 2,
+        "mixed": 0,
+        "power": 200.3456
+      },
+      {
+        "level": 58,
+        "gear": 55,
+        "kills": 32,
+        "seconds": 35.28790000000005,
+        "wall": 37.935,
+        "combatXP": 1326,
+        "questXP": 1655,
+        "xpMinute": 2254.597,
+        "wallXPMinute": 2097.272,
+        "killsMinute": 54.41,
+        "hpMinute": 352135.435,
+        "lostHP": 350,
+        "hpPotions": 1,
+        "mpPotions": 1,
+        "mixed": 0,
+        "power": 249.52320000000003
+      },
+      {
+        "level": 58,
+        "gear": 45,
+        "kills": 31,
+        "seconds": 35.27180000000003,
+        "wall": 37.245,
+        "combatXP": 1209,
+        "questXP": 1655,
+        "xpMinute": 2056.6,
+        "wallXPMinute": 1947.644,
+        "killsMinute": 52.733,
+        "hpMinute": 328950.606,
+        "lostHP": 273,
+        "hpPotions": 0,
+        "mpPotions": 1,
+        "mixed": 0,
+        "power": 230.5856
+      }
+    ],
+    "first60": 0.5,
+    "boss": 0.05,
+    "routes": {
+      "main": {
+        "combat": 448.721,
+        "cooperation": 454.994,
+        "current": {
+          "adjustment": -2.587,
+          "combat": 446.134,
+          "cooperation": 452.407
+        },
+        "earlier": {
+          "adjustment": -2.322,
+          "combat": 446.399,
+          "cooperation": 452.672
+        },
+        "rows": [
+          {
+            "level": 37,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 38,
+            "kills": 321,
+            "hp": 580970,
+            "before": 7.152,
+            "current": 7.021,
+            "earlier": 7.021
+          },
+          {
+            "level": 47,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 48,
+            "kills": 388,
+            "hp": 1436610,
+            "before": 9.767,
+            "current": 7.995,
+            "earlier": 7.658
+          },
+          {
+            "level": 57,
+            "kills": 0,
+            "hp": 0,
+            "before": 0,
+            "current": 0,
+            "earlier": 0
+          },
+          {
+            "level": 58,
+            "kills": 444,
+            "hp": 3011285,
+            "before": 9.785,
+            "current": 8.551,
+            "earlier": 9.154
+          }
+        ]
+      },
+      "regional": {
+        "combat": 468.098,
+        "cooperation": 474.371,
+        "current": {
+          "adjustment": -0.245,
+          "combat": 467.853,
+          "cooperation": 474.126
+        },
+        "earlier": {
+          "adjustment": -0.15,
+          "combat": 467.948,
+          "cooperation": 474.221
+        },
+        "rows": [
+          {
+            "level": 37,
+            "kills": 40,
+            "hp": 66495,
+            "before": 0.819,
+            "current": 0.802,
+            "earlier": 0.802
+          },
+          {
+            "level": 38,
+            "kills": 94,
+            "hp": 168592,
+            "before": 2.075,
+            "current": 2.037,
+            "earlier": 2.037
+          },
+          {
+            "level": 47,
+            "kills": 40,
+            "hp": 139158,
+            "before": 0.946,
+            "current": 1.136,
+            "earlier": 1.136
+          },
+          {
+            "level": 48,
+            "kills": 122,
+            "hp": 455921,
+            "before": 3.1,
+            "current": 2.537,
+            "earlier": 2.43
+          },
+          {
+            "level": 57,
+            "kills": 40,
+            "hp": 257863,
+            "before": 0.838,
+            "current": 0.884,
+            "earlier": 0.884
+          },
+          {
+            "level": 58,
+            "kills": 150,
+            "hp": 1009625,
+            "before": 3.281,
+            "current": 2.867,
+            "earlier": 3.069
+          }
+        ]
+      }
+    }
+  }
+}
