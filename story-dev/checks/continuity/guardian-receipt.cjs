@@ -63,7 +63,8 @@ async function run(browser,url,role,dir,mode=false){
  const archer=role==='shadowArcher',distance=archer?24:340;
  try{
   await t.goto(url,{waitUntil:'domcontentloaded'});await t.evaluate(seed,role);await idle();
-  await t.evaluate(equip,role);await idle();
+  await t.evaluate(equip,role);await idle();await rejoin();
+  await t.locator('#titleScreen').waitFor({state:'hidden'});
   await t.evaluate(monitor,{distance,dir});
   if(mode){await key('KeyD');await t.waitForFunction(()=>action?.kind==='siegeMode')}
   await key(archer?'KeyD':'KeyF');

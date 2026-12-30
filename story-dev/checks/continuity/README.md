@@ -1,5 +1,7 @@
 # 퀘스트와 저장을 이어서 확인한 기록
 
+[f8c88002 Windows 개발판, 수호자 장비와 궁극기](KEEPER.md)
+
 [c15967dd 원정 전투, 수련길, Windows 패키지](GARDEN.md)
 
 [49def6ff 개발판과 입력 검수, 새 슬롯 테스트](FIGHTER-ROUTES.md) · [빌드별 진행 검수](../../PLAYTEST.md)

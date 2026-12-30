@@ -1,0 +1,79 @@
+{
+  "build": "f8c88002",
+  "source": "1460af9e649c96c47349777fe04bd055d7381089",
+  "ci": 52849849947,
+  "jobs": [
+    [
+      163604456766,
+      "success"
+    ],
+    [
+      163609925968,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2671",
+    "ℹ suites 0",
+    "ℹ pass 2671",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 114088.8185",
+    "ℹ pass 2671",
+    "ℹ fail 0",
+    "ℹ skipped 0",
+    "online f8c88002 1007 downloads 0",
+    "UPGRADE 49def6ff to f8c88002 downloads 23 bytes 1070509 reopen 0",
+    "UPGRADE c15967dd to f8c88002 downloads 9 bytes 358219 reopen 0",
+    "ARROW shadowArcher 1 false {\"map\":\"finale_5_4\",\"job\":\"shadowArcher\",\"place\":\"finale_5_4\",\"hp\":515,\"mp\":564.1459999999986,\"x\":1080.8258929434728,\"dx\":46.060075988131985,\"weapon\":\"shortbow\",\"boss\":0,\"step\":4,\"guardian\":1,\"size\":0,\"kills\":0,\"aim\":[24],\"fired\":[[\"piercing\",1,1768.36,1768.359999999986,160.76]],\"cd\":{\"abyssPiercer\":11.170800000000012}}",
+    "KEEPER_REJOIN {\"map\":\"finale_5_4\",\"job\":\"shadowArcher\",\"place\":\"finale_5_4\",\"hp\":515,\"mp\":564.3949999999985,\"x\":220,\"dx\":null,\"weapon\":\"shortbow\",\"boss\":1,\"step\":5,\"guardian\":0,\"trophy\":{\"itemId\":\"trail_archer_60_pants\",\"lines\":3},\"info\":[\"right\",\"수호자 장비 가까이 이동\",1120,439,\"\",true],\"size\":0,\"kills\":1,\"cd\":{}}",
+    "KEEPER_CLAIM {\"item\":\"trail_archer_60_pants\",\"lines\":3,\"claimed\":{\"map\":\"finale_5_4\",\"job\":\"shadowArcher\",\"place\":\"finale_5_4\",\"hp\":515,\"mp\":581.5444999999911,\"x\":220,\"dx\":null,\"weapon\":\"shortbow\",\"boss\":1,\"step\":5,\"guardian\":0,\"size\":1,\"kills\":1,\"cd\":{}}}",
+    "ARROW shadowArcher -1 false {\"map\":\"finale_5_4\",\"job\":\"shadowArcher\",\"place\":\"finale_5_4\",\"hp\":515,\"mp\":564.0624999999986,\"x\":1172.5128295012655,\"dx\":-45.422503112546565,\"weapon\":\"shortbow\",\"boss\":0,\"step\":4,\"guardian\":1,\"size\":0,\"kills\":0,\"aim\":[24],\"fired\":[[\"piercing\",-1,1768.36,1768.359999999986,160.76]],\"cd\":{\"abyssPiercer\":11.187500000000012}}",
+    "ARROW heavyArcher 1 false {\"map\":\"finale_5_4\",\"job\":\"heavyArcher\",\"place\":\"finale_5_4\",\"hp\":515,\"mp\":600.5824999999928,\"x\":781.5972684259818,\"dx\":367.0297138482508,\"weapon\":\"longbow\",\"boss\":0,\"step\":4,\"guardian\":1,\"size\":0,\"kills\":0,\"aim\":[],\"fired\":[[\"siegeMarch\",1,5801.6,5801.600000000006,165.76]],\"cd\":{\"siegeMarch\":67.51780000000029}}",
+    "ARROW heavyArcher 1 true {\"map\":\"finale_5_4\",\"job\":\"heavyArcher\",\"place\":\"finale_5_4\",\"hp\":515,\"mp\":600.5779999999929,\"x\":781.3312180496368,\"dx\":379.50323223444184,\"weapon\":\"longbow\",\"boss\":0,\"step\":4,\"guardian\":1,\"size\":0,\"kills\":0,\"aim\":[],\"fired\":[[\"siegeMarch\",1,8702.400000000001,8702.399999999994,165.76]],\"cd\":{\"siegeMarch\":67.51850000000026},\"action\":\"siegeMode\"}",
+    "DEFERRED_CHOICE 5 1",
+    "DEFERRED_CHOICE 1 0",
+    "DEFERRED_PASS archer 5 {\"choice\":1,\"step\":3,\"deferred\":true}",
+    "DEFERRED_PASS mage 1 {\"choice\":0,\"step\":3,\"deferred\":true}",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "REWARD_PASS heavyArcher 20 공성 행진",
+    "REWARD_PASS shadowArcher 7 그림자 군단",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PATH_PASS 4-19 {\"inside\":{\"map\":\"passage_4\",\"x\":310,\"y\":574,\"count\":19,\"state\":\"active\",\"track\":[\"lastleaf:4\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트세계수 강림 수련\\n← 왼쪽 포탈 · 기울어진 과수원\\n협력 던전 밖 토벌\\n19 / 20마리\",\"visible\":true,\"stage\":\"battle\"},\"rendered\":{\"top\":195.375,\"bottom\":269.75,\"height\":74.375,\"title\":false,\"client\":540,\"countBottom\":257.75,\"panelBottom\":270.75,\"logTop\":305.15625},\"after\":{\"map\":\"finale_4_1\",\"x\":3410,\"y\":574,\"count\":19,\"state\":\"active\",\"track\":[\"lastleaf:4\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트세계수 강림 수련\\n기울어진 과수원\\n원정지 몬스터 토벌\\n19 / 20마리\",\"visible\":true}}",
+    "PATH_PASS 4-20 {\"inside\":{\"map\":\"passage_4\",\"x\":310,\"y\":574,\"count\":20,\"state\":\"ready\",\"track\":[\"lastleaf:4\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트세계수 강림 수련\\n새벽지기 야영지\\n← 왼쪽 포탈 · 기울어진 과수원\\n세라 교관에게 보고\\n20 / 20마리\",\"visible\":true,\"stage\":\"battle\"},\"rendered\":{\"top\":195.375,\"bottom\":287.109375,\"height\":91.734375,\"title\":false,\"client\":540,\"countBottom\":275.109375,\"panelBottom\":288.109375,\"logTop\":305.15625},\"after\":{\"map\":\"finale_4_1\",\"x\":3410,\"y\":574,\"count\":20,\"state\":\"ready\",\"track\":[\"lastleaf:4\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트세계수 강림 수련\\n← 왼쪽 포탈 · 새벽지기 야영지\\n세라 교관에게 보고\\n20 / 20마리\",\"visible\":true}}",
+    "PATH_PASS 5-19 {\"inside\":{\"map\":\"passage_5\",\"x\":310,\"y\":574,\"count\":19,\"state\":\"active\",\"track\":[\"lastleaf:5\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트\\n세계수 강림 수련\\n← 왼쪽 포탈 · 이름 없는 정원\\n협력 던전 밖 토벌\\n19 / 20마리\",\"visible\":true,\"stage\":\"battle\"},\"rendered\":{\"top\":236.390625,\"bottom\":351.78125,\"height\":115.390625,\"title\":false,\"client\":720,\"countBottom\":333.78125,\"panelBottom\":352.78125,\"logTop\":476.21875},\"after\":{\"map\":\"finale_5_1\",\"x\":2890,\"y\":574,\"count\":19,\"state\":\"active\",\"track\":[\"lastleaf:5\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트\\n세계수 강림 수련\\n이름 없는 정원\\n원정지 몬스터 토벌\\n19 / 20마리\",\"visible\":true}}",
+    "PATH_PASS 5-20 {\"inside\":{\"map\":\"passage_5\",\"x\":310,\"y\":574,\"count\":20,\"state\":\"ready\",\"track\":[\"lastleaf:5\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트\\n세계수 강림 수련\\n마지막 샘\\n← 왼쪽 포탈 · 이름 없는 정원\\n세라 교관에게 보고\\n20 / 20마리\",\"visible\":true,\"stage\":\"battle\"},\"rendered\":{\"top\":236.390625,\"bottom\":374.671875,\"height\":138.28125,\"title\":false,\"client\":720,\"countBottom\":356.671875,\"panelBottom\":375.671875,\"logTop\":476.21875},\"after\":{\"map\":\"finale_5_1\",\"x\":2890,\"y\":574,\"count\":20,\"state\":\"ready\",\"track\":[\"lastleaf:5\",\"mastery:druidWorldTree\"],\"side\":\"일반 퀘스트\\n세계수 강림 수련\\n← 왼쪽 포탈 · 마지막 샘\\n세라 교관에게 보고\\n20 / 20마리\",\"visible\":true}}",
+    "verified tester f8c88002",
+    "Checked review build f8c88002",
+    "Checked Tester build f8c88002"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1007",
+    "Verified from download Small 1007",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18282786315,
+      "name": "LittleLeaf-Dev-Tester",
+      "size": 384766151,
+      "digest": "sha256:9955fc4b248a8fb2d3169413eab152971e2b013d58f237fbc1bcf410fc4cbdb4",
+      "expires": "2027-01-13T22:16:51Z"
+    },
+    {
+      "id": 18282156737,
+      "name": "LittleLeaf-Windows-Review",
+      "size": 1231440069,
+      "digest": "sha256:fa80f9d17e674d40f07e1c9ad95f1073736eefa554daa350e7055c2c48542e2c",
+      "expires": "2027-01-13T22:17:07Z"
+    }
+  ]
+}

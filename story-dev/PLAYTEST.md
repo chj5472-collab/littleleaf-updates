@@ -1,5 +1,7 @@
 # 리틀리프 개발판 진행 검수
 
+[Windows 다운로드와 검수 결과](checks/continuity/KEEPER.md) · [교관 보고와 상점 기록](checks/continuity/keeper-f8c88002/chromium.json)
+
 ## 2026-12-30 · 개발판 f8c88002 · 수호자 장비와 미뤄 둔 답
 
 [원정 화살과 첫 장비](checks/continuity/guardian-receipt.cjs) · [미뤄 둔 답](checks/continuity/afterword-return.cjs) · [여섯 지역의 저장 검사](late-gear-expedition.test.cjs)
