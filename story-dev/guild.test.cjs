@@ -404,3 +404,48 @@ test('원정 수업은 거리·생존·지도·전직·슬롯 및 저장 성공 
  c.answer=0;assert(G.visit('mine'));assert(!G.visit('mine'));await new Promise(r=>setImmediate(r));
  assert.equal(G.condition('mine').left,30);assert.equal(c.p.coins,8000);
 });
+
+test('초급 실습 전에도 원재료를 얻고 착용 전후 필요한 안내만 표시한다',()=>{
+ const {c,G,give,begin,tick,last}=world('warrior');
+ c.p.level=14;const ore=begin(1);assert.match(last(),/Lv\.15.*광부.*곡괭이.*강화석/);tick();
+ assert.equal(c.p.story.materials[ore.itemId],1);assert.equal(c.p.gear.forgeShards??0,0);
+ assert.equal(G.tool('mine'),0);assert.equal(G.log().length,0);
+ c.p.level=15;const herb=begin(0);assert.match(last(),/채집가.*낫/);assert.doesNotMatch(last(),/Lv\.15/);tick();
+ assert.equal(c.p.story.materials[herb.itemId],1);
+ give('mine');begin(2);assert.doesNotMatch(last(),/광부|곡괭이/);tick();
+ assert.equal(c.p.gear.forgeShards,1);assert.equal(G.condition('mine').left,29);
+});
+test('보리여울과 잿빛 관문은 지도 추가 순서 대신 실제 연결된 사냥터와 보고 장소를 안내한다',()=>{
+ const {c,maps,give,row,guild,G}=world();
+ const id=k=>c.Story.ids[k];
+ c.LeafHarvest={unlocked:()=>true};
+ function add(storyId,field,prev,next,level){
+  const links=[{x:3600,to:prev},{x:150,to:next}].filter(e=>e.to);
+  const journey=field?{job:'warrior',key:'ashgate',i:1,part:1,hunt:{}}:null;
+  c.Story.ids[storyId]=maps.push({storyId,journey,min:level,name:storyId,width:3800,harvest:{links}})-1;
+ }
+ add('ag_road',true,'ashgate',null,20);
+ add('ashgate',false,'boarGlen','ag_road',20);
+ add('boarGlen',true,'barleyWaves','ashgate',20);
+ add('barleyWaves',true,'boriyeoul','boarGlen',15);
+ add('boriyeoul',false,'barleyFields','barleyWaves',15);
+ c.p.map=id('boriyeoul');
+ assert.equal(row('letter').map,c.p.map);
+ assert.match(row('letter').objectives[0].label,/채집가.*전갈 받기/);
+ give('mine',1,0,false);give('explore',1,0,false);
+ assert.equal(row('mine').map,id('barleyWaves'));
+ assert.equal(row('explore').map,id('barleyWaves'));
+ guild().wear.mine=30;
+ assert.match(row('mine').fieldNote,/큰 참나무.*수리/);
+ guild().wear.mine=0;
+ c.p.level=20;c.p.map=id('ashgate');
+ assert.equal(row('mine').map,id('ag_road'));
+ c.p.map=id('ag_road');guild().jobs.explore.sites={ag_road:true};
+ assert.equal(row('explore').map,id('boarGlen'));
+ guild().wear.mine=30;
+ assert.equal(row('mine').map,id('ashgate'));
+ assert.match(row('mine').fieldNote,/무료 수리/);
+ assert.equal(G.condition('mine').left,0);
+ guild().jobs.mine.a=guild().jobs.mine.b=true;
+ assert.equal(row('mine').map,id('ashgate'));assert.equal(row('mine').status,'ready');
+});

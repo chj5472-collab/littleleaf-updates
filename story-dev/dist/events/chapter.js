@@ -1134,7 +1134,24 @@ window.LeafChapter=(()=>{
   sync();
   return true;
  }
+ // Bridge the time between Leon handing out a ticket and the arrival scene.
+ function departureTask(){
+  const s=state(),job=s?.destinationJob;
+  if(p.job||p.secondJob||p.level<10||!p.story?.chapter||!job||s.index!==rows.length||
+     s.arrivedJob||s.palaceStep||s.cityIntro||!Object.hasOwn(api.paths||{},job))return;
+  const map=Story.ids?.leafHarbor;if(!MAPS[map])return;
+  const path=api.paths[job],bye=s.farewellJob===job,paid=s.passageJob===job;
+  if(!(s.items?.[path.ticket]>0||paid))return;
+  const npc=bye?'미라':'레온',npcId=bye?'miraHarbor':'leon';
+  const action=!bye?'레온과 작별 인사하기':paid?'미라에게 다시 출항 요청하기':'미라에게 승선권 건네기';
+  const label=place()==='leafHarbor'?action:'바람잎 항구 · '+action;
+  return {id:'departure:'+job,type:'main',level:10,title:path.town+'행 배',status:'active',
+   map,requestMap:Story.ids.windhaven,region:MAPS[map].name,npc,npcId,targetNpcId:npcId,
+   description:'바람결 마을 오른쪽 포탈을 지나 바람잎 항구로 가자. '+(!bye?'배에 오르기 전에 입구에서 레온과 인사를 나누자.':paid?'승선권은 이미 건넸다. 미라에게 다시 출항을 부탁하자.':'선착장의 미라에게 승선권을 건네자.'),
+   objectives:[{kind:'talk',label,count:0,total:1}],reward:null,claimed:false};
+ }
  function capitalTask(){
+  const trip=departureTask();if(trip)return trip;
   return state()?.palaceStep?palaceQuests().find(q=>q.status==='active'||q.status==='ready'):cityQuest();
  }
  let cityScene=null;
@@ -1219,8 +1236,9 @@ window.LeafChapter=(()=>{
     objectives:done?rows[i].objectives.map(o=>({...o,count:o.total})):q.objectives,claimed:done,
     reward:done?(state()?.huntReports?.[r.id]||p.story.history[r.id]||reward(i)):reward(i),map,requestMap:index(r.giverMapId),region:MAPS[map]?.name||''};
   }).filter(Boolean);
-  const city=cityQuest();
-  if(city)list.push(city,...palaceQuests());
+  const city=cityQuest(),trip=departureTask();
+  if(trip)list.push(trip);
+  else if(city)list.push(city,...palaceQuests());
   if(window.LeafHarvest)list.push(...LeafHarvest.log());
   return list;
  }
