@@ -3,15 +3,7 @@
 const {chromium}=require('playwright'),{prep,skills}=require('./village-offers.cjs');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const out=process.env.OUTPUT;fs.mkdirSync(out,{recursive:true});
-// The Electron shell serves packed gear over leaf://. A Chromium file:// URL
-// cannot fetch the rig binaries, so serve the test copy on loopback only.
-const baseDir=path.resolve(process.env.GAME);
-const http=require('node:http').createServer((req,res)=>{
- const f=path.resolve(baseDir,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
- if(!f.startsWith(baseDir+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404).end();return}
- res.setHeader('Content-Type',({'.bin':'application/octet-stream','.js':'text/javascript','.html':'text/html','.css':'text/css','.webp':'image/webp','.png':'image/png','.ogg':'audio/ogg'})[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res);
-});
-http.listen(0,'127.0.0.1');http.unref();
+let game;
 async function run(b,job){
  const errors=[],t=await b.newPage({viewport:job==='fighter'?{width:960,height:540}:{width:1280,height:720}});
  t.setDefaultTimeout(12500);
@@ -22,7 +14,7 @@ async function run(b,job){
  const shot=(x,clip)=>t.screenshot({path:path.join(out,job+'-'+x+'.jpg'),clip,quality:91});
  const status=()=>read(()=>({x:p.x,y:p.y,cam,job:p.job,name:MAPS[p.map].name,msg:document.getElementById('message')?.textContent,qty:p.story.materials?.gather_trout||0,phase:LeafLife.fishing?.()?.phase}));
  try{
-  await t.goto('http://127.0.0.1:'+http.address().port+'/index.html',{waitUntil:'domcontentloaded'});
+  await t.goto(game.url,{waitUntil:'domcontentloaded'});
   const first=job==='starter'?'warrior':job;
   await read(v=>custom.gender=v,['mage','fighter'].includes(job)?'female':'male');
   await read(prep,{job:first,c:0,weapon:skills[first][0],id:skills[first][1]});await ready();
@@ -55,7 +47,8 @@ async function run(b,job){
  }finally{await t.close()}
 }
 (async()=>{
+ game=await require('./serve-game.cjs')();
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage'],headless:true});
  try{for(const job of process.argv.slice(2))await run(browser,job)}
- finally{await browser.close()}
+ finally{await browser.close();game.close()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

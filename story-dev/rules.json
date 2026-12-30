@@ -318,7 +318,7 @@
   [
     "game.js",
     "const flashRemaining=playerHitFlashUntil-time;",
-    "const flashRemaining=Story.paused?0:playerHitFlashUntil-time;"
+    "const flashRemaining=Story.paused?0:playerHitFlashUntil-time;\nconst steadyWork=immune>0&&flashRemaining<=0&&(window.LeafGuild?.motion?.()||currentMap.storyId==='camp'&&window.LeafLife?.fishing?.());"
   ],
   [
     "game.js",
@@ -656,8 +656,8 @@
   ["game.js", "showPlayerDamage(dmg);if(p.hp<=0){p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||(loadMap(p.map),msg(Story.here()?'체력과 마나를 회복했어요. 입구에서 다시 출발해요!':fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!'));}break;}", "showPlayerDamage(dmg);if(p.hp<=0){window.LeafFieldReaction.begin(()=>{p.hp=maxHP();p.mp=maxMP();if(kingFight)leaveKingCourt('토벌 실패 · 사냥터 끝에서 다시 도전할 수 있어요.');else{window.LeafPerfect?.retreat()||window.LeafSprings?.revive()||(loadMap(p.map),msg(Story.here()?'체력과 마나를 회복했어요. 입구에서 다시 출발해요!':fieldNpcName()+'의 도움으로 회복했어요. 입구에서 다시 출발해요!'));}});return;}"],
   ["game.js", " update(dt);\n leafSound.syncZero", " if(window.LeafFieldReaction.tick(dt)){draw();return;}\n update(dt);\n if(window.LeafFieldReaction.active()){draw();return;}\n leafSound.syncZero"],
   ["game.js", "if(Story.paused||((currentMap.interior", "if(window.LeafFieldReaction.active()||Story.paused||((currentMap.interior"],
-  ["game.js", "||immune<=0||Math.floor(time*12)%2===0){", "||immune<=0||!p.secondJob||Math.floor(time*12)%2===0){"],
-  ["game.js", "if(flashRemaining>0&&Math.floor((.48-flashRemaining+.00001)/.08)%2===0)ctx.globalAlpha=.32;", "if(flashRemaining>0&&Math.floor((.48-flashRemaining+.00001)/.08)%2===0)ctx.globalAlpha=p.secondJob ? .32 : .48;else if(!Story.paused&&!p.secondJob&&immune>0&&flashRemaining<=0&&!window.LeafFieldReaction.active()&&Math.floor(time*12)%2)ctx.globalAlpha*=.68;"],
+  ["game.js", "||immune<=0||Math.floor(time*12)%2===0){", "||immune<=0||steadyWork||!p.secondJob||Math.floor(time*12)%2===0){"],
+  ["game.js", "if(flashRemaining>0&&Math.floor((.48-flashRemaining+.00001)/.08)%2===0)ctx.globalAlpha=.32;", "if(flashRemaining>0&&Math.floor((.48-flashRemaining+.00001)/.08)%2===0)ctx.globalAlpha=p.secondJob ? .32 : .48;else if(!Story.paused&&!steadyWork&&!p.secondJob&&immune>0&&flashRemaining<=0&&!window.LeafFieldReaction.active()&&Math.floor(time*12)%2)ctx.globalAlpha*=.68;"],
   ["game.js", "drawPlayerArt(()=>hero(ctx,p.x,p.y,.85*(currentMap.interior?.actorScale??1),p.vx?StoryEvents.walkClock():0,action));", "drawPlayerArt(()=>window.LeafFieldReaction.paint(ctx,currentMap.interior?.actorScale??1,flashRemaining,()=>hero(ctx,p.x,p.y,.85*(currentMap.interior?.actorScale??1),p.vx?StoryEvents.walkClock():0,action)));"],
   ["game.js", "function save(){if(activeCharacterSlot===null)return;", "function save(){if(activeCharacterSlot===null||window.LeafFieldReaction?.active())return;"],
   ["game.js", "function loadMap(index,fromRight=false,testVisit=null){", "function loadMap(index,fromRight=false,testVisit=null){\n if(window.LeafFieldReaction?.active()){window.LeafFieldReaction.finish();return;}"],

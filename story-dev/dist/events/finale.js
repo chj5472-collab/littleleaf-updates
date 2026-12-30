@@ -466,7 +466,7 @@ window.LeafFinale=(()=>{
    add(0,title,who+'에게 보고'+(c===5?' · 60레벨부터는 코인만 지급':''),exp(Math.round(unit*.2)),letter);
   }
   if(rescue?.points>0&&here===step){
-   add(here,rescue.title,rescue.active?rescue.short:'입구의 '+rescue.npc+'와 대화 · 토벌을 마치기 전에 출구에서 보고',
+   add(here,rescue.title,rescue.active?rescue.short:'입구에서 '+rescue.npc+'에게 말 걸기 · 토벌 완료 전 출구에서 보고',
     '토벌 최대 '+rescue.points+'점');
   }
   if(step===3&&escort&&window.LeafEscort?.reward&&(!here||here===3)&&tasks.length<2){

@@ -5,7 +5,7 @@
 const {chromium}=require('playwright'),{prep,skills}=require('./village-offers.cjs');
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const out=process.env.PATROL_OUT||'guild-play';fs.mkdirSync(out,{recursive:true});
-const file=require('node:url').pathToFileURL(path.resolve(process.env.GAME,'index.html')).href;
+let file;
 const areas={
  warrior:['caldeonAcademy',788,'caldeonCity','cloverMeadow','dandelionWay'],
  mage:['stillwater_hall',535,'stillwater_market','stillwater_1','stillwater_2'],
@@ -22,7 +22,8 @@ function info(){
 async function review(b,job){
  const [school,teacher,market]=areas[job],small=job==='mage'||job==='fighter';
  const t=await b.newPage({viewport:small?{width:960,height:540}:{width:1280,height:720}}),errors=[];
- t.setDefaultTimeout(14500);t.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack.slice(0,450))});
+ t.setDefaultTimeout(22000);t.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack.slice(0,450))});
+ t.on('console',m=>{if(m.type()==='warning'&&m.text().includes('일손 모션'))errors.push(m.text())});
  const read=(f,v)=>t.evaluate(f,v),wait=n=>t.waitForTimeout(n),key=(k='Space')=>t.keyboard.press(k,{delay:36});
  const still=async()=>{await t.waitForFunction(()=>started&&!window.leafLoading&&!menuOpen&&!Story.paused&&!StoryEvents.active()&&!StoryDialogue.active());await wait(220)};
  const shot=k=>t.screenshot({path:path.join(out,job+'-'+k+'.jpg'),quality:90});
@@ -64,6 +65,19 @@ async function review(b,job){
   }
   console.log('GUILD',job,'accepted',JSON.stringify(await read(info)));
   await reload();assert.deepEqual((await read(info)).quests,['completed','active','active','active']);
+  // Count real render passes, not just the state timer or a static pose.
+  await read(()=>{
+   const work=LeafWorkMotion;
+   window.workFrames=[];
+   window.LeafWorkMotion={...work,draw(...args){
+    const result=work.draw(...args),state=LeafGuild.motion();
+    if(state&&result){
+     if(args[0].globalAlpha!==1&&playerHitFlashUntil<=time)throw Error('dimmed tool during work');
+     workFrames.push(state.progress);
+    }
+    return result;
+   }};
+  });
   const first=await read(info);
   const [a,z]=job==='warrior'?areas.warrior.slice(-2):await read(()=>MAPS.filter(m=>m?.journey?.key===LeafJobChapters.paths[p.job][0]&&m.journey.hunt).slice(0,2).map(m=>m.storyId));
   assert(a&&z);
@@ -80,8 +94,12 @@ async function review(b,job){
      assert(!await read(()=>LeafGuild.motion()));assert.equal(await read(()=>LeafLife.condition('mine').left),30);await place(node.x-42);
     }
     const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
+    await read(()=>{workFrames.length=0});
     await key();await t.waitForFunction(k=>LeafGuild.motion()?.kind===k,role);await wait(450);await shot('work-'+kind);
     await t.waitForFunction(()=>!LeafGuild.motion());await wait(160);
+    const frames=await read(()=>workFrames);
+    assert(frames.length>=3&&frames[0]<.52&&frames.at(-1)>.60,job+' '+kind+' '+JSON.stringify(frames));
+    console.log('MOTION',job,kind,frames.length,frames[0],frames.at(-1));
     const left=await read(role=>LeafLife.condition(role).left,role);
     const reward=await read(()=>document.getElementById('toast').textContent);
     assert(reward.includes('내구도 '+left+'/30'),reward);
@@ -101,7 +119,8 @@ async function review(b,job){
  finally{await t.close()}
 }
 (async()=>{
+ const game=await require('./serve-game.cjs')();file=game.url;
  const b=await chromium.launch({executablePath:process.env.CHROME,args:['--allow-file-access-from-files','--no-sandbox','--disable-gpu']});
  try{for(const job of process.argv.length>2?process.argv.slice(2):Object.keys(areas))await review(b,job)}
- finally{await b.close()}
+ finally{await b.close();game.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

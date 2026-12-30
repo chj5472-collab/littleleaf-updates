@@ -163,7 +163,7 @@ for(let chapter=0;chapter<6;chapter++)test('원정 '+(chapter+1)+'장 · 출발�
   j.muted.push(side);assert.equal(plan().length,0);
   j.muted=[];enter(1);
   assert.equal(plan().length,2);assert.equal(plan()[0].value,'토벌 최대 20점');
-  assert(q().survey.includes('피난길'));g.p.x=800;assert(q().survey.includes('생태 조사'));
+  assert(plan()[0].hint.includes('에게 말 걸기'));assert(q().survey.includes('피난길'));g.p.x=800;assert(q().survey.includes('생태 조사'));
   book.first=g.LeafFinale.goal(chapter,1)-4;assert.equal(plan()[0].value,'토벌 최대 4점');
   book.rescue={1:{v:1,step:0,ready:false,points:0}};assert(q().survey.includes('피난길'));
   book.step=2;book.first+=4;book.seals=[2];book.trail[2]=20;enter(2);
@@ -175,7 +175,7 @@ for(let chapter=0;chapter<6;chapter++)test('원정 '+(chapter+1)+'장 · 출발�
   assert.equal(plan().length,chapter===5?1:0);
   go(0);assert.equal(plan()[0].value,prize(amount(2,.2)));
   book.posted=true;book.step=3;enter(3);
-  assert.equal(plan().length,2);assert.equal(plan()[0].value,'토벌 최대 30점');
+  assert.equal(plan().length,2);assert.equal(plan()[0].value,'토벌 최대 30점');assert(plan()[0].hint.includes('에게 말 걸기'));
   assert.equal(plan()[1].value,prize(amount(3,.2)));assert(plan()[1].hint.includes('1/3'));
   book.escort={v:1,i:2,paid:[1,1]};assert(plan()[1].hint.includes('3/3'));
   book.escort={v:1,i:3,paid:[1,1,1]};assert.equal(plan()[1].name,'생태 조사');
