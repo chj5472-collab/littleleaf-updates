@@ -72,9 +72,11 @@ window.LeafPassageProps=(()=>{
   box(g,'#b88c63',64,28,1,60);box(g,'#b7865c',26,72,77,1);
   g.drawImage(red,21,14,70,90,28,29,32,41);
   g.drawImage(blue,21,14,70,90,68,29,32,41);
-  for(const x of [32,71]){
-   box(g,'#865331',x,76,22,2);box(g,'#aa794a',x+2,80,10,1);
-   box(g,'#6d452c',x+15,80,9,2);box(g,'#aa794a',x,84,16,1);
+  // One notch for red, two for blue, matching Mia's tactile labels.
+  for(const x of [41,77,86]){
+   patch(g,'#fff9d8',[x+3,75,x+6,76,x+1,87,x-2,86]);
+   patch(g,'#713824',[x+2,74,x+5,75,x,86,x-3,85]);
+   box(g,'#c98b51',x,79,1,3);
   }
   box(g,'#813b2b',37,19,38,2);box(g,'#fff0ce',36,21,38,1);
  }

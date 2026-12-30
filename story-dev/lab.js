@@ -859,7 +859,9 @@ window.LeafLifeLab=(()=>{
  #lab-box #lab-career{flex:1 1 180px;min-width:150px}
  #lab-box #lab-preset{flex:0 1 115px}
  #lab-box #lab-level{width:70px}
- #lab-box #lab-undo{font-size:12px}
+ #lab-box :is(#lab-undo,#lab-ultimate-undo){font-size:12px}
+ #lab-box #lab-ultimate-undo[hidden]{display:none}
+ #lab-box #lab-ultimate-undo{border-color:#65cba2}
  #lab-box #lab-ultimate-note{flex:1 1 235px}
  #lab-box #lab-ultimate:enabled{color:#ffdf89;border-color:#ceaf6b}
  #lab-box #lab-ultimate:enabled:is(:hover,:focus-visible){color:#11272b}
@@ -901,7 +903,7 @@ window.LeafLifeLab=(()=>{
  panel.innerHTML=`<header><h2>리틀리프　·　스토리 개발 도구</h2><button id="lab-close">닫기　F8</button></header>
  <p id="lab-status"></p>
  <section><strong>캐릭터</strong><select id="lab-preset" aria-label="레벨 빠른 선택"></select><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><select id="lab-career" aria-label="2차 직업"></select><button id="lab-promote">2차 전직</button>
- <div class="quest-pickers f8-wide"><button id="lab-ultimate" aria-describedby="lab-ultimate-note" disabled>궁극기 습득</button><small id="lab-ultimate-note"></small><button id="lab-undo">변경 전 복원</button></div>
+ <div class="quest-pickers f8-wide"><button id="lab-ultimate" aria-describedby="lab-ultimate-note" disabled>궁극기 습득</button><small id="lab-ultimate-note"></small><button id="lab-ultimate-undo" hidden disabled>궁극기 습득 전 복원</button><button id="lab-undo">변경 전 복원</button></div>
  <small>2차 전직은 최소 Lv.30이에요. Lv.30 또는 Lv.10 미만으로 낮추면 전직 단계도 내려가요.</small></section>
  <section><strong>퀘스트</strong>
  <input id="lab-lookup" type="search" placeholder="전체 퀘스트에서 이름 검색" aria-label="전체 퀘스트에서 이름 검색" autocomplete="off">
@@ -958,29 +960,41 @@ window.LeafLifeLab=(()=>{
   activeCharacterSlot===walletSlot&&started&&p?.story&&!window.leafLoading&&
   !window.StoryTrial?.active?.()&&!(typeof StoryTrial!=='undefined'&&StoryTrial.active?.())&&!window.LeafFieldReaction?.active?.();
  const pointKey=()=>characterSlotKey(activeCharacterSlot)+'-f8-restore';
- function checkpoint(){
+ function checkpoint(skill){
   if(!full()||!custom?.labReturn)return;
   try{
    const row=JSON.parse(localStorage.getItem(pointKey()));
-   if(row?.token===custom.labReturn&&row.data?.custom?.name===custom.name&&row.data.p?.story&&row.data.p.level)return row.data;
+   if(row?.token!==custom.labReturn||row.data?.custom?.name!==custom.name||!row.data.p?.story||!row.data.p.level)return;
+   if(!skill)return row.data;
+   const snap=row.ultimate,data=snap?.data;
+   if(snap?.skill===skill&&snap.token&&snap.token===custom.labUltimate&&data?.custom?.name===custom.name&&
+      data.custom.labReturn===row.token&&data.p?.story&&data.p.job===p.job&&data.p.secondJob===p.secondJob&&
+      data.p.level>=30&&data.p.level<=60&&!data.p.jobSkills?.[skill])return data;
   }catch{}
  }
  function reloadSlot(data){
   localStorage.setItem(characterSlotKey(activeCharacterSlot),JSON.stringify(data));
   activateCharacterSlot(activeCharacterSlot);prepareChangedPlayerArt();refreshMenus();hud();
  }
- function change(run){
+ function change(run,skill){
   if(!full()){close();run();if(started){save();hud()}return}
   if(!panel.open||!canEdit())return;
-  let previous;
+  let previous,oldPoint,key;
   try{
    if(!save())throw Error('기존 진행 저장 실패');
    previous=readCharacterSlot(activeCharacterSlot,true);
    if(!previous?.p?.story)throw Error('캐릭터 저장 확인 실패');
-   if(!checkpoint()){
+   const first=!checkpoint();
+   if(first||skill){
+    key=pointKey();oldPoint=localStorage.getItem(key);
     const token=crypto.randomUUID?.()||Date.now()+'-'+Math.random();
-    localStorage.setItem(pointKey(),JSON.stringify({token,data:previous}));
-    custom.labReturn=token;
+    // Keep the original character intact. Only the last pre-grant state is replaceable.
+    const next=first?{token,data:previous}:{
+     token:custom.labReturn,data:checkpoint(),ultimate:{token,skill,data:previous}
+    };
+    localStorage.setItem(key,JSON.stringify(next));
+    if(first)custom.labReturn=token;
+    else custom.labUltimate=token;
    }
   }catch(err){el('status').textContent='진행을 보관할 수 없어 변경하지 않았어요. 저장 공간을 확인하세요.';return}
   close();
@@ -990,16 +1004,25 @@ window.LeafLifeLab=(()=>{
    hud();
   }catch(err){
    console.error('F8',err);
-   try{reloadSlot(previous);msg('변경할 수 없어 직전 상태로 돌아왔어요.')}
+   try{
+    if(key){
+     if(oldPoint==null)localStorage.removeItem(key);
+     else localStorage.setItem(key,oldPoint);
+    }
+    reloadSlot(previous);msg('변경할 수 없어 직전 상태로 돌아왔어요.');
+   }
    catch{msg('변경 실패 · 저장 공간과 F8 복원 지점을 확인하세요.')}
   }
  }
- function undo(){
-  const data=checkpoint();
+ function undo(beforeUltimate=false){
+  const q=beforeUltimate&&LeafCareerLab.ultimate();
+  if(beforeUltimate&&!q?.learned)return;
+  const data=checkpoint(q?.skill);
   if(!panel.open||!canEdit()||!data)return;
-  if(!confirm(custom.name+'의 Lv.'+data.p.level+' 복원 지점으로 돌아갈까요? 그 뒤에 얻은 장비와 진행 기록은 되돌아가요.'))return;
+  const title=beforeUltimate?q.name+' 습득 직전':'첫 변경 전';
+  if(!confirm(custom.name+'의 '+title+'(Lv.'+data.p.level+')으로 돌아갈까요? 그 뒤에 얻은 장비와 진행 기록은 되돌아가요.'))return;
   close();
-  try{reloadSlot(data);msg('변경 전 캐릭터로 돌아왔어요.')}
+  try{reloadSlot(data);msg(title+'으로 돌아왔어요.')}
   catch{msg('복원 지점을 불러오지 못했어요.')}
  }
  function ultimateKey(skill){
@@ -1025,8 +1048,12 @@ window.LeafLifeLab=(()=>{
   el('ultimate-note').textContent=!now?'먼저 2차 전직을 해 주세요.':!canEdit()?'지금은 변경할 수 없어요.':
    !u?now.name+' · 퀘스트로 배우는 궁극기가 없어요.':
    now.name+' · '+u.name+' · '+(u.learned?ultimateKey(u.skill):p.level<u.level?'습득 시 '+u.level+'레벨로 올라가고 현재 EXP는 0이 돼요.':'교관 수련을 건너뛰고 배워요.');
+  const prior=u?.learned&&backup&&checkpoint(u.skill);
+  const restore=el('ultimate-undo');
+  restore.disabled=restore.hidden=!prior;
+  restore.textContent=prior?'궁극기 습득 전 복원 · Lv.'+prior.p.level:'궁극기 습득 전 복원';
   el('undo').disabled=!canEdit()||!backup;
-  el('undo').textContent=backup?'변경 전 복원 · Lv.'+backup.p.level:'변경 전 복원';
+  el('undo').textContent=backup?'첫 변경 전 복원 · Lv.'+backup.p.level:'변경 전 복원';
   el('apply').disabled=full()&&!canEdit();
  }
  const extraSources=()=>full()?[window.LeafFirstLab,window.LeafLateLab,window.LeafGuildLab,window.LeafFatherLab,window.LeafLifeLab].filter(Boolean):[];
@@ -1411,7 +1438,8 @@ window.LeafLifeLab=(()=>{
    ...[...s.stages,...(p.story.chapter?LeafChapter.log():[])].filter(t=>h[t.id]).map(t=>t.title+'  '+fmt(h[t.id]))].join('\n'));
  };
  el('lookup').oninput=()=>renderStages('job');
- el('undo').onclick=undo;
+ el('undo').onclick=()=>undo();
+ el('ultimate-undo').onclick=()=>undo(true);
  el('promote').onclick=()=>doLevel(true);
  el('ultimate').onclick=()=>{
   if(!panel.open||!canEdit()||el('ultimate').disabled)return;
@@ -1421,7 +1449,7 @@ window.LeafLifeLab=(()=>{
    if(!LeafCareerLab.grantUltimate(q.skill))return false;
    msg('Lv.'+p.level+' · '+q.name+' 습득 완료 · '+ultimateKey(q.skill));
    return true;
-  });
+  },q.skill);
  };
  el('jump').onclick=()=>{
   if(jumpTo()?.kind==='lifeNotes'&&!el('jump').disabled){const q=jumpTo();close();return q.provider.start(q)}

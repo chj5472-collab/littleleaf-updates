@@ -363,8 +363,37 @@ const passage=LeafPassageStory.chapters.map((r,i)=>{
 });
 const coefficients=JSON.parse(ev('passage').match(/const coef=main\?(\[[^\]]+\])/)[1]);
 assert.equal(coefficients.length,9);
+// Price a second route using the same saved chapter decisions. Get the real
+// shelf/marker order and closing lines without exposing debug hooks in game.
+function cooperation(){
+ const api={};const code=ev('passage').replace('return Object.freeze({recover,','return Object.freeze({shelves,guideSpot,marker,grounds,span,notes,recover,');
+ vm.runInNewContext(code,{window:api,GROUND:574});
+ const {shelves,guideSpot,marker,grounds,span,notes}=api.LeafPassage;
+ assert(shelves&&guideSpot&&marker&&notes.length===6);
+ const lines=[];let inputs=0,extraPixels=0,hold=0;
+ for(let c=0;c<6;c++){
+  const platforms=[0,1,2].flatMap(n=>shelves(c,n,[]));
+  for(let n=1;n<=3;n++){
+   const left=(n-1)*span,point=marker({left});
+   let x=point,travel=0;
+   for(let i=0;i<=n;i++){
+    const spot=guideSpot({c,n,left,map:{platforms},a:{guiding:{i}}});
+    assert(Number.isFinite(spot.x));travel+=Math.abs(x-spot.x);x=spot.x;
+    inputs++;hold+=[0,0,.42,.36,.74,0][c];
+   }
+   const end=left+grounds[2];
+   extraPixels+=travel+Math.abs(x-end)-(end-point);
+   lines.push(...LastLeaf.lines(LeafPassageStory.echo(c,['room2','room3','finish'][n-1],7)));
+  }
+  lines.push(...LastLeaf.lines(notes[c]));
+ }
+ assert.equal(inputs,54);assert.equal(lines.length,48);assert(extraPixels>0);
+ return {chars:sum(lines.map(v=>v.line.length)),lines:lines.length,inputs,extraPixels,hold};
+}
+const assisted=cooperation();
 const knobs=prev.assumptions;
-function model(job,e,l,extra,mode){
+function model(job,e,l,extra,mode,team=false){
+ assert(!team||!skipDungeon);
  const mid=bands[job].slice(2,6),late=bands[job].slice(6);
  const trial=mode==='slow'?2:mode==='fast'?0:1;
  const sample=field.filter(v=>v.job===job);
@@ -380,7 +409,9 @@ function model(job,e,l,extra,mode){
   return sum(paired.map(v=>units(v,row.xp)))*60/wall;
  });
  const dungeon=skipDungeon?[]:l.map((r,i)=>sum(coefficients.map((factor,k)=>{
-   const seconds=factor*60/rates[i]*mix,used=k<5?Math.min(8,seconds/1.42):0;
+   if(team&&k%3===1)return 0;
+   // Same five support activations in either route, with the last one on floor 3.
+   const seconds=factor*60/rates[i]*mix,used=(team?k!==6:k<5)?Math.min(8,seconds/1.42):0;
    return seconds-.42*used;
  })));
  // The third room ends at the portal. Its approach is already charged
@@ -435,7 +466,7 @@ function model(job,e,l,extra,mode){
    earlyPractice:sum(e.board.map(t=>read(t)+t.moves*moveSeconds[trial]+2*act)),
    earlyPrep:(4*shops+2*train)*manage,
    lateFight,lateBosses,
-   lateText:sum(story.late.map(t=>read(t)+(t.cutSec||0)))+read(bookText)+read(story.lastMemory[job]),
+   lateText:(.62+.46)+sum(story.late.map(t=>read(t)+(t.cutSec||0)))+read(bookText)+read(story.lastMemory[job]),
    latePortal:(charged+6*detour)*portalSeconds,
    // In addition to rescue posts the player must accept and hand in each
    // rescue, then request and deliver each villager errand. Only direct inputs.
@@ -447,6 +478,8 @@ function model(job,e,l,extra,mode){
    ...(escort?{lateEscort:sum(escort.map(t=>read(t)+t.moves*moveSeconds[trial]+escortUseSeconds))}:{}),
    latePrep:6*shops*manage,
    dungeonStory:dStory,dungeonWalk:dWalk,dungeonFight:sum(dungeon),
+   ...(team?{dungeonCooperation:read(assisted)+assisted.extraPixels/walk+assisted.hold+
+    18*act+assisted.inputs*moveSeconds[trial]-18*(.86-.45)}:{}),
    retry:knobs.failedBossesPerChapter[trial]*(earlyBosses+lateBosses+(earlyWalk+charged)/2*portalSeconds)
  };
  const byPart=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,v/60]));
