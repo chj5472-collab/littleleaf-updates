@@ -35,17 +35,33 @@ const chapter=parse('events/job-chapters');
 const [jobs,tales,replies,insights,leads,vows]=['paths','tales','replies','evidence','leads','vows'].map(k=>variable(chapter,k));
 const story={roads:{},late:[],warrior:{}};
 const functionNode=(tree,id)=>nodes(tree).find(n=>n.type==='FunctionDeclaration'&&n.id?.name===id);
-const archiveScript=decl(functionNode(chapter,'archiveTalk'),'lines');
+// Travellers signing older pages get a different introduction. Measure
+// the normal offer and report for people visiting each local desk.
+const variants=decl(functionNode(chapter,'archiveTalk'),'lines');
+const archiveScript=variants.test.name==='signing'?variants.alternate:variants;
+if(archiveScript.test.name!=='accept')throw Error('local archive dialogue changed');
+const conclusion=functionNode(chapter,'conclude');
+const notes=val(decl(conclusion,'note')?.object);
+const remind=nodes(conclusion).find(n=>name(n)==='push'&&n.arguments?.[0]?.elements?.[1]?.left?.name==='note');
+if(!notes?.mage||!remind)throw Error('travel note dialogue changed');
+const reminders=job=>[notes[job]+val(remind.arguments[0].elements[1].right),val(remind.arguments[1].elements[1])];
 // Model the local offer on arrival with nothing done yet, then all four
 // assignments reported together. Include the adventurer's own reply.
-function offerText(n){
- if(n.type==='ConditionalExpression')return offerText(n.alternate);
+function offerText(n,town){
+ if(n.type==='Identifier'&&n.name==='town')return town;
+ if(n.type==='ConditionalExpression')return offerText(n.alternate,town);
  if(n.type==='MemberExpression'&&n.object.name==='ready')return '4';
- if(n.type==='BinaryExpression'&&n.operator==='+')return offerText(n.left)+offerText(n.right);
+ if(n.type==='BinaryExpression'&&n.operator==='+')return offerText(n.left,town)+offerText(n.right,town);
  return val(n);
 }
-const archive=[...archiveScript.consequent.elements,...archiveScript.alternate.elements].map(n=>offerText(n.elements[1]));
-if(archive.length!==6||archive.some(line=>!line))throw Error('archive route changed');
+function archiveAt(key){
+ const call=nodes(parse('events/'+key)).find(n=>name(n)==='field'&&val(n.arguments[0])===key);
+ const town=val(call?.arguments[1])?.places?.[key];
+ if(!town)throw Error('unknown survey town '+key);
+ const lines=[...archiveScript.consequent.elements,...archiveScript.alternate.elements].map(n=>offerText(n.elements[1],town));
+ if(lines.length!==6||lines.some(line=>!line))throw Error('archive route changed');
+ return lines;
+}
 const finalLines=nodes(functionNode(parse('events/finale'),'epilogue')).filter(n=>n.type==='CallExpression'&&name(n)==='dialogue'&&literal(n.arguments[0])).map(n=>val(n.arguments[0]));
 const finalOption=[...(process.env.ESCORT==='1'&&!main?['엘 심부름을']:[]),...(!main?['엘 편지가']:[]),'나 내일은'].map(start=>{
  const matches=finalLines.filter(t=>t.startsWith(start));
@@ -55,9 +71,11 @@ const finalOption=[...(process.env.ESCORT==='1'&&!main?['엘 심부름을']:[]),
 
 for(const [job,keys] of Object.entries(jobs)){
  story.roads[job]=keys.map((k,i)=>{
+   const archive=archiveAt(k);
    const lines=[...tales[k].slice(2),...replies[k].slice(0,2),...insights[k][2].split('|'),leads[k],...(main?[]:archive)];
    // First promotion text and camera timing are recorded by the journey itself.
    if(i===keys.length-1)lines.push(...vows[job]);
+   else lines.push(...reminders(job));
    const more=Object.values(voices[k]).flat();
    return {id:k,...total([...lines,...more]),extra:total(more),goals:k==='dawnwall'?5:k==='openhand'?4:3,field:total([...tales[k].slice(3,-1),...insights[k][2].split('|')]),archivist:total(archive)};
  });

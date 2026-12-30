@@ -1,0 +1,207 @@
+{
+  "notes": [
+    {
+      "job": "mage",
+      "a": "stillwater",
+      "b": "wordfall",
+      "amount": 420,
+      "labels": "마렌의 조사 수첩\n보고 시 +420 EXP\n수락 후 다시 말을 걸어 보고하세요.\n마법도시 아르카나 · 종이 위의 흔적 · 기록 있음\n+190 EXP\n›\n마법도시 아르카나 · 돌아오는 길 · 기록 있음\n+230 EXP\n›\n야생동물 관찰 · 0 / 4\n서로 다른 일반 몬스터 4종 처치 · 그림자 과수원의 그림자배\n+250 EXP\n›\n약초와 광맥 · 0 / 2\n서로 다른 사냥터 두 곳에서 채집\n+274 EXP\n›\n종이 위의 흔적 · 0 / 1\n바람피리 언덕의 푸른 탁본 조사\n+298 EXP\n›\n돌아오는 길 · 0 / 1\n대필사 베스퍼 처치 기록\n+346 EXP\n›",
+      "earned": 420,
+      "receipts": {
+        "wordfall": [],
+        "stillwater": [
+          "2",
+          "3"
+        ]
+      },
+      "main": "vow:wordfall:0"
+    },
+    {
+      "job": "archer",
+      "a": "pinewatch",
+      "b": "reedveil",
+      "amount": 420,
+      "labels": "마렌의 조사 수첩\n보고 시 +420 EXP\n수락 후 다시 말을 걸어 보고하세요.\n솔바람 초소 · 종이 위의 흔적 · 기록 있음\n+190 EXP\n›\n솔바람 초소 · 돌아오는 길 · 기록 있음\n+230 EXP\n›\n야생동물 관찰 · 0 / 4\n서로 다른 일반 몬스터 4종 처치 · 버들 물길의 물가시쥐\n+250 EXP\n›\n약초와 광맥 · 0 / 2\n서로 다른 사냥터 두 곳에서 채집\n+274 EXP\n›\n종이 위의 흔적 · 0 / 1\n물새 진료소의 푸른 탁본 조사\n+298 EXP\n›\n돌아오는 길 · 0 / 1\n새장의 주인 가락 처치 기록\n+346 EXP\n›",
+      "earned": 420,
+      "receipts": {
+        "reedveil": [],
+        "pinewatch": [
+          "2",
+          "3"
+        ]
+      },
+      "main": "vow:reedveil:0"
+    },
+    {
+      "job": "fighter",
+      "a": "emberstep",
+      "b": "tidebreak",
+      "amount": 420,
+      "labels": "마렌의 조사 수첩\n보고 시 +420 EXP\n수락 후 다시 말을 걸어 보고하세요.\n청운도 · 종이 위의 흔적 · 기록 있음\n+190 EXP\n›\n청운도 · 돌아오는 길 · 기록 있음\n+230 EXP\n›\n야생동물 관찰 · 0 / 4\n서로 다른 일반 몬스터 4종 처치 · 갯돌 훈련장의 물주먹망둥이\n+250 EXP\n›\n약초와 광맥 · 0 / 2\n서로 다른 사냥터 두 곳에서 채집\n+274 EXP\n›\n종이 위의 흔적 · 0 / 1\n뱃고동 공방의 푸른 탁본 조사\n+298 EXP\n›\n돌아오는 길 · 0 / 1\n장단귀 해진 처치 기록\n+346 EXP\n›",
+      "earned": 420,
+      "receipts": {
+        "tidebreak": [],
+        "emberstep": [
+          "2",
+          "3"
+        ]
+      },
+      "main": "vow:tidebreak:0"
+    }
+  ],
+  "warrior": {
+    "errs": [],
+    "records": [
+      {
+        "before": {
+          "map": 86,
+          "name": "마지막 구름다리",
+          "id": "ag_span",
+          "level": 23,
+          "xp": 1068,
+          "place": "ag_span",
+          "saveMap": 86,
+          "savePlace": "ag_span",
+          "i": 19,
+          "count": 0,
+          "guide": [],
+          "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n23 / 25\n선택 · 등불 6곳 남음 · Q 확인\n일반 퀘스트\n세 사람의 초대\n잿빛 관문\n다음 포탈 · 잿불 마구간\n채집가 베나에게 전갈 받기\n0 / 1"
+        },
+        "after": {
+          "map": 86,
+          "name": "마지막 구름다리",
+          "id": "ag_span",
+          "level": 23,
+          "xp": 1068,
+          "place": "ag_span",
+          "saveMap": 86,
+          "savePlace": "ag_span",
+          "i": 19,
+          "count": 0,
+          "guide": [],
+          "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n23 / 25\n선택 · 등불 6곳 남음 · Q 확인\n일반 퀘스트\n세 사람의 초대\n잿빛 관문\n다음 포탈 · 잿불 마구간\n채집가 베나에게 전갈 받기\n0 / 1"
+        }
+      },
+      {
+        "before": {
+          "map": 215,
+          "name": "늙은 참나무 골짜기",
+          "id": "boarGlen",
+          "level": 19,
+          "xp": 83,
+          "place": "boarGlen",
+          "saveMap": 215,
+          "savePlace": "boarGlen",
+          "i": 23,
+          "count": 16,
+          "guide": [],
+          "hud": "메인 퀘스트\n수확제의 마지막 손님\n늙은 참나무 골짜기\n숲갈기멧돼지 토벌\n16 / 50마리\n일반 퀘스트\n세 사람의 초대\n잿빛 관문\n채집가 베나에게 전갈 받기\n0 / 1"
+        },
+        "after": {
+          "map": 215,
+          "name": "늙은 참나무 골짜기",
+          "id": "boarGlen",
+          "level": 19,
+          "xp": 83,
+          "place": "boarGlen",
+          "saveMap": 215,
+          "savePlace": "boarGlen",
+          "i": 23,
+          "count": 16,
+          "guide": [],
+          "hud": "메인 퀘스트\n수확제의 마지막 손님\n늙은 참나무 골짜기\n숲갈기멧돼지 토벌\n16 / 50마리\n일반 퀘스트\n세 사람의 초대\n잿빛 관문\n채집가 베나에게 전갈 받기\n0 / 1"
+        }
+      },
+      {
+        "before": {
+          "map": 83,
+          "name": "비탈 성벽",
+          "id": "ag_wall",
+          "level": 21,
+          "xp": 1017,
+          "place": "ag_wall",
+          "saveMap": 83,
+          "savePlace": "ag_wall",
+          "i": 26,
+          "count": 7,
+          "guide": [],
+          "hud": "메인 퀘스트\n주인 잃은 창\n비탈 성벽\n녹슨 창병 토벌\n7 / 50마리\n일반 퀘스트\n세 사람의 초대\n잿빛 관문\n다음 포탈 · 까마귀 망루\n채집가 베나에게 전갈 받기\n0 / 1"
+        },
+        "after": {
+          "map": 83,
+          "name": "비탈 성벽",
+          "id": "ag_wall",
+          "level": 21,
+          "xp": 1017,
+          "place": "ag_wall",
+          "saveMap": 83,
+          "savePlace": "ag_wall",
+          "i": 26,
+          "count": 7,
+          "guide": [],
+          "hud": "메인 퀘스트\n주인 잃은 창\n비탈 성벽\n녹슨 창병 토벌\n7 / 50마리\n일반 퀘스트\n세 사람의 초대\n잿빛 관문\n다음 포탈 · 까마귀 망루\n채집가 베나에게 전갈 받기\n0 / 1"
+        }
+      },
+      {
+        "before": {
+          "map": 86,
+          "name": "마지막 구름다리",
+          "id": "ag_span",
+          "level": 24,
+          "xp": 83,
+          "place": "ag_span",
+          "saveMap": 86,
+          "savePlace": "ag_span",
+          "i": 19,
+          "count": 0,
+          "guide": [],
+          "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n24 / 25\n선택 · 등불 6곳 남음 · Q 확인\n일반 퀘스트\n세 사람의 초대\n잿빛 관문\n다음 포탈 · 잿불 마구간\n채집가 베나에게 전갈 받기\n0 / 1"
+        },
+        "after": {
+          "map": 86,
+          "name": "마지막 구름다리",
+          "id": "ag_span",
+          "level": 24,
+          "xp": 83,
+          "place": "ag_span",
+          "saveMap": 86,
+          "savePlace": "ag_span",
+          "i": 19,
+          "count": 0,
+          "guide": [],
+          "hud": "메인 퀘스트\n타락한 수호자 아르덴\n마지막 구름다리\n25레벨 달성\n24 / 25\n선택 · 등불 6곳 남음 · Q 확인\n일반 퀘스트\n세 사람의 초대\n잿빛 관문\n다음 포탈 · 잿불 마구간\n채집가 베나에게 전갈 받기\n0 / 1"
+        }
+      }
+    ]
+  },
+  "keepers": [
+    {
+      "job": "fighter",
+      "second": "qigong",
+      "width": 960,
+      "level": 34,
+      "left": 790.5,
+      "rejoined": true,
+      "hud": "메인 퀘스트\n물길에 쓴 이름\n마른 수문\n35레벨 달성\n34 / 35\n790.5 EXP 남음 · Q 수호자 준비\n선택 · → 기록 속 아이 · 2구간이면 Lv.35\n선택 · 세 갈래 둑 생태 조사\n11/20마리 · +745 EXP",
+      "preparation": "수호자 준비 · Lv. 35\n790.5 EXP 남음\n베티 · 세 갈래 둑\n낮은 발판 1/3 · 2곳 조사하면 Lv.35 달성\n+1,863 EXP\n기록 속 아이 · 마른 수문\n입구 쪽 지상 · 2구간이면 Lv.35 달성\n+2,340 EXP\n생태 조사 · 세 갈래 둑\n11/20마리 · 다음 보상\n+745 EXP\n남은 의뢰·동행 보상만으로도 도달할 수 있어요.",
+      "portal": "finale_0_2",
+      "field2": "메인 퀘스트\n물길에 쓴 이름\n마른 수문\n35레벨 달성\n34 / 35\n790.5 EXP 남음 · Q 수호자 준비\n선택 · ← 낮은 발판 2곳이면 Lv.35\n선택 · 세 갈래 둑 생태 조사\n11/20마리 · +745 EXP",
+      "unchanged": true,
+      "errors": []
+    },
+    {
+      "job": "archer",
+      "second": "shadowArcher",
+      "width": 1280,
+      "level": 59,
+      "left": 0.5,
+      "rejoined": true,
+      "hud": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n0.5 EXP 남음 · Q 수호자 준비\n선택 · → 기록 속 아이 · 1구간이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n11/20마리 · +0.5 EXP",
+      "preparation": "수호자 준비 · Lv. 60\n0.5 EXP 남음\n해가 지는 쪽 · 첫 잎의 다리\n오른쪽 지상 검은 잎 · 0/6 · 다음 장면\n+0.5 EXP\n퇴역병 가람 · 거꾸로 흐르는 밤\n낮은 발판 1/3 · 1곳 조사하면 Lv.60 달성\n+0.5 EXP\n기록 속 아이 · 첫 잎의 다리\n입구 쪽 지상 · 1구간이면 Lv.60 달성\n+0.5 EXP\n생태 조사 · 거꾸로 흐르는 밤\n11/20마리 · 다음 보상\n+0.5 EXP\n해가 지는 쪽 · 남은 장면 중 1개만 마쳐도 Lv. 60 달성\n아래는 이 이야기를 건너뛸 때의 예상이에요.\n남은 의뢰·동행 보상만으로도 도달할 수 있어요.",
+      "portal": "finale_5_2",
+      "field2": "메인 퀘스트\n내일을 고르는 사람\n첫 잎의 다리\n60레벨 달성\n59 / 60\n0.5 EXP 남음 · Q 수호자 준비\n선택 · ← 낮은 발판 1곳이면 Lv.60\n선택 · 거꾸로 흐르는 밤 생태 조사\n11/20마리 · +0.5 EXP",
+      "unchanged": true,
+      "errors": []
+    }
+  ]
+}

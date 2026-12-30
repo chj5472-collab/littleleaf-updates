@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 const {samples}=require('../fieldwork-3349b0c3/first-fields.json');
 const {prev}=require('./inputs.json');
-const estimates=require('./towns-dusk.json');
+const estimates=process.argv[2]?JSON.parse(require('node:fs').readFileSync(process.argv[2],'utf8')):require('./towns-dusk.json');
 const r=v=>+v.toFixed(2);
 const result=estimates.map(({job,variants})=>{
  const {history,init,errors}=samples[job],last=history.at(-1);
