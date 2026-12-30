@@ -1,0 +1,500 @@
+{
+  "build": "30ef6d65",
+  "commit": "e0a3b665429ee5cdaa92276d10312d38ee3e1ba8",
+  "changed": [
+    "rules.json",
+    "events/chapter.js",
+    "events/guild.js",
+    "events/life.js",
+    "events/windhaven-quests.js",
+    "gear/first-workshop.css",
+    "gear/first-workshop.js",
+    "gear/forge.js",
+    "gear/host.js",
+    "gear/options-ui.js",
+    "gear/options.js",
+    "gear/world-data.js",
+    "maps/harvest.js",
+    "maps/roads30.js"
+  ],
+  "chain71": {
+    "run": 52695831124,
+    "ref": "50485369ea44d91764d83a14035a9542475e8b9d",
+    "checks": {
+      "warrior": {
+        "id": 163083269422,
+        "status": "success",
+        "lines": [
+          "REJOIN {\"left\":5,\"basic\":0,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE cloverMeadow 2 {\"left\":4,\"basic\":1,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE cloverMeadow 1 {\"left\":3,\"basic\":2,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE dandelionWay 2 {\"left\":2,\"basic\":3,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE dandelionWay 1 {\"left\":1,\"basic\":4,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE dewbrookMeadow 2 {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "REJOIN {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "ROLL {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+          "REJOIN {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+          "CHAIN_PASS warrior 민병대의 원형 방패검 8 16 16"
+        ]
+      },
+      "mage": {
+        "id": 163083269506,
+        "status": "success",
+        "lines": [
+          "REJOIN {\"left\":5,\"basic\":0,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_shore 2 {\"left\":4,\"basic\":1,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_shore 1 {\"left\":3,\"basic\":2,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_tower 2 {\"left\":2,\"basic\":3,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_tower 1 {\"left\":1,\"basic\":4,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE st_lens 2 {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "REJOIN {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "ROLL {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+          "REJOIN {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+          "CHAIN_PASS mage 마법 견습생의 지팡이 8 16 16"
+        ]
+      },
+      "archer": {
+        "id": 163083269194,
+        "status": "success",
+        "lines": [
+          "REJOIN {\"left\":5,\"basic\":0,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE pw_fern 2 {\"left\":4,\"basic\":1,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE pw_fern 1 {\"left\":3,\"basic\":2,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE pw_ford 2 {\"left\":2,\"basic\":3,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE pw_ford 1 {\"left\":1,\"basic\":4,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE pw_bridge 2 {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "REJOIN {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "ROLL {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+          "REJOIN {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+          "CHAIN_PASS archer 숲길 정찰병의 단궁 8 16 16"
+        ]
+      },
+      "fighter": {
+        "id": 163083269572,
+        "status": "success",
+        "lines": [
+          "REJOIN {\"left\":5,\"basic\":0,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE es_hill 2 {\"left\":4,\"basic\":1,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE es_hill 1 {\"left\":3,\"basic\":2,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE es_yard 2 {\"left\":2,\"basic\":3,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE es_yard 1 {\"left\":1,\"basic\":4,\"high\":0,\"coins\":1000,\"rank\":8}",
+          "MINE es_canal 2 {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "REJOIN {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+          "ROLL {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+          "REJOIN {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+          "CHAIN_PASS fighter 수련 문도의 권갑 붕대 8 16 16"
+        ]
+      }
+    }
+  },
+  "forge71": {
+    "run": 52697203487,
+    "ref": "05ff302d898ce33c2c6367a929a444cb37cb50d3",
+    "checks": {
+      "warrior": {
+        "id": 163087750556,
+        "status": "success",
+        "lines": [
+          "FORGE warrior caldeonCity 민병대의 원형 방패검 {\"rank\":10,\"coins\":768,\"basic\":0,\"high\":0,\"shots\":[\"warrior-960-confirm-5.jpg\",\"warrior-960-confirm-9.jpg\",\"warrior-960-failed-9.jpg\",\"warrior-1280-confirm-10.jpg\",\"warrior-1280-success-10.jpg\"]}"
+        ]
+      },
+      "mage": {
+        "id": 163087750649,
+        "status": "success",
+        "lines": [
+          "FORGE mage stillwater_market 마법 견습생의 지팡이 {\"rank\":10,\"coins\":768,\"basic\":0,\"high\":0,\"shots\":[\"mage-1280-confirm-5.jpg\",\"mage-1280-confirm-9.jpg\",\"mage-1280-failed-9.jpg\",\"mage-960-confirm-10.jpg\",\"mage-960-success-10.jpg\"]}"
+        ]
+      },
+      "archer": {
+        "id": 163087750119,
+        "status": "success",
+        "lines": [
+          "FORGE archer pinewatch_market 숲길 정찰병의 단궁 {\"rank\":10,\"coins\":768,\"basic\":0,\"high\":0,\"shots\":[\"archer-960-confirm-5.jpg\",\"archer-960-short.jpg\",\"archer-960-confirm-9.jpg\",\"archer-960-failed-9.jpg\",\"archer-1280-confirm-10.jpg\",\"archer-1280-success-10.jpg\"]}"
+        ]
+      },
+      "fighter": {
+        "id": 163087750468,
+        "status": "success",
+        "lines": [
+          "FORGE fighter emberstep_market 수련 문도의 권갑 붕대 {\"rank\":10,\"coins\":768,\"basic\":0,\"high\":0,\"shots\":[\"fighter-1280-confirm-5.jpg\",\"fighter-1280-confirm-9.jpg\",\"fighter-1280-failed-9.jpg\",\"fighter-960-confirm-10.jpg\",\"fighter-960-success-10.jpg\"]}"
+        ]
+      }
+    }
+  },
+  "village71": {
+    "run": 52698659389,
+    "ref": "5509aa7372edabb41d97dd9a15be0c30fec402df",
+    "checks": {
+      "lesson": {
+        "id": 163092449650,
+        "status": "success",
+        "lines": [
+          "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+          "stage {\"at\":322635,\"stage\":\"windhaven:first-forge/available/windhaven/8/\",\"xp\":27.5,\"hp\":100,\"previousMs\":2804}",
+          "stage {\"at\":323475,\"stage\":\"windhaven:first-forge/active/windhaven/8/\",\"xp\":27.5,\"hp\":100,\"previousMs\":840}",
+          "stage {\"at\":327023,\"stage\":\"windhaven:first-forge/ready/windhaven/8/\",\"xp\":27.5,\"hp\":100,\"previousMs\":3548}",
+          "stage {\"at\":328947,\"stage\":\"windhaven:first-option/available/windhaven/8/\",\"xp\":27.5,\"hp\":100,\"previousMs\":1924}",
+          "stage {\"at\":330063,\"stage\":\"windhaven:first-option/active/windhaven/8/\",\"xp\":27.5,\"hp\":100,\"previousMs\":1116}",
+          "stage {\"at\":335015,\"stage\":\"windhaven:first-option/ready/windhaven/8/\",\"xp\":27.5,\"hp\":100,\"previousMs\":4952}",
+          "LANDED [\"landing_archer\",null,10,\"archer\",[0,\"이슬궁\"]]",
+          "PASS archer dock"
+        ]
+      },
+      "bori": {
+        "id": 163092449685,
+        "status": "success",
+        "lines": [
+          "RETRY bori {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"warrior\",\"uid\":\"g1\",\"id\":\"warrior_basic_10_swordShield\",\"rank\":3,\"worn\":true,\"coins\":978,\"basic\":26,\"high\":4,\"attack\":11}}"
+        ]
+      },
+      "crafting": {
+        "id": 163092449775,
+        "status": "success",
+        "lines": [
+          "HIGH SHARD PASS D:\\a\\littleleaf-updates\\littleleaf-updates\\proof"
+        ]
+      },
+      "warrior": {
+        "id": 163092449836,
+        "status": "success",
+        "lines": [
+          "RETRY warrior {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"warrior\",\"uid\":\"g1\",\"id\":\"warrior_basic_10_swordShield\",\"rank\":3,\"worn\":true,\"coins\":996,\"basic\":26,\"high\":4,\"attack\":11}}"
+        ]
+      },
+      "mage": {
+        "id": 163092449517,
+        "status": "success",
+        "lines": [
+          "RETRY mage {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"mage\",\"uid\":\"g1\",\"id\":\"mage_basic_10_staff\",\"rank\":3,\"worn\":true,\"coins\":996,\"basic\":26,\"high\":4,\"attack\":11}}"
+        ]
+      }
+    }
+  },
+  "craft71": {
+    "run": 52697903762,
+    "ref": "cf7168b15db634cee7c8c39a31f7e5e9b16862fb",
+    "checks": {
+      "fighter": {
+        "id": 163090015598,
+        "status": "success",
+        "lines": [
+          "RETRY fighter {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"fighter\",\"uid\":\"g1\",\"id\":\"fighter_basic_10_handWrap\",\"rank\":3,\"worn\":true,\"coins\":996,\"basic\":26,\"high\":4,\"attack\":11}}"
+        ]
+      },
+      "archer": {
+        "id": 163090015498,
+        "status": "success",
+        "lines": [
+          "RETRY archer {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"archer\",\"uid\":\"g1\",\"id\":\"archer_basic_10_shortbow\",\"rank\":3,\"worn\":true,\"coins\":996,\"basic\":26,\"high\":0,\"attack\":11}}"
+        ]
+      }
+    }
+  },
+  "fix71": {
+    "run": 52699420426,
+    "ref": "2728352262aa2d3c3f289d8c61cb515ed2a68820",
+    "checks": {
+      "tests": {
+        "id": 163094923656,
+        "status": "success",
+        "lines": [
+          "ℹ tests 2363",
+          "ℹ pass 2363",
+          "ℹ fail 0",
+          "ℹ skipped 0"
+        ]
+      },
+      "bori": {
+        "id": 163094923628,
+        "status": "success",
+        "lines": [
+          "RETRY bori {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"warrior\",\"uid\":\"g1\",\"id\":\"warrior_basic_10_swordShield\",\"rank\":3,\"worn\":true,\"coins\":978,\"basic\":26,\"high\":4,\"attack\":11}}",
+          "KYLE_PASS 25 22 346"
+        ]
+      },
+      "counters": {
+        "id": 163094923477,
+        "status": "success",
+        "lines": [
+          "RETURN ashgate 1142 377",
+          "RETURN boriyeoul 1550 475",
+          "RETURN dawnwall 850 341",
+          "RETURN windhaven 2470 1280",
+          "RETURN caldeonCity 5630 1310",
+          "EXPEDITION PASS warrior D:\\a\\littleleaf-updates\\littleleaf-updates\\proof"
+        ]
+      }
+    }
+  },
+  "windows": {
+    "run": 52700059961,
+    "workflow": "24d941aa0424a527c663c0d76113f4c839b7c958",
+    "checks": [
+      "ℹ pass 2363",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "ℹ pass 2363",
+      "ℹ fail 0",
+      "ℹ skipped 0",
+      "offline 30ef6d65",
+      "online 30ef6d65 997 downloads 0",
+      "UPGRADE 9190ac9f to 30ef6d65 downloads 14 bytes 577077 reopen 0",
+      "NATIVE_WINDOW leaf://game/index.html 리틀리프 2.0 · 스토리 개발판 false false",
+      "REJOIN {\"left\":5,\"basic\":0,\"high\":0,\"coins\":1000,\"rank\":8}",
+      "REJOIN {\"left\":0,\"basic\":5,\"high\":1,\"coins\":1000,\"rank\":8}",
+      "ROLL {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+      "REJOIN {\"left\":30,\"basic\":0,\"high\":0,\"coins\":964,\"rank\":8}",
+      "CHAIN_PASS mage 마법 견습생의 지팡이 8 16 16",
+      "HIGH SHARD PASS D:\\a\\littleleaf-updates\\littleleaf-updates\\closing56",
+      "RETRY bori {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"warrior\",\"uid\":\"g1\",\"id\":\"warrior_basic_10_swordShield\",\"rank\":3,\"worn\":true,\"coins\":978,\"basic\":26,\"high\":4,\"attack\":11}}",
+      "RETRY warrior {\"before\":[{\"attackPct\":1}],\"after\":[{\"critChancePct\":5}],\"expected\":{\"slot\":0,\"job\":\"warrior\",\"uid\":\"g1\",\"id\":\"warrior_basic_10_swordShield\",\"rank\":3,\"worn\":true,\"coins\":996,\"basic\":26,\"high\":4,\"attack\":11}}",
+      "RETRY archer {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"archer\",\"uid\":\"g1\",\"id\":\"archer_basic_10_shortbow\",\"rank\":3,\"worn\":true,\"coins\":996,\"basic\":26,\"high\":0,\"attack\":11}}",
+      "RETRY fighter {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"fighter\",\"uid\":\"g1\",\"id\":\"fighter_basic_10_handWrap\",\"rank\":3,\"worn\":true,\"coins\":996,\"basic\":26,\"high\":4,\"attack\":11}}",
+      "RETRY mage {\"before\":[{\"attackPct\":1}],\"after\":[{\"walkPct\":1}],\"expected\":{\"slot\":0,\"job\":\"mage\",\"uid\":\"g1\",\"id\":\"mage_basic_10_staff\",\"rank\":3,\"worn\":true,\"coins\":996,\"basic\":26,\"high\":4,\"attack\":11}}",
+      "GUILD_PASS warrior {\"map\":\"caldeonCity\",\"x\":220,\"lv\":15,\"me\":\"warrior\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"caldeonCity\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"caldeonCity\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"caldeonCity\",\"paid\":true,\"sites\":{\"cloverMeadow\":true,\"dandelionWay\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+      "GUILD_PASS fighter {\"map\":\"emberstep_market\",\"x\":288,\"lv\":15,\"me\":\"fighter\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"emberstep_market\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"emberstep_market\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"emberstep_market\",\"paid\":true,\"sites\":{\"es_hill\":true,\"es_yard\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+      "EXPEDITION PASS warrior D:\\a\\littleleaf-updates\\littleleaf-updates\\closing56",
+      "RETURN ashgate 1142 377",
+      "RETURN boriyeoul 1550 475",
+      "RETURN dawnwall 850 341",
+      "RETURN windhaven 2470 1280",
+      "RETURN caldeonCity 5630 1310",
+      "verified tester 30ef6d65"
+    ],
+    "downloads": [
+      {
+        "id": 18220765977,
+        "name": "LittleLeaf-Windows-Review",
+        "digest": "sha256:6035c937204ba5a1b313487db2d860ecd0b225dfc364a025dba7df6d151b77a5",
+        "bytes": 1205035824,
+        "expires": "2027-01-13T07:20:45Z"
+      },
+      {
+        "id": 18219259478,
+        "name": "LittleLeaf-Dev-Tester",
+        "digest": "sha256:452d7321d9db73e341b724ec054575d2de172699695d24ea50e7e3bfcb33937d",
+        "bytes": 358375775,
+        "expires": "2027-01-13T07:20:30Z"
+      }
+    ]
+  },
+  "chromium": {
+    "version": "141.0.7390.0",
+    "frames": [
+      {
+        "sex": "male",
+        "cycles": 1530,
+        "scans": 1224,
+        "frames": 16830,
+        "leastPoses": 4,
+        "leastAngles": 9
+      },
+      {
+        "sex": "female",
+        "cycles": 1530,
+        "scans": 1224,
+        "frames": 16830,
+        "leastPoses": 4,
+        "leastAngles": 9
+      }
+    ],
+    "capture": [
+      {
+        "map": "cloverMeadow",
+        "area": "네잎풀 초원",
+        "dir": 1,
+        "job": "warrior",
+        "kind": 1,
+        "n": 1,
+        "x": 713,
+        "target": 765,
+        "left": 30,
+        "rec": {
+          "x": 272,
+          "ratio": 1,
+          "audio": "running",
+          "angle": 1
+        },
+        "frames": 168,
+        "after": 29,
+        "bytes": 2167520
+      },
+      {
+        "map": "st_shore",
+        "area": "등불 나루",
+        "dir": -1,
+        "job": "mage",
+        "kind": 2,
+        "n": 2,
+        "x": 976,
+        "target": 924,
+        "left": 30,
+        "rec": {
+          "x": 240,
+          "ratio": 1,
+          "audio": "running",
+          "angle": -1
+        },
+        "frames": 116,
+        "after": 29,
+        "bytes": 1445424
+      },
+      {
+        "map": "pw_fern",
+        "area": "솔이슬 오솔길",
+        "dir": 1,
+        "job": "archer",
+        "kind": 0,
+        "n": 3,
+        "x": 934,
+        "target": 986,
+        "left": 30,
+        "rec": {
+          "x": 272,
+          "ratio": 1,
+          "audio": "running",
+          "angle": 1
+        },
+        "frames": 94,
+        "after": 29,
+        "bytes": 1610796
+      },
+      {
+        "map": "es_hill",
+        "area": "붉은 흙길",
+        "dir": -1,
+        "job": "fighter",
+        "kind": 3,
+        "n": 4,
+        "x": 1801,
+        "target": 1749,
+        "left": 30,
+        "rec": {
+          "x": 240,
+          "ratio": 1,
+          "audio": "running",
+          "angle": -1
+        },
+        "frames": 114,
+        "after": 29,
+        "bytes": 1247384
+      },
+      {
+        "map": "cloverMeadow",
+        "area": "네잎풀 초원",
+        "dir": 1,
+        "job": "warrior",
+        "kind": 4,
+        "n": 5,
+        "x": 3485,
+        "target": 3537,
+        "left": 30,
+        "rec": {
+          "x": 272,
+          "ratio": 1,
+          "audio": "running",
+          "angle": 1
+        },
+        "frames": 156,
+        "after": 29,
+        "bytes": 1796532
+      }
+    ],
+    "field": [
+      "LIVE_POTION warrior mine 100 {\"hp\":150,\"drinks\":0,\"progress\":0.09227777777777847,\"enemy\":\"cloverRabbit\",\"touch\":9}",
+      "LIVE_HIT warrior mine {\"hp\":149,\"stopped\":true,\"wear\":\"{\\\"mine\\\":0,\\\"gather\\\":0,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION warrior 1 98 0.009277777777777172 0.9981111111111083",
+      "FIELD warrior cloverMeadow 1 {\"mine\":1,\"gather\":0,\"explore\":0} 청동 광석 × 1 · 기본 강화석 × 1 · 내구도 29/30 · 도감에 등록했어요",
+      "MOTION warrior 2 91 0.010437500000000455 0.9989375000000036",
+      "FIELD warrior cloverMeadow 2 {\"mine\":2,\"gather\":0,\"explore\":0} 맑은 수정 × 1 · 기본 강화석 × 1 · 고급 1/3 · 내구도 28/30 · 도감에 등록했어요",
+      "LIVE_POTION warrior gather 100 {\"hp\":150,\"drinks\":0,\"progress\":0.1475555555555523,\"enemy\":\"cloverRabbit\",\"touch\":9}",
+      "LIVE_HIT warrior gather {\"hp\":149,\"stopped\":true,\"wear\":\"{\\\"mine\\\":2,\\\"gather\\\":0,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION warrior 0 56 0.014844444444441853 0.9895111111111112",
+      "FIELD warrior cloverMeadow 0 {\"mine\":2,\"gather\":1,\"explore\":0} 새잎 약초 × 1 · 내구도 29/30 · 생활 Lv.2",
+      "MOTION warrior 3 67 0.013279999999998838 0.984799999999997",
+      "FIELD warrior cloverMeadow 3 {\"mine\":2,\"gather\":2,\"explore\":0} 마른 가지 × 1 · 내구도 28/30 · 도감에 등록했어요",
+      "LIVE_POTION warrior explore 100 {\"hp\":150,\"drinks\":0,\"progress\":0.09072727272727096,\"enemy\":\"cloverRabbit\",\"touch\":9}",
+      "LIVE_HIT warrior explore {\"hp\":149,\"stopped\":true,\"wear\":\"{\\\"mine\\\":2,\\\"gather\\\":2,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION warrior 4 91 0.010121212121212564 0.9983030303030331",
+      "FIELD warrior cloverMeadow 4 {\"mine\":2,\"gather\":2,\"explore\":1} 네잎풀 초원 길돌 기록 · 30코인 · 내구도 29/30",
+      "MOTION warrior 4 99 0.01006060606060518 0.9999393939393927",
+      "FIELD warrior dandelionWay 4 {\"mine\":2,\"gather\":2,\"explore\":2} 민들레 바람길 길돌 기록 · 30코인 · 내구도 28/30",
+      "GUILD_PASS warrior {\"map\":\"caldeonCity\",\"x\":220,\"lv\":15,\"me\":\"warrior\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"caldeonCity\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"caldeonCity\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"caldeonCity\",\"paid\":true,\"sites\":{\"cloverMeadow\":true,\"dandelionWay\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+      "LIVE_POTION mage mine 50 {\"hp\":100,\"drinks\":0,\"progress\":0.11922222222222242,\"enemy\":\"wick\",\"touch\":13}",
+      "LIVE_HIT mage mine {\"hp\":88,\"stopped\":true,\"wear\":\"{\\\"mine\\\":0,\\\"gather\\\":0,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION mage 1 89 0.00933333333333394 0.9962777777777778",
+      "FIELD mage st_shore 1 {\"mine\":1,\"gather\":0,\"explore\":0} 청동 광석 × 1 · 기본 강화석 × 1 · 내구도 29/30 · 도감에 등록했어요",
+      "MOTION mage 2 70 0.020625 0.9843124999999969",
+      "FIELD mage st_shore 2 {\"mine\":2,\"gather\":0,\"explore\":0} 맑은 수정 × 1 · 기본 강화석 × 1 · 고급 1/3 · 내구도 28/30 · 도감에 등록했어요",
+      "LIVE_POTION mage gather 50 {\"hp\":100,\"drinks\":0,\"progress\":0.2053333333333333,\"enemy\":\"wick\",\"touch\":13}",
+      "LIVE_HIT mage gather {\"hp\":88,\"stopped\":true,\"wear\":\"{\\\"mine\\\":2,\\\"gather\\\":0,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION mage 0 46 0.014844444444441853 0.971911111111106",
+      "FIELD mage st_shore 0 {\"mine\":2,\"gather\":1,\"explore\":0} 새잎 약초 × 1 · 내구도 29/30 · 생활 Lv.2",
+      "MOTION mage 3 53 0.013360000000000583 0.994400000000006",
+      "FIELD mage st_shore 3 {\"mine\":2,\"gather\":2,\"explore\":0} 마른 가지 × 1 · 내구도 28/30 · 도감에 등록했어요",
+      "LIVE_POTION mage explore 50 {\"hp\":100,\"drinks\":0,\"progress\":0.11030303030303251,\"enemy\":\"ink\",\"touch\":13}",
+      "LIVE_HIT mage explore {\"hp\":88,\"stopped\":true,\"wear\":\"{\\\"mine\\\":2,\\\"gather\\\":2,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION mage 4 74 0.01006060606060518 0.9948484848484898",
+      "FIELD mage st_shore 4 {\"mine\":2,\"gather\":2,\"explore\":1} 등불 나루 길돌 기록 · 30코인 · 내구도 29/30",
+      "MOTION mage 4 72 0.010121212121212564 0.9947878787878822",
+      "FIELD mage st_tower 4 {\"mine\":2,\"gather\":2,\"explore\":2} 잠긴 종탑 길돌 기록 · 30코인 · 내구도 28/30",
+      "GUILD_PASS mage {\"map\":\"stillwater_market\",\"x\":288,\"lv\":15,\"me\":\"mage\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"stillwater_market\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"stillwater_market\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"stillwater_market\",\"paid\":true,\"sites\":{\"st_shore\":true,\"st_tower\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+      "LIVE_POTION archer mine 75 {\"hp\":125,\"drinks\":0,\"progress\":0.1012777777777779,\"enemy\":\"hare\",\"touch\":14}",
+      "LIVE_HIT archer mine {\"hp\":113,\"stopped\":true,\"wear\":\"{\\\"mine\\\":0,\\\"gather\\\":0,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION archer 1 78 0.009277777777778181 0.9853888888888912",
+      "FIELD archer pw_fern 1 {\"mine\":1,\"gather\":0,\"explore\":0} 청동 광석 × 1 · 기본 강화석 × 1 · 내구도 29/30 · 도감에 등록했어요",
+      "MOTION archer 2 72 0.010437499999999319 0.9845624999999999",
+      "FIELD archer pw_fern 2 {\"mine\":2,\"gather\":0,\"explore\":0} 맑은 수정 × 1 · 기본 강화석 × 1 · 고급 1/3 · 내구도 28/30 · 도감에 등록했어요",
+      "LIVE_POTION archer gather 75 {\"hp\":125,\"drinks\":0,\"progress\":0.17671111111111043,\"enemy\":\"hare\",\"touch\":14}",
+      "LIVE_HIT archer gather {\"hp\":113,\"stopped\":true,\"wear\":\"{\\\"mine\\\":2,\\\"gather\\\":0,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION archer 0 42 0.02933333333333333 0.9998222222222248",
+      "FIELD archer pw_fern 0 {\"mine\":2,\"gather\":1,\"explore\":0} 새잎 약초 × 1 · 내구도 29/30 · 생활 Lv.2",
+      "MOTION archer 3 53 0.013360000000000583 0.9942399999999939",
+      "FIELD archer pw_fern 3 {\"mine\":2,\"gather\":2,\"explore\":0} 마른 가지 × 1 · 내구도 28/30 · 호박빛 수지 발견 · 도감에 등록했어요",
+      "LIVE_POTION archer explore 75 {\"hp\":125,\"drinks\":0,\"progress\":0.12018181818181554,\"enemy\":\"hare\",\"touch\":14}",
+      "LIVE_HIT archer explore {\"hp\":113,\"stopped\":true,\"wear\":\"{\\\"mine\\\":2,\\\"gather\\\":2,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION archer 4 70 0.010121212121210357 0.9939999999999974",
+      "FIELD archer pw_fern 4 {\"mine\":2,\"gather\":2,\"explore\":1} 솔이슬 오솔길 길돌 기록 · 30코인 · 내구도 29/30",
+      "MOTION archer 4 81 0.010121212121210357 0.9964848484848446",
+      "FIELD archer pw_ford 4 {\"mine\":2,\"gather\":2,\"explore\":2} 여울 징검돌 길돌 기록 · 30코인 · 내구도 28/30",
+      "GUILD_PASS archer {\"map\":\"pinewatch_market\",\"x\":288,\"lv\":15,\"me\":\"archer\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"pinewatch_market\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"pinewatch_market\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"pinewatch_market\",\"paid\":true,\"sites\":{\"pw_fern\":true,\"pw_ford\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}",
+      "LIVE_POTION fighter mine 100 {\"hp\":150,\"drinks\":0,\"progress\":0.09227777777777797,\"enemy\":\"mud\",\"touch\":14}",
+      "LIVE_HIT fighter mine {\"hp\":138,\"stopped\":true,\"wear\":\"{\\\"mine\\\":0,\\\"gather\\\":0,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION fighter 1 81 0.018333333333333333 0.9951111111111158",
+      "FIELD fighter es_hill 1 {\"mine\":1,\"gather\":0,\"explore\":0} 청동 광석 × 1 · 기본 강화석 × 1 · 내구도 29/30 · 도감에 등록했어요",
+      "MOTION fighter 2 80 0.010437500000000455 0.9965624999999968",
+      "FIELD fighter es_hill 2 {\"mine\":2,\"gather\":0,\"explore\":0} 맑은 수정 × 1 · 기본 강화석 × 1 · 고급 1/3 · 내구도 28/30 · 도감에 등록했어요",
+      "LIVE_POTION fighter gather 100 {\"hp\":150,\"drinks\":0,\"progress\":0.19111111111111267,\"enemy\":\"mud\",\"touch\":14}",
+      "LIVE_HIT fighter gather {\"hp\":138,\"stopped\":true,\"wear\":\"{\\\"mine\\\":2,\\\"gather\\\":0,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION fighter 0 47 0.014844444444445088 0.9865777777777852",
+      "FIELD fighter es_hill 0 {\"mine\":2,\"gather\":1,\"explore\":0} 새잎 약초 × 1 · 내구도 29/30 · 생활 Lv.2",
+      "MOTION fighter 3 57 0.013279999999998838 0.9948000000000088",
+      "FIELD fighter es_hill 3 {\"mine\":2,\"gather\":2,\"explore\":0} 마른 가지 × 1 · 내구도 28/30 · 호박빛 수지 발견 · 도감에 등록했어요",
+      "LIVE_POTION fighter explore 100 {\"hp\":150,\"drinks\":0,\"progress\":0.1103030303030303,\"enemy\":\"mud\",\"touch\":14}",
+      "LIVE_HIT fighter explore {\"hp\":138,\"stopped\":true,\"wear\":\"{\\\"mine\\\":2,\\\"gather\\\":2,\\\"explore\\\":0}\",\"coins\":700,\"toast\":\"공격을 받아 작업이 중단됐어요.\"}",
+      "MOTION fighter 4 73 0.010060606060607383 0.9947878787878841",
+      "FIELD fighter es_hill 4 {\"mine\":2,\"gather\":2,\"explore\":1} 붉은 흙길 길돌 기록 · 30코인 · 내구도 29/30",
+      "MOTION fighter 4 71 0.02 0.9943030303030321",
+      "FIELD fighter es_yard 4 {\"mine\":2,\"gather\":2,\"explore\":2} 옹기 마당 길돌 기록 · 30코인 · 내구도 28/30",
+      "GUILD_PASS fighter {\"map\":\"emberstep_market\",\"x\":288,\"lv\":15,\"me\":\"fighter\",\"coins\":1360,\"gear\":[2,0],\"life\":{\"jobs\":{\"mine\":{\"from\":\"emberstep_market\",\"paid\":true,\"a\":true,\"b\":true},\"gather\":{\"from\":\"emberstep_market\",\"paid\":true,\"a\":true,\"b\":true},\"explore\":{\"from\":\"emberstep_market\",\"paid\":true,\"sites\":{\"es_hill\":true,\"es_yard\":true}}},\"wear\":{\"mine\":2,\"gather\":2,\"explore\":2},\"tools\":{\"mine\":1,\"gather\":1,\"explore\":1},\"introduced\":true,\"crystals\":1},\"ui\":[null,false,false,false],\"line\":\"\",\"quests\":[\"completed\",\"completed\",\"completed\",\"completed\"]}"
+    ],
+    "breaks": [
+      "BREAK_REFUSED warrior mine 곡괭이 내구도 0 · 마을의 광부에게 수리를 맡기세요.",
+      "BREAK_REFUSED warrior gather 채집낫 내구도 0 · 마을의 채집가에게 수리를 맡기세요.",
+      "BREAK_REFUSED warrior explore 탐사경 내구도 0 · 마을의 탐험가에게 수리를 맡기세요.",
+      "BREAK_PASS warrior {\"tools\":{\"mine\":29,\"gather\":29,\"explore\":29},\"coins\":1360}",
+      "BREAK_REFUSED mage mine 곡괭이 내구도 0 · 마을의 광부에게 수리를 맡기세요.",
+      "BREAK_REFUSED mage gather 채집낫 내구도 0 · 마을의 채집가에게 수리를 맡기세요.",
+      "BREAK_REFUSED mage explore 탐사경 내구도 0 · 마을의 탐험가에게 수리를 맡기세요.",
+      "BREAK_PASS mage {\"tools\":{\"mine\":29,\"gather\":29,\"explore\":29},\"coins\":1360}",
+      "BREAK_REFUSED archer mine 곡괭이 내구도 0 · 마을의 광부에게 수리를 맡기세요.",
+      "BREAK_REFUSED archer gather 채집낫 내구도 0 · 마을의 채집가에게 수리를 맡기세요.",
+      "BREAK_REFUSED archer explore 탐사경 내구도 0 · 마을의 탐험가에게 수리를 맡기세요.",
+      "BREAK_PASS archer {\"tools\":{\"mine\":29,\"gather\":29,\"explore\":29},\"coins\":1360}",
+      "BREAK_REFUSED fighter mine 곡괭이 내구도 0 · 마을의 광부에게 수리를 맡기세요.",
+      "BREAK_REFUSED fighter gather 채집낫 내구도 0 · 마을의 채집가에게 수리를 맡기세요.",
+      "BREAK_REFUSED fighter explore 탐사경 내구도 0 · 마을의 탐험가에게 수리를 맡기세요.",
+      "BREAK_PASS fighter {\"tools\":{\"mine\":29,\"gather\":29,\"explore\":29},\"coins\":1360}"
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 # 퀘스트와 저장을 이어서 확인한 기록
 
+[30ef6d65 Windows 실행본과 대장간 검증](WORKSHOP.md) · [진행 안내](../../FINALE.md) · [직업과 전직](../../CLASSES.md) · [지역](../../REGIONS.md)
+
 [bb3aaecc 개발판 다운로드와 원정 검수](LETTERS.md) · [9c5666ee 전투 검수](TRAILS.md) · 아래는 2c3ecb58 기준으로 남긴 이력이다.
 
 2026년 12월 29일. **검수용 개발판**. [실행과 조작](../../FINALE.md) · [직업별 스킬](../../CLASSES.md) · [기록 원문](results.json) · [소요 시간 추정](pace/README.md)
