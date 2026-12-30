@@ -812,5 +812,11 @@
   ["game.js","else m.hp=Math.max(0,m.hp-amount);if((m.site","else{\n const priorHP=m.hp;\n m.hp=Math.max(0,priorHP-amount);\n if(m.finale&&!m.boss&&m.hp<priorHP&&window.LeafFieldRescue?.contact){\n  const origin=rescueSkill||((kind==='piercing'||kind==='arrow')&&rescueArrow)||kind;\n  const summon=kind==='basic'&&p.secondJob==='yokai'&&typeof yokaiSkillOwner!=='undefined'&&yokaiSkillOwner===p;\n  window.LeafFieldRescue.contact(m,origin,twin,summon);\n }\n}\nif((m.site"],
   ["game.js","drawAdventureObjects();for(const f of floats)","drawAdventureObjects();if(currentMap.finale)window.LeafFieldRescue?.focus?.(ctx);for(const f of floats)"],
   ["game.js","if(m.trialTarget){StoryTrial.contact();","if(m.trialTarget){if(m.cityTarget)window.LeafCityDrills?.hit(m,kind,amount);else StoryTrial.contact();"],
-  ["game.js","window.LeafFirstJob?.drain(p,m,amount);","if(!m.cityTarget)window.LeafFirstJob?.drain(p,m,amount);"]
+  ["game.js","window.LeafFirstJob?.drain(p,m,amount);","if(!m.cityTarget)window.LeafFirstJob?.drain(p,m,amount);"],
+  ["index.html","<section id=\"titleScreen\" aria-labelledby=\"gameTitle\">","<section id=\"titleScreen\" aria-labelledby=\"gameTitle\" inert>"],
+  ["index.html","<button id=\"titleStart\" type=\"button\">","<button id=\"titleStart\" type=\"button\" disabled>"],
+  ["index.html","    게임 시작\n   </button>","    <span id=\"titleStartLabel\">준비 중…</span>\n   </button>"],
+  ["title-screen.js"," document.addEventListener('DOMContentLoaded', playDefaultTitleMusic, {once: true});"," // The title is painted while later scripts and game state may still be loading.\n document.addEventListener('DOMContentLoaded', () => {\n  if (typeof started !== 'boolean' || typeof leafSound === 'undefined') {\n   loading.hidden = false;\n   loadingMessage.textContent = '게임을 시작하지 못했어요. 다시 불러와 주세요.';\n   retryLoading.hidden = false;\n   retryLoading.onclick = () => window.location.reload();\n   retryLoading.focus();\n   return;\n  }\n  document.getElementById('titleStartLabel').textContent = '게임 시작';\n  titleStart.disabled = false;\n  titleScreen.inert = false;\n  playDefaultTitleMusic();\n }, {once: true});"],
+  ["audio.js","  if(!event.isTrusted||!started||window.leafLoading||ctx?.state==='running')return;","  if(!event.isTrusted||typeof started==='undefined'||!started||window.leafLoading||ctx?.state==='running')return;"],
+  ["audio.js"," function tick(){"," function tick(){\n  if(typeof started==='undefined')return;"]
 ]

@@ -172,7 +172,8 @@ window.LeafFieldRescue=(()=>{
   const a=page(r),b=point(r),x=b?.x??shelter(r,a?.step||0);
   const arrow=Math.abs(x-p.x)<88?'':p.x<x?'→ ':'← ';
   const height=b&&Math.abs(p.y-b.y)>50?(b.y<p.y?'↑ ':'↓ '):'';
-  return {short:!a?'선택 · '+task(r):'피난길 '+a.step+'/'+r.posts.length+' · '+arrow+height+task(r),long:detail(r),active:!!a};
+  return {short:!a?'선택 · '+task(r):'피난길 '+a.step+'/'+r.posts.length+' · '+arrow+height+task(r),long:detail(r),
+   active:!!a,entrance:!a&&p.x<=620,title:r.title,npc:r.name,points:left(r)};
  }
  function marker(map){
   const r=room;

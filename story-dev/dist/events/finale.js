@@ -414,7 +414,7 @@ window.LeafFinale=(()=>{
  function preparation(c,a,escort){
   const target=min(c,4),left=missingXP(target),tasks=[],r=rows[c];
   const add=(stage,name,hint,xp)=>tasks.push({map:idx(c,stage),area:r.places[stage],name,hint,xp});
-  if(!a.posted){
+  if(!a.posted&&!skipLetter(c)){
    const n=a.seals?.length||0,report=n===3,value=xpToNextLevel(r.level+2);
    add(!a.seals||report?0:2,letters[c][1],report?'의뢰 보고':!a.seals?'부탁 받기 · 단서 3개와 보고':'단서 '+n+'/3 · 나머지 조사와 보고',
     (3-n)*Math.round(value*.15)+Math.round(value*.2));
@@ -443,6 +443,41 @@ window.LeafFinale=(()=>{
    kills+=Math.max(0,Math.ceil(gap/each));
   }
   return {left,target,tasks,optional,kills,mob:mob.mob,area:mob.name};
+ }
+ // Offer the work while the player is already passing its starting point.
+ // This projection never accepts a request, changes a pin or writes a reward.
+ const skipLetter=c=>p.story?.journal?.muted?.includes('lastleaf:post:'+c);
+ function fieldPlan(c,a,rescue,escort){
+  const step=a.step,f=now()?.finale;
+  if(step<1||step>3||p.level>=60||f?.chapter!==c||now()!==MAPS[idx(c,f.stage)]||f.stage>3)return;
+  const here=f.stage,r=rows[c],tasks=[],letter='lastleaf:post:'+c;
+  const add=(k,name,hint,value,offer)=>tasks.push({map:idx(c,k),area:r.places[k],name,hint,value,offer});
+  const exp=n=>'+'+n.toLocaleString('ko-KR')+' EXP';
+  const n=a.seals?.length||0,local=here===2||step===2;
+  const resident=!a.posted&&!skipLetter(c);
+  const [,who,title]=letters[c];
+  const unit=xpToNextLevel(r.level+2);
+  if(resident&&!a.seals&&(!here||local)){
+   add(0,title,who+'에게 부탁 받기 · 낮은 발판 세 곳 조사 후 보고',
+    '합계 '+exp(3*Math.round(unit*.15)+Math.round(unit*.2)),letter);
+  }else if(resident&&a.seals&&n<3&&(!here||local)){
+   add(2,title,'낮은 발판 '+n+'/3 · '+keyLabel('talk','SPACE')+'로 다음 단서 조사',exp(Math.round(unit*.15)),letter);
+  }else if(resident&&n===3&&(!here||c===5)){
+   add(0,title,who+'에게 보고'+(c===5?' · 60레벨부터는 코인만 지급':''),exp(Math.round(unit*.2)),letter);
+  }
+  if(rescue?.points>0&&here===step){
+   add(here,rescue.title,rescue.active?rescue.short:'입구의 '+rescue.npc+'와 대화 · 토벌을 마치기 전에 출구에서 보고',
+    '토벌 최대 '+rescue.points+'점');
+  }
+  if(step===3&&escort&&window.LeafEscort?.reward&&(!here||here===3)&&tasks.length<2){
+   add(3,'기록 속 아이','입구 쪽 지상 · '+escort,exp(LeafEscort.reward(c)));
+  }
+  if(here>=1&&tasks.length<2){
+   const done=a.trail?.[here]||0;
+   if(done<40)add(here,'생태 조사',r.monsters[here-1]+' '+done+'/'+(done<20?20:40)+'마리 · 무리 대장도 한 마리로 계산',
+    exp(Math.round(xpToNextLevel(MAPS[idx(c,here)].min)*.2)));
+  }
+  if(tasks.length)return {tasks};
  }
  function openRescues(book){
   return [1,3].filter(i=>{
@@ -486,10 +521,12 @@ window.LeafFinale=(()=>{
     (day?'\n'+(step===5?'선택 · ':'')+day:'')+
     (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'')+
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
-   return {practice,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
+   const passage=window.LeafPassage?.log(c);
+   const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort):undefined;
+   return {practice,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
-    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor?errand:rescue?.active?rescue.short:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
-    reward:{xp:c===5||a.reportAtCap||!done&&p.level>=60?0:reward(c),coins:600+200*c,items:[]},...window.LeafPassage?.log(c)};
+    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor?errand:rescue?.active||rescue?.entrance?rescue.short:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    reward:{xp:c===5||a.reportAtCap||!done&&p.level>=60?0:reward(c),coins:600+200*c,items:[]},...passage};
   });
  }
  function extras(){

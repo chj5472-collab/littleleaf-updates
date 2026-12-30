@@ -208,6 +208,16 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  }
  function preparation(q){
   if(q.oathPlan)return oathPreparation(q.oathPlan);
+  if(q.fieldPlan){
+   const buttons=q.fieldPlan.tasks.map(t=>{
+    const link=t.offer?'data-offer="'+escape(t.offer)+'" title="의뢰 자세히 보기"':
+     'data-prep-map="'+t.map+'" title="'+escape(t.area)+' 지도 보기"';
+    return '<button type="button" '+link+'>'+ico(t.offer?'book':'pin',15)+
+     '<span><b>'+escape(t.name)+'</b> · '+escape(t.area)+'<small>'+escape(t.hint)+'</small></span>'+
+     '<strong>'+escape(t.value)+'</strong></button>';
+   });
+   return '<div class="jrprep jrfield"><div><b>가는 길에 할 일</b><span>선택 활동</span></div>'+buttons.join('')+'</div>';
+  }
   const data=q.preparation;if(!data)return '';
   const head='<div class="jrprep"><div><b>수호자 준비 · Lv. '+number(data.target)+'</b><span>'+number(data.left)+' EXP 남음</span></div>';
   const path=data.tasks.map(t=>'<button type="button" data-prep-map="'+t.map+'" title="'+escape(t.area)+' 지도 보기">'+
@@ -247,7 +257,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const status=complete?'완료':states[q.status];
   const issuedOnAccept=(q.id==='knife'||q.id==='gear')&&q.reward?.items?.length;
   const description=escape(q.description);
-  const offers=q.oathPlan?[]:opportunities(q,v);
+  const offers=q.oathPlan?[]:opportunities(q,v).filter(o=>!q.fieldPlan?.tasks.some(t=>t.offer===o.id));
   detail.innerHTML='<div class="jrhero"><div class="jrmeta">'+symbol(q.type)+escape(types[q.type])+' 퀘스트 <em>'+status+'</em></div>'+
    '<h1>'+escape(q.title)+'</h1><div class="place">권장 Lv. '+number(q.level)+' <span></span>'+ico('pin',16)+escape(q.region)+'</div></div>'+
    '<section>'+preparation(q)+(q.id==='windhaven:03'&&windDirection()?'<p><b>다음 목적지 · '+escape(windDirection())+'</b></p>':'')+
@@ -283,7 +293,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    if(!valid(v.slot))return;
    const map=Number(button.dataset.prepMap);
    const current=log.snapshot().quests.find(x=>x.id===q.id);
-   if(current?.oathPlan?.fieldMap!==map&&!current?.preparation?.tasks.some(t=>t.map===map)){refresh(true);return}
+   if(current?.oathPlan?.fieldMap!==map&&!current?.preparation?.tasks.some(t=>t.map===map)&&
+      !current?.fieldPlan?.tasks.some(t=>!t.offer&&t.map===map)){refresh(true);return}
    if(!locationOf({map})){find('footer small').textContent='아직 방문하지 않은 지역이에요.';return}
    close();
    if(!window.LeafAtlas.locate(map))open(q.id);

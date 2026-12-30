@@ -140,3 +140,50 @@ test('여섯 수호자의 준비 안내는 미지급 보상과 남은 조사 경
   g.p.level=goal;assert(!get());g.p.level=goal-1;b.step=5;assert(!get());
  }
 });
+
+for(let chapter=0;chapter<6;chapter++)test('원정 '+(chapter+1)+'장 · 출발할 때부터 현장의 선택 활동과 다음 보상 안내',()=>{
+ for(const job of ['warrior','mage','fighter','archer']){
+  const {g,go}=setup(chapter,job);
+  for(const id of ['field-rescue','escort'])vm.runInContext(read('events/'+id+'.js'),g);
+  const book=g.p.story.journal.finale.books[chapter],j=g.p.story.journal;
+  const q=()=>g.LeafQuestLog.snapshot().quests.find(o=>o.id==='lastleaf:'+chapter);
+  const plan=()=>q().fieldPlan?.tasks||[];
+  const side='lastleaf:post:'+chapter;
+  const enter=k=>{
+   go(k);g.LeafFieldRescue.enter(g.MAPS[g.p.map],book,g.LeafFinale.goal(chapter,k));
+  };
+  const amount=(stage,pct)=>Math.round(g.xpToNextLevel(30+chapter*5+stage)*pct);
+  const prize=n=>'+'+n.toLocaleString('ko-KR')+' EXP';
+  g.mobs=[];g.p.x=350;g.p.y=g.GROUND;
+  Object.assign(book,{step:1,first:0,last:0,trail:[0,0,0,0],clues:[]});delete book.seals;
+  go(0);
+  const before=JSON.stringify(j);
+  assert.equal(plan()[0].offer,side);assert.equal(plan()[0].value,'합계 '+prize(3*amount(2,.15)+amount(2,.2)));
+  assert.equal(q().map,g.Story.ids['finale_'+chapter+'_1']);assert.equal(JSON.stringify(j),before);
+  j.muted.push(side);assert.equal(plan().length,0);
+  j.muted=[];enter(1);
+  assert.equal(plan().length,2);assert.equal(plan()[0].value,'토벌 최대 20점');
+  assert(q().survey.includes('피난길'));g.p.x=800;assert(q().survey.includes('생태 조사'));
+  book.first=g.LeafFinale.goal(chapter,1)-4;assert.equal(plan()[0].value,'토벌 최대 4점');
+  book.rescue={1:{v:1,step:0,ready:false,points:0}};assert(q().survey.includes('피난길'));
+  book.step=2;book.first+=4;book.seals=[2];book.trail[2]=20;enter(2);
+  assert.equal(plan()[0].offer,side);assert.equal(plan()[0].value,prize(amount(2,.15)));
+  assert(plan()[0].hint.includes('1/3'));assert(plan()[1].hint.includes('20/40마리'));
+  assert.equal(plan()[1].value,prize(amount(2,.2)));
+  g.LeafPassage={hint:()=>'',log:()=>({survey:''})};assert(!q().fieldPlan);delete g.LeafPassage;
+  book.seals=[2,1,0];book.trail[2]=40;
+  assert.equal(plan().length,chapter===5?1:0);
+  go(0);assert.equal(plan()[0].value,prize(amount(2,.2)));
+  book.posted=true;book.step=3;enter(3);
+  assert.equal(plan().length,2);assert.equal(plan()[0].value,'토벌 최대 30점');
+  assert.equal(plan()[1].value,prize(amount(3,.2)));assert(plan()[1].hint.includes('1/3'));
+  book.escort={v:1,i:2,paid:[1,1]};assert(plan()[1].hint.includes('3/3'));
+  book.escort={v:1,i:3,paid:[1,1,1]};assert.equal(plan()[1].name,'생태 조사');
+  book.trail[3]=40;assert.equal(plan().length,1);
+  book.patrols=false;assert.equal(plan().length,0);
+  book.patrols=true;book.step=4;book.last=g.LeafFinale.goal(chapter,3);book.posted=false;
+  j.muted.push(side);assert(!q().fieldPlan);assert(q().preparation);assert.equal(q().preparation.optional,0);
+  g.p.level=60;book.step=3;book.last=0;assert(!q().fieldPlan);
+  book.step=6;assert(!q().fieldPlan);
+ }
+});
