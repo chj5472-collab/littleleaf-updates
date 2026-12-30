@@ -55,3 +55,13 @@ for(const [job,bridge] of [['mage',/맨 끝 글자.*다 돌아/],['archer',/길�
   assert.equal(count,job==='fighter'?4:1);assert.equal(c.xp,0);
  });
 }
+
+test('아르카나 · 회상 속 명부도 이나가 말려 주기 전까지 젖어 있다',()=>{
+ const {c,p}=prepare('mage');
+ const {pages}=c.LeafFirstOath.memory(p);
+ assert.match(pages[0].caption,/젖은/);
+ assert.match(pages[1].lines[0].line,/젖었/);
+ assert.match(pages[1].caption,/젖은 명부/);
+ assert.match(pages[1].caption,/그림자만/);
+ assert.match(c.LeafRoadVoices.stillwater.open[0],/말려/);
+});

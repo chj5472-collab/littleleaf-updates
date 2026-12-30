@@ -38,6 +38,7 @@ async function inspect(b,job,width){
   await button.waitFor();await shot('index');await button.click();
   for(let i=0;i<4;i++){
    await page.locator('.lpg-oath-art[data-page="'+i+'"]').waitFor();
+   if(job==='mage'&&i===1)assert.match(await page.locator('.lpg-caption').innerText(),/젖은 명부/);
    const data=await page.evaluate(async i=>{
     const view=document.querySelector('.lpg-pages'),art=view.querySelector('.lpg-oath-art');
     const ref=LeafFirstOath.memory(p).pages[i],paragraphs=[...view.querySelectorAll('.lpg-lines p')].map(a=>a.textContent);
