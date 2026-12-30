@@ -1,4 +1,4 @@
-name: LittleLeaf old save recovery and field XP
+name: LittleLeaf field motion delays and tool buying
 on:
   push:
     branches: [review/rejoin-355aa190]
@@ -36,15 +36,19 @@ jobs:
           $env:OUTPUT=Join-Path $PWD "evidence"
           $env:PATROL_OUT=$env:OUTPUT
           New-Item -ItemType Directory -Path $env:OUTPUT -Force | Out-Null
-          node --test --test-reporter=spec story-dev/return-xp.test.cjs story-dev/ashgate-guidance.test.cjs
+          node --test --test-reporter=spec story-dev/guild.test.cjs story-dev/work-visibility.test.cjs story-dev/return-xp.test.cjs story-dev/ashgate-guidance.test.cjs
           Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
           node story-dev/patch.cjs $env:GAME $env:GAME
           node story-dev/checks/continuity/ashgate-recall.cjs
           node story-dev/checks/continuity/ashgate-resume.cjs
+          $env:DELAY_TOOL='1'
+          node story-dev/checks/continuity/guild-play.cjs mage warrior
+          node story-dev/checks/continuity/expedition-tools.cjs archer
+          node story-dev/checks/continuity/tool-play.cjs fighter
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: check-return-355aa190
+          name: check-motion-355aa190
           path: evidence/
           retention-days: 5
           if-no-files-found: warn

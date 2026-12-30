@@ -25,7 +25,11 @@ window.LeafWorkMotion=(()=>{
  }
  function tool(kind,tier){
   const id=kind+(tier===2||tier===3?tier:1);
-  if(!tools.has(id))tools.set(id,image('assets/story/guild/'+id+'.webp'));
+  const old=tools.get(id);
+  // A tool can be requested before entering the field. Retry a failed image
+  // after a short delay, without creating another request on every draw.
+  if(!old||old.complete&&!old.naturalWidth&&performance.now()>=(old.retryAt??=performance.now()+4000))
+   tools.set(id,image('assets/story/guild/'+id+'.webp'));
   return tools.get(id);
  }
  // Precompose the original unarmed mask rather than altering a combat frame.
@@ -483,5 +487,28 @@ window.LeafWorkMotion=(()=>{
   }finally{g.restore()}
   return true;
  }
- return Object.freeze({prepare,rodStatus,draw});
+ // Only advance the work clock when both the outfit and tool can be drawn.
+ // Movement, damage, switching slots and opening a menu still cancel first.
+ function fieldStatus(task,actor,kind,tier){
+  const now=performance.now(),gender=typeof custom==='undefined'?'male':custom.gender;
+  const pending=prepare(actor,gender,kind,tier),r=owner;
+  if(!pending||r?.actor!==actor||r.retry)return 'failed';
+  const art=tool(kind,tier);
+  if(art.complete&&!art.naturalWidth)return 'failed';
+  const posed=needed.every(id=>r.poses[id]);
+  if(posed&&art.naturalWidth)return 'ready';
+  task.waitSince??=now;
+  const delay=now-task.waitSince;
+  if(delay>=8000){
+   if(!posed){r.retry=now+4000;r.controller.abort()}
+   if(!art.naturalWidth)tools.delete(kind+(tier===2||tier===3?tier:1));
+   return 'failed';
+  }
+  if(delay>=350&&!task.waitNotified){
+   task.waitNotified=true;
+   msg((kind==='mine'?'곡괭이':kind==='gather'?'채집낫':'탐사경')+' 준비 중… 이동하면 취소돼요.');
+  }
+  return 'loading';
+ }
+ return Object.freeze({prepare,rodStatus,fieldStatus,draw});
 })();

@@ -220,7 +220,29 @@ async function review(b,job,desktop=null){
       window.study={canvas,frames:[]};
      }
     },process.env.STUDY==='1'&&id===a);
-    await key();await t.waitForFunction(k=>LeafGuild.motion()?.kind===k,role);await wait(450);await shot('work-'+kind);
+    const delayTool=process.env.DELAY_TOOL==='1'&&id===a;
+    if(delayTool)await read(role=>{
+     // Delay only this player's tool art. Retain real image decoding and the
+     // normal draw, input, reward and save paths after restoring the getters.
+     const proto=HTMLImageElement.prototype;
+     const restore=[];
+     for(const key of ['naturalWidth','complete']){
+      const d=Object.getOwnPropertyDescriptor(proto,key);
+      Object.defineProperty(proto,key,{...d,get(){
+       return this.src.endsWith('/guild/'+role+'1.webp')?(key==='complete'?false:0):d.get.call(this);
+      }});
+      restore.push(()=>Object.defineProperty(proto,key,d));
+     }
+     window.releaseArt=()=>restore.forEach(f=>f());
+    },role);
+    await key();await t.waitForFunction(k=>LeafGuild.motion()?.kind===k,role);
+    if(delayTool){
+     await wait(670);
+     const held=await read(()=>[LeafGuild.motion()?.progress,workFrames.length]);
+     await read(()=>{window.releaseArt();delete window.releaseArt});
+     assert.deepEqual(held,[0,0],role+' waits for its own tool');console.log('WAITED',job,kind,...held);
+    }
+    await wait(450);await shot('work-'+kind);
     await t.waitForFunction(()=>!LeafGuild.motion());await wait(160);
     if(process.env.STUDY==='1'&&id===a){
      const images=await read(()=>{const a=study.frames;delete window.study;return a});

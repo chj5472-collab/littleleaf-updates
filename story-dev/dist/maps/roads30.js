@@ -966,6 +966,12 @@ window.LeafRoads=(()=>{
  function stepGather(dt){
   const a=gathering;if(!a)return;
   if(!gatheringValid(a)){cancelGather(a.hero===p&&a.map===current());return}
+  const kind=window.LeafGuild?.profession(a.node.kind);
+  const status=kind&&window.LeafWorkMotion?.fieldStatus?.(a,p,kind,LeafGuild.tool(kind)||1);
+  if(status==='loading')return;
+  if(status==='failed'){
+   cancelGather();msg('도구를 준비하지 못했어요. 잠시 후 다시 시도해 주세요.');return;
+  }
   const before=a.elapsed/a.seconds;
   a.elapsed+=Math.max(0,Math.min(.25,dt));
   // Use the two contact frames of the pick and the closing stroke of the
