@@ -73,12 +73,21 @@ window.LeafTwinRoads=(()=>{
    ids[m.storyId]=maps.push(m)-1;
   });
  }
+ // Share the exact open interval and ground tolerance with portal input.
+ const near=g=>!!g&&Math.abs(p.x-g.x)<140;
+ const onGround=()=>Math.abs(p.y-GROUND)<=20;
+ function entryCue(c){
+  const m=MAPS[p.map],g=m?.finale?.twinsGate;
+  if(m?.storyId!=='finale_'+c+'_2'||!g||g.to!==id(c)||!Number.isFinite(g.x)||!MAPS[Story.ids[g.to]])return '';
+  if(!near(g))return p.x<g.x?'오른쪽 →':'← 왼쪽';
+  if(!onGround())return '지상으로';
+  return Story.control?.('dropThrough')||'↓';
+ }
  function portal(){
   const m=MAPS[p.map],f=m?.finale;
   if(!f||!started||!p.secondJob||!p.story?.journal?.finale||!(p.hp>0)||menuOpen||
    Story.paused||window.leafLoading||window.StoryEvents?.active?.()||window.StoryDialogue?.active?.()||
-   Math.abs(p.y-GROUND)>20)return false;
-  const near=g=>g&&Math.abs(p.x-g.x)<140;
+   !onGround())return false;
   const gate=f.twins?m.localLinks.find(near):f.twinsGate;
   if(!near(gate))return false;
   const dest=Story.ids[gate.to];
@@ -97,5 +106,5 @@ window.LeafTwinRoads=(()=>{
   for(const e of m.localLinks)drawTravelPortal(e.x,MAPS[Story.ids[e.to]].name,'귀환',140);
   return true;
  }
- return Object.freeze({install,portal,draw,layout});
+ return Object.freeze({install,portal,draw,layout,entryCue});
 })();

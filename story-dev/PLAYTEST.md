@@ -1,5 +1,11 @@
 # 리틀리프 개발판 진행 검수
 
+## cb7c77ec · 두 사람의 발자국과 무리 대장 관찰
+
+[무리 대장과 입구 확인](checks/continuity/field-guide.cjs) · [여섯 입구의 판정 경계](twin-roads.test.cjs) · [18곳의 기록과 동시 처치](finale-campaign.test.cjs)
+
+이전 마을 보고와 원정 준비가 끝난 검사용 저장을 만든다. 대장의 체력을 1로 맞춰 기본 공격과 처치 기록, 재접속, 카드 검색을 검사한다. 다른 슬롯을 수정하거나 사용자 저장을 가져오지 않는다. 발자국 안내를 눌러도 메인 의뢰와 추적 목록이 바뀌지 않는지 확인한 뒤 키보드로 입장한다.
+
 ## 983cfb6f · 다음 마을로 가는 길과 장비 제작
 
 [Windows 실행 파일과 검증 결과](checks/continuity/ROAD-REPORT.md) · [세 직업의 10~30 진행과 전사 수련](checks/continuity/road-983cfb6f/journeys.json) · [진행 시간 계산](checks/continuity/road-983cfb6f/pace.json)

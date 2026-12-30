@@ -392,6 +392,11 @@ function cooperation(){
 }
 const assisted=cooperation();
 const knobs=prev.assumptions;
+// The tab's simulation can advance more slowly than real time in the
+// parallel browser runs. Change only the field samples that have both
+// counters. Keep the shared level 30 sample and boss measurements intact.
+const fieldClock=process.env.PACE_CLOCK||'wall';
+assert(['game','wall'].includes(fieldClock),'PACE_CLOCK must be game or wall');
 function model(job,e,l,extra,mode,team=false){
  assert(!team||!skipDungeon);
  const mid=bands[job].slice(2,6),late=bands[job].slice(6);
@@ -404,9 +409,10 @@ function model(job,e,l,extra,mode,team=false){
   if(!i)return rawRates[i]=hist.combat.summary.kpm;
   const sub=sample.find(s=>s.start===row.level);assert(sub);
   const paired=i===5?[sub,prior.samples.find(v=>v.job===job)]:[sub];
-  const wall=sum(paired.map(v=>v.wall)),kills=sum(paired.map(v=>v.kills));
-  rawRates[i]=kills*60/wall;
-  return sum(paired.map(v=>units(v,row.xp)))*60/wall;
+  const elapsed=sum(paired.map(v=>fieldClock==='game'?v.seconds:v.wall)),kills=sum(paired.map(v=>v.kills));
+  assert(Number.isFinite(elapsed)&&elapsed>0);
+  rawRates[i]=kills*60/elapsed;
+  return sum(paired.map(v=>units(v,row.xp)))*60/elapsed;
  });
  const dungeon=skipDungeon?[]:l.map((r,i)=>sum(coefficients.map((factor,k)=>{
    if(team&&k%3===1)return 0;
@@ -491,7 +497,7 @@ function model(job,e,l,extra,mode,team=false){
  return {minutes,byPart,byZone,earlyWalk,lateWalk,skipTransfers,rates,rawRates,evenHPMinutes:baseUnits/60,lateHuntOld:sum(late.map(t=>t.hunt))/60,rate,portalSeconds};
 }
 (async()=>{
- const output={...(main?{route:'main'}:{}),inputs:{cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
+ const output={...(main?{route:'main'}:{}),inputs:{fieldClock,cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
   long55:prior.samples.map(({job,kills,wall})=>({job,kills,wall})),lowKpm:prev.earlyKpm,launchXP,city,grain,passage,warriorDialogue:story.warrior.map(({id,chars,lines})=>({id,chars,lines}))},jobs:{}};
  output.inputs.patrolOrder=legacy?'captain-then-first-normal':'captain-then-slot-sweep';
  output.inputs.rescueReports=story.rescueReports;

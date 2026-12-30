@@ -104,12 +104,12 @@ window.LeafMonsterCodex=(()=>{
   const name=el('strong','mc-name',row.name);
   const count=span('mc-count',format(stage.kills)+'마리');
   const next=span('mc-next',stage.left?'다음까지 '+format(stage.left)+'마리':'완성');
-  const tier=span('mc-rank',stage.label);
+  const tier=span('mc-rank',entry.command?(entry.leader.count?'대장 기록 ✓':'대장 미기록'):stage.label);
   const line=span('mc-state');
   line.append(count,next);
   button.dataset.id=row.id;button.dataset.tier=stage.tier;
   button.dataset.kind=row.kind;
-  button.title=row.name+' · '+(seen?'발견':'미발견')+' · '+stage.label;
+  button.title=row.name+' · '+(seen?'발견':'미발견')+' · '+stage.label+(entry.command?' · '+entry.leader.name+' '+entry.leader.count+'마리':'');
   button.setAttribute('aria-label',button.title+' · 처치 '+format(stage.kills)+'마리'+
    (stage.left?' · 다음 단계까지 '+stage.left+'마리':''));
   button.replaceChildren(picture(entry,false),name,tier,line,bar(stage));
@@ -133,6 +133,10 @@ window.LeafMonsterCodex=(()=>{
   function section(label,text){
    details.append(el('h4','',label),el('p','',text));
   }
+  if(entry.leader){
+   const l=entry.leader;
+   section('무리 대장 · '+l.name+'  '+format(l.count)+'마리',l.tactic+' '+(l.note||l.hint));
+  }
   details.append(el('p','mc-notes',note.notes));
   section('서식지',row.sources.map(s=>s.name+' Lv.'+s.level).join(' · '));
   section('발견한 전리품',note.found.join(', ')||'아직 기록된 전리품이 없어요.');
@@ -150,7 +154,7 @@ window.LeafMonsterCodex=(()=>{
   if(view)pages.set(view,settings);
   const book=el('div','mc-book'),tools=el('div','mc-tools'),summary=el('div','mc-summary');
   const job=select('직업',{all:'모든 직업',opening:'모험가',...jobs},settings.job);
-  const type=select('몬스터 종류',{all:'모든 종류',field:'일반',boss:'보스'},settings.kind);
+  const type=select('몬스터 종류',{all:'모든 종류',field:'일반',boss:'보스',leader:'무리 대장'},settings.kind);
   const status=select('발견 상태',{all:'전체',seen:'발견',unknown:'미발견',done:'원화 완성'},settings.status);
   const search=el('input','mc-query');search.type='search';search.placeholder='몬스터 / 서식지 검색';
   search.setAttribute('aria-label','몬스터 검색');search.value=settings.query;
@@ -171,7 +175,7 @@ window.LeafMonsterCodex=(()=>{
   },{root:grid,rootMargin:'90px'});
   const entries=rows.map((row,index)=>{
    const note=LeafRoads.knowledge(hero,row.id);
-   return {row,no:index+1,stage:progress(note.kills),seen:note.seen};
+   return {row,no:index+1,stage:progress(note.kills),seen:note.seen,leader:window.LeafFinale?.leaderNote?.(hero,row)};
   });
   function choose(entry,button){
    if(!active())return;
@@ -182,15 +186,19 @@ window.LeafMonsterCodex=(()=>{
    profile(side,hero,entry,()=>active()&&selected===entry);
   }
   function render(){
-   const base=entries.filter(({row:r})=>matches(r,settings.job)&&(settings.kind==='all'||settings.kind===r.kind));
+   const command=settings.kind==='leader';
+   const base=entries.filter(({row:r,leader})=>matches(r,settings.job)&&(command?leader:settings.kind==='all'||settings.kind===r.kind));
    const seen=base.filter(e=>e.seen).length,complete=base.filter(e=>!e.stage.left).length;
    summary.replaceChildren(span('','발견 '+seen+' / '+base.length+'종　·　원화 완성 '+complete+'종'),
     span('','누적 처치 '+format(base.reduce((n,e)=>n+e.stage.kills,0))+'마리'));
+   if(command)summary.replaceChildren(span('','무리 대장 기록 '+base.filter(e=>e.leader.count).length+' / '+base.length+'종'),
+    span('','처치 수와 원화 단계는 일반 몬스터와 공유해요.'));
    const q=settings.query.trim().toLowerCase();
-   const listed=base.filter(({row,seen,stage})=>
+   const listed=base.filter(({row,seen,stage,leader})=>
     (settings.status==='all'||(settings.status==='done'?!stage.left:seen===(settings.status==='seen')))&&
-    (!q||[row.name,...row.sources.map(v=>v.name)].some(t=>t.toLowerCase().includes(q))));
-   listed.sort((a,b)=>b.stage.kills-a.stage.kills||Number(b.seen)-Number(a.seen));
+    (!q||[row.name,leader?.name||'',...row.sources.map(v=>v.name)].some(t=>t.toLowerCase().includes(q))));
+   if(command)listed.sort((a,b)=>Number(!!a.leader.count)-Number(!!b.leader.count)||a.no-b.no);
+   else listed.sort((a,b)=>b.stage.kills-a.stage.kills||Number(b.seen)-Number(a.seen));
    observer?.disconnect();grid.replaceChildren();
    if(!listed.length){
     choose(null,null);grid.append(el('p','mc-empty','조건에 맞는 몬스터가 없어요.'));return;
@@ -198,7 +206,7 @@ window.LeafMonsterCodex=(()=>{
    const focus=listed.find(e=>e.row.id===settings.id)||listed[0];
    for(const e of listed){
     const b=el('button','mc-card');b.type='button';b.setAttribute('aria-pressed','false');
-    b.onclick=()=>choose(e,b);fillCard(b,e);grid.append(b);
+    e.command=command;b.onclick=()=>choose(e,b);fillCard(b,e);grid.append(b);
     const canvas=b.querySelector('canvas');canvas.dataset.index=e.no-1;
     if(observer)observer.observe(canvas);else renderImage(canvas,e.row,active,false);
     if(e===focus)choose(e,b);
@@ -222,7 +230,7 @@ window.LeafMonsterCodex=(()=>{
    for(const e of entries){
     const note=LeafRoads.knowledge(hero,e.row.id);
     if(note.kills!==e.stage.kills||note.seen!==e.seen){
-     changed=true;e.stage=progress(note.kills);e.seen=note.seen;
+     changed=true;e.stage=progress(note.kills);e.seen=note.seen;e.leader=window.LeafFinale?.leaderNote?.(hero,e.row);
     }
    }
    if(changed){
