@@ -99,6 +99,14 @@ window.LeafGuild=(()=>{
  const data=kind=>guild().jobs?.[kind];
  const counts=(kind,r=data(kind))=>kind==='explore'?Math.min(2,Object.keys(r?.sites||{}).length):Number(!!r?.a)+Number(!!r?.b);
  const ready=kind=>counts(kind)===2&&!data(kind)?.paid;
+ // The expedition smith is a single, permanent counter. Use the same mark on
+ // the map and the NPC, even when the player is outside interaction range.
+ function smithMark(){
+  if(!eligible()||!campDesk(current()))return null;
+  if(!guild().introduced)return 'sideOffer';
+  if(kinds.some(ready))return 'report';
+  return kinds.some(k=>!data(k))?'sideOffer':null;
+ }
  function report(kind){
   if(!ready(kind)||!atTool(kind)||!Number.isSafeInteger(p.coins+200))return false;
   const restore=tool(kind)===1&&worn(kind);
@@ -247,6 +255,11 @@ window.LeafGuild=(()=>{
  const anchors=new WeakMap();
  function monument(m){
   if(!m||!tool('explore')||!LeafRoads.gatherNodes(m).length||!LeafRoads.fieldEligible?.(m))return;
+  return stoneSite(m);
+ }
+ // A future location may be previewed, but never draw or interact with its
+ // stone until monument() confirms the tool and the field's level gate.
+ function stoneSite(m){
   if(anchors.has(m))return anchors.get(m);
   const blocks=[...LeafRoads.gatherNodes(m),...(m.npcs||[]),...(m.harvest?.objects||[]),...(m.traversal?.climbs||[])].map(v=>v.x);
   const tail=Math.min(m.width-525,Math.round(m.width*.75));
@@ -430,6 +443,15 @@ window.LeafGuild=(()=>{
   const near=m=>p.secondJob?m?.finale?.chapter===chapter:
     (here?.prairie||here?.rabbit||homeMap?.storyId==='caldeonCity')?(m?.prairie||m?.rabbit):j&&m?.journey?.key===j;
   let id=MAPS.findIndex(m=>near(m)&&valid(m));
+  // A character who has just reached a camp can survey the first road two
+  // levels before the second one. Don't send them back to the first job.
+  if(id<0&&campDesk(homeMap)&&kind==='explore'&&tool(kind)){
+   for(let stage=1;stage<=3;stage++){
+    const next=Story.ids['finale_'+chapter+'_'+stage],m=MAPS[next];
+    if(m?.finale?.stage===stage&&m.finale.chapter===chapter&&p.level<m.min&&!readStone(m)&&
+       !m.retiredFirstJob&&LeafRoads.gatherNodes(m).length&&stoneSite(m))return next;
+   }
+  }
   if(id<0)id=MAPS.findIndex(valid);
   return id<0?desk:id;
  }
@@ -462,15 +484,18 @@ window.LeafGuild=(()=>{
    const doing=r&&!back&&!finished;
    const repairFirst=doing&&worn(kind);
    const area=doing&&!repairFirst?fieldFor(kind,desk):desk;
+   const unlock=camp!==null&&kind==='explore'&&doing&&!repairFirst&&MAPS[area]?.finale&&p.level<MAPS[area].min?
+    'Lv. '+MAPS[area].min+'부터 길돌 조사 가능':'';
    const label=kind==='mine'?['광석 채광','수정 채광']:['약초 채집','마른 가지 채집'];
    const objectives=kind==='explore'?[{label:'다른 사냥터의 길돌 조사',count:counts(kind),total:2}]:
     label.map((key,i)=>({label:key,count:Number(!!r?.[i?'b':'a']),total:1}));
    rows.push({id:'guild:'+kind,type:'side',title:a.title,level:15,npc:person.who,npcId:'guild_'+person.id,guildArt:person.id,
     map:area,requestMap:desk,region:doing&&!repairFirst&&area===desk?'가까운 사냥터':MAPS[area].name,
+    ...(unlock?{fieldNote:unlock}:{}),
     ...(person.y<GROUND&&back?{fieldNote:'큰 참나무 밧줄 위 · '+person.who}:{}),
     ...(repairFirst?{fieldNote:(camp!==null?'원정 대장간 보급품 · ':person.y<GROUND?'큰 참나무 밧줄 위 · ':person.who+' · ')+a.tool+' 무료 수리'}:{}),
     ...(camp!==null&&!doing?{targetNpcId:'otto',fieldNote:'원정 대장간 → 보급품 → '+a.name}:{}),
-    description:(person.y<GROUND?'보리여울 광부는 큰 참나무의 밧줄을 타고 올라가면 만날 수 있어요. ':'')+(r?'초급 '+a.tool+' 지급 완료. ':'수락 즉시 초급 '+a.tool+' 장착. ')+a.hint+'. 사냥터에서 대상 옆에 서서 '+Story.control('talk')+' 키를 누르세요. '+(repairFirst?'지금은 '+a.tool+' 내구도가 0이에요. '+person.who+'에게 말을 걸어 무료로 수리하세요. ':'')+(camp!==null?'원정 대장간의 보급품 탭에서 '+a.name+'에게 실습을 신청하거나 보고할 수 있어요.':'실습 후 '+(MAPS[desk].name||marketName)+' 또는 가까운 마을의 '+a.name+'에게 보고하세요.'),
+    description:(unlock?MAPS[area].name+' · '+unlock+'. ':'')+(person.y<GROUND?'보리여울 광부는 큰 참나무의 밧줄을 타고 올라가면 만날 수 있어요. ':'')+(r?'초급 '+a.tool+' 지급 완료. ':'수락 즉시 초급 '+a.tool+' 장착. ')+a.hint+'. 사냥터에서 대상 옆에 서서 '+Story.control('talk')+' 키를 누르세요. '+(repairFirst?'지금은 '+a.tool+' 내구도가 0이에요. '+person.who+'에게 말을 걸어 무료로 수리하세요. ':'')+(camp!==null?'원정 대장간의 보급품 탭에서 '+a.name+'에게 실습을 신청하거나 보고할 수 있어요.':'실습 후 '+(MAPS[desk].name||marketName)+' 또는 가까운 마을의 '+a.name+'에게 보고하세요.'),
     status:finished?'completed':back?'ready':r?'active':'available',objectives,claimed:!!finished,reward:{coins:200,xp:0,items:[]}});
   }
   return rows;
@@ -480,5 +505,5 @@ window.LeafGuild=(()=>{
   return [{id:'guild:letter',title:'세 사람의 초대',market},
    ...kinds.map(role=>({id:'guild:'+role,title:roster[role].title,role,market,side:true}))];
  }
- return Object.freeze({labTools,tools,tool,buyTool,atTool,condition,repair,visitors,visit,tick,advance,draw,markers,motion,workAlpha,interruptOnHit,log,canUse,profession,wearText,harvest,speed,art,people,monument,talk});
+ return Object.freeze({labTools,tools,tool,buyTool,atTool,condition,repair,visitors,visit,smithMark,tick,advance,draw,markers,motion,workAlpha,interruptOnHit,log,canUse,profession,wearText,harvest,speed,art,people,monument,talk});
 })();

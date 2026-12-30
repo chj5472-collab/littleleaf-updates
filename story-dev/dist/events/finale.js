@@ -995,6 +995,7 @@ window.LeafFinale=(()=>{
  }
  const roadHome=(s,c)=>s.chapter>0||c>s.chapter;
  function townMark(n,a,c){
+  if(n.x===400&&n.npcId==='otto')return window.LeafGuild?.smithMark?.()??null;
   if(c>current().chapter)return null;
   if(n.x===650&&window.LeafPassage?.canResume?.(c))return 'offer';
   if(n.x===850&&a?.step&&!a.posted)return a.seals?.length===3?'report':a.seals?null:'sideOffer';

@@ -71,3 +71,16 @@ test('현장 의뢰 안내 · 수락 전과 후, 다른 추적, 끄기, 보고 �
  request.status='active';delete request.siteHint;assert.equal(show().length,0);
  v.tracked.pop();assert.equal(show()[0].id,note.id);
 });
+
+test('보리여울을 떠나기 전의 현장 의뢰는 마을 안에서만 추천하고 진행을 바꾸지 않는다',()=>{
+ const p={job:'warrior',map:0,story:{journal:{muted:[]}}};
+ const offer=vm.runInNewContext('(()=>{'+logic+';return opportunities})()',{p,MAPS:[{storyId:'boriyeoul'},{storyId:'barleyWaves'}],number:String});
+ const main={type:'main',status:'active',id:'harvest:4'};
+ const q=id=>({id:'side:'+id,npc:'주민',title:'보리여울 마을',status:'available',reward:{xp:130}});
+ const v={split:true,tracked:[main.id],quests:[main,q('lost-sheep'),q('mill-repair')]};
+ const before=JSON.stringify({p,v});
+ assert.equal(offer(main,v)[0].id,'side:lost-sheep');assert.equal(JSON.stringify({p,v}),before);
+ p.map=1;assert.equal(offer(main,v).length,0);
+ p.map=0;main.id='harvest:10';assert.equal(offer(main,v)[0].id,'side:mill-repair');
+ v.quests[2].claimed=true;p.story.journal.muted.push('side:lost-sheep');assert.equal(offer(main,v).length,0);
+});

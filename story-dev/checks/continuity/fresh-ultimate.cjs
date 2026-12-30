@@ -1,5 +1,5 @@
 'use strict';
-// GAME=<assembled> CHROME=<chromium> OUTPUT=<proof> node checks/continuity/promotion-guide.cjs
+// GAME=<assembled> CHROME=<chromium> OUTPUT=<proof> node checks/continuity/fresh-ultimate.cjs
 // Fresh profile. Use the normal UI including F8, with no direct save or position writes.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const serve=require('./serve-game.cjs');
@@ -99,7 +99,12 @@ async function play(browser,url){
   console.log('CAST',JSON.stringify(await grant()));await t.waitForTimeout(550);await shot('cast');
   await t.waitForFunction(()=>!action&&!Story.paused&&p.hp>0,null,{timeout:28000});
   await t.waitForTimeout(1650);await shot('action-end');
-  // A summoner finishes the player action before the actual hits. Wait for the army to return.
+  // Summons keep attacking after the player can move again. Wait for the
+  // actual last hit before walking back through the portal on slow machines.
+  if(second==='druid'){
+   await t.waitForFunction(()=>worldTree===null&&jobCooldowns.druidWorldTree<62&&p.hp>0,null,{timeout:85000});
+   await shot('tree-finished');
+  }
   if(second==='shadowArcher'){
    await t.waitForFunction(()=>jobCooldowns.shadowLegion<58&&p.hp>0,null,{timeout:48000});
    await shot('legion-return');

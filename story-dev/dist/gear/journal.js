@@ -229,11 +229,14 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   'caldeon:cloverPatrol':['milly-bracelet'],'caldeon:puffPatrol':['milly-bracelet'],
   'caldeon:patrolLevel':['milly-bracelet'],'caldeon:dewbrookMeadow':['rowen-lunch','tomas-letters'],
   'caldeon:barleyFields':['rose-barley'],'caldeon:training15':['rose-barley','rowen-lunch','tomas-letters'],
+  'harvest:4':['lost-sheep'],'harvest:10':['mill-repair','lost-sheep'],
   'harvest:24':['albert-1'],'harvest:12':['albert-','lost-sheep','mill-repair']
  };
  function academyOptionsFor(q,v){
   const choices=academyOptions[q.id];
   if(!choices||!v?.split||q.status!=='active'||q.type!=='main'||p.job!=='warrior')return [];
+  // Offer a companion errand while still in the village, never ask for a detour in the field.
+  if((q.id==='harvest:4'||q.id==='harvest:10')&&MAPS[p.map]?.storyId!=='boriyeoul')return [];
   if(q.id==='harvest:12'&&q.objectives[0]?.kind!=='level')return [];
   const order=id=>choices.findIndex(k=>id==='side:'+k||k.endsWith('-')&&id.startsWith('side:'+k));
   return v.quests.filter(r=>order(r.id)>=0&&!r.claimed&&['available','active','ready'].includes(r.status)&&
