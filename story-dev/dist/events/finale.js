@@ -1421,7 +1421,7 @@ window.LeafFinale=(()=>{
    }else if(a.step===5){
     const final=c===5;
     const reply=LastLeaf.choices[c].replies[a.response];
-    const memoryOfHome=LastLeaf.homecoming[p.job]?.[c];
+    const memoryOfHome=LastLeaf.memoryOfHome?.(p.job,c,p.story?.journal)??LastLeaf.homecoming[p.job]?.[c];
     const passage=window.LeafPassage?.scene(c,'report');
     const report=final&&passage&&LastLeaf.remembered||r.report;
     void play([...(passage?.steps||[]),dialogue(report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{

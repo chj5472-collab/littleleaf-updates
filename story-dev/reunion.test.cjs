@@ -10,6 +10,7 @@ const load=name=>{
  return new vm.Script(fs.readFileSync(filename,'utf8'),{filename});
 };
 const logic=load('reunion'),packs=['voices-near','voices-far'].map(load);
+const voices=load('road-voices'),last=load('last-leaf');
 const data=new Map();
 for(const script of packs)script.runInNewContext({window:{LeafReunion:{register(k,s){assert(!data.has(k));data.set(k,s)}}}});
 const paths={mage:['stillwater','wordfall','unbound','vowelspring'],archer:['pinewatch','reedveil','saltflight','nightpine'],
@@ -18,6 +19,8 @@ const envs=new Map();
 function setup(job,key,pick=0){
  if(!envs.has(job)){
   const c=world(job);
+  if(!c.LeafRoadAnswers)voices.runInContext(c);
+  if(!c.LastLeaf?.memoryOfHome)last.runInContext(c);
   if(!c.LeafReunion){logic.runInContext(c);for(const script of packs)script.runInContext(c)}
   envs.set(job,{c,fresh:clone(c.p)});
  }
@@ -174,13 +177,40 @@ for(const [job,keys] of Object.entries(paths))for(const key of keys)for(const pi
   assert(roads.talk());assert(roads.talk());await flush();
   assert(!r.field());assert.equal(c.xp,receipt);assert.equal(book().step,12);
   assert(!book().reunion);assert.equal(log().status,'completed');
+  assert.equal(c.p.story.journal.roadAnswers[key],pick);
+  assert(log().description.includes(branch.text));
   assert.equal(spoken.filter(s=>s===q.line).length,1);
   for(const s of script.ending)assert(spoken.includes(Array.isArray(s)?s[1]:s));
   if(key==='stillwater')assert(spoken.some(s=>s.includes('새봄')));
   reload();assert(!r.field());roads.talk();await flush();assert.equal(c.xp,receipt);
   c.p.x=150;assert(roads.portal());assert.equal(c.MAPS[c.p.map].storyId,key);
   c.p.x=c.MAPS[c.p.map].width/2;
+  const j=c.p.story.journal,answers=c.LeafRoadAnswers,leaf=c.LastLeaf;
+  const plain=c.LeafRoadVoices[key].close;
+  const changes=()=>plain.map((_,i)=>answers.report(j,key,i)).filter(Boolean);
+  assert.equal(changes().length,1);assert(!plain.includes(changes()[0]));
+  const echoes=()=>leaf.homecoming[job].map((_,i)=>answers.expedition(j,job,i));
+  assert.equal(echoes().filter(Boolean).length,0);
+  const start=spoken.length;
   await talk();assert.equal(book().step,13);assert.equal(c.xp,receipt*2);
+  assert(spoken.slice(start).includes(changes()[0]));
+  assert.equal(echoes().filter(Boolean).length,1);
+  const chapter=echoes().findIndex(Boolean),base=leaf.homecoming[job][chapter];
+  const report=leaf.memoryOfHome(job,chapter,j);
+  assert.equal(report,base+'|'+echoes()[chapter]);
+  const dialogue=leaf.lines(report).slice(-2);
+  assert.equal(dialogue[0].npcId,['lin','pio','ren','edda','leon'][chapter]);
+  assert.equal(dialogue[1].npcId,'player');
+  assert(dialogue.every(v=>v.line.length>0&&v.line.length<=65));
+  const alt=clone(j);alt.roadAnswers[key]=1-pick;
+  assert.notEqual(leaf.memoryOfHome(job,chapter,alt),report);
+  for(const choice of [null,undefined,false,'0',2,-1,{}]){
+   alt.roadAnswers[key]=choice;
+   assert.equal(leaf.memoryOfHome(job,chapter,alt),base);
+   assert(!plain.some((_,i)=>answers.report(alt,key,i)));
+  }
+  reload();assert.equal(leaf.memoryOfHome(job,chapter,c.p.story.journal),report);
+  assert.equal(leaf.memoryOfHome(job,chapter,{}),base);
   c.loadMap(c.Story.ids[q.map]);assert(!r.field());assert(!r.handle(q,()=>assert.fail('재도전 중 중복 지급')));
  });
 }
@@ -192,12 +222,14 @@ test('이전 저장·깨진 위치는 새 선택으로, 도움은 보고를 한 
   mode.help=true;await talk();assert(!r.field());assert.equal(book().step,12);
   assert.equal(c.xp,Math.round(c.xpToNextLevel(q.level)*.2));
   assert(e.spoken.includes(q.line));
+  assert.equal(c.p.story.journal.roadAnswers.pinewatch,0);
  }
  for(const atIntro of [true,false]){
   const {talk,r,mode,c,book}=setup('mage','wordfall');
   if(!atIntro)await talk();
   mode.skip=true;await talk();assert.equal(book().step,12);
   assert.equal(c.xp,380);assert(!r.field());
+  assert.equal(c.p.story.journal.roadAnswers?.wordfall,undefined);
  }
 });
 test('구간을 이탈해도 이전 단계 유지 · 도움 연출 도중 저장하면 해당 지점부터',async()=>{
@@ -292,4 +324,21 @@ test('every real branch draws a preloaded native clue; non-action prompts surviv
    assert.equal(drawn,1,key+' · '+a.object);
   }
  }
+});
+
+test('F8 재진행은 처음 선택을 보존하며 과거 저장에 없던 선택을 만들지 않는다',async()=>{
+ for(const first of [0,undefined]){
+  const {c,book,talk,mode}=setup('fighter','openhand',1);
+  const j=c.p.story.journal;
+  j.labVowThrough={openhand:13};
+  if(first===0)j.roadAnswers={openhand:first};
+  await talk();mode.help=true;await talk();
+  assert.equal(book().step,12);assert.equal(c.xp,0);
+  assert.equal(j.roadAnswers?.openhand,first);
+ }
+});
+test('도움 장면을 완료 전에 건너뛴 기록에 행동을 덧붙이지 않는다',async()=>{
+ const {c,book,talk,mode}=setup('warrior','dawnwall',1);
+ await talk();book().reunion.help=true;mode.skip=true;await talk();
+ assert.equal(book().step,12);assert.equal(c.p.story.journal.roadAnswers?.dawnwall,undefined);
 });
