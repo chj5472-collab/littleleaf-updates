@@ -8,7 +8,7 @@ const {chromium}=require('playwright');
 const out=path.resolve(process.env.PATROL_OUT||'review-journey');
 fs.mkdirSync(out,{recursive:true});
 const url=require('node:url').pathToFileURL(path.resolve(process.env.GAME,'index.html')).href;
-const starts={mage:[27,860.5,1065],archer:[27,706.5,1089],fighter:[27,734.5,1082],warrior:[29,1062.5,269]};
+const starts={mage:[27,860.5,1065],archer:[27,706.5,1089],fighter:[27,734.5,1082],warrior:[29,1067.5,268]};
 function stage({opening,lv,xp}){
  const j=p.story.journal,keys=LeafJobChapters.paths[p.job],id=keys.at(-1);
  j.pilgrimage[id]={step:opening?0:13,count:0,seen:[]};

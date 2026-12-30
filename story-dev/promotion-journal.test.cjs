@@ -278,7 +278,7 @@ for(const [job,key] of Object.entries(routes)){
   nativeXP(c);
   const town=job==='warrior';
   p.story.journal.pilgrimage[key].step=13;
-  p.level=town?29:27;p.xp={warrior:1062.5,mage:860.5,archer:706.5,fighter:734.5}[job];
+  p.level=town?29:27;p.xp={warrior:1067.5,mage:860.5,archer:706.5,fighter:734.5}[job];
   const entries={};
   for(const k of c.LeafJobChapters.paths[job])
    for(const m of r.monsterBook().filter(m=>m.key===k&&m.kind==='field').slice(0,4))

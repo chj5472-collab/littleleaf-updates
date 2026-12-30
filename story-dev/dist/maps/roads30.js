@@ -764,11 +764,11 @@ window.LeafRoads=(()=>{
   if(target!==m){
    const d=routeGate(target);
    if(!d)return;
-   const near=close(d.x,103);
+   const command=gateCue(d),near=command==='dropThrough';
    const dest=MAPS[d.to],hunt=dest.journey?.hunt;
    const rows=hunt?1+(near?Math.ceil(gateEnemies(dest).length/2):0):0;
    const top=GROUND-(typeof SproutPortal==='undefined'?168:SproutPortal.height)-28-34*rows;
-   return [near?'dropThrough':d.x<p.x?'left':'right',dest.name+' 이동',d.x,top-52,'',true];
+   return [command,dest.name+' 이동',d.x,top-52,'',true];
   }
   if(q.training)return [];
   if(q.kind==='talk')return q.promotion&&p.level<30?[]:['talk',q.label,actorX(),GROUND-212];
@@ -785,6 +785,23 @@ window.LeafRoads=(()=>{
    }
   }
   return [];
+ }
+ // Keep input, the label and the quest arrow on the same portal. The road
+ // to the next town and the rematch gate overlap by 21 px at ground level.
+ function nearestGate(doors){
+  let best,range=Infinity;
+  for(const d of doors)if(close(d.x,103)){
+   const distance=Math.abs(d.x-p.x);
+   if(distance<range){best=d;range=distance}
+  }
+  return best;
+ }
+ function gateCue(d){
+  if(close(d.x,103)){
+   const used=nearestGate(gates());
+   if(used?.x===d.x&&used.to===d.to)return 'dropThrough';
+  }
+  return d.x<p.x?'left':'right';
  }
  function gates(){
   const a=window.LeafFirstOath?.plan();
@@ -844,7 +861,7 @@ window.LeafRoads=(()=>{
    if(Story.ids.windhaven!=null){loadMap(Story.ids.windhaven);save();hud();return true}
   }
   if(!map?.journey&&!entry()&&!approach())return false;
-  const door=gates().filter(d=>close(d.x,103)).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
+  const door=nearestGate(gates());
   if(!door)return false;
   loadMap(door.to,door.dir<0);
   if(door.arrival!=null&&p.map===door.to){
@@ -2989,11 +3006,12 @@ window.LeafRoads=(()=>{
    if(!['ag_road','ag_under'].includes(map.storyId)&&Math.abs(o.x-p.x)<420)tag(g,o.x,455,o.label+(close(o.x,92)?'  '+Story.control('talk'):''),'#ffe5a1');
   }
   const doors=gates();
+  const activeDoor=nearestGate(doors);
   const raw=objective(),advice=raw?.training&&LeafJobChapters.trainingAdvice?.();
   const target=globalThis.LeafFirstOath?.plan()?.map||(advice?MAPS[advice.map]?.storyId:raw?.map);
   for(const {x,to} of doors){
    if(x<cam-150||x>cam+W+150)continue;
-   const lit=close(x,103),c=lit?'#ffe498':'#91f6fa';
+   const lit=activeDoor?.x===x&&activeDoor.to===to,c=lit?'#ffe498':'#91f6fa';
    SproutPortal.draw(g,x,GROUND,undefined,undefined,MAPS[to]?.journey?.i===6);
    const titleY=GROUND-SproutPortal.height-28;
    const dest=MAPS[to],h=dest.journey?.hunt;
@@ -3260,5 +3278,5 @@ window.LeafRoads=(()=>{
   const a=gathering;
   if(a&&p===a.hero&&current()===a.map&&activeCharacterSlot===a.slot)return {node:a.node,dir:a.dir,progress:Math.min(1,a.elapsed/a.seconds)};
  }
- return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,resourceRoute,gatheringThreat,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,academyHunt,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt,combatCues});
+ return Object.freeze({dialogueFace:face,smithImage,mentorImage,drawMentor,resumeTown,work,fieldEligible,migrateLegacy,gatherNodes,resourceRoute,gatheringThreat,beginGather,cancelGather,monsterBook,trackList,noteSpoils,knowledge,portraitSheet,fieldDetails,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,academyHunt,trainingKills,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,gateCue,portalHint,guidance,townGuideY,gatherHint,fieldPrompt,caseArt,witnessArt,combatCues});
 })();

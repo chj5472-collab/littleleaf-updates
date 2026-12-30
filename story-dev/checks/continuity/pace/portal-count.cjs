@@ -56,7 +56,7 @@ function segments(train){
  visit(C);
  const cald=patrol.filter(q=>q.field&&!q.visit&&(train||!q.need)).map(q=>q.field);
  const early=loop(H,cald,ids[0],C);
- const rp=baseRows.filter(q=>q.base===B).map(q=>q.field);if(train)rp.push('boarGlen');
+ const rp=baseRows.filter(q=>q.base===B).map(q=>q.field);if(train)rp.push('brookwoodTrail');
  visit(B);const bori=loop(B,rp,ids[1],B);
  const nearest=preview('boarGlen',ids[2]);
  const ap=baseRows.filter(q=>q.base===A).map(q=>q.field);if(train)ap.splice(ap.indexOf('ag_keep'),0,'ag_span');
@@ -72,6 +72,7 @@ function segments(train){
   leg(early,distance(H,B)),leg(bori,distance(B,A)),leg(ash,hh+distance(A,rows[12].base)*2,long+distance(A,rows[12].base)*2),leg([],8)
  ];
  const tot=phases.reduce((r,row)=>r.map((n,i)=>n+row[i]),[0,0,0]);
+ assert.deepEqual(tot,train?[171,218.5,266]:[140,178,216]);
  console.log(JSON.stringify({train,cald,bori:rp,ash:ap,nearest,phases,tot,scrolls:early.length+bori.length+ash.length+1,prior:tot.map(n=>n+16),lastToAcademy:[hh,long],minutes:tot.map(n=>+(n*13.998/60).toFixed(2))}));
 }
 segments(true);segments(false);

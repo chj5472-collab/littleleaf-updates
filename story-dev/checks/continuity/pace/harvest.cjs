@@ -6,7 +6,7 @@ const c=require(base+'/harvest-maps.test.cjs').setup();c.Story.here=()=>true;c.L
 nativeXP(c);const read=(file)=>fs.readFileSync(base+'/dist/'+file+'.js','utf8');vm.runInContext(read('events/chapter'),c);
 const roads=read('maps/roads30'),commands=read('events/warrior-harvest');
 const harvestXP=vm.runInContext(roads.slice(roads.indexOf('function harvestXP'),roads.indexOf('const rematchSeconds'))+';harvestXP',c);
-const {rows,order}=vm.runInContext(commands.replace('return Object.freeze({passed,nextStop','return Object.freeze({rows,order,passed,nextStop')+';LeafHarvest',c);
+const {rows,order,destination}=vm.runInContext(commands.replace('return Object.freeze({passed,nextStop','return Object.freeze({rows,order,destination,passed,nextStop')+';LeafHarvest',c);
 const h=c.LeafHarvestMaps;
 const per={};for(const m of h.route){
  if(!c.Story.ids[m])continue;
@@ -28,7 +28,7 @@ function harvest({side=false,flour=50,cogs=50,spawnXP=0,same=false,log=false}={}
   const row=rows[i];
   if(i===11||i===19){
    if(log)console.log('Gate',row.minimum,p.level,p.xp,kills[part],rewards[part]);
-   while(p.level<row.minimum){fight(same?fields[p.level]:i===11?'boarGlen':'ag_span',1);extra[part]++}
+   while(p.level<row.minimum){fight(same?fields[p.level]:destination(null,row),1);extra[part]++}
    if(i===11)part=1;
   }
   if(row.field&&!row.sites)fight(row.field,i===5?Math.max(row.total,flour):i===15?cogs:row.total);
@@ -55,4 +55,10 @@ const dialogue=Object.fromEntries(order.map(i=>{
  assert(lines.every(s=>typeof s==='string'&&s.length>0));
  return [i,lines];
 }));
-module.exports={harvest,war:c,dialogue};
+// Keep the historical receipt intact. Only the arrival in Boriyeoul is
+// unchanged. Re-evaluate the two training detours before the Lv.25 chapter.
+function warriorEntryXP(){
+ const spawnXP=require('./main-journey.json').main.warrior.city.left;
+ return harvest({spawnXP}).xp;
+}
+module.exports={harvest,war:c,dialogue,warriorEntryXP};

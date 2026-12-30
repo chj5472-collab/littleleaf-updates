@@ -78,6 +78,45 @@ function render(c,q){
   'return q=>{splitHud([q],"Q",{split:true,tracked:[q.id]});return {hud:hud.innerHTML,card:preparation(q)}}})()',c);
  return view(q);
 }
+test('수확제 전에는 멧돼지를 잡고, 20레벨 수련은 여울목 숲길을 거쳐 촌장에게 돌아간다',()=>{
+ const c=snapshot(23,19),{p,LeafHarvest:h,LeafRoads:r,Story:{ids}}=c;
+ c.LeafWindhaven={list:()=>[]};
+ vm.runInContext(read('events/chapter'),c);
+ c.go('boriyeoul');
+ const quest=()=>h.log().at(-1);
+ assert.equal(quest().map,ids.boarGlen);
+ assert.match(quest().description,/숲갈기멧돼지 50마리/);
+ Object.assign(p.story.journal.harvest,{i:11,accepted:false});
+ for(const [i,kills] of [945,789,618,432,230].entries()){
+  p.level=i+15;p.xp=0;
+  const q=quest();
+  assert.equal(q.id,'harvest:12');assert.equal(q.map,ids.brookwoodTrail);
+  assert.equal(q.requestMap,ids.boriyeoul);
+  assert.deepEqual(copy(r.academyHunt(q.map,20)),{mob:'밤송이고슴도치',kills});
+  assert(kills<r.academyHunt(ids.boarGlen,20).kills);
+ }
+ p.xp=17.5;
+ assert.equal(r.academyHunt(quest().map,20).kills,228);
+ p.xp=113.5;
+ Object.assign(p.story,{barleyXPRemainder:110,barleyXPRemainderGoal:230});
+ c.go('boarGlen');assert.match(h.guidance()[1],/여울목 숲길/);
+ c.go('brookwoodTrail');assert.deepEqual(copy(h.guidance()),[]);
+ const before=JSON.stringify(p);
+ assert.equal(r.academyHunt(ids.boarGlen,20).kills,270);
+ const count=r.academyHunt(quest().map,20).kills;
+ assert.equal(count,215);assert.equal(JSON.stringify(p),before);
+ for(let i=0;i<count;i++){
+  assert.equal(p.level,19);
+  if(!c.mobs.some(m=>m.alive))c.go('brookwoodTrail');
+  r.tick(.2);
+  const mob=c.mobs.find(m=>m.alive);
+  assert(mob);mob.hp=0;mob.alive=false;mob.death=0;r.killed(mob);
+ }
+ assert.equal(p.level,20);
+ assert.equal(quest().map,ids.boriyeoul);
+ assert.equal(quest().targetNpcId,'barley_howard');
+ assert.equal(r.academyHunt(ids.brookwoodTrail,20),undefined);
+});
 test('아르덴 수련 중 빠뜨린 등불만 안내하고 지도·보고 목적지는 그대로 둔다',()=>{
  const c=snapshot(),h=c.LeafHarvest,j=c.p.story.journal;
  const before=JSON.stringify(c.p),q=h.log().at(-1),{tasks,beacons}=q.fieldPlan;

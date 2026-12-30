@@ -84,3 +84,16 @@ test('보리여울을 떠나기 전의 현장 의뢰는 마을 안에서만 추�
  p.map=0;main.id='harvest:10';assert.equal(offer(main,v)[0].id,'side:mill-repair');
  v.quests[2].claimed=true;p.story.journal.muted.push('side:lost-sheep');assert.equal(offer(main,v).length,0);
 });
+
+test('마을로 돌아가는 미수락 의뢰는 현장에서 바로 남길 수 있는 마렌 기록 뒤에 표시한다',()=>{
+ const {v,p,r,show}=setup();p.map=1;
+ const request={...r(1),id:'dispatch:dawnwall:1',npc:'수련생 아루',siteHint:{town:'수련원',object:'찻잔 가마'}};
+ const note={...r(1),fieldNote:'채집하기 · 서로 다른 사냥터 1/2곳',objectives:[{count:1,total:2}]};
+ v.quests.push(request,note);
+ const both=show();assert.equal(both[0].id,note.id);assert.equal(both[1].id,request.id);
+ assert.match(both[0].line,/채집 1\/2곳.*마렌 보고 \+101 EXP/);
+ assert.equal(request.status,'available');assert.equal(note.status,'available');
+ request.status='active';assert.equal(show()[0].id,request.id);
+ request.status='available';p.story.journal.muted=[note.id];assert.equal(show()[0].id,request.id);
+ p.story.journal.muted=[];note.fieldNote='';assert.equal(show()[0].id,request.id);
+});

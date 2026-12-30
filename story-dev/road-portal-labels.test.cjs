@@ -16,9 +16,9 @@ function fixture(){
   SproutPortal:{draw(){},height:168},Story:{control:()=>'↓',camera:{left:()=>c.cam}},
   document:{getElementById:id=>({world,questPanel:panel})[id],querySelectorAll:()=>[]},
   addEventListener(){},menuOpen:false,performance};
- c.window=c;vm.createContext(c);
+ c.p={get x(){return c.px}};c.window=c;vm.createContext(c);
  const slice=(a,b)=>roads.slice(roads.indexOf(a),roads.indexOf(b,roads.indexOf(a)));
- vm.runInContext(slice(' const tagWidths=',' function mobLabel(')+
+ vm.runInContext(slice(' function nearestGate(',' function gateCue(')+slice(' const tagWidths=',' function mobLabel(')+
   slice(' const activeSign=',' function sign(){')+'\nfunction draw(){activeSign.map=null;'+
   slice('  const doors=gates();','  if(j){')+'}\nwindow.LeafRoads={portalHint};',c);
  vm.runInContext(read('gear/hud-overlap.js'),c);

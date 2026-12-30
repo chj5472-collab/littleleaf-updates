@@ -51,6 +51,30 @@ test('원정 마을 여섯 곳의 대장간과 잡화점이 같은 모험가 상
  }
 });
 
+test('첫 원정 대장간은 30레벨에 제작 해금을 예고하고 31레벨부터 직업 무기를 추천한다',()=>{
+ const {c,p,dialog,open,press}=camp();c.save=()=>true;
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'dist/events/life.js'),'utf8'),c);
+ for(const [job,secondJob] of [['warrior','paladin'],['mage','scholar'],['archer','mechanic'],['fighter','qigong']]){
+  Object.assign(p,{job,secondJob,level:30});
+  p.equipment={weapon:c.LeafFirstJob.kitFor(p),armor:false};
+  open(400);
+  const locked=dialog.querySelector('.ll-shop-head .lfw-craft');
+  assert.equal(locked.textContent,'장비 제작 · Lv.31');assert.equal(locked.disabled,true);assert(!locked.onclick);
+  assert.equal(c.LeafLife.smithPlan(p,4).recipe,undefined);
+  press('보급품');press('상점');assert.equal(dialog.querySelector('.lfw-craft'),locked);press('닫기');
+  open(1530);assert(!dialog.querySelector('.lfw-craft'));press('닫기');
+  p.level=31;open(400);
+  const make=dialog.querySelector('.ll-shop-head .lfw-craft'),plan=c.LeafLife.smithPlan(p,4);
+  assert.equal(make.textContent,'장비 제작');assert(!make.disabled);assert.equal(typeof make.onclick,'function');
+  assert.equal(plan.pick.gear.kit,p.equipment.weapon);assert(make.title.includes(plan.pick.name));
+  assert(!p.story.life?.blueprint);press('닫기');
+  const shirt=c.LeafLife.recipes(p,4).find(r=>r.gear?.slot==='shirt');
+  assert(c.LeafLife.track(p,0,4,shirt.key));open(400);
+  assert.equal(dialog.querySelector('.lfw-craft').title,'추적 중 · '+shirt.name);press('닫기');
+  assert(c.LeafLife.track(p,0,4,null));
+ }
+});
+
 test('장비·재료·소비를 함께 판매하고 보급품·장비 관리에 다녀와도 모두 재구매할 수 있다',()=>{
  const {c,p,dialog,open,press,basket,row,price}=camp(5);
  const log=[];c.LeafGearFeedback={trade:(kind,n)=>log.push([kind,n])};

@@ -168,7 +168,12 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    }
    if(currentSite){
     const word=field.fieldNote;
-    stops.push({id:field.id,priority:1,line:word,detail:word+' · 마렌에게 보고 시 '+number(field.reward.xp)+' EXP',tracked:false});
+    // Give a stop the player can finish here priority over a trip back
+    // for an unsigned request. A local task already accepted still wins.
+    const line=field.id.endsWith(':1')&&field.objectives?.[0]?
+     '채집 '+field.objectives[0].count+'/2곳 · 마렌 보고 +'+number(field.reward.xp)+' EXP':word;
+    stops.push({id:field.id,priority:1,line,detail:word+' · 마렌에게 보고 시 '+number(field.reward.xp)+' EXP',tracked:false});
+    if(request?.status==='available')stops.reverse();
    }
    return stops;
   }
@@ -508,7 +513,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    next?.focus({preventScroll:true});
   }
  }
- function splitHud(tracked,key,v){
+ function splitHud(tracked,key,v,watch){
   summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
@@ -533,7 +538,11 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
    const via=road?MAPS[road.to]?.name:late?window.LeafFinale?.nextStop?.(MAPS[q.map]):harvest&&window.LeafHarvest?.nextStop?.(MAPS[q.map]);
    const gate=road||late&&window.LeafFinale?.nextGate?.(via);
    const interact=late&&(via==='기억의 길'||via==='기억의 길 · 수호자 앞'||via==='중앙 금빛 표식 · 거점 귀환');
-   const place=gate?(gate.x<600?'← 왼쪽':gate.x>MAPS[p.map].width-420?'오른쪽 →':'중앙')+' 포탈 · '+via:q.region;
+   const cue=road&&window.LeafRoads?.gateCue?.(road);
+   if(cue&&watch)watch.push({road,cue});
+   const sideText=cue==='dropThrough'?Story.control('dropThrough'):cue==='left'?'← 왼쪽':cue==='right'?'오른쪽 →':
+    !gate?'':gate.x<600?'← 왼쪽':gate.x>MAPS[p.map].width-420?'오른쪽 →':'중앙';
+   const place=gate?sideText+' 포탈 · '+via:q.region;
    const localFinish=vow&&ready&&(q.objectives[0].kind!=='talk'||q.id.endsWith(':11'));
    const report=ready&&!mastery&&!localFinish&&!q.id.startsWith('wayboard:')&&!q.objectives.some(o=>o.label.includes('에게 보고'));
    const goals=q.objectives.map(o=>{
@@ -626,9 +635,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   for(let i=p.level;i<o.total;i++)left+=xpToNextLevel(i);
   return {target:o.total,left:Math.max(0,left)};
  }
- function renderHud(v,key,direction){
+ function renderHud(v,key,direction,watch){
   const tracked=v.tracked.map(id=>v.quests.find(q=>q.id===id)).filter(Boolean);
-  if(v.split)return splitHud(tracked,key,v);
+  if(v.split)return splitHud(tracked,key,v,watch);
   const achieved=new Set();
   summary.innerHTML=ico('book',19)+(direction&&!tracked.length?'길 안내':'퀘스트 <small>'+tracked.length+' / 3</small>')+(key?'<kbd>'+escape(key)+'</kbd>':'');
   const markup=tracked.map(q=>{
@@ -669,8 +678,12 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   hud.innerHTML=trip+markup||'<button class="jrempty">추적할 퀘스트 선택</button>';
   previous=achieved;
  }
+ // Cache only tracked portal actions. Moving a pixel must not rebuild the
+ // journal, but walking past a gate should change the key hint immediately.
+ const watchedGates=[];
  let showingDirection=false;
  function clear(){
+  watchedGates.length=0;
   showingDirection=false;
   board.classList.remove('jr-live');hud.replaceChildren();summary.replaceChildren();
   if(dialog.open)close();
@@ -707,7 +720,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const hint=direction+'|'+split+'|'+$('count').textContent+'|'+$('questText').textContent+'|'+mode+'|'+p.map+'|'+key+'|'+board.classList.contains('la-hunt');
   const now=performance.now();
   // Native HUD updates can run every frame. Poll only as a backstop for side-quest changes.
-  if(!force&&slot!==null&&lastHint===hint&&now-lastRead<450){
+  const turned=split&&watchedGates.some(({road,cue})=>window.LeafRoads?.gateCue?.(road)!==cue);
+  if(!force&&!turned&&slot!==null&&lastHint===hint&&now-lastRead<450){
    if(split)board.hidden=point==null&&!hud.childElementCount;
    return;
   }
@@ -725,9 +739,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   // Refresh once when the shared cooldown expires or a scroll becomes available.
   const returns=split?v.quests.filter(q=>v.tracked.includes(q.id)||dialog.open&&q.id===selected).map(q=>returnScroll(q,v.slot)):null;
   const signature=JSON.stringify([v,customHud,direction,key,p.map,training?p.xp:null,returns,project,board.classList.contains('la-hunt')]);
-  if(last===signature&&!force)return;
-  last=signature;
-  if(customHud)renderHud(v,key,direction);else hud.replaceChildren();
+  if(last===signature&&!force&&!turned)return;
+  last=signature;watchedGates.length=0;
+  if(customHud)renderHud(v,key,direction,watchedGates);else hud.replaceChildren();
   if(project){
    const chip=document.createElement('button');
    chip.type='button';chip.className='jrblueprint';chip.dataset.blueprint=project.key;

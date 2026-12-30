@@ -1,5 +1,11 @@
 # 리틀리프 개발판 진행 검수
 
+## 983cfb6f · 다음 마을로 가는 길과 장비 제작
+
+[마을 보고와 저장 실패](checks/continuity/road-return.cjs) · [직업별 장 진행](checks/continuity/route-to-oath.cjs) · [분기와 포탈 단위 검사](road-handoffs.test.cjs)
+
+마법사·궁수·격투가의 첫 마을 마지막 보고 직전을 준비한다. 한 번만 저장을 실패시키고 기존 경험치와 진행 단계가 유지되는지 확인한다. 다시 보고해 한 번만 지급되는지, 재접속과 방향키 이동 후 안내가 바뀌는지, 다음 거점 수락도 저장되는지 확인한다. 별도의 장 연속 검사는 빠른 진행을 위해 전투와 접근을 보조한다. 이 검사 시간은 일반 플레이 소요 시간에 포함하지 않는다.
+
 ## d274f144 · 첫 장비 제작과 원정 기록
 
 [수호자와 다음 지역](checks/continuity/first-guardian.cjs) · [제작, 추적과 재접속](checks/continuity/first-fit.cjs) · [정신 수치](checks/continuity/spirit-preview.cjs) · [재연과 전갈](checks/continuity/check-replay.cjs)

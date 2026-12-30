@@ -52,12 +52,12 @@ async function run(){
    },{id,target});
    console.log('DATA',JSON.stringify(data));
    assert.deepEqual(data.main,[id]);assert.equal(data.tracked[0],id);assert.equal(data.last,'spring_windhaven');
-   assert.equal(data.map,({13:'dandelionWay',15:'barleyFields',20:'boarGlen',25:'ag_span'})[target]);
+   assert.equal(data.map,({13:'dandelionWay',15:'barleyFields',20:'brookwoodTrail',25:'ag_span'})[target]);
    const before=await signature(),hunt=await ev(({id,target})=>{
     const q=LeafQuestLog.snapshot().quests.find(q=>q.id===id);
     return LeafRoads.academyHunt(q.map,target);
    },{id,target});
-   assert.deepEqual(hunt,({13:{mob:'솜털토끼',kills:148},15:{mob:'보리깃꿩',kills:148},20:{mob:'숲갈기멧돼지',kills:286},25:{mob:'사슬기병',kills:308}})[target]);
+   assert.deepEqual(hunt,({13:{mob:'솜털토끼',kills:148},15:{mob:'보리깃꿩',kills:148},20:{mob:'밤송이고슴도치',kills:228},25:{mob:'사슬기병',kills:308}})[target]);
    await wait(725);console.log('HUD',await page.locator('#jrhud').innerText().then(t=>t.replaceAll('\n',' ')));
    const hint=page.locator('#jrhud .jrmain');
    assert.match(await hint.innerText(),/EXP 남음/);assert.equal(await hint.count(),1);

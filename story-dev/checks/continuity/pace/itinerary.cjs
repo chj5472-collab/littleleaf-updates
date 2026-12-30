@@ -103,7 +103,7 @@ function road(stock,grind,enable=true){
   if(q.i===21)section='commanderReturn';
   c.p.level=q.level||20;
   c.p.story.journal.harvest={i:q.i,kills:0,items:0,sites:[],accepted:true,paid:[]};
-  if(grind&&q.i===11&&inputs.grain.extra[0])loop({...q,field:'boarGlen'},true);
+  if(grind&&q.i===11&&inputs.grain.extra[0])loop({...q,field:'brookwoodTrail'},true);
   if(grind&&q.i===19&&inputs.grain.extra[1])loop({...q,field:'ag_span'},true);
   leg(q,q.home,q.i===21?'transfer':'meet');
   if(q.field)loop(q,false);

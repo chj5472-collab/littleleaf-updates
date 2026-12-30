@@ -169,12 +169,16 @@ window.LeafJobChapters=(()=>{
  const tally=key=>data()?.[key]?.count||0;
  const rowOf=key=>all.get(key).plan().rows[serial(key)];
  const levelXP=lv=>Math.round(xpToNextLevel(lv)*.2);
+ const mentorName=()=> (job()==='fighter'?'사범 ':'교관 ')+teachers[job()];
+ // F8 remembers the number of settled steps. Index 12 is still payable
+ // when the hero has cleared the boss but has yet to report in town.
+ const replayStep=key=>serial(key)<(journal()?.labVowThrough?.[key]??0);
  function field(key,pack){
   const plan={...pack,rows:[]};
   const completed=()=>plan.rows.length>0&&serial(key)>=plan.rows.length;
   function current(){
    if(active()!==api||!p.job)return;
-   if(completed())return {map:key,training:p.level<30?plan.rows[9]?.map:undefined,target:'teacher',label:p.level>=30?'2차 전직 선택':'30레벨 달성 후 교관에게 돌아가기',id:'vow:'+key,
+   if(completed())return {map:key,training:p.level<30?plan.rows[9]?.map:undefined,target:'teacher',label:p.level>=30?mentorName()+'에게 2차 전직 신청':'30레벨 달성 후 '+mentorName()+'에게 돌아가기',id:'vow:'+key,
      title:'두 번째 맹세',total:1,kind:'talk',level:30,promotion:true};
    return rowOf(key);
   }
@@ -237,13 +241,13 @@ window.LeafJobChapters=(()=>{
   const key=mapKey(q),id=Story.ids[q.training||q.map],count=done?q.total:tally(key),leveling=q.promotion&&p.level<30;
   const report=q.kind==='talk'&&!q.promotion&&q.id.endsWith(':12');
   const canFinish=!done&&!leveling&&(q.kind!=='talk'&&ready(q)||report);
-  const baseRow={id:q.id,type:'main',title:q.title,level:q.level,npc:all.get(key)?.plan().people[q.who||q.target]||teachers[job()],map:id,
+  const baseRow={id:q.id,type:'main',title:q.title,level:q.level,npc:all.get(key)?.plan().people[q.who||q.target]||teachers[job()],requestMap:Story.ids[key],map:id,
    region:MAPS[id]?.name||q.map,description:done?q.line:q.sites?.length===3?q.sites.join(' · ')+' 조사':q.label,status:done?'completed':canFinish?'ready':'active',
    objectives:[{kind:leveling?'level':q.kind,label:q.label,count:leveling?p.level:count,total:leveling?30:q.total}],
    claimed:done,reward:q.promotion?null:{xp:levelXP(q.level),coins:0,items:[]}};
   if(leveling){
    const town=all.get(key).plan().places[key];
-   baseRow.description='30레벨이 되면 '+town+'의 '+teachers[job()]+(job()==='fighter'?' 사범':' 교관')+'에게 돌아가세요. 수련 방법은 자유예요.';
+   baseRow.description='30레벨이 되면 '+town+'의 '+mentorName()+'에게 돌아가세요. 수련 방법은 자유예요.';
    baseRow.objectives[0].label='30레벨 달성';
   }
   if(canFinish&&!report){
@@ -251,7 +255,10 @@ window.LeafJobChapters=(()=>{
    if(action){baseRow.fieldAction=action;baseRow.description='바닥에서 '+Story.control('talk')+' · '+action}
   }
   window.LeafFirstTrails?.describe(q,done,baseRow);
-  return window.LeafHearth?.description(q,done,baseRow)??window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
+  const row=window.LeafHearth?.description(q,done,baseRow)??window.LeafTrek?.description(q,done,baseRow)??window.LeafReunion?.description(q,done,baseRow)??window.LeafFieldStories?.description(q,done,baseRow)??baseRow;
+  if(!done&&!q.promotion&&replayStep(key))
+   return {...row,reward:null,description:row.description+'\n다시 보기 · 이미 마친 단계의 경험치는 다시 지급되지 않아요.'};
+  return row;
  }
  const mapKey=q=>q.id.split(':')[1];
  // The former capital-road instructors are retired. A single training record
@@ -975,15 +982,23 @@ window.LeafJobChapters=(()=>{
     if(saved!==0&&saved!==1)j.roadAnswers={...j.roadAnswers,[api.key]:pick};
    }
    if(serial(api.key)===1)window.LeafFirstTrails?.record(api.key,book[api.key]);
-   book[api.key]={step:serial(api.key)+1,count:0,seen:[]};
-   // F8 can revisit an earlier chapter. Normal saves have no rewind ledger.
-   const prior=journal().labVowThrough?.[api.key]??0;
-   const xp=serial(api.key)<=prior?0:levelXP(q.level);
-   if(xp)gainXP(xp);
-   save();hud();
-   const teacher=teachers[job()];
-   msg(!next&&active()?.current()?.promotion?
-    '+'+xp+' EXP · '+(p.level<30?'30레벨까지 '+missing()+' EXP · '+(trainingAdvice()?.label||'퀘스트 창에서 수련 방법 확인'):teacher+' 교관에게 2차 전직 신청'):q.title+' · '+xp+' EXP');
+   const xp=replayStep(api.key)?0:levelXP(q.level);
+   const page={step:serial(api.key)+1,count:0,seen:[]};
+   // A town report opens a route or the promotion. Commit it with the XP
+   // so a failed save leaves the same NPC available for another attempt.
+   if(!next){
+    if(!saveHandoff(book,api.key,page,xp))return;
+   }else{
+    book[api.key]=page;
+    if(xp)gainXP(xp);
+    save();
+   }
+   hud();
+   const earned=xp?'+'+xp+' EXP':'다시 보기';
+   const follow=!next&&active()?.current();
+   const goal=follow?.promotion&&p.level<30?'30레벨까지 '+missing()+' EXP · '+(trainingAdvice()?.label||'퀘스트 창에서 수련 방법 확인'):
+    follow&&follow.kind==='talk'?MAPS[Story.ids[follow.map]].name+' · '+follow.label:null;
+   msg(goal?earned+' · '+goal:q.title+' · '+earned);
    if(result==='complete'&&q.kind==='inspect'&&q.total===3)window.LeafRoadCases?.offer();
   };
   if(q.kind==='talk'&&!next){

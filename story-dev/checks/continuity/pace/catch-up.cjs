@@ -8,9 +8,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../../..');
 const {world,journey,nativeXP,flush}=require(root+'/second-sim.cjs');
 const {hist}=require('./inputs.json');
-const {main}=require('./main-journey.json');
-const expected={warrior:269,mage:1065,archer:1089,fighter:1082};
-const startXP=job=>job==='warrior'?main.warrior.grain.xp:hist.carry.mage;
+const warriorXP=require('./harvest.cjs').warriorEntryXP();
+const expected={warrior:268,mage:1065,archer:1089,fighter:1082};
+const startXP=job=>job==='warrior'?warriorXP:hist.carry.mage;
 const clone=v=>JSON.parse(JSON.stringify(v));
 const here=c=>c.MAPS[c.p.map];
 const sum=rows=>rows.reduce((n,r)=>n+r.reward.xp,0);
@@ -158,7 +158,7 @@ async function compare(){
   results[job]=await recover(job);
  }
  return {assumptions:[
-  'Main quest simulation through the final Lv.30 report desk, before the promotion. Earlier warrior training to Lv.25 remains unchanged.',
+  'Main quest simulation through the final Lv.30 report desk, before the promotion. Warrior training includes the recommended Lv.19 hedgehogs and the Ashgate route to Lv.25.',
   'Forecast uses native trainingKills with final-field spawn order and XP carry. No additional combat in the recovery route.',
   'Isolated normal quest ledger. NPC interactions, portals, gathering, puzzle steps, and receipts use game logic. Dialogue and puzzle screens are simulated. No elapsed or survival measurement.',
   'No optional reports, rubbing or gathering before the desk. No gear required for basic gathering. Worn out equipped tools must be repaired.',

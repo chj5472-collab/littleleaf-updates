@@ -359,8 +359,8 @@ window.LeafLife=(()=>{
  function smithPlan(hero,part){
   if(!expeditionCraft(hero,part)||part>9||!Number.isInteger(part))return;
   const pinned=blueprint(hero),rows=recipes(hero,part),pick=firstFit(hero,rows);
-  const focus=pinned?.part===part&&pinned.recipe.gear?pinned.recipe:pick;
-  return {part,recipe:focus||rows.find(r=>r.gear),pick};
+  const tracked=pinned?.part===part&&pinned.recipe.gear?pinned.recipe:null;
+  return {part,recipe:tracked||pick||rows.find(r=>r.gear),pick,tracked:!!tracked};
  }
  function recipes(hero,part){
   if(!Number.isInteger(part)||part<0||part>9)return [];
@@ -491,6 +491,18 @@ window.LeafLife=(()=>{
   return x&&x.hero===p&&x.slot===activeCharacterSlot&&x.map===map&&
    x.pin===p.story?.life?.blueprint&&x.materials===p.story?.materials?x.node:undefined;
  }
+ // Receiving a crafted piece uses a job slot. Recount queued gear as
+ // delivered to exclude carried adventurer pieces and retired items.
+ function gearSpaceHint(hero){
+  const rows=hero.gear?.inventory,api=window.LeafEquipment;
+  const limit=typeof StoryLedger==='undefined'?null:StoryLedger.capacity;
+  if(!Number.isInteger(limit)||!api?.bagUsage||!Array.isArray(rows)||rows.length<limit)return '';
+  const {used}=api.bagUsage(hero);
+  if(used<limit)return '';
+  const queued=rows.filter(r=>r?.pending).map(({itemId})=>({itemId}));
+  const waiting=api.bagUsage(hero,queued).used;
+  return '직업 장비 '+(used-limit+waiting+1)+'개 정리'+(waiting?' · 대기 '+waiting+'개':'');
+ }
  function planHint(){
   activeNode=undefined;
   const plan=blueprint(p);
@@ -501,7 +513,10 @@ window.LeafLife=(()=>{
   const count=goals.reduce((a,t)=>a+Math.min(t.have,t.n),0)+'/'+goals.reduce((a,t)=>a+t.n,0);
   const title=recipe.name,ready=!missing.length;
   const hint=line=>({line,count,title,ready,key:recipe.key,part});
-  if(ready)return hint('재료 준비 완료 · 제작 열기');
+  if(ready){
+   const full=recipe.gear&&gearSpaceHint(p);
+   return full?{...hint('가방 가득 · '+full),ready:false}:hint('재료 준비 완료 · 제작 열기');
+  }
   const arc=p.story.journal?.finale;
   if(chapter>(arc?.chapter??-1)&&!arc?.ended&&f?.chapter!==chapter){
    const home=MAPS[Story.ids['finale_'+chapter+'_0']];
@@ -715,7 +730,8 @@ window.LeafLife=(()=>{
      n?'보유 '+stock(hero,fishId)+'\n누적 '+n:'미발견',LeafMaterials.icon(fishId)).dataset.known=String(!!n);
    }else{
     notice.textContent=hero.job?'강화에는 코인이 들어요. +5부터는 기본 강화석, +9부터는 고급 강화석도 필요해요.':'전직 후 사냥터에서 재료를 모아 제작하세요.';
-    if(selected===9&&hero.story?.journal?.finale?.ended){
+    const finale=selected===9&&hero.story?.journal?.finale?.ended;
+    if(finale){
      const piece=LeafFirstJob.get(progress.deepPiece);
      notice.textContent=progress.deepPiece?'심층 제작 완료 · '+(piece?.name||'전설 장비'):
       deepReady(hero)?'심층 제작 · 60레벨 전설 장비 7개 중 한 부위만 선택할 수 있어요.':
@@ -723,7 +739,11 @@ window.LeafLife=(()=>{
     }
     const pin=blueprint(hero),active=pin?.part===selected?pin.recipe.key:null;
     const introductory=data.find(r=>r.first),pick=firstFit(hero,data);
-    if(introductory&&!(selected===9&&hero.story?.journal?.finale?.ended))notice.textContent='Lv.'+introductory.gear.level+' 첫 제작 지원 · 한 부위만 광석, 수정, 마른 가지가 1개씩 들어요. 다음부터는 광석과 수정이 2개씩 필요해요.';
+    const full=data.some(r=>r.gear)&&gearSpaceHint(hero);
+    if(full){
+     const detail=finale?' / '+notice.textContent:introductory?' · 첫 제작 지원 적용 중':'';
+     notice.textContent='가방 가득 · '+full+' (판매 또는 분해)'+detail;
+    }else if(introductory&&!finale)notice.textContent='Lv.'+introductory.gear.level+' 첫 제작 지원 · 한 부위만 광석, 수정, 마른 가지가 1개씩 들어요. 다음부터는 광석과 수정이 2개씩 필요해요.';
     function trackingButton(r){
      const on=active===r.key;
      const b=button(on?'추적 해제':'재료 추적',()=>{
@@ -741,6 +761,12 @@ window.LeafLife=(()=>{
      const mark=row=>{if(pinned)row.classList.add('life-pinned');return row};
      const needs=requirements(hero,recipe);
      let enabled=hero.job&&hero.level>=10&&selected<=currentBand&&needs.every(v=>v.have>=v.n);
+     function craftButton(label,run){
+      if(!recipe.gear||!full)return button(label,run,enabled);
+      const b=button('가방 가득',null,false);
+      b.title=full+' (판매 또는 분해)';
+      return b;
+     }
      if(recipe.deep){
       const costs=needs.map(r=>r.name+' '+r.have+'/'+r.n).join(' · ');
       const actions=el('span','life-deep-actions');
@@ -753,7 +779,7 @@ window.LeafLife=(()=>{
         repaint(ok?'전설 · '+name+' 제작 완료':'가방 여유와 재료를 확인해 주세요. 제작 기회는 남아 있어요.');
        }),button('취소',reset));
       };
-      function reset(){actions.replaceChildren(button('선택',selectPiece,enabled),trackingButton(recipe))}
+      function reset(){actions.replaceChildren(craftButton('선택',selectPiece),trackingButton(recipe))}
       reset();
       const art=LeafFirstJob.icon(recipe.gear);
       mark(card(recipe.name,costs,actions,art)).classList.add('life-deep');
@@ -770,10 +796,10 @@ window.LeafLife=(()=>{
       mark(card('고급 강화석 × 1',detail+'\n'+(quote.reason||'+9 강화부터 사용 · 보유 '+quote.count+'개'),actions,stoneIcon(true)));
       continue;
      }
-     const b=button('제작',()=>{
+     const b=craftButton('제작',()=>{
       const ok=craft(hero,slot,selected,recipe.key);
       repaint(ok?recipe.name+' × '+recipe.amount+' 제작 완료':'재료, 가방 여유와 보유 한도를 확인해 주세요.');
-     },enabled);
+     });
      const archivedWeapon=recipe.gear?.kit&&hero.secondJob&&recipe.gear.kit!==LeafFirstJob.kitFor(hero);
      const name=recipe.name+(archivedWeapon?' · 수집용 (착용 불가)':' × '+recipe.amount);
      let actions=b;

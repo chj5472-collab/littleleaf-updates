@@ -53,7 +53,7 @@ async function test(browser,job){
   await read(prep,{job,c:count-1,weapon:skills[job][0],id:skills[job][1]});await stable();
   const expected=await read(job=>{
    const j=p.story.journal,keys=LeafJobChapters.paths[job],key=keys.at(-1);
-   const [lv,exp,carry]=({mage:[27,860.5,478.5],archer:[27,706.5,357.5],fighter:[27,734.5,385.5],warrior:[29,1062.5,128.5]})[job];
+   const [lv,exp,carry]=({mage:[27,860.5,478.5],archer:[27,706.5,357.5],fighter:[27,734.5,385.5],warrior:[29,1067.5,133.5]})[job];
    p.level=lv;p.xp=exp;p.hp=maxHP();p.mp=maxMP();
    j.pilgrimage[key]={step:13,count:0,seen:[]};
    const rows=LeafRoads.monsterBook(),entries={};

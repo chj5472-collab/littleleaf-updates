@@ -341,7 +341,8 @@ window.LeafHarvest=(()=>{
   }
  }
  function destination(s,q){
-  if(blocked(q))return q.minimum===20?'boarGlen':'ag_span';
+  // The boar hunt is complete. Lv.19 hedgehogs use the 230-kill EXP tier until the elder opens the road.
+  if(blocked(q))return q.minimum===20?'brookwoodTrail':'ag_span';
   return issued(s,q)&&!ready(s,q)?q.field||q.base:q.base;
  }
  function nextStop(goal){

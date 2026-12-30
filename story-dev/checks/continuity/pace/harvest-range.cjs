@@ -28,9 +28,11 @@ const total=a=>a.reduce((s,v)=>s+v,0);
 function route(side,n){
  const prior=history[side?'withRequests':'main'].warrior;
  const city=prior.city,run=(f,g)=>harvest({side,spawnXP:city.left,flour:f,cogs:g});
- const old=run(50,50);
- for(const k of ['kills','extra','rewards'])assert.deepEqual(old[k],prior.grain[k],k);
- assert.equal(old.xp,prior.grain.xp);
+ const fixed=run(50,50);
+ assert.deepEqual(fixed.rewards,prior.grain.rewards);
+ assert.deepEqual(fixed.kills,side?[447,437]:[565,762]);
+ assert.deepEqual(fixed.extra,side?[97,136]:[215,461]);
+ assert.equal(fixed.xp,side?1790.5:1791.5);
  const counts=[0,0],extra=[0,0],npc=city.gates,more=[],all=[];
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
   const r=run(flour.at((i+.5)/n),cogs.at((j+.5)/n));
@@ -41,7 +43,7 @@ function route(side,n){
  const mean=a=>total(a)/a.length,round=v=>Math.round(v*100)/100;
  const span=a=>{a.sort((a,b)=>a-b);return [round(mean(a)),...[.05,.5,.95].map(p=>a[Math.ceil(a.length*p)-1])]};
  return {gates:npc,regularPlusBoss:counts.map(v=>round(v/n/n)),additional:extra.map(v=>round(v/n/n)),
-  fixed50:total(npc)+total(old.extra),additional10to25:span(more),all10to25:span(all)};
+  fixed50:total(npc)+total(fixed.extra),additional10to25:span(more),all10to25:span(all)};
 }
 const main=route(false,32),withRequests=route(true,32);
 console.log('HUNT_RANGE '+JSON.stringify({itemMeanP50P90P95:[flour.stats,cogs.stats,wood.stats],main,withRequests,

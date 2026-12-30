@@ -377,3 +377,69 @@ test('a full bag queues one keeper piece and invalidates old pickup handles',()=
  assert.equal(model.pending().length,1);assert(!book.keeperDrop);
  assert(!L.collectGear(p,0,live));assert(!L.restoreTrophy(p,0,5));
 });
+
+function craftPanel({c,p},part){
+ const nodes=[];
+ c.document={createElement(tag){
+  const node={tag,isConnected:true,append(){},replaceChildren(){},setAttribute(){},classList:{add(){}},dataset:{},style:{}};
+  nodes.push(node);return node;
+ }};
+ c.LeafFirstJob={...c.LeafFirstJob,icon:()=>({})};c.LeafMaterials={...c.LeafMaterials,icon:()=>({})};
+ c.LeafLife.mount(c.document.createElement('div'),'craft',{player:p,slot:0,lifeBand:part},()=>true,()=>{});
+ return {status:nodes.find(n=>n.className==='life-notice').textContent,
+  buttons:label=>nodes.filter(n=>n.tag==='button'&&n.textContent===label)};
+}
+test('crafting counts job slots and queued deliveries without blocking potions, stones or tracking',()=>{
+ const ctx=create(),{c,p,enter}=ctx,life=c.LeafLife;
+ p.level=31;enter(0,0);
+ const model=vm.runInContext('StoryLedger.session(p,0).model',c);
+ const piece=life.smithPlan(p,4).pick,id='warrior_basic_10_hat';
+ assert(piece.first);assert(life.track(p,0,4,piece.key));
+ p.story.materials=Object.fromEntries(life.recipes(p,4).flatMap(r=>r.cost.map(([k])=>[k,10])));
+ const carried=c.LeafEquipment.allIds[0];
+ assert(model.receive(carried));
+ const copies=Array.from({length:model.capacity-1},()=>model.receive(id));
+ assert.equal(c.LeafEquipment.bagUsage(p).used,49);
+ assert(life.planHint().ready);assert.equal(craftPanel(ctx,4).buttons('가방 가득').length,0);
+ assert(model.receive(id));assert.match(life.planHint().line,/직업 장비 1개 정리$/);
+ assert(model.receive(id,true).pending);assert(model.receive(id,true).pending);
+ assert(model.receive(carried,true).pending);
+ const panel=craftPanel(ctx,4),blocked=panel.buttons('가방 가득');
+ assert.equal(blocked.length,7);assert(blocked.every(b=>b.disabled&&b.title.includes('대기 2개')));
+ assert.match(panel.status,/직업 장비 3개 정리 · 대기 2개/);
+ assert.equal(life.planHint().ready,false);assert.match(life.planHint().line,/직업 장비 3개 정리 · 대기 2개/);
+ assert(!panel.buttons('추적 해제')[0].disabled);
+ const before=JSON.stringify(p.story.materials);
+ blocked[0].onclick();assert(!life.craft(p,0,4,piece.key));assert.equal(JSON.stringify(p.story.materials),before);
+ assert.equal(life.blueprint(p).recipe.key,piece.key);
+ assert.equal(panel.buttons('제작').length,7);assert(panel.buttons('제작').every(b=>!b.disabled));
+ assert(life.craft(p,0,4,'heal'));assert(life.craft(p,0,4,'forge'));
+ assert(life.track(p,0,4,'forgeHigh'));assert(life.planHint().ready);
+ assert(life.craft(p,0,4,'forgeHigh'));assert(life.track(p,0,4,piece.key));
+ for(let i=0;i<3;i++){
+  assert(model.sell(copies[i].uid,0));model.collectPending();
+  assert.equal(life.planHint().ready,i===2);
+ }
+ assert(!craftPanel(ctx,4).buttons('가방 가득').length);
+ assert(life.craft(p,0,4,piece.key));assert(!life.blueprint(p));
+ assert(model.bag().some(r=>r.itemId===piece.gear.id));
+});
+test('field and deep recipes use the same space test, preserving a one-time legendary choice',()=>{
+ const ctx=create(),{c,p,enter}=ctx,life=c.LeafLife;
+ enter(5,0);p.story.journal.finale.ended=true;
+ for(const book of p.story.journal.finale.books)book.best=10;
+ const model=vm.runInContext('StoryLedger.session(p,0).model',c);
+ const copies=Array.from({length:model.capacity},()=>model.receive('warrior_basic_10_hat'));
+ for(const part of [2,3,9]){
+  const recipes=life.recipes(p,part).filter(r=>r.gear);
+  p.story.materials=Object.fromEntries(recipes.flatMap(r=>r.cost.map(([k])=>[k,10])));
+  const recipe=recipes[0];assert(recipe);
+  if(part===9){assert(recipe.deep);assert(life.track(p,0,part,recipe.key));assert(!life.planHint().ready)}
+  const panel=craftPanel(ctx,part);
+  assert.equal(panel.buttons('가방 가득').length,recipes.length);
+  assert(!panel.buttons('선택').length);assert(!life.craft(p,0,part,recipe.key));
+ }
+ assert(life.deepReady(p));assert(model.sell(copies[0].uid,0));
+ assert(life.planHint().ready);assert.equal(craftPanel(ctx,9).buttons('선택').length,7);
+ assert(life.craft(p,0,9,life.blueprint(p).recipe.key));assert(!life.deepReady(p));
+});

@@ -1074,8 +1074,13 @@ window.LeafGearUI=(()=>{
       closeShop();
       if(same(visit)&&MAPS[p.map]===map)openBook(current);
      },'ll-button lfw-craft');
-     make.title=plan.pick?'첫 제작 추천 · '+plan.pick.name:'이 지역의 장비 제작법 보기';
+     make.title=plan.tracked?'추적 중 · '+plan.recipe.name:plan.pick?'첫 제작 추천 · '+plan.pick.name:'이 지역의 장비 제작법 보기';
      bar.append(make);
+    }else if(plan&&part===4&&p.level===30){
+     const locked=btn('장비 제작 · Lv.31',null,'ll-button lfw-craft');
+     locked.disabled=true;
+     locked.title='31레벨부터 이곳에서 내 직업에 맞는 장비를 제작할 수 있어요.';
+     bar.append(locked);
     }
     bar.append(btn('보급품',()=>manage(true)));
    }

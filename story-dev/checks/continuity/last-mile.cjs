@@ -10,7 +10,7 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const serve=require('./serve-game.cjs');
 const cases={
- warrior:[1062.5,0,259.5,'Paladin','paladin'],
+ warrior:[1067.5,0,264.5,'Paladin','paladin'],
  mage:[860.5,2266,478.5,'Elemental','elementalMaster'],
  archer:[706.5,2299,357.5,'HeavyArcher','heavyArcher'],
  fighter:[734.5,2299,385.5,'Qi','qigong']
