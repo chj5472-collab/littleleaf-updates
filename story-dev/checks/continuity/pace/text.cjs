@@ -32,7 +32,7 @@ const literal=n=>n?.type==='Literal'&&typeof n.value==='string'&&/[가-힣]/.tes
 const sayLines=(tree,low,high)=>nodes(tree).filter(n=>literal(n)&&n.loc.start.line>=low&&n.loc.start.line<high&&n.value.length>=9&&/[.?!…]|[요다네어]$/.test(n.value)).map(n=>n.value);
 const voices=val(nodes(parse('events/road-voices')).find(n=>n.type==='ObjectExpression'));
 const chapter=parse('events/job-chapters');
-const [jobs,oaths,tales,replies,insights,leads,firstWords,vows]=['paths','oaths','tales','replies','evidence','leads','firstWords','vows'].map(k=>variable(chapter,k));
+const [jobs,tales,replies,insights,leads,vows]=['paths','tales','replies','evidence','leads','vows'].map(k=>variable(chapter,k));
 const story={roads:{},late:[],warrior:{}};
 const functionNode=(tree,id)=>nodes(tree).find(n=>n.type==='FunctionDeclaration'&&n.id?.name===id);
 const archiveScript=decl(functionNode(chapter,'archiveTalk'),'lines');
@@ -56,7 +56,7 @@ const finalOption=[...(process.env.ESCORT==='1'&&!main?['엘 심부름을']:[]),
 for(const [job,keys] of Object.entries(jobs)){
  story.roads[job]=keys.map((k,i)=>{
    const lines=[...tales[k].slice(2),...replies[k].slice(0,2),...insights[k][2].split('|'),leads[k],...(main?[]:archive)];
-   if(i===0&&job!=='warrior')lines.push(...oaths[job],firstWords[job]);
+   // First promotion text and camera timing are recorded by the journey itself.
    if(i===keys.length-1)lines.push(...vows[job]);
    const more=Object.values(voices[k]).flat();
    return {id:k,...total([...lines,...more]),extra:total(more),goals:k==='dawnwall'?5:k==='openhand'?4:3,field:total([...tales[k].slice(3,-1),...insights[k][2].split('|')]),archivist:total(archive)};

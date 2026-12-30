@@ -87,6 +87,27 @@ async function early(job){
  const c=world(job);nativeXP(c);c.p.xp=job==='warrior'?grain.xp:launchXP;
  const keys=c.LeafJobChapters.paths[job],last=keys.at(-1),totals=keys.map(()=>0);
  const gain=c.gainXP;let dispatch=0;
+ // Record dialogue delivered by the four presentations. The optional return
+ // trip to the dock serves only the simulation and is never charged here.
+ const oath={chars:0,lines:0,shots:0,pause:0,actions:0,approach:0,stages:[]};
+ const play=c.StoryEvents.play;
+ let previous;
+ c.StoryEvents.play=async steps=>{
+  const plan=c.LeafFirstOath.plan();
+  if(plan){
+   oath.stages.push(plan.stage);
+   for(const step of steps){
+    if(step.type==='dialogue'){
+     oath.lines+=step.lines.length;
+     for(const item of step.lines)oath.chars+=[...item.line].length;
+    }else if(step.type==='focus'||step.type==='wait'){
+     oath.pause+=step.ms;
+     if(step.type==='focus')oath.shots++;
+    }
+   }
+  }
+  return play(steps);
+ };
  const board=[],training29={kills:0,remaining:0};
  c.gainXP=x=>{
   gain(x);
@@ -100,6 +121,15 @@ async function early(job){
  // chapter opens on a completed story, not a multiple of five. The only
  // remaining level check in this route is the second promotion at 30.
  const {levels,kills,extra}=await journey(c,0,{
+  say(){
+   const plan=c.LeafFirstOath.plan();
+   if(plan&&plan.place===plan.hall){
+    if(previous!=null)oath.approach+=Math.abs(previous-c.p.x);
+    previous=c.p.x;
+    if(plan.trial)oath.actions++;
+   }
+   return c.MAPS[c.p.map].journey?c.LeafRoads.talk():c.LeafJobChapters.speak();
+  },
   get train(){
    const lastReport=!!c.LeafJobChapters.active()?.current()?.promotion;
    if(practice&&lastReport&&c.p.level<30&&!board.length)boardPractice(c,last,board);
@@ -121,7 +151,15 @@ async function early(job){
  const regular=totals.map((n,i)=>n-1+extra[i]);
  if(job==='warrior')regular.unshift(city.kills,grain.kills[0],grain.kills[1]-1);
  else assert(main?dispatch===0:dispatch>0);
- return {keys:[...keys],levels,extra,dispatch,regular,training29,board,carry:levels.at(-1)[1]};
+ if(job!=='warrior'){
+  assert.deepEqual(oath.stages,[0,1,2,6]);
+  assert(oath.lines>0&&oath.chars>oath.lines&&oath.pause>0,JSON.stringify(oath));
+  // The last stand is approached from the left by the archer, center by
+  // the mage and right by the fighter. Compare full out-and-back lengths.
+  assert.equal(oath.approach,2*(({mage:1580,archer:1520,fighter:1640})[job]-535),job+' exercise distance');
+  assert.equal(oath.actions,({mage:4,archer:3,fighter:6})[job]);
+ }else assert.equal(oath.lines,0);
+ return {oath,keys:[...keys],levels,extra,dispatch,regular,training29,board,carry:levels.at(-1)[1]};
 }
 async function late(job,carry,sideKills=40,echo=true){
  const c=world(job);nativeXP(c);const {p}=c;
@@ -319,6 +357,9 @@ function model(job,e,l,extra,mode){
  const m={
    dock:sum(prev.observedOpeningSec.flatMap(t=>Object.values(t))),
    earlyHunt:sum(e.regular)*60/pace,earlyBosses,
+   // Count the plaza-to-hall and return portals once. Portal samples
+   // already include approach. Only walk inside the actual exercise here.
+   earlyOath:e.oath.lines?read(e.oath)+e.oath.pause/1000+2*portalSeconds+e.oath.approach/walk+1.5*e.oath.actions:0,
    earlyText:sum(midScript.map(t=>read(t)+(t.cutSec||0)))+read(extra),
    earlyPortal:(earlyWalk+4*detour)*portalSeconds,
    earlyEvents:sum(mid.map(t=>t.actions))*act+extra.moving+extra.interaction+extra.choices*2,
