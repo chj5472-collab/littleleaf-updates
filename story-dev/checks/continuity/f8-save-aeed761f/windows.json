@@ -1,0 +1,61 @@
+{
+  "build": "aeed761f",
+  "source": "662a49190d34fa77d4892786416d54dd2c667104",
+  "ci": 52784135099,
+  "jobs": [
+    [
+      163380357567,
+      "success"
+    ],
+    [
+      163386121378,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2621",
+    "ℹ pass 2621",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "online aeed761f 1004 downloads 0",
+    "UPGRADE a41a98b8 to aeed761f downloads 1 bytes 75256 reopen 0",
+    "UPGRADE f2cabd19 to aeed761f downloads 6 bytes 432379 reopen 0",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "LEGACY_PASS heavyArcher siegeMarch {\"job\":\"heavyArcher\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored",
+    "LEGACY_PASS shadowArcher shadowLegion {\"job\":\"shadowArcher\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored",
+    "LEGACY_PASS yokai nightParade {\"job\":\"yokai\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored",
+    "verified tester aeed761f",
+    "Checked review build aeed761f",
+    "Checked Tester build aeed761f"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1004",
+    "Verified from download Small 1004",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18254478710,
+      "name": "LittleLeaf-Dev-Tester.zip",
+      "size": 372990720,
+      "digest": "sha256:5bc12538d4baf564e5e814080b6f5ccda90d2d35b432bdbb781f66382c9832ec",
+      "expires": "2027-01-13T15:54:38Z"
+    },
+    {
+      "id": 18253789311,
+      "name": "LittleLeaf-Windows-Review.zip",
+      "size": 1219660993,
+      "digest": "sha256:8b66d204bb56b2f24668e9419d759d2f0ec1251fdd9da76a8caa4762a56b1041",
+      "expires": "2027-01-13T15:54:54Z"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "base": "ddf05b6a36b1e93c360087e5ae38abfebc6f4f15",
+  "current": "662a49190d34fa77d4892786416d54dd2c667104",
+  "mode": "isolated unpatched jobs-data.js plus career helper only, synthetic ranks (0/1/max, unique), one skill at a time, starting at target level or 60, target 30..60. UI, HP and other game hooks stubbed.",
+  "rows": [
+    {
+      "role": "mage",
+      "second": "druid",
+      "skills": 13,
+      "checks": 2318,
+      "changes": 0
+    },
+    {
+      "role": "archer",
+      "second": "heavyArcher",
+      "skills": 13,
+      "checks": 2257,
+      "changes": 20
+    },
+    {
+      "role": "fighter",
+      "second": "qigong",
+      "skills": 13,
+      "checks": 2318,
+      "changes": 0
+    },
+    {
+      "role": "archer",
+      "second": "mechanic",
+      "skills": 12,
+      "checks": 2135,
+      "changes": 0
+    },
+    {
+      "role": "warrior",
+      "second": "bladeDancer",
+      "skills": 12,
+      "checks": 2135,
+      "changes": 0
+    },
+    {
+      "role": "mage",
+      "second": "yokai",
+      "skills": 14,
+      "checks": 2440,
+      "changes": 20
+    },
+    {
+      "role": "warrior",
+      "second": "paladin",
+      "skills": 12,
+      "checks": 2135,
+      "changes": 0
+    },
+    {
+      "role": "fighter",
+      "second": "wildcard",
+      "skills": 13,
+      "checks": 2318,
+      "changes": 0
+    },
+    {
+      "role": "fighter",
+      "second": "breaker",
+      "skills": 14,
+      "checks": 2501,
+      "changes": 0
+    },
+    {
+      "role": "archer",
+      "second": "shadowArcher",
+      "skills": 13,
+      "checks": 2257,
+      "changes": 20
+    },
+    {
+      "role": "warrior",
+      "second": "darkKnight",
+      "skills": 12,
+      "checks": 2135,
+      "changes": 0
+    },
+    {
+      "role": "mage",
+      "second": "elementalMaster",
+      "skills": 12,
+      "checks": 2074,
+      "changes": 0
+    },
+    {
+      "role": "mage",
+      "second": "scholar",
+      "skills": 13,
+      "checks": 2257,
+      "changes": 0
+    }
+  ],
+  "cases": 29280,
+  "delta": {
+    "siegeMarch": 20,
+    "nightParade": 20,
+    "shadowLegion": 20
+  },
+  "unexpected": []
+}

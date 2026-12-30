@@ -1,0 +1,418 @@
+{
+  "source": [
+    "ddf05b6a36b1e93c360087e5ae38abfebc6f4f15",
+    "662a49190d34fa77d4892786416d54dd2c667104"
+  ],
+  "method": "Isolated JS replay of native initJobState, LeafCareerLab.level and initJobState again, with skill ranks seeded and HP and UI hooks stubbed. Synthetic test slots only.",
+  "results": [
+    {
+      "job": "archer",
+      "second": "heavyArcher",
+      "skill": "siegeMarch",
+      "cases": [
+        {
+          "from": 39,
+          "to": 39,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          },
+          "after": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          }
+        },
+        {
+          "from": 40,
+          "to": 40,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 45,
+          "to": 45,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 49,
+          "to": 49,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 50,
+          "to": 50,
+          "seed": 1,
+          "before": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 45,
+          "to": 45,
+          "seed": 0,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          },
+          "after": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          }
+        },
+        {
+          "from": 45,
+          "to": 49,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 0,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 0,
+            "rankOnLoad": 1
+          }
+        }
+      ]
+    },
+    {
+      "job": "archer",
+      "second": "shadowArcher",
+      "skill": "shadowLegion",
+      "cases": [
+        {
+          "from": 39,
+          "to": 39,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          },
+          "after": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          }
+        },
+        {
+          "from": 40,
+          "to": 40,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 45,
+          "to": 45,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 49,
+          "to": 49,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 50,
+          "to": 50,
+          "seed": 1,
+          "before": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 45,
+          "to": 45,
+          "seed": 0,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          },
+          "after": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          }
+        },
+        {
+          "from": 45,
+          "to": 49,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 0,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 0,
+            "rankOnLoad": 1
+          }
+        }
+      ]
+    },
+    {
+      "job": "mage",
+      "second": "yokai",
+      "skill": "nightParade",
+      "cases": [
+        {
+          "from": 39,
+          "to": 39,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          },
+          "after": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          }
+        },
+        {
+          "from": 40,
+          "to": 40,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 45,
+          "to": 45,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 49,
+          "to": 49,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 50,
+          "to": 50,
+          "seed": 1,
+          "before": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 57,
+            "rankOnLoad": 1
+          }
+        },
+        {
+          "from": 45,
+          "to": 45,
+          "seed": 0,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          },
+          "after": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 57,
+            "rankOnLoad": 0
+          }
+        },
+        {
+          "from": 45,
+          "to": 49,
+          "seed": 1,
+          "before": {
+            "afterF8": 0,
+            "onReload": 0,
+            "exp": 0,
+            "rankOnLoad": 1
+          },
+          "after": {
+            "afterF8": 1,
+            "onReload": 1,
+            "exp": 0,
+            "rankOnLoad": 1
+          }
+        }
+      ]
+    }
+  ],
+  "windows": {
+    "id": 163378101958,
+    "run": 52783478884,
+    "result": "success",
+    "verification": [
+      "✔ Lv.1 F8 demotion reopens the academy route with registered spring false (18.9044ms)",
+      "✔ Lv.1 F8 demotion reopens the academy route with registered spring true (0.948ms)",
+      "✔ Lv.9 F8 demotion reopens the academy route with registered spring false (1.9807ms)",
+      "✔ Lv.9 F8 demotion reopens the academy route with registered spring true (0.9078ms)",
+      "✔ Already demoted F8 save can reboard at ten (5.2401ms)",
+      "✔ F8 changes leave real trainees, other ships and invalid requests alone (3.5148ms)",
+      "✔ F8 retains a legacy siegeMarch without granting it to new saves (42.9885ms)",
+      "✔ F8 retains a legacy shadowLegion without granting it to new saves (25.3184ms)",
+      "✔ F8 retains a legacy nightParade without granting it to new saves (19.0912ms)",
+      "✔ F8 still clips ranks gated by the new level and keeps current quest minimums (12.7068ms)",
+      "✔ darkKnight F8 learns only the active quest ultimate once without moving or paying rewards (13.1374ms)",
+      "✔ druid F8 learns only the active quest ultimate once without moving or paying rewards (1.9664ms)",
+      "✔ heavyArcher F8 learns only the active quest ultimate once without moving or paying rewards (2.6489ms)",
+      "✔ shadowArcher F8 learns only the active quest ultimate once without moving or paying rewards (1.6745ms)",
+      "✔ F8 applies the skill minimum only to a lower level, preserving unrelated pins and assigned keys (6.6216ms)",
+      "✔ F8 does not replace occupied keys or migrate a legacy quick bar (3.8656ms)",
+      "✔ F8 refuses non-quest, stale picker, other career, trial, no save and loading before changing level (16.3258ms)",
+      "✔ F8 궁극기 습득 뒤 지정된 키가 없으면 현재 스킬창 열기 방법을 표시 (1.8957ms)",
+      "ℹ tests 18",
+      "ℹ pass 18",
+      "ℹ fail 0",
+      "LEGACY_PASS heavyArcher siegeMarch {\"job\":\"heavyArcher\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored",
+      "LEGACY_PASS shadowArcher shadowLegion {\"job\":\"shadowArcher\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored",
+      "LEGACY_PASS yokai nightParade {\"job\":\"yokai\",\"rank\":1,\"level\":45,\"xp\":47,\"coins\":1512,\"key\":\"KeyJ\",\"map\":\"finale_0_0\",\"slot\":0} 45 49 restored"
+    ]
+  }
+}
