@@ -103,7 +103,9 @@ window.LeafLife=(()=>{
    return true;
   });
   if(!ok){msg('저장하지 못해 재료를 남겨 두었어요.');return false}
-  sound('portal');msg(detail);window.LeafHuntLog?.push(detail);return true;
+  // The field receipt already includes the material and wear. A second
+  // copy above the hotbar covered the pinned objective on narrow windows.
+  sound('portal');msg(detail);return true;
  }
  // No cast or catch animation is serialized. The fish itself is granted only
  // by the successful inventory transaction, never by a render event.
@@ -575,7 +577,7 @@ window.LeafLife=(()=>{
     for(let k=0;k<5;k++){
      const id=item(selected,k),it=resource(id),n=acquired(hero,id),where=progress.where[id];
      const sites=maps.filter(m=>window.LeafRoads?.gatherNodes(m).some(node=>node.itemId===(k===4?'gather_wood':id)&&node.part===selected)).map(m=>m.name);
-     const last=MAPS.find(m=>m?.storyId===where)?.name;
+     const last=n&&typeof where==='string'&&where?MAPS.find(m=>m?.storyId===where)?.name:undefined;
      const source=(k===4?'마른 가지 채집 시 15% · ':'')+(sites.slice(0,2).join(', ')||it.source);
      const {goods,dishes}=materialUses(id,data),uses=[...goods,...dishes];
      const extra=selected>=4&&forage.find(row=>row.kind===k);

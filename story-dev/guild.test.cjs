@@ -463,3 +463,28 @@ test('작업할 때만 대상과 겹친 일반 몬스터가 흐려지고 피격�
   G.interruptOnHit();assert.equal(G.workAlpha(m,34),1);
  }
 });
+
+for(const kind of ['mine','gather','explore'])test(kind+' · 마지막 사용으로 실습을 마치면 보고와 무료 수리가 한 번에 저장된다',async()=>{
+ const {c,G,give,guild,collect,stone,tick,at,talk,last,row,reload,opened}=world();
+ give(kind,1,29,false);
+ const log=[];c.LeafHuntLog={push:s=>log.push(s)};
+ if(kind==='explore'){guild().jobs.explore.sites={previous:true};stone();tick()}
+ else{guild().jobs[kind].b=true;collect(kind==='mine'?1:0)}
+ assert.equal(row(kind).status,'ready');assert.equal(G.condition(kind).left,0);
+ assert.match(last(),/내구도 0/);assert.deepEqual(log,[]);
+ at(kind);
+ c.dialogResult='cancel';await talk();assert.equal(G.condition(kind).left,0);assert.equal(c.p.coins,kind==='explore'?8030:8000);
+ c.dialogResult='complete';c.fail=true;await talk();
+ assert.equal(row(kind).status,'ready');assert.equal(G.condition(kind).left,0);
+ const before=c.p.coins;c.fail=false;await talk();assert.match(last(),/200코인.*무료 수리 완료/);
+ assert.equal(row(kind).status,'completed');assert.equal(G.condition(kind).left,30);assert.equal(c.p.coins,before+200);
+ reload();at(kind);await talk();assert.equal(opened.length,1);assert.equal(G.condition(kind).left,30);assert.equal(c.p.coins,before+200);
+});
+test('원정 사냥터의 수리 안내는 원정 대장간 보급품으로 연결된다',()=>{
+ const {c,G,road,give,last}=trip('warrior',0);
+ c.p.map=road;
+ for(const kind of ['mine','gather','explore']){
+  give(kind,3,100);
+  assert(!G.canUse(kind));assert.match(last(),/내구도 0.*원정 대장간.*보급품.*수리/);
+ }
+});

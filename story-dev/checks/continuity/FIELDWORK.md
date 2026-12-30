@@ -1,6 +1,12 @@
-# 채집 동작과 첫 전직 · 3349b0c3
+# 채집 동작과 첫 전직 · 40d37d92
 
 [성소와 귀환 경로](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52711921461) · [생활 기술과 궁수 판정](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52712894783) · [신규 캐릭터](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52709215833) · [궁수 재검사](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52712479847) · [사냥 표본](https://github.com/chj5472-collab/littleleaf-updates/actions/runs/52710574392)
+
+## 마지막 내구도와 실습 보고
+
+내구도 1에서 초급 실습의 마지막 작업을 마치고 재접속했습니다. 보리여울에서 각 담당자에게 말을 거는 동안 도구는 0/30인 채로 보상도 지급되지 않았습니다. 대화가 끝날 때마다 무료 수리와 200코인, 보고 완료를 한 번의 저장에 기록했습니다. 세 명에게 보고한 뒤 다시 접속해 2,630코인과 세 도구의 30/30을 확인했습니다. 취소와 저장 실패도 별도로 검사했습니다. 숙련과 명인 도구는 0에서 각각 120코인과 300코인으로 수리할 수 있습니다.
+
+960×540에서 획득 안내가 중복되는 문제와 미발견 재료에 엉뚱한 지역을 표시하는 문제를 수정했습니다. 원정지에서는 내구도 0인 도구를 쓰면 원정 대장간의 보급품 탭을 안내합니다. 영상과 첫 실측 파일 이름의 3349b0c3는 이 안내와 보고 절차를 바꾸기 전 동작 검수본입니다.
 
 ## 생활 기술
 

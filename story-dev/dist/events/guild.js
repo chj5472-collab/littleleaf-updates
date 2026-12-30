@@ -101,7 +101,13 @@ window.LeafGuild=(()=>{
  const ready=kind=>counts(kind)===2&&!data(kind)?.paid;
  function report(kind){
   if(!ready(kind)||!atTool(kind)||!Number.isSafeInteger(p.coins+200))return false;
-  return LeafLife.guildChange(g=>{g.jobs[kind]={...g.jobs[kind],paid:true};p.coins+=200;return true});
+  const restore=tool(kind)===1&&worn(kind);
+  return LeafLife.guildChange(g=>{
+   // Finishing on the last use must not send the apprentice back to work.
+   // Persist the free beginner repair and reward in the same transaction.
+   if(restore)(g.wear??={})[kind]=0;
+   g.jobs[kind]={...g.jobs[kind],paid:true};p.coins+=200;return true;
+  });
  }
  const noted=new WeakSet();
  let speaking=false;
@@ -159,9 +165,9 @@ window.LeafGuild=(()=>{
   }else if(!ready(kind)){
    msg(a.hint+' · '+counts(kind)+'/2 · 실습을 마치고 보고하면 상점이 열려요.');
   }else if(done(await StoryEvents.play([dialogue(n,a.finish)]))&&valid()){
-   const ok=report(kind);
+   const restored=tool(kind)===1&&worn(kind),ok=report(kind);
    if(ok)leafSound.play('questDone');
-   msg(ok?a.title+' · 200코인 획득 · 다시 말을 걸어 도구를 살 수 있어요.':'보고를 저장하지 못했어요.');
+   msg(ok?a.title+' · 200코인 획득 · '+(restored?a.tool+' 무료 수리 완료':'다시 말을 걸어 도구를 살 수 있어요.'):'보고를 저장하지 못했어요.');
   }
  }
  function talk(){
@@ -182,7 +188,7 @@ window.LeafGuild=(()=>{
   return speak(current(),visiting(current(),kind));
  }
  function speak(m,n,x){
-  if(n&&worn(n.kind)&&!data(n.kind)?.paid){
+  if(n&&!data(n.kind)?.paid&&worn(n.kind)&&!ready(n.kind)){
    const result=repair(n.kind);msg(result.ok?'초급 도구를 무료로 수리했어요. '+roster[n.kind].hint:result.reason);return true;
   }
   if(n&&data(n.kind)?.paid)return !!window.LeafToolShop?.open(n.kind,n.who);
@@ -212,7 +218,8 @@ window.LeafGuild=(()=>{
  const worn=kind=>tool(kind)&&!condition(kind).left;
  function canUse(kind){
   if(!worn(kind))return true;
-  msg(roster[kind].tool+' 내구도 0 · 마을의 '+roster[kind].name+'에게 수리를 맡기세요.');return false;
+  const help=p.secondJob&&current()?.finale?'원정 대장간의 보급품 탭에서 수리하세요.':'마을의 '+roster[kind].name+'에게 수리를 맡기세요.';
+  msg(roster[kind].tool+' 내구도 0 · '+help);return false;
  }
  const wearText=(kind,afterUse)=>{
   const {left,max}=condition(kind,afterUse);
