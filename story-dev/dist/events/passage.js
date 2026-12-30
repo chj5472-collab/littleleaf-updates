@@ -56,6 +56,8 @@ window.LeafPassage=(()=>{
   if(!row(c)||!byId(key(c))||name==='report'&&(!good(page)||page.status!=='done'))return;
   const owner=p,group=source();
   const steps=group.steps?.(c,name,owner)||[];
+  const echo=group.echo?.(c,name,page?.teamwork);
+  if(echo)steps.unshift({type:'dialogue',lines:LastLeaf.lines(echo)});
   if(name==='finish'&&page?.teamwork===7)steps.push({type:'dialogue',lines:LastLeaf.lines(notes[c])});
   return {steps,leave:()=>group.leave?.(c,name,owner)};
  }
@@ -103,7 +105,9 @@ window.LeafPassage=(()=>{
   r.a===r.b?.passage&&r.arc===arc()&&(r.back?recovered(r.c):r.arc.chapter===r.c&&r.b.step===2&&!r.arc.ended)&&p.hp>0&&
   good(r.a)&&r.a.status!=='skip'&&r.a.room===r.n&&r.group===mobs;
  function checkpoint(){
-  if(save()===false)msg('저장 공간을 확인해 주세요. 현재 방은 계속 진행할 수 있어요.');
+  const failed=save()===false;
+  if(active(room))room.saveFailed=failed;
+  if(failed)msg('저장 공간을 확인해 주세요. 현재 방은 계속 진행할 수 있어요.');
   hud();
  }
  function jump(id,x,dir=1){
@@ -184,15 +188,18 @@ window.LeafPassage=(()=>{
   const n=a.room,b=datum(c),field=current(),inRoom=field===m&&active(room);
   const town=field===byId(road(c,0))&&a.status==='open',who=b.speaker[1];
   const what=town?who+'에게 이어가기 요청':!inRoom?m.name+' 진입':room.phase==='clear'?'오른쪽 다음 방으로':
-   room.phase==='finish'?'지상으로 내려오기':row(c).rooms[n-1];
+   room.phase==='finish'?'지상으로 내려오기':fork(room)?'전투 또는 '+trails[c]:
+   room.phase==='guide'?trails[c]+' · '+guideHint(room,guideSpot(room)):row(c).rooms[n-1];
   const txt=inRoom&&room.phase==='clear'?'이 방의 전투가 끝났어요. 지상으로 내려와 오른쪽 끝으로 걸어가세요.':
    inRoom&&room.phase==='finish'?'전투가 끝났어요. 지상에서 멈추면 이야기가 이어져요.':
    inRoom&&room.phase==='guide'?trails[c]+' · '+guideHint(room,guideSpot(room)):
-   inRoom&&fork(room)?'금빛 표식의 적을 쓰러뜨리거나 동료의 제안 앞에서 '+ctrl()+' 키를 누르세요.':
+   inRoom&&fork(room)?'금빛 표식의 적을 쓰러뜨리거나 지상의 ‘'+trails[c]+'’ 앞에서 '+ctrl()+' 키를 누르세요.':
+   inRoom&&room.pad?.other&&!room.exposed?'두 빛자리 중 한 곳에 서면 8초 동안 피해가 42% 증가해요.':
    inRoom?'금빛 표식의 적을 저지하세요. 빛나는 발판은 동료의 도움을 받을 수 있는 곳이에요.':
    town?who+'에게 말하면 전투를 이어갈 수 있어요.':b.places[1]+' 오른쪽 포탈에서 '+who+' 만나기.';
   return {map:town?p.map:index(key(c)),region:town?field.name:m.name,survey:'',surveyTip:undefined,
-   description:txt+'\n'+(inRoom?'지상에서 '+ctrl()+' · 거점 귀환 / 건너뛰기':'마지막으로 통과한 곳까지 기록돼요.'),
+   description:txt+'\n'+(inRoom?(fork(room)||room.phase==='guide'?'표식에서 떨어진 지상에서 ':'지상에서 ')+ctrl()+
+    (room.phase==='guide'?' · 정비 / 전투 복귀':room.back?' · 거점 귀환':' · 거점 귀환 / 건너뛰기'):'마지막으로 통과한 곳까지 기록돼요.'),
    objectives:[{kind:'inspect',label:what,count:(n-1)*3+a.wave,total:9}]};
  }
  // Optional field route past the second formation. A save contains the
@@ -200,14 +207,19 @@ window.LeafPassage=(()=>{
  const trails=['물꼬 돌리기','장부 복원','바퀴 고정','교대 훈련','온상 열기','검흔 지우기'];
  const notes=[
   '린 저기 보이세요? 물이 빠지니까 징검돌마다 발자국이 두 개씩 있어요.|나 돌아올 때도 그 돌로 건너자고요.',
-  '피 잉크 말리는 동안 장부를 좀 훑어봤어. 우리 둘 다 외상이 꽤 많던데?|나 그 쪽은 한 번 더 덮어 주시면 안 될까요?',
+  '피 옆 장을 들춰 봤더니 우리 둘 다 외상이 꽤 많던데?|나 그쪽은 한 번 더 덮어 주시면 안 될까요?',
   '렌 마지막 돌은 저도 못 봤어요. 바퀴 밑에 쏙 들어가더라고요.|나 렌 씨가 바람 막아 준 그 순간을 기다렸거든요.',
   '에 아까 내가 구령을 한 번 빼먹었다. 알고 있었니?|나 네. 옆에서 발소리가 멎는 게 들렸어요.',
   '가 유리에 자네 손바닥만큼 성에가 남아 있더군.|나 거긴 가람 씨 손자국이에요. 전 반대편을 잡았어요.',
-  '레 발소리가 하나로 돌아왔구나.|나 아뇨. 아직 둘이에요. 이번엔 선생님이 옆에 계시잖아요.'
+  '레 네 뒤를 쫓던 발소리가 멎었구나.|나 네. 지금 들리는 건 옆에서 걷는 레온 발소리예요.'
  ];
  const fork=r=>r.phase==='battle'&&r.a.wave===1&&r.chief?.alive;
  const marker=r=>r.left+1060;
+ function offer(r){
+  const dx=marker(r)-p.x;
+  const aim=Math.abs(dx)>82?(dx>0?'→ ':'← '):Math.abs(p.y-GROUND)>18?'↓ ':'';
+  return '전투 또는 '+aim+'지상 '+trails[r.c]+' · '+ctrl();
+ }
  const restoring=r=>{
   const u=r.a.guiding;
   return r.a.status==='open'&&r.a.wave===1&&u?.v===1&&u.c===r.c&&u.n===r.n&&
@@ -310,7 +322,10 @@ window.LeafPassage=(()=>{
    return true;
   }
   if(inRoom&&room.phase==='guide'&&guideInput(room))return true;
-  if(inRoom&&fork(room)&&at(marker(room),82)){
+  if(inRoom&&room.phase==='next'&&room.a.wave===1&&Math.abs(p.x-marker(room))<=82){
+   msg('잠시 후 '+trails[c]+' 선택 · '+ctrl());return true;
+  }
+  if(inRoom&&fork(room)&&Math.abs(p.x-marker(room))<=82){
    if(still())escort(room);else msg('두 발을 땅에 디디고 다시 시도하세요.');
    return true;
   }
@@ -320,7 +335,7 @@ window.LeafPassage=(()=>{
    const r=room;
    let choice;
    void play([{type:'choice',title:row(c).title,image:'assets/story/finale/horizon-'+c+'.webp',
-    prompt:'마친 곳까지 저장했어요. 계속하려면 창을 닫으세요.',
+    prompt:(r.saveFailed?'저장 실패 · 저장 공간을 확인하세요. ':'')+'동료와 계속하려면 창을 닫으세요.',
     options:['거점에서 정비하기','전투로 돌아가기'],select:i=>{choice=i}}],()=>{
     if(active(r)&&r.phase==='guide'){
      if(choice===0)jump(road(c,0),520);
@@ -340,18 +355,20 @@ window.LeafPassage=(()=>{
    step.prompt='조사에 앞서 동료와 함께 갈까요? 건너뛴 던전은 엔딩 후 다시 열려요.';
    step.options[0]=a.status==='new'?'함께 출발하기':a.room+'번째 방부터 이어 가기';
   }
-  if(inRoom&&before.phase==='guide'){
-   step.prompt='마친 곳까지 저장했어요. 동료와 계속하려면 창을 닫으세요.';
-   step.options.push('전투로 돌아가기');
+  const guiding=inRoom&&before.phase==='guide';
+  if(guiding){
+   step.prompt='건너뛰면 엔딩 후에 다시 열려요. 동료와 계속하려면 창을 닫으세요.';
+   step.options.splice(1,0,'전투로 돌아가기');
   }
+  if(inRoom&&before.saveFailed)step.prompt='저장 실패 · 저장 공간을 확인하세요. '+step.prompt;
   void play([step],()=>{
    if(a!==receipt(c)||finishing(a)||inRoom&&!active(before)||p.hp<=0)return;
    if(fromClue&&typeof immune==='number')immune=Math.max(immune,1.2);
    if(decision===0){
     if(inRoom)jump(road(c,0),520);else jump(key(c));
-   }else if(decision===2&&inRoom&&before.phase==='guide'){
+   }else if(decision===1&&guiding&&before.phase==='guide'){
     returnToFight(before);
-   }else if(decision===1){
+   }else if(decision===(guiding?2:1)){
     a.status='skip';
     if(fromClue){msg('협력 던전을 건너뛰었어요. 표식을 한 번 더 살펴보세요.');return}
     if(!jump(road(c,2),310))a.status='open';
@@ -402,8 +419,13 @@ window.LeafPassage=(()=>{
   // The lane captain is explicitly assigned to either the ground or a real shelf.
   const left=clamp(x-116,shelf.x+52,shelf.x+shelf.w-52);
   r.pad={x:elevated?x-100:left,y:elevated?GROUND:shelf.y};
+  // The solved route opens the same one-shot support on both levels.
+  const mask=a.teamwork;
+  if(i===2&&Number.isInteger(mask)&&mask>=1&&mask<=7&&(mask&(1<<(n-1)))){
+   r.pad.other=elevated?{x:clamp(x-100,shelf.x+66,shelf.x+shelf.w-66),y:shelf.y}:{x:x-210,y:GROUND};
+  }
   r.targetX=x-430;
-  signal(r,elevated?'금빛 표식이 있는 위층으로':'금빛 표식의 적을 먼저 노리세요',2.2);
+  signal(r,fork(r)?offer(r):elevated?'금빛 표식이 있는 위층으로':'금빛 표식의 적을 먼저 노리세요',2.2);
  }
  function absorb(m,amount){
   const r=room;if(!active(r)||r.phase!=='battle'||!r.group.includes(m)||!m.alive)return amount;
@@ -520,7 +542,8 @@ window.LeafPassage=(()=>{
   const pad=r.pad;if(!pad)return;
   if(r.surge>0)r.surge=Math.max(0,r.surge-dt);
   if(r.surge>0||r.exposed)return;
-  const found=Math.abs(p.x-pad.x)<66&&Math.abs(p.y-pad.y)<13;
+  const on=q=>Math.abs(p.x-q.x)<66&&Math.abs(p.y-q.y)<13;
+  const found=on(pad)||(pad.other&&on(pad.other));
   r.hold=found?r.hold+dt:0;
   if(r.hold<.14)return;
   r.exposed=true;r.surge=8;
@@ -656,7 +679,7 @@ window.LeafPassage=(()=>{
    window.LeafPassageProps?.draw(g,c,x,y-38+h,62,t);
    jewel(g,x,y-85+h,2,s);
    block(g,x-w/2,y-131,w,25,dark);
-   label(g,near?ctrl()+' · '+trails[c]:'동료의 제안',x,y-118,14,near?white:s,w-9);
+   label(g,near?ctrl()+' · '+trails[c]:trails[c],x,y-118,14,near?white:s,w-9);
    return;
   }
   const color=c===1?['#82caff','#ff99f2','#ffdf80','#92ffc6'][q.i]:s;
@@ -708,8 +731,8 @@ window.LeafPassage=(()=>{
    a=dir+(m.base<p.y-65?'↑ ':m.base>p.y+65?'↓ ':'')+m.name+'  '+Math.max(1,Math.ceil(100*m.hp/m.maxHP))+'%';
    if(warn){
     b=m.chief&&c===3&&warn.step%2?'창이 뻗는 쪽을 피하세요':actions[c];hue='#ffad86';
-   }else if(fork(r)&&(at(marker(r),82)||!r.exposed&&r.elapsed%9<5))
-    b=(p.x<marker(r)-82?'→ ':p.x>marker(r)+82?'← ':'')+'지상에서 '+trails[c]+' 선택 · '+ctrl();
+   }else if(fork(r))b=offer(r);
+   else if(r.pad?.other&&!r.exposed)b='두 빛자리 중 한 곳에 서면 피해 +42%';
    else if(r.until>r.elapsed)b=r.message;
    else if(r.surge>0)b='동료와 협력 · 피해 +42%  '+Math.ceil(r.surge)+'초';
    else if(!r.exposed&&r.elapsed%12<5)b='빛나는 발판에서 동료의 도움 받기';
@@ -718,7 +741,8 @@ window.LeafPassage=(()=>{
    const q=guideSpot(r);
    a=trails[c]+'  '+(q.i+1)+' / '+q.total;
    b=r.flight?'바퀴 밑으로 돌을 굴려요':guideHint(r,q);
-  }else if(r.phase==='clear')b=goGround;
+  }else if(r.phase==='next'&&r.a.wave===1)b='다음 무리 · 전투 또는 '+trails[c];
+  else if(r.phase==='clear')b=goGround;
   else if(r.phase==='finish'||r.phase==='intro')b=still()?'잠시 후 이야기가 이어져요':goGround;
   else if(r.phase==='done')b=ctrl()+(r.back?' · 거점 귀환  |  업적에서 다시 보기':' · '+datum(c).places[2]+'으로 이동');
   const w=Math.min(420,Math.max(290,W-614)),x=Math.round((W-w)/2),y=82;
@@ -762,7 +786,11 @@ window.LeafPassage=(()=>{
  }
  function footing(g,r,t){
   const pad=r.pad;if(!pad||r.exposed)return;
-  const {x,y}=pad,color=colors[r.c];
+  drawPad(g,pad,t,colors[r.c]);
+  if(pad.other)drawPad(g,pad.other,t,colors[r.c]);
+ }
+ function drawPad(g,pad,t,color){
+  const {x,y}=pad;
   block(g,x-61,y-6,122,9,dark);block(g,x-59,y-5,118,4,color);
   for(let s=-1;s<=1;s+=2){
    block(g,x+58*s-2,y-16,4,16,gold);
@@ -823,7 +851,8 @@ window.LeafPassage=(()=>{
   const r=room;if(!active(r))return;
   const m=r.chief;
   return {chapter:r.c,room:r.n,wave:r.a.wave,phase:r.phase,partner:r.partner,anchor:r.anchor,
-   target:m?.alive?{name:m.name,x:m.x,y:m.y,hp:m.hp,maxHP:m.maxHP}:null,pad:r.pad&&!r.exposed?{...r.pad}:null,
+   target:m?.alive?{name:m.name,x:m.x,y:m.y,hp:m.hp,maxHP:m.maxHP}:null,pad:r.pad&&!r.exposed?{x:r.pad.x,y:r.pad.y}:null,
+   secondPad:r.pad?.other&&!r.exposed?{...r.pad.other}:null,
    guide:r.phase==='guide'?{...guideSpot(r),echo:!!r.echo}:null,
    surge:r.surge,locked:r.locked};
  }
