@@ -154,5 +154,8 @@ window.LeafDispatch=(()=>{
   if(busy||!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return false;
   void play(site);return true;
  }
- return Object.freeze({register,invitation,log,spot,talk,client});
+ function debugFields(key){
+  return (packs.get(key)?.fields||[]).map(f=>({id:id(key,f),title:f.scene.title,level:24+f.i,i:f.i}));
+ }
+ return Object.freeze({register,invitation,log,spot,talk,client,debugFields});
 })();

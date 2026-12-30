@@ -381,5 +381,5 @@ window.LeafAfterword=(()=>{
   if(!visit||visit.done||Story.paused||window.leafLoading||typeof mark!=='function')return;
   mark(visit.x,GROUND-174,(near(visit.x)?key()+' · ':'')+visit.hint+'  '+(step+1)+'/3');
  }
- return Object.freeze({info:c=>info(c),pending,help,talk,draw});
+ return Object.freeze({debugTitles:c=>stories[c-1]?.map(r=>r.title),info:c=>info(c),pending,help,talk,draw});
 })();

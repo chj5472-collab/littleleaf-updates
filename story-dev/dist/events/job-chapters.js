@@ -354,6 +354,7 @@ window.LeafJobChapters=(()=>{
  // Optional field notes use the existing bestiary and gathering records. A
  // player who has already explored the district never needs to repeat a boss.
  const archivist='기록관 마렌',archiveX=1070;
+ const topics=['야생동물 관찰','약초와 광맥','종이 위의 흔적','돌아오는 길'];
  function survey(key){
   if(!key||!eligible(key))return;
   const plan=all.get(key).plan(),fields=Object.keys(plan.places).slice(2,7);
@@ -374,14 +375,14 @@ window.LeafJobChapters=(()=>{
   const cleared=plan.rows.some((q,i)=>q.kind==='kill'&&q.target===guardian&&
    (serial(key)>i||serial(key)===i&&tally(key)>=q.total));
   const targets=[
-   ['야생동물 관찰','서로 다른 일반 몬스터 4종 처치',Math.min(4,species),4,unrecorded||fields[0]],
-   ['약초와 광맥','서로 다른 사냥터 두 곳에서 채집',Math.min(2,visited.length),2,missed],
-   ['종이 위의 흔적',plan.places[clue.map]+'의 푸른 탁본 조사',Number(!!(s?.copy||journal().rubbings?.[key])),1,clue.map],
-   ['돌아오는 길',plan.enemies[enemies.at(-1)]+' 처치 기록',Number(cleared||kills(guardian)>0),1,plan.rows.at(-2).map]
+   [topics[0],'서로 다른 일반 몬스터 4종 처치',Math.min(4,species),4,unrecorded||fields[0]],
+   [topics[1],'서로 다른 사냥터 두 곳에서 채집',Math.min(2,visited.length),2,missed],
+   [topics[2],plan.places[clue.map]+'의 푸른 탁본 조사',Number(!!(s?.copy||journal().rubbings?.[key])),1,clue.map],
+   [topics[3],plan.enemies[enemies.at(-1)]+' 처치 기록',Number(cleared||kills(guardian)>0),1,plan.rows.at(-2).map]
   ];
   return targets.map(([title,label,count,total,dest],i)=>{
    const id='survey:'+key+':'+i,claimed=!!s?.paid?.[i];
-   if(claimed)count=total;
+   if(claimed||s?.labReady?.[i])count=total;
    const status=claimed?'completed':!s?'available':count===total?'ready':'active';
    const watch=i===0&&animal&&count<total;
    const note=count<total&&local&&(watch&&s&&unrecorded===MAPS[p.map].storyId&&(!canCollect||visited.length>=2)?'첫 관찰 · '+animal+' 처치':i===1&&canCollect?'채집하기 · 서로 다른 사냥터 '+count+'/2곳':i===2&&here.story?'왼쪽 끝 푸른 탁본 조사':'')||'';
@@ -748,7 +749,10 @@ window.LeafJobChapters=(()=>{
    const book=journal().pilgrimage??={};
    if(serial(api.key)===1)window.LeafFirstTrails?.record(api.key,book[api.key]);
    book[api.key]={step:serial(api.key)+1,count:0,seen:[]};
-   const xp=levelXP(q.level);gainXP(xp);
+   // F8 can revisit an earlier chapter. Normal saves have no rewind ledger.
+   const prior=journal().labVowThrough?.[api.key]??0;
+   const xp=serial(api.key)<=prior?0:levelXP(q.level);
+   if(xp)gainXP(xp);
    save();hud();
    const teacher=teachers[job()];
    msg(!next&&active()?.current()?.promotion?
@@ -855,6 +859,20 @@ window.LeafJobChapters=(()=>{
   });
   return true;
  }
- return Object.freeze({field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
+ // Read-only descriptions for F8, including future rows. No character required.
+ function debugPlans(){
+  const story=[];
+  for(const [job,keys] of Object.entries(paths))for(const key of keys){
+   const plan=all.get(key)?.plan();if(!plan?.rows?.length)continue;
+   const town=plan.places[key],level=plan.rows[0].level;
+   const goals=plan.rows.map(({id,map,level,title,label,kind,total,target},i)=>({
+    id,key,job,home:key,step:i,map,level,title:title+' · '+label,action:kind,total,target
+   }));
+   story.push({job,key,town,level,goals});
+  }
+  const mastery=Object.entries(lessons).map(([secondJob,[skill,name,legacy]])=>({secondJob,skill,name,legacy}));
+  return {story,mastery,topics:topics.slice(),archiveX};
+ }
+ return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,updateDescriptions,promotionReady,teachers,paths,tally,
   townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();

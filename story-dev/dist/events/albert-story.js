@@ -6,7 +6,7 @@ window.LeafFather=(()=>{
  const labels=['숲갈기멧돼지','마을 서쪽 농장의 울타리 조사','하워드의 기억 듣기','베티가 주운 단추를 브루노에게 보여 주기','밤 농장과 숲에서 흔적 조사','알베르트의 폭주 저지','부자의 재회를 지켜보고 브루노와 대화'];
  const names={[B]:'농장주 브루노',[H]:'촌장 하워드',[T]:'목동 베티'};
  const area=()=>MAPS[p.map]?.storyId, index=id=>MAPS.findIndex(m=>m?.storyId===id);
- const journal=()=>p.story?.journal, entry=i=>journal()?.entries?.[ids[i]], step=()=>ids.findIndex((_,i)=>!entry(i)?.receipt);
+ const journal=()=>p.story?.journal, entry=i=>journal()?.entries?.[ids[i]], step=()=>ids.findIndex((_,i)=>!entry(i)?.receipt&&!entry(i)?.labSkipped);
  const enabled=()=>!!p?.story&&!!p.job&&(!!entry(0)||p.level>=18&&LeafHarvest.unlocked());
  const who=i=>i===2?H:i===3&&!entry(3)?T:B;
  const xFor=id=>MAPS[p.map]?.npcs?.find(n=>(n.npcId||n.id)===id)?.x??({[B]:620,[T]:805,[H]:1840})[id];
@@ -18,6 +18,7 @@ window.LeafFather=(()=>{
   if(!enabled())return [];
   const list=[];
   for(let i=0;i<7;i++){
+   if(entry(i)?.labSkipped)continue;
    const e=entry(i),paid=!!e?.receipt,actor=who(i),status=paid?'completed':!e?'available':ready(i)?'ready':'active';
    const map=index(i===0&&status==='active'?'boarGlen':home);
    const objectives=[{kind:i===0?'kill':'inspect',label:i===3&&!e?'목동 베티에게 목격담 듣기':labels[i],monsterId:i===0?'maneBoar':undefined,count:cnt(i),total:total(i)}];
@@ -44,7 +45,8 @@ window.LeafFather=(()=>{
   entry(i).receipt=r;
   if(i===6)(p.story.history??={}).albert=true;
   const j=journal();j.pins=(j.pins||[]).filter(id=>id!==ids[i]);
-  if(next&&i<6)begin(i+1);
+  const upcoming=step();
+  if(next&&upcoming>=0&&upcoming!==3)begin(upcoming);
   p.coins=(p.coins||0)+r.coins;if(r.xp)gainXP(r.xp);sync();
   msg(titles[i]+' 완료'+(r.xp?' · '+r.xp+' EXP':'')+(r.coins?' · '+r.coins+' 코인':'')+(r.items.length?' · 밤의 흡혈귀 망토 획득':''));
  }
@@ -88,7 +90,7 @@ window.LeafFather=(()=>{
    case 2:return say(H,['알베르트라…… 브루노가 먼저 그 이름을 꺼내던가?','남의 밭 추수부터 거들고는 정작 제 밭은 달빛에 거두던 사람이었지.','그날 밤에도 말이야. 양들이 심하게 울었어.'],()=>run('past'));
    case 3:
     if(!e)return say(T,['그날 밤 양을 찾아 나갔는데, 누가 어린 양을 안고 우리 앞에 서 있었어요.','눈이 빨갰어요. 무서워서 소리도 못 냈는데…… 양이 놀랄까 봐 무릎까지 꿇고 내려놓더라고요.','@혹시 얼굴을 보셨어요?','아뇨. 망토가 울타리에 걸렸을 때 이게 떨어졌어요. 보리 이삭이 새겨진 단추예요.'],()=>{begin(3);sync();msg('낡은 황동 단추 획득 · 브루노에게 돌아가세요.')});
-    return say(B,['이 흠집…… 내가 어릴 때 돌로 긁었어. 어머니가 아버지 옷에 손수 달아 주신 단추야.','살아 있었다고? 그럼 왜 한 번도 문을 안 두드렸어?!','어머니는 돌아가시기 사흘 전에도 문간에 앉아 계셨어. 벌써 삼 년이나 됐지.','그동안 나는 저 밭을 혼자 일궜어. 대체 이제 와서 뭘 어쩌겠다는 건가.','@……가족을 버린 사람이 왜 밤마다 농장을 지키러 올까?','@오늘 밤은 제가 남아 볼게요.'],()=>{entry(3).counts[0]=1;finish(3);run('watch')},'밤까지 기다리기');
+    return say(B,['이 흠집…… 내가 어릴 때 돌로 긁었어. 어머니가 아버지 옷에 손수 달아 주신 단추야.','살아 있었다고? 그럼 왜 한 번도 문을 안 두드렸어?!','어머니는 돌아가시기 사흘 전에도 문간에 앉아 계셨어. 벌써 삼 년이나 됐지.','그동안 나는 저 밭을 혼자 일궜어. 대체 이제 와서 뭘 어쩌겠다는 건가.','@……가족을 버린 사람이 왜 밤마다 농장을 지키러 올까?','@오늘 밤은 제가 남아 볼게요.'],()=>{entry(3).counts[0]=1;finish(3);if(step()===4)run('watch')},'밤까지 기다리기');
    case 4:case 5:case 6:
     if(i<6||!ready(6))return say(B,['……다시 그날 밤으로 돌아가 보겠나?'],()=>run(i===4?(e.watched?'search':'watch'):i===5?'forest':'reunion'),'이어가기');
     return say(B,['잘 왔네. 어젯밤엔 스무 해 만에 처음으로 대문 빗장을 걸었어.','아침에 보니 울타리가 한 군데 풀려 있더군. 그래서 내가 묶었지. 세 번 감고, 안쪽으로.','이 망토는 자네가 맡아 주게.','@하지만 아버지가 남기신 건데……','아버지가 남겨 주신 건 충분히 많거든.','저기 보이는 것 전부가 말이야.'],()=>finish(6),'의뢰 완료');
@@ -248,7 +250,7 @@ window.LeafFather=(()=>{
    if(b.age>=1.14&&step()===5){
     entry(5).counts[0]=1;finish(5);
     const village=arena.map.albertHome;
-    release();loadMap(village);p.x=xFor(B);cam=cameraForPlayer();run('reunion');
+    release();loadMap(village);p.x=xFor(B);cam=cameraForPlayer();if(step()===6)run('reunion');
    }
    return false;
   }
@@ -508,5 +510,16 @@ window.LeafFather=(()=>{
    g.fillStyle='#77a640';g.fillRect(11,6,5,10);g.fillRect(19,15,9,5)}
   return twig;
  }
- return Object.freeze({combat,hasNpc,speakAt,quests,draw,talk,collect,items,needed,hunt,ownsCape,maps,art,nameOf:id=>id===wood?'튼튼한 나뭇가지':undefined});
+ // The developer catalogue reads the same ids and locations as live play.
+ function debugStages(){
+  return ids.map((id,i)=>({id,i,title:titles[i],level:18,home,field:i===0?'boarGlen':home,
+   sites:i===1?fences.slice():undefined,need:total(i),npcId:i===2?H:i===3?T:B}));
+ }
+ function debugResume(i){
+  if(current||!enabled()||area()!==home||i!==step()||!entry(i)||p.hp<=0)return false;
+  const key=i===4?(entry(4).watched?'search':'watch'):i===5?'forest':i===6&&!ready(6)?'reunion':null;
+  if(!key)return false;
+  void run(key);return true;
+ }
+ return Object.freeze({debugStages,debugResume,combat,hasNpc,speakAt,quests,draw,talk,collect,items,needed,hunt,ownsCape,maps,art,nameOf:id=>id===wood?'튼튼한 나뭇가지':undefined});
 })();

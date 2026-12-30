@@ -37,5 +37,5 @@ window.LeafRoadCases=(()=>{
   const site=spot();
   return !!site&&Math.abs(p.x-site.x)<=100&&Math.abs(p.y-GROUND)<20&&offer();
  }
- return Object.freeze({register,spot,solved,talk,offer});
+ return Object.freeze({register,spot,solved,talk,offer,debugTitle:key=>cases.get(key)?.title});
 })();

@@ -158,9 +158,16 @@ window.LeafWayboard=(()=>{
   journal()?.pilgrimage?.[key]?.step>=13&&!!window.LeafEpisodes;
  const book=key=>journal()?.wayboard?.[key];
  const rate=i=>Math.round(xpToNextLevel(30-lessons[p.job].length+i)*.2);
+ // The selected F8 exercise does not mark earlier pages paid.
+ function selectedPage(key){
+  const id=journal()?.labFirstId;
+  if(!id)return -1;
+  return lessons[p.job].findIndex((_,i)=>id==='wayboard:'+key+':'+i&&!book(key)?.[i]?.paid);
+ }
  function client(key){
   if(!unlocked(key))return;
-  const i=lessons[p.job].findIndex((_,i)=>!book(key)?.[i]?.paid);
+  const page=selectedPage(key);
+  const i=page>=0?page:lessons[p.job].findIndex((_,i)=>!book(key)?.[i]?.paid);
   if(i<0)return;
   const entry=book(key)?.[i],mark=!entry?'sideOffer':entry.won?'report':null;
   return {x:X,name,key,i,entry,mark};
@@ -170,8 +177,10 @@ window.LeafWayboard=(()=>{
   const key=hub(),rows=[];
   if(!unlocked(key))return rows;
   const map=Story.ids[key],region=MAPS[map].name,pages=lessons[p.job];
+  const selected=selectedPage(key);
   for(let i=0;i<pages.length;i++){
    const [title]=pages[i],entry=book(key)?.[i],claimed=!!entry?.paid;
+   if(!claimed&&selected>=0&&selected!==i)continue;
    const status=claimed?'completed':!entry?'available':entry.won?'ready':'active',done=claimed||!!entry?.won;
    const label=claimed?'실습 보고 완료':done?'작전판에 결과 보고':entry?'신호 두 곳과 귀환 깃발 확인':'작전판에서 실습 시작';
    rows.push({id:'wayboard:'+key+':'+i,type:'side',level:30-pages.length+i,title:'길잡이 · '+title,
@@ -249,5 +258,5 @@ window.LeafWayboard=(()=>{
   if(!busy){busy=true;void play(a).finally(()=>{busy=false})}
   return true;
  }
- return Object.freeze({talk,spot,client,draw,log,estimate,sceneFor});
+ return Object.freeze({talk,spot,client,draw,log,estimate,sceneFor,debugLessons:job=>(lessons[job]||[]).map(([title])=>title)});
 })();

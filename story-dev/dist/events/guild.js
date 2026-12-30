@@ -475,5 +475,10 @@ window.LeafGuild=(()=>{
   }
   return rows;
  }
- return Object.freeze({tools,tool,buyTool,atTool,condition,repair,visitors,visit,tick,advance,draw,markers,motion,workAlpha,interruptOnHit,log,canUse,profession,wearText,harvest,speed,art,people,monument,talk});
+ function labTools(){
+  const market=Object.fromEntries(Object.entries(home).map(([job,row])=>[job,row[3]]));
+  return [{id:'guild:letter',title:'세 사람의 초대',market},
+   ...kinds.map(role=>({id:'guild:'+role,title:roster[role].title,role,market,side:true}))];
+ }
+ return Object.freeze({labTools,tools,tool,buyTool,atTool,condition,repair,visitors,visit,tick,advance,draw,markers,motion,workAlpha,interruptOnHit,log,canUse,profession,wearText,harvest,speed,art,people,monument,talk});
 })();

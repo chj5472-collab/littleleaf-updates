@@ -701,7 +701,7 @@ window.LeafFinale=(()=>{
   if(a.step===stage&&(stage===1||stage===3)){
    const key=stage===1?'first':'last';
    a[key]=Math.min(goal(c,stage),a[key]+points);
-   if(a[key]>=goal(c,stage))return next(s,c,a,xp+Math.round(xpToNextLevel(now().min)*.2));
+   if(a[key]>=goal(c,stage))return next(s,c,a,xp+(a.labPaidStep>stage?0:Math.round(xpToNextLevel(now().min)*.2)));
   }
   if(p.level>=60)save();else gainXP(xp);
  }
@@ -713,14 +713,14 @@ window.LeafFinale=(()=>{
   const first=window.LeafFirstJob?.roll(p,activeCharacterSlot,now(),m);
   Story.scatter(m,{coins:m.finaleBoss?220+45*c:7+c,first});
   if(m.finaleBoss){
-   a.boss++;
+   a.boss=Math.max(a.boss,a.labVictories||0)+1;
    if(m.deep){
     const last=!a.best&&window.LeafLife?.deepCount?.(p)===5;
     const score=Math.max(.1,Math.ceil(m.elapsed*10)/10),best=!a.best||score<a.best;
     if(best)a.best=score;
     msg((best?'최고 기록 갱신':'심층 도전 성공')+' · '+score.toFixed(1)+'초'+(last?' · 도감에서 전설 장비 제작 가능':''));save();hud();return;
    }
-   if(a.step===4&&c===s.chapter)next(s,c,a,reward(c));
+   if(a.step===4&&c===s.chapter)next(s,c,a,a.labPaidStep>=5?0:reward(c));
    else{msg('재도전 승리 · 전리품을 확인하세요.');save()}
   }else{
    // gainXP serializes the character. Update every counter before awarding
@@ -1261,8 +1261,8 @@ window.LeafFinale=(()=>{
     const passage=window.LeafPassage?.scene(c,'brief');
     void play([dialogue(briefing.join('|')),...(passage?.steps||[])],()=>{
      const episode=window.LeafEpisodes?.begin(c);
-     if(episode)a.episode=episode;
-     if(passage)a.passage=window.LeafPassage.fresh();
+     if(episode&&!a.episode)a.episode=episode;
+     if(passage&&!a.passage)a.passage=window.LeafPassage.fresh();
      a.patrols=true;next(s,c,a);
     }).finally(()=>passage?.leave());
    }else if(a.step===5){
@@ -1273,10 +1273,18 @@ window.LeafFinale=(()=>{
     const report=final&&passage&&LastLeaf.remembered||r.report;
     void play([...(passage?.steps||[]),dialogue(report),...(memoryOfHome?[dialogue(memoryOfHome)]:[]),...(reply?[dialogue(reply)]:[]),...(final?epilogue():[])],()=>{
      if(a.step!==5)return;
-     if(p.level>=60)a.reportAtCap=true;
-     a.step=6;p.coins+=600+c*200;
-     if(final)s.ended=true;else record(s,++s.chapter);
-     gainXP(reward(c));
+     // During an F8 replay keep the original report receipt. Returning to
+     // an older book never strands a completed save on another closed book.
+     const replay=a.labPaidStep===6;
+     if(!replay&&p.level>=60)a.reportAtCap=true;
+     a.step=6;
+     if(!replay)p.coins+=600+c*200;
+     if(final)s.ended=true;else{
+      while(s.chapter<5&&record(s,s.chapter).step===6)record(s,++s.chapter);
+      if(s.chapter===5&&s.books[5].step===6)s.ended=true;
+     }
+     if(!replay)gainXP(reward(c));
+     else if(!final){msg('완료한 장의 보고를 다시 봤어요. 보상은 이미 받았어요.');return}
      msg(final?'엔딩 · 내일을 고르는 사람  |  레온에게 다시 말을 걸면 거점과 심층 입구로 이동할 수 있어요.':rows[s.chapter].places[0]+' · 기억의 길로 이동하세요.');
     },final).finally(()=>passage?.leave());
    }else if(a.step===6){
@@ -1310,7 +1318,7 @@ window.LeafFinale=(()=>{
     // where the player is standing. Give one normal hit interval to move.
     if(typeof immune==='number')immune=Math.max(immune,1.2);
     a.clues.push(i);
-    const xp=Math.round(xpToNextLevel(r.level+2)*.12);
+    const xp=a.labPaidStep>=3||a.labPaidClues?.includes(i)?0:Math.round(xpToNextLevel(r.level+2)*.12);
     if(a.clues.length===3)next(s,c,a,xp);
     else{gainXP(xp);msg(relics[c]+' '+a.clues.length+' / 3');save();hud()}
    };
@@ -1332,5 +1340,5 @@ window.LeafFinale=(()=>{
   }
   return false;
  }
- return {absorb,extras,install,begin,miniMarkers,nextStop,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
+ return {debugSites:sites,debugPosts:c=>letters[c]?.[2],absorb,extras,install,begin,miniMarkers,nextStop,returnGate,travelMarker,restore,enter,portal,talk,draw,drawEnemy,board,log,strike,tick,killed,goal,warningHit};
 })();

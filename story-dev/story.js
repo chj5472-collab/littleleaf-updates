@@ -230,7 +230,7 @@ const Story=(()=>{
   return StoryField.shopAt(map?.shop,x,y);
  }
  const state=(q,items=[])=>({version:1,leonVersion:1,id:q.id,status:'ready',count:0,items,place:q.place,history:{},materials:p.story?.materials,pickupTaught:p.story?.pickupTaught,journal:p.story?.journal,consumables:p.story?.consumables,springs:p.story?.springs,hotbar:p.story?.hotbar,
-  monsterBook:p.story?.monsterBook,
+  monsterBook:p.story?.monsterBook,life:p.story?.life,gathering:p.story?.gathering,roadRespawns:p.story?.roadRespawns,
   saleIds:['stone','heal','miaMana','knife','veronTrade'].includes(q.id)?p.story?.saleIds:undefined,paidKills:p.story?.paidKills??{},xpKills:p.story?.xpKills??{}});
  function restore(){
   if(MAPS[p.map]?.retiredFirstJob){

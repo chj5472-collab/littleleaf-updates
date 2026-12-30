@@ -364,5 +364,5 @@ window.LeafFieldRescue=(()=>{
   const remaining=r.gap&&a.ready&&r.gap.affected.some(m=>m.alive&&m.stun>0)?' · '+Math.ceil(r.gap.left)+'초':'';
   label(b.x+side*(near?85:57),b.y-48,near?key()+remaining:side>0?'◀ '+b.name:b.name+' ▶',near?'#ffe599':'#b4ffdb');
  }
- return Object.freeze({enter,hit,contact,talk,tick,hint,marker,draw,focus});
+ return Object.freeze({debugTitle:(c,i)=>routes[c]?.[i===1?0:1]?.[2],enter,hit,contact,talk,tick,hint,marker,draw,focus});
 })();
