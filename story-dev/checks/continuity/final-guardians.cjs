@@ -242,7 +242,7 @@ function prep({job,second,weapon,level,c,skills}){
  p.story.consumables={counts:{return_windhaven:0,hp_potion:22,mp_potion:30},visited:{windhaven:true},until:{}};
  const books=Array.from({length:c+1},(_,i)=>({step:i===c?4:6,boss:i===c?0:1,first:300,last:315,clues:[0,1,2],patrols:true,response:i%2,posted:true}));
  j.finale={version:1,chapter:c,books,ended:false};
- loadMap(Story.ids['finale_'+c+'_4']);
+ loadMap(Story.ids['finale_'+c+'_0']);
  StoryLedger.session(p,0);
  const keys=['KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyL','KeyU','KeyV'];
  const ids=activeJobSkills(),hot={};
@@ -274,7 +274,12 @@ async function duel(browser,second,c){
  try{
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:50000});await pause(580);
   build=await page.evaluate(prep,{job,second,weapon,c,skills,level});const {hot}=build;
-  await load();const kit=await page.evaluate(()=>{
+  await load();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.click('#titleStart');await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await load();
+  await page.waitForFunction(()=>document.getElementById('titleStart').offsetParent===null&&!document.getElementById('game').inert);
+  assert.deepEqual(await page.evaluate(()=>[p.job,p.secondJob,p.level,!!Story.god,MAPS[p.map].storyId]),[job,second,level,false,'finale_'+c+'_0']);
+  const kit=await page.evaluate(()=>{
    const F=LeafFirstJob,set=F.craftPool(p,55),items=[];
    const prior=menuOpen;
    try{
@@ -290,6 +295,9 @@ async function duel(browser,second,c){
    p.hp=maxHP();p.mp=maxMP();save();hud();return {items,power:basicPower(),maxHP:maxHP(),maxMP:maxMP()}
   });
   Object.assign(build,kit);console.log('GEAR',prefix,JSON.stringify(kit));console.log('PLAN',prefix,JSON.stringify(build));
+  await page.evaluate(({c,stage})=>{
+   loadMap(Story.ids['finale_'+c+'_'+stage]);
+  },{c,stage:4});
   await load();const read=()=>page.evaluate(view,{c,hot});
   state=await read();assert.equal(build.second,second);assert.equal(kit.items.length,7);assert.equal(state.m.max,[21000,33000,50000,71000,98000,152000][c]);
   assert(state.actions.length>0);begin=state.seconds;startedAt=Date.now();

@@ -359,7 +359,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
-   const late=q.id.startsWith('lastleaf:')||q.id.startsWith('twins:');
+   const late=q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('guild:')&&!!MAPS[q.map]?.finale;
    const tip=late&&!side&&q.surveyTip;
    const plan=q.oathPlan,next=plan?.next??(plan?.suggestion&&!window.LeafQuestLog?.prefersHunt?.(plan.fieldMap)?plan.suggestion:null);
    const offer=plan?(next&&!v?.tracked?.includes(next.id)&&!p.story?.journal?.muted?.includes(next.id)?

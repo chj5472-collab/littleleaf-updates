@@ -187,11 +187,13 @@ window.LeafWorkMotion=(()=>{
   }
  }
  const empty=Object.freeze({});
+ let trout;
  function prepare(actor,gender,kind,tier){
   if(!actor||!['mine','gather','explore','fish'].includes(kind))return;
   const sex=gender==='female'?'female':'male',job=actor.job||'adventurer';
   if(!poses[job])return;
   if(kind!=='fish')tool(kind,tier);
+  else trout??=window.LeafMaterials?.get?.('gather_trout')?.image; // Load at the pier before the first catch.
   const second=Object.hasOwn(cuts,actor.secondJob)?actor.secondJob:null;
   const visible=actor.job&&!second?(window.LeafFirstJob?.load(actor).visible||empty):empty;
   const mask=actor.job?0:window.LeafStoryOutfit.maskOf(actor)&~16513;
@@ -356,7 +358,7 @@ window.LeafWorkMotion=(()=>{
      box(dark,waterX-6,waterY-22,13,12);box('#fff6cb',waterX-4,waterY-20,9,8);
     }
    }else{
-    const fish=window.LeafMaterials?.get('gather_trout')?.image;
+    const fish=trout;
     if(fish?.naturalWidth){
      g.translate(Math.round(bx),Math.round(by));
      g.rotate(-.7+Math.sin(f*22)*.25);

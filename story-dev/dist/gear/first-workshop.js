@@ -156,23 +156,50 @@ window.LeafFirstWorkshop=(()=>{
   let supplies=!services,buyback=false;
   const back=button('재구매',()=>{buyback=!buyback;draw()});
   const tab=button('보급품',()=>{supplies=!supplies;detail.scrollTop=0;draw()});
+  function instructors(guild,visitors){
+   list.append(el('strong','','생활 기술'));
+   for(const {kind,id,who,stage,label} of visitors){
+    const paid=stage==='paid',action=paid?label:'대화하기';
+    const visit=button('',()=>{
+     // This panel can stay open as the player moves or finishes a task.
+     // Never turn a stale request for help into a report or a purchase.
+     const current=guild.visitors().find(n=>n.kind===kind);
+     if(!current||current.id!==id||current.stage!==stage)return draw('생활 기술 진행 상황을 다시 확인하세요.');
+     close();
+     if(!guild.visit(kind)&&typeof msg==='function')msg('원정 대장간에서 다시 말을 걸어 주세요.');
+    });
+    visit.dataset.instructor=kind;visit.dataset.stage=stage;
+    const status=el('span','',paid?'실습 완료':label),link=el('b','',action);
+    visit.setAttribute('style','display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 5px;padding:4px 8px;line-height:1.25');
+    status.setAttribute('style','grid-column:1;font-size:13px');
+    link.setAttribute('style','grid-area:1/2/3/3;font-size:13px');
+    visit.append(el('strong','',who),status,link);
+    list.append(visit);
+   }
+  }
   function supplyList(message){
    const a=window.LeafConsumables,s=a.snapshot(),items=a.catalog();
    if(s.shop!=='road')return close();
-   list.append(el('strong','','여행 보급품'),el('p','','물약과 주문서 수량을 고르세요.'),el('p','lfw-result',message));
+   const expedition=MAPS[p.map]?.finale,guild=expedition?.stage===0&&window.LeafGuild;
+   const visitors=guild?.visit&&guild.visitors?.();
+   const tip=el('p','lfw-tip','인벤토리 소비 탭에서 물약을 퀵슬롯으로 끌어 등록하세요.');
    list.scrollTop=0;
-   list.append(el('p','lfw-tip','인벤토리 소비 탭에서 물약을 퀵슬롯으로 끌어 등록하세요.'));
+   if(!visitors?.length)list.append(el('strong','','여행 보급품'),el('p','','물약과 주문서 수량을 고르세요.'));
+   if(message)list.append(el('p','lfw-result',message));
+   if(visitors?.length)instructors(guild,visitors);
+   else list.append(tip);
+   const cancel=()=>{
+    const scroll=list.scrollTop;
+    return button('취소',()=>{draw();list.scrollTop=scroll});
+   };
    if(MAPS[p.map]?.storyId==='ashgate'&&p.level>=20&&window.LeafMaterials&&window.LeafLife?.recipes){
     const heal=window.LeafLife.recipes(p,2).find(r=>r.kind==='hp_potion');
     const herb=heal&&window.LeafMaterials.get(heal.cost[0][0]);
     if(herb)list.append(el('p','lfw-tip','사냥터에서 '+herb.name+'를 모아 도감의 제작 탭을 열어 보세요. '+
      herb.name+' '+heal.cost[0][1]+'개로 '+heal.name+' '+heal.amount+'개를 만들 수 있어요.'));
    }
-   const expedition=MAPS[p.map]?.finale;
-   // The six late camps have no spare counters. The on-site smith accepts
-   // the same repairs, with the same cost and receipt as a guild instructor.
-   if(expedition?.stage===0&&window.LeafGuild){
-    const guild=window.LeafGuild;
+   if(guild){
+    let showTitle=true;
     for(const kind of ['mine','gather','explore']){
      const tier=guild.tool(kind),row=guild.tools(kind)[tier-1];
      if(!row)continue;
@@ -180,21 +207,23 @@ window.LeafFirstWorkshop=(()=>{
      const title=row.name+' · '+left+'/'+max;
      const label=left===max?'수리 완료':cost>p.coins?'코인 부족':'수리 '+fee;
      const repair=button(title,()=>{
-      const balance=p.coins;
+      const balance=p.coins,back=cancel();
       list.scrollTop=0;
       list.replaceChildren(el('strong','',row.name+' 수리'),el('p','','내구도 '+left+' → '+max+' · '+fee),
        el('p','','보유 '+balance+' → '+(balance-cost)+' 코인'),
-       button('취소',()=>draw()),button('수리 확정',()=>{
+       back,button('수리 확정',()=>{
         const now=guild.condition(kind);
         if(guild.tool(kind)!==tier||left!==now.left||max!==now.max||cost!==now.cost||balance!==p.coins)return draw('도구 상태와 잔액을 다시 확인해 주세요.');
         draw(guild.repair(kind).reason);
        }));
      },left===max||cost>p.coins);
+     if(showTitle){list.append(el('strong','','도구 수리'));showTitle=false}
      repair.dataset.repair=kind;
      repair.append(el('small','',label));
      list.append(repair);
     }
    }
+   if(visitors?.length)list.append(tip);
    if(expedition?.stage===0&&window.LeafMaterials&&window.LeafLife?.recipes){
     const local=window.LeafLife.recipes(p,4+expedition.chapter);
     const tips=[];
@@ -223,11 +252,11 @@ window.LeafFirstWorkshop=(()=>{
     for(const n of bulk?[1,5,20,50]:[1,5]){
      const total=it.buy*n,price=n+'개 · '+total+' 코인';
      const buy=button(bulk?n+'개':price,()=>{
-      const balance=p.coins;
+      const balance=p.coins,back=cancel();
       list.scrollTop=0;
       list.replaceChildren(el('strong','',it.name+' '+n+'개'),el('p','',total+' 코인에 구매할까요?'),
        el('p','lfw-result','구매 후 '+(balance-total)+' 코인'),
-       button('취소',()=>draw()),button('구매 확정',()=>{
+       back,button('구매 확정',()=>{
         if(balance!==p.coins)return draw('보유 코인이 바뀌었어요.');
         if(a.snapshot().counts[id]!==s.counts[id])return draw('보유 수량이 바뀌었어요.');
         draw(a.buy(id,n,activeCharacterSlot).message);

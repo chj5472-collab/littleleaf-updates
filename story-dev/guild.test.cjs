@@ -335,3 +335,71 @@ test('기사단장의 침묵이 active 상태여도 15레벨 생활 편지보다
  c.LeafHarvest.owns=()=>false;
  await talk();assert.equal(guild().introduced,true);
 });
+
+// No temporary guild actor is put on the field. Travel, purchases and
+// reports use the original forge bounds and the same three saved jobs.
+function trip(job,chapter){
+ const t=world(job),{c,maps}=t;
+ function put(stage){
+  const storyId='finale_'+chapter+'_'+stage;
+  return c.Story.ids[storyId]=maps.push({storyId,name:'원정 '+chapter+'-'+stage,width:3200,min:30,platforms:[],finale:{chapter,stage}})-1;
+ }
+ const town=put(0),road=put(1);
+ Object.assign(c.p,{level:60,x:400,secondJob:({warrior:'darkKnight',mage:'druid',archer:'shadowArcher',fighter:'qigong'})[job],map:town});
+ const visit=async kind=>{assert.equal(t.G.visit(kind),true);await new Promise(r=>setImmediate(r))};
+ return {...t,visit,town,road};
+}
+for(const job of Object.keys(jobs))test(job+' · 여섯 원정 대장간의 소개, 초급 실습 수락과 이동 안내',async()=>{
+ for(let chapter=0;chapter<6;chapter++){
+  const {c,G,town,road,messages,visit,guild,row,reload,dialogs}=trip(job,chapter);
+  const log=[];c.LeafHuntLog={push:s=>log.push(s)};
+  c.p.map=road;G.tick();assert.equal(messages.length,0);assert.equal(log.length,0);
+  assert.equal(row('letter').map,town);assert.equal(row('letter').targetNpcId,'otto');
+  assert.equal(G.visitors().length,0);assert(!G.visit('mine'));
+  c.p.map=town;G.tick();G.tick();assert.equal(messages.length,0);assert.equal(log.length,1);assert.match(log[0],/보급품/);
+  assert.equal(G.people(c.MAPS[town]).length,0);assert.equal(G.visitors().length,3);
+  assert(G.visitors().every(r=>r.stage==='letter'));assert(!G.visit('wood'));
+  await visit('gather');assert(guild().introduced);
+  assert.equal(dialogs[0].lines[0].guildArt,G.visitors()[1].id);
+  assert(G.visitors().every(r=>r.stage==='available'));
+  for(const k of ['mine','gather','explore']){
+   assert.equal(row(k).requestMap,town);assert.match(row(k).description,/원정 대장간/);
+   await visit(k);
+   assert.equal(guild().jobs[k].from,'finale_'+chapter+'_0');
+   assert.equal(G.tool(k),1);assert.equal(G.condition(k).left,30);
+   assert.equal(row(k).map,road);assert(!G.buyTool(k,2).ok);
+  }
+  assert(G.visitors().every(r=>r.stage==='active'&&r.label==='실습 0/2'));
+  reload();assert.equal(row('letter').status,'completed');assert.equal(c.p.coins,8000);
+ }
+});
+test('원정지와 마을에서 같은 초급 실습을 이어서 마치고 명인 도구 구매와 수리를 저장한다',async()=>{
+ const {c,G,at,talk,visit,town,road,guild,opened,row,collect,reload}=trip('mage',2);
+ at('mine');await talk();await talk();assert.equal(G.tool('mine'),1);
+ collect(1,road);collect(2,road);
+ assert.equal(row('mine').map,town);assert.equal(row('mine').status,'ready');
+ Object.assign(c.p,{x:400,map:town});
+ assert.equal(G.visitors()[0].stage,'ready');c.fail=true;await visit('mine');assert(!guild().jobs.mine.paid);
+ assert.equal(c.p.coins,8000);c.fail=false;await visit('mine');assert.equal(c.p.coins,8200);
+ await visit('mine');assert.equal(opened[0].kind,'mine');assert.equal(G.visitors()[0].stage,'paid');
+ assert.equal(c.p.coins,8200);assert(G.buyTool('mine',3).ok);assert.equal(c.p.coins,5800);
+ reload();assert.equal(G.tool('mine'),3);assert.equal(G.condition('mine').left,100);
+ await visit('gather');collect(0,road);collect(3,road);at('gather');
+ assert.equal(row('gather').requestMap,1);await talk();reload();
+ assert.equal(c.p.coins,6000);assert(guild().jobs.gather.paid);
+});
+test('원정 수업은 거리·생존·지도·전직·슬롯 및 저장 성공 여부를 다시 검사한다',async()=>{
+ const {c,town,G,visit,guild,road}=trip('archer',5),p=c.p;
+ for(const patch of [{hp:0},{x:499},{x:301},{y:594},{map:road},{secondJob:null},{level:29}]){
+  const before=copy(p);Object.assign(p,patch);assert(!G.visit('mine'));assert.equal(G.visitors().length,0);Object.assign(p,before);
+ }
+ p.x=498;
+ for(const change of [()=>p.x++,()=>p.map=road,()=>p.hp=0,()=>c.activeCharacterSlot++,()=>p.secondJob='heavyArcher',()=>c.fail=true]){
+  const before=copy(p);c.during=change;await visit('mine');assert(!guild()?.introduced);
+  Object.assign(p,before);c.activeCharacterSlot=0;c.fail=false;
+ }
+ c.during=null;await visit('mine');assert(guild().introduced);
+ c.answer=1;await visit('mine');assert.equal(G.tool('mine'),0);
+ c.answer=0;assert(G.visit('mine'));assert(!G.visit('mine'));await new Promise(r=>setImmediate(r));
+ assert.equal(G.condition('mine').left,30);assert.equal(c.p.coins,8000);
+});

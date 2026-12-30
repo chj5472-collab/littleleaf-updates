@@ -5,7 +5,7 @@
 const {chromium}=require('playwright');
 const {prep,plans}=require('./journal-play.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const url=require('node:url').pathToFileURL(path.resolve(process.env.GAME,'index.html')).href;
+let url;
 const output=fs.mkdtempSync(path.join(os.tmpdir(),'leaf-camp-repair-'));
 const kinds=['mine','gather','explore'];
 const wear={mine:2,gather:4,explore:5},tools={mine:1,gather:2,explore:3},costs={mine:0,gather:8,explore:15};
@@ -85,7 +85,8 @@ async function check(browser,c){
  const args=process.argv.slice(2),chapters=args.length?args.map(Number):[0,1,2,3,4,5];
  assert(chapters.every(c=>Number.isInteger(c)&&c>=0&&c<=5));
  console.log('CAPTURES',output);
+ const game=await require('./serve-game.cjs')();url=game.url;
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--allow-file-access-from-files','--no-sandbox','--disable-gpu','--disable-accelerated-2d-canvas']});
  try{for(const c of chapters)await check(browser,c)}
- finally{await browser.close()}
+ finally{await browser.close();game.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

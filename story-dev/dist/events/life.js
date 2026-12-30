@@ -539,7 +539,7 @@ window.LeafLife=(()=>{
     notice.textContent='채집물 앞에서 '+Story.control('talk')+' 키를 누르고 잠시 멈춰 서세요. 숙련도가 오르면 추가 획득 확률이 높아져요.';
     if(window.LeafGuild&&hero.level>=15){
      const guild=hero.story.life?.guild;
-     notice.textContent=guild?.introduced?'채광과 채집, 길돌 조사를 마치면 내구도가 1씩 줄어요. 마을 담당자나 원정 대장간의 보급품 탭에서 수리할 수 있어요.':'직업 교관이나 마을의 광부, 채집가, 탐험가에게 전갈을 확인하세요.';
+     notice.textContent=guild?.introduced?'채광과 채집, 길돌 조사를 마치면 내구도가 1씩 줄어요. 마을 담당자나 원정 대장간의 보급품 탭에서 수리할 수 있어요.':hero.secondJob?'원정 대장간의 보급품 탭에서 전갈을 읽고 초급 도구를 받으세요.':'직업 교관이나 마을의 광부, 채집가, 탐험가에게 전갈을 확인하세요.';
      for(const [k,job] of [['mine','광부'],['gather','채집가'],['explore','탐험가']]){
       const t=LeafGuild.tool(k),row=LeafGuild.tools(k)[t-1],health=LeafGuild.condition(k);
       if(row){

@@ -69,7 +69,26 @@ window.LeafGuild=(()=>{
    return {x,y,radius,kind,who:a.name+' '+a.who[v],id:a.art+(v?'2':''),m};
   });
  }
- const atTool=kind=>live()&&people(current()).some(n=>n.kind===kind&&beside(n));
+ // The six expedition smiths host the same instructors as the early towns.
+ // Keep them off the field so they cannot intercept Space or obstruct a gate.
+ const campDesk=m=>!!(p.secondJob&&p.level>=30&&m?.finale?.stage===0&&m.storyId==='finale_'+m.finale.chapter+'_0'&&
+  Number.isInteger(m.finale.chapter)&&m.finale.chapter>=0&&m.finale.chapter<6);
+ const bySmith=()=>campDesk(current())&&Math.abs(p.x-400)<=98&&Math.abs(p.y-GROUND)<20;
+ const atTool=kind=>live()&&kinds.includes(kind)&&(bySmith()||people(current()).some(n=>n.kind===kind&&beside(n)));
+ function visiting(m,kind){
+  if(!campDesk(m)||!kinds.includes(kind))return;
+  const a=roster[kind],v=(m.finale.chapter+kinds.indexOf(kind))%2;
+  return {who:a.name+' '+a.who[v],id:a.art+(v?'2':''),kind,m,visiting:true};
+ }
+ function visitors(){
+  if(!eligible()||!bySmith())return [];
+  return kinds.map(kind=>{
+   const {who,id}=visiting(current(),kind),r=data(kind);
+   const stage=!guild().introduced?'letter':!r?'available':r.paid?'paid':ready(kind)?'ready':'active';
+   const label={letter:'전갈 읽기',available:'초급 실습',ready:'보고하기',paid:'도구 상점',active:'실습 '+counts(kind)+'/2'}[stage];
+   return {who,id,kind,stage,label};
+  });
+ }
  function buyTool(kind,tier){
   const row=tools(kind).find(it=>it.tier===tier),fail=reason=>({ok:false,reason});
   if(!row||!atTool(kind)||!tool(kind)||!guild().jobs?.[kind]?.paid)return fail('초급 실습을 마치고 담당자에게 보고하세요.');
@@ -90,9 +109,10 @@ window.LeafGuild=(()=>{
   if(!live()||speaking||guild().introduced||noted.has(p)||StoryEvents.active()||StoryDialogue.active())return;
   const [map,,name]=home[p.job],place=MAPS[Story.ids[map]];
   if(!place)return;
+  if(p.secondJob&&current()?.finale&&!campDesk(current()))return;
   noted.add(p);
-  const line=name+'의 전갈 · '+place.name+'에서 생활 기술을 소개할게요. (일반 퀘스트)';
-  msg(line);window.LeafHuntLog?.push(line);
+  if(campDesk(current()))window.LeafHuntLog?.push(name+'의 전갈 · 원정 대장간의 보급품 탭을 열어 보세요.');
+  else msg(name+'의 전갈 · '+place.name+'에서 생활 기술을 소개할게요. (일반 퀘스트)');
  }
  const done=r=>r==='complete'||r==='skip';
  function dialogue(n,lines,mentor=false){
@@ -104,7 +124,12 @@ window.LeafGuild=(()=>{
  }
  async function explain(n,valid,letter){
   const [,,name,,,line]=home[p.job],teacher={who:name,id:p.job==='warrior'?'knightCommander':name};
-  const lines=[line,'@셋 다 만나 봐도 될까요?',p.job==='fighter'?'물론이지. 광부에게는 곡괭이를, 채집가에게는 낫을, 탐험가에게는 탐사경을 받게. 세 가지 모두 익혀도 돼.':
+  const lines=[n?.visiting?({
+   warrior:'원정지까지 잘 갔느냐? 대장간에 내 옛 동료 셋이 있을 게다. 그들에게 손을 쓰는 법을 배워 두거라.',
+   mage:'낯선 곳에서 지팡이의 돌이 깨지면 곤란하겠지? 내 친구들이 대장간에 들렀을 때 돌 고르는 법을 물어보렴.',
+   archer:'새 화살을 기다릴 틈이 없을 때도 있어. 원정 대장간에 들러 봐. 돌과 나무를 다루는 법부터 배워 두자.',
+   fighter:'도장에 걸린 지도를 기억하나? 그걸 그린 사람들이 자네가 있는 곳까지 갔네. 대장간에서 내 안부도 좀 전해 주게.'
+  })[p.job]:line,'@셋 다 만나 봐도 될까요?',p.job==='fighter'?'물론이지. 광부에게는 곡괭이를, 채집가에게는 낫을, 탐험가에게는 탐사경을 받게. 세 가지 모두 익혀도 돼.':
    '광부는 곡괭이, 채집가는 낫, 탐험가는 탐사경을 줄 거야. 셋 다 배워도 좋고, 실습은 가까운 마을에서 보고하면 돼.'];
   const result=await StoryEvents.play([...(letter?[dialogue(n,[name+'에게서 편지가 왔어요. 여기서 함께 읽어 볼까요?'])]:[]),dialogue(teacher,lines,true)]);
   if(!done(result)||!valid()||guild().introduced)return;
@@ -143,13 +168,20 @@ window.LeafGuild=(()=>{
   }
   const n=people(m).find(beside);
   if(!teach&&!n)return investigate(m);
+  return speak(m,n,x);
+ }
+ function visit(kind){
+  if(!live()||speaking||StoryEvents.active()||StoryDialogue.active()||!bySmith()||!kinds.includes(kind))return false;
+  return speak(current(),visiting(current(),kind));
+ }
+ function speak(m,n,x){
   if(n&&worn(n.kind)&&!data(n.kind)?.paid){
    const result=repair(n.kind);msg(result.ok?'초급 도구를 무료로 수리했어요. '+roster[n.kind].hint:result.reason);return true;
   }
   if(n&&data(n.kind)?.paid)return !!window.LeafToolShop?.open(n.kind,n.who);
-  const slot=activeCharacterSlot,who=p,valid=()=>live()&&slot===activeCharacterSlot&&p===who&&m===current()&&(n?beside(n):near(x));
+  const slot=activeCharacterSlot,who=p,job=p.job,second=p.secondJob,valid=()=>live()&&slot===activeCharacterSlot&&p===who&&job===p.job&&second===p.secondJob&&m===current()&&(n?.visiting?bySmith():n?beside(n):near(x));
   speaking=true;
-  (teach?explain(null,valid,false):meet(n,valid)).finally(()=>{speaking=false});
+  (n?meet(n,valid):explain(null,valid,false)).finally(()=>{speaking=false});
   return true;
  }
  function condition(kind,state=guild()){
@@ -159,8 +191,7 @@ window.LeafGuild=(()=>{
  }
  function repair(kind){
   const {left,max,cost}=condition(kind);
-  const camp=live()&&p.secondJob&&current()?.finale?.stage===0&&Math.abs(p.x-400)<=98&&Math.abs(p.y-GROUND)<20;
-  if((!camp&&!atTool(kind))||!tool(kind)||left>=max)return {ok:false,reason:'수리할 도구가 없어요.'};
+  if(!atTool(kind)||!tool(kind)||left>=max)return {ok:false,reason:'수리할 도구가 없어요.'};
   if(!Number.isSafeInteger(p.coins)||p.coins<cost)return {ok:false,reason:'코인이 부족해요.'};
   const ok=LeafLife.guildChange(g=>{p.coins-=cost;g.wear[kind]=0;return true});
   return {ok,reason:ok?'수리를 마쳤어요.':'수리 내역을 저장하지 못했어요.'};
@@ -309,10 +340,17 @@ window.LeafGuild=(()=>{
   const rows=[{id:'guild:letter',type:'side',title:'세 사람의 초대',npc:name,level:15,map:m,region:MAPS[m].name,
    description:name+'의 전갈이 왔다. '+MAPS[m].name+'에서 생활 기술에 관한 이야기를 듣자. 이미 길을 떠났다면 가까운 마을의 광부, 채집가 또는 탐험가가 전갈을 읽어 준다.',
    objectives:[{label:name+'의 전갈 확인',count:Number(!!intro),total:1}],status:intro?'completed':'active',claimed:!!intro,reward:null}];
+  const areaMap=current(),campIndex=areaMap?.finale&&Story.ids['finale_'+areaMap.finale.chapter+'_0'];
+  const camp=Number.isInteger(campIndex)&&campDesk(MAPS[campIndex])?campIndex:null;
+  if(!intro&&camp!==null)Object.assign(rows[0],{
+   map:camp,region:MAPS[camp].name,requestMap:m,targetNpcId:'otto',
+   description:name+'의 전갈을 원정 대장간에서 읽을 수 있습니다. 보급품 탭에서 광부, 채집가, 탐험가 중 한 사람에게 말을 거세요.',
+   objectives:[{label:'대장간 보급품 · 전갈 읽기',count:0,total:1}]});
   if(intro)for(const kind of kinds){
    const a=roster[kind],r=data(kind),finished=r?.paid,back=ready(kind);
-   const desk=centers[current()?.storyId]?p.map:Story.ids[r?.from]??Story.ids[market];
-   const person=people(MAPS[desk]).find(n=>n.kind===kind);
+   const from=Story.ids[r?.from];
+   const desk=camp??(centers[areaMap?.storyId]?p.map:centers[r?.from]?from:Story.ids[market]);
+   const person=visiting(MAPS[desk],kind)||people(MAPS[desk]).find(n=>n.kind===kind);
    if(!person)continue;
    const doing=r&&!back&&!finished;
    const area=doing?fieldFor(kind,desk):desk;
@@ -321,10 +359,11 @@ window.LeafGuild=(()=>{
     label.map((key,i)=>({label:key,count:Number(!!r?.[i?'b':'a']),total:1}));
    rows.push({id:'guild:'+kind,type:'side',title:a.title,level:15,npc:person.who,npcId:'guild_'+person.id,guildArt:person.id,
     map:area,requestMap:desk,region:doing&&area===desk?'가까운 사냥터':MAPS[area].name,
-    description:(person.y<GROUND?'보리여울 광부는 큰 참나무의 밧줄을 타고 올라가면 만날 수 있어요. ':'')+(r?'초급 '+a.tool+' 지급 완료. ':'수락 즉시 초급 '+a.tool+' 장착. ')+a.hint+'. 사냥터에서 대상 옆에 서서 '+Story.control('talk')+' 키를 누르세요. 실습 후 '+marketName+' 또는 가까운 마을의 '+a.name+'에게 보고하세요.',
+    ...(camp!==null&&!doing?{targetNpcId:'otto',fieldNote:'원정 대장간 → 보급품 → '+a.name}:{}),
+    description:(person.y<GROUND?'보리여울 광부는 큰 참나무의 밧줄을 타고 올라가면 만날 수 있어요. ':'')+(r?'초급 '+a.tool+' 지급 완료. ':'수락 즉시 초급 '+a.tool+' 장착. ')+a.hint+'. 사냥터에서 대상 옆에 서서 '+Story.control('talk')+' 키를 누르세요. '+(camp!==null?'원정 대장간의 보급품 탭에서 '+a.name+'에게 실습을 신청하거나 보고할 수 있어요.':'실습 후 '+marketName+' 또는 가까운 마을의 '+a.name+'에게 보고하세요.'),
     status:finished?'completed':back?'ready':r?'active':'available',objectives,claimed:!!finished,reward:{coins:200,xp:0,items:[]}});
   }
   return rows;
  }
- return Object.freeze({tools,tool,buyTool,atTool,condition,repair,tick,advance,draw,markers,motion,log,canUse,profession,wearText,harvest,speed,art,people,monument,talk});
+ return Object.freeze({tools,tool,buyTool,atTool,condition,repair,visitors,visit,tick,advance,draw,markers,motion,log,canUse,profession,wearText,harvest,speed,art,people,monument,talk});
 })();
