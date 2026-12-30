@@ -1,0 +1,237 @@
+{
+  "build": "9518d3aa",
+  "source": "ccd50c4605d39557921bcb15483596a33a7ca5d1",
+  "reference": "../pace/last-mile-time.cjs",
+  "samples": "../../e1d208ea/evidence.json",
+  "model": "Estimates only. One sampled second job in each family. Direct combat in each room vs. solving all 18 cooperative paths. Each includes the same quest XP. See audit.cjs for movement, reading and attack rates.",
+  "routes": {
+    "warrior": {
+      "job": "warrior",
+      "career": "darkKnight",
+      "minutes": {
+        "base": 564.946,
+        "removedHunt": 15.931,
+        "removedPortals": 2.333,
+        "lateDelta": -0.736,
+        "added": 5.924,
+        "recovered": 551.87,
+        "withRegionalQuests": 554.999,
+        "withCooperation": 557.254,
+        "regionalCooperation": 560.383
+      },
+      "cooperation": {
+        "chars": 1483,
+        "lines": 48,
+        "inputs": 54,
+        "extraPixels": 7488,
+        "hold": 13.680000000000003,
+        "skippedFormations": 18,
+        "addedMinutes": 9.43,
+        "removedCombatMinutes": 4.046
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 285.1609925130425,
+          "late": 181.312097795341,
+          "dungeon": 26.993321852025332,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 272.8216595720945,
+          "late": 180.57561990606473,
+          "dungeon": 26.993321852025332,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 272.8216595720945,
+          "late": 183.7046079591156,
+          "dungeon": 26.993321852025332,
+          "retry": 0
+        }
+      },
+      "before30Extra": [
+        269,
+        0
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2931,
+        "withRegionalQuests": 1489
+      }
+    },
+    "mage": {
+      "job": "mage",
+      "career": "druid",
+      "minutes": {
+        "base": 549.199,
+        "removedHunt": 59.464,
+        "removedPortals": 2.333,
+        "lateDelta": -1.347,
+        "added": 22.029,
+        "recovered": 508.084,
+        "withRegionalQuests": 504.093,
+        "withCooperation": 513.07,
+        "regionalCooperation": 509.079
+      },
+      "cooperation": {
+        "chars": 1483,
+        "lines": 48,
+        "inputs": 54,
+        "extraPixels": 7488,
+        "hold": 13.680000000000003,
+        "skippedFormations": 18,
+        "addedMinutes": 9.43,
+        "removedCombatMinutes": 4.444
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 252.31171893604514,
+          "late": 197.04764693733492,
+          "dungeon": 28.360021582483245,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 212.54342424447202,
+          "late": 195.70073560285934,
+          "dungeon": 28.360021582483245,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 212.54342424447202,
+          "late": 191.709602221196,
+          "dungeon": 28.360021582483245,
+          "retry": 0
+        }
+      },
+      "before30Extra": [
+        1065,
+        0
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2924,
+        "withRegionalQuests": 1489
+      }
+    },
+    "archer": {
+      "job": "archer",
+      "career": "shadowArcher",
+      "minutes": {
+        "base": 546.809,
+        "removedHunt": 68.148,
+        "removedPortals": 2.333,
+        "lateDelta": -1.067,
+        "added": 21.487,
+        "recovered": 496.748,
+        "withRegionalQuests": 499.891,
+        "withCooperation": 502.13,
+        "regionalCooperation": 505.273
+      },
+      "cooperation": {
+        "chars": 1483,
+        "lines": 48,
+        "inputs": 54,
+        "extraPixels": 7488,
+        "hold": 13.680000000000003,
+        "skippedFormations": 18,
+        "addedMinutes": 9.43,
+        "removedCombatMinutes": 4.049
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 266.5169199089579,
+          "late": 181.82797211939618,
+          "dungeon": 26.98489465232648,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 217.52305933583477,
+          "late": 180.7607080126171,
+          "dungeon": 26.98489465232648,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 217.52305933583477,
+          "late": 183.9039815772038,
+          "dungeon": 26.98489465232648,
+          "retry": 0
+        }
+      },
+      "before30Extra": [
+        1089,
+        0
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2928,
+        "withRegionalQuests": 1489
+      }
+    },
+    "fighter": {
+      "job": "fighter",
+      "career": "qigong",
+      "minutes": {
+        "base": 495.504,
+        "removedHunt": 64.078,
+        "removedPortals": 2.333,
+        "lateDelta": -1.078,
+        "added": 20.46,
+        "recovered": 448.474,
+        "withRegionalQuests": 467.851,
+        "withCooperation": 454.748,
+        "regionalCooperation": 474.124
+      },
+      "cooperation": {
+        "chars": 1483,
+        "lines": 48,
+        "inputs": 54,
+        "extraPixels": 7488,
+        "hold": 13.680000000000003,
+        "skippedFormations": 18,
+        "addedMinutes": 9.43,
+        "removedCombatMinutes": 3.157
+      },
+      "byZone": {
+        "base": {
+          "dock": 71.47947500000002,
+          "early": 250.88961453314852,
+          "late": 149.14093700676554,
+          "dungeon": 23.993947718393862,
+          "retry": 0
+        },
+        "recovered": {
+          "dock": 71.47947500000002,
+          "early": 204.93825556822455,
+          "late": 148.06279873070713,
+          "dungeon": 23.993947718393862,
+          "retry": 0
+        },
+        "withRegionalQuests": {
+          "dock": 71.47947500000002,
+          "early": 204.93825556822455,
+          "late": 167.4395122964198,
+          "dungeon": 23.993947718393862,
+          "retry": 0
+        }
+      },
+      "before30Extra": [
+        1082,
+        0
+      ],
+      "lateKills": {
+        "base": 2940,
+        "recovered": 2927,
+        "withRegionalQuests": 1489
+      }
+    }
+  }
+}
