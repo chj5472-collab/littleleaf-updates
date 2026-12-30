@@ -127,7 +127,7 @@ window.LeafOptions=(()=>{
   if(player?.job&&!first||g?.version!==1||!Array.isArray(g.inventory))return [];
   const counts=new Map();
   for(const row of g.inventory)if(row)counts.set(row.uid,(counts.get(row.uid)||0)+1);
-  return jobRows.concat(g.inventory.filter(row=>supported(row)&&(!first||E.allIds.includes(row.itemId))&&counts.get(row.uid)===1&&!row.pending));
+  return jobRows.filter(row=>counts.get(row.uid)===1&&!row.pending).concat(g.inventory.filter(row=>supported(row)&&(!first||E.allIds.includes(row.itemId))&&counts.get(row.uid)===1&&!row.pending));
  }
  // The guided draw excludes the exact current line, preserving relative weights.
  function lessonRoll(random,old,limit){
@@ -139,10 +139,17 @@ window.LeafOptions=(()=>{
   for(const c of choices)if((point-=c.weight)<0)return [c.line];
   return [choices.at(-1).line];
  }
- function session({player,slot,current,random=Math.random,first=false,lessonUid=null}){
+ function session({player,slot,current,random=Math.random,first=false,lessonUid=null,persist=null}){
   if(!player||!valid(slot)||typeof current!=='function'||typeof random!=='function')throw TypeError('옵션 연결 오류');
   const gear=player.gear;
-  let closed=false,offer=null,choice=null;
+  let closed=false,offer=null,choice=null,saveFailed=false;
+  // A paid choice can be retried after a failed write without another roll.
+  function write(phase,result){
+   if(persist){
+    try{saveFailed=persist(phase,result)===false}catch{saveFailed=true}
+   }
+   return !saveFailed;
+  }
   const active=()=>!closed&&(first?window.LeafFirstJob.eligible(player):!player.job)&&gear===player.gear&&current(player,slot);
   function info(row){
    const index=E.allIds.indexOf(row.itemId),level=row.enhance??0,tier=Math.floor(index/7);
@@ -173,6 +180,7 @@ window.LeafOptions=(()=>{
   }
   // Spend once on drawing. Keeping the old option or closing never overwrites it.
   function draw(ticket){
+   saveFailed=false;
    if(!offer||ticket!==offer.ticket)return null;
    const record=offer;offer=null;
    if(!unchanged(record))return null;
@@ -181,18 +189,28 @@ window.LeafOptions=(()=>{
    const next=capped(rolled,ticket.limit);
    player.coins-=ticket.cost;
    const result=Object.freeze({uid:ticket.uid,slot,cost:ticket.cost,coins:player.coins,
-    before:ticket.option,after:Object.freeze(describe(next))});
+    before:ticket.option,after:Object.freeze(describe(next)),persisted:!!persist});
+   if(!write('draw',result)){player.coins=ticket.coins;return null}
    choice={row:record.row,ticket:info(record.row),next,result};
    return result;
   }
   function resolve(result,accept){
+   saveFailed=false;
    if(!choice||choice.result!==result||typeof accept!=='boolean')return false;
    const record=choice;choice=null;
    if(!unchanged(record))return false;
-   if(accept)record.row.options=record.next;
+   if(accept){
+    const row=record.row,old=row.options,owned=Object.hasOwn(row,'options');
+    row.options=record.next;
+    if(!write('replace',result)){
+     if(owned)row.options=old;else delete row.options;
+     if(!closed)choice=record;
+     return false;
+    }
+   }
    return true;
   }
-  return Object.freeze({list,quote,draw,resolve,get coins(){return valid(player.coins)?player.coins:0},
+  return Object.freeze({list,quote,draw,resolve,get saveFailed(){return saveFailed},get coins(){return valid(player.coins)?player.coins:0},
    close(){closed=true;choice=offer=null}});
  }
  function practice(player,slot,current,random=Math.random){
