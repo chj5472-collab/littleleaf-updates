@@ -1,0 +1,214 @@
+{
+  "build": "1b5a21b3",
+  "source": "f5479828baba18b5ef7b85cf1fff6ad876641a80",
+  "results": [
+    {
+      "name": "warrior",
+      "run": 52756150202,
+      "jobId": 163284997489,
+      "outcome": "success",
+      "home": "OPENING warrior 10.120029 skip",
+      "first": "CREATED warrior [ '여울', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_warrior",
+        null,
+        10,
+        "warrior",
+        [
+          0,
+          "여울"
+        ]
+      ],
+      "second": [
+        0,
+        "여울",
+        30,
+        "warrior",
+        "darkKnight",
+        "finale_0_0",
+        18
+      ],
+      "last": [
+        0,
+        "여울",
+        60,
+        "warrior",
+        "darkKnight",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "warrior",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 112363
+      },
+      "pass": "PASS warrior full"
+    },
+    {
+      "name": "mage",
+      "run": 52756150202,
+      "jobId": 163284997705,
+      "outcome": "success",
+      "home": "OPENING mage 10.112064 skip",
+      "first": "CREATED mage [ '나래', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_mage",
+        null,
+        10,
+        "mage",
+        [
+          0,
+          "나래"
+        ]
+      ],
+      "second": [
+        0,
+        "나래",
+        30,
+        "mage",
+        "druid",
+        "finale_0_0",
+        18
+      ],
+      "last": [
+        0,
+        "나래",
+        60,
+        "mage",
+        "druid",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "mage",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 106465
+      },
+      "pass": "PASS mage full"
+    },
+    {
+      "name": "archer",
+      "run": 52756150202,
+      "jobId": 163284997324,
+      "outcome": "success",
+      "home": "OPENING archer 10.11394 skip",
+      "first": "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_archer",
+        null,
+        10,
+        "archer",
+        [
+          0,
+          "이슬궁"
+        ]
+      ],
+      "second": [
+        0,
+        "이슬궁",
+        30,
+        "archer",
+        "shadowArcher",
+        "finale_0_0",
+        18
+      ],
+      "last": [
+        0,
+        "이슬궁",
+        60,
+        "archer",
+        "shadowArcher",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "archer",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 105252
+      },
+      "pass": "PASS archer full"
+    },
+    {
+      "name": "fighter",
+      "run": 52756150202,
+      "jobId": 163284997343,
+      "outcome": "success",
+      "home": "OPENING fighter 10.109084 skip",
+      "first": "CREATED fighter [ '해강', 0, 1, 'homeYard' ]",
+      "arrival": [
+        "landing_fighter",
+        null,
+        10,
+        "fighter",
+        [
+          0,
+          "해강"
+        ]
+      ],
+      "second": [
+        0,
+        "해강",
+        30,
+        "fighter",
+        "qigong",
+        "finale_0_0",
+        18
+      ],
+      "last": [
+        0,
+        "해강",
+        60,
+        "fighter",
+        "qigong",
+        "finale_5_0",
+        18,
+        true
+      ],
+      "expedition": {
+        "event": "complete",
+        "mode": "accelerated",
+        "slot": 0,
+        "job": "fighter",
+        "level": 60,
+        "chapters": 6,
+        "creditsSeen": true,
+        "reloaded": true,
+        "portals": 35,
+        "assistCount": 24,
+        "choiceCount": 12,
+        "elapsedMs": 105716
+      },
+      "pass": "PASS fighter full"
+    }
+  ]
+}

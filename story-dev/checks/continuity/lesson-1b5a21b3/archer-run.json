@@ -1,0 +1,223 @@
+{
+  "build": "1b5a21b3",
+  "record": [
+    "CREATED archer [ '이슬궁', 0, 1, 'homeYard' ]",
+    "LANDED [\"landing_archer\",null,10,\"archer\",[0,\"이슬궁\"]]",
+    "HANDOFF [0,\"이슬궁\",30,\"archer\",\"shadowArcher\",\"finale_0_0\",18]",
+    "{\"event\":\"complete\",\"mode\":\"accelerated\",\"slot\":0,\"job\":\"archer\",\"level\":60,\"chapters\":6,\"creditsSeen\":true,\"reloaded\":true,\"portals\":35,\"assistCount\":24,\"choiceCount\":12,\"elapsedMs\":125922}",
+    "ENDING [0,\"이슬궁\",60,\"archer\",\"shadowArcher\",\"finale_5_0\",18,true]",
+    "PASS archer full"
+  ],
+  "stages": {
+    "metrics": {
+      "stage": 128
+    },
+    "last": {
+      "at": 305573,
+      "stage": "patrol/done/landing_archer/10/",
+      "xp": 602.5,
+      "hp": 100,
+      "previousMs": 37268
+    }
+  },
+  "road-archer": {
+    "metrics": {
+      "resume": 1,
+      "debug-count": 20,
+      "journal": 51,
+      "receipt": 20,
+      "portal": 30,
+      "report": 4,
+      "accept": 3,
+      "promotion": 1
+    },
+    "last": {
+      "event": "promotion",
+      "elapsedMs": 75756,
+      "mode": "accelerated",
+      "job": "archer",
+      "slot": 0,
+      "level": 30,
+      "map": "finale_0_0",
+      "progress": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "secondJob": "shadowArcher",
+      "kills": 1,
+      "portals": 30,
+      "stagedHunts": 16,
+      "stagedBosses": 4,
+      "addedXP": 17045.5,
+      "clues": 32,
+      "accepts": 3,
+      "reports": 4
+    }
+  },
+  "finale": {
+    "metrics": {
+      "start": 1,
+      "step": 168,
+      "input": 107,
+      "assisted": 24,
+      "choice": 12,
+      "resident": 18,
+      "investigation": 6,
+      "report": 6,
+      "credits": 1,
+      "complete": 1
+    },
+    "last": {
+      "at": 125922,
+      "event": "complete",
+      "elapsedMs": 125922,
+      "level": 60,
+      "job": "archer",
+      "second": "shadowArcher",
+      "creditsSeen": true,
+      "ended": true,
+      "reloaded": true,
+      "books": [
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 95,
+          "last": 115,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 105,
+          "last": 130,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 115,
+          "last": 145,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 125,
+          "last": 160,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 135,
+          "last": 175,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 145,
+          "last": 190,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        }
+      ],
+      "mode": "accelerated",
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "inputs": 107
+    }
+  },
+  "ending": [
+    0,
+    "이슬궁",
+    60,
+    "archer",
+    "shadowArcher",
+    "finale_5_0",
+    18,
+    true
+  ],
+  "httpErrors": 0,
+  "success": true
+}

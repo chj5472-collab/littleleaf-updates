@@ -1,0 +1,70 @@
+{
+  "unit": "minutes",
+  "scope": "Scenario estimates calibrated by a single Lv58 first bridge sample per job. No claim of a timed playthrough. Early game and other fields use the existing route estimates.",
+  "jobs": [
+    {
+      "job": "warrior",
+      "mixedLastField": 4.98,
+      "plainLastField": 14.83,
+      "mainWithDuskLastField": 7.17,
+      "lateMain": 180.52,
+      "lateMixed": 201.39,
+      "lateMixedLeon": [
+        205.48,
+        207.89
+      ],
+      "firstMixedLeon": [
+        529.44,
+        531.85
+      ]
+    },
+    {
+      "job": "mage",
+      "mixedLastField": 5.4,
+      "plainLastField": 16.06,
+      "mainWithDuskLastField": 7.77,
+      "lateMain": 185.73,
+      "lateMixed": 205.77,
+      "lateMixedLeon": [
+        209.86,
+        212.28
+      ],
+      "firstMixedLeon": [
+        488.96,
+        491.38
+      ]
+    },
+    {
+      "job": "archer",
+      "mixedLastField": 4.9,
+      "plainLastField": 14.59,
+      "mainWithDuskLastField": 7.06,
+      "lateMain": 177.55,
+      "lateMixed": 199.86,
+      "lateMixedLeon": [
+        203.95,
+        206.37
+      ],
+      "firstMixedLeon": [
+        488.28,
+        490.7
+      ]
+    },
+    {
+      "job": "fighter",
+      "mixedLastField": 4.19,
+      "plainLastField": 12.48,
+      "mainWithDuskLastField": 6.04,
+      "lateMain": 150.24,
+      "lateMixed": 183.78,
+      "lateMixedLeon": [
+        187.86,
+        190.28
+      ],
+      "firstMixedLeon": [
+        460.72,
+        463.14
+      ]
+    }
+  ]
+}

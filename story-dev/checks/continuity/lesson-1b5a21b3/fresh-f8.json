@@ -1,0 +1,42 @@
+{
+  "darkKnight": {
+    "level": 50,
+    "hotkey": "KeyH",
+    "mpBefore": 540,
+    "mpAfter": 340,
+    "remainingCooldown": 59.900000000000006,
+    "firstPatrolScore": 7,
+    "restoredLevel": 1,
+    "restoredSkillRank": 0
+  },
+  "druid": {
+    "level": 50,
+    "hotkey": "KeyH",
+    "mpBefore": 580,
+    "mpAfter": 330,
+    "remainingCooldown": 74.9333,
+    "firstPatrolScore": 2,
+    "restoredLevel": 1,
+    "restoredSkillRank": 0
+  },
+  "heavyArcher": {
+    "level": 50,
+    "hotkey": "KeyH",
+    "mpBefore": 540,
+    "mpAfter": 480,
+    "remainingCooldown": 74.8841,
+    "firstPatrolScore": 11,
+    "restoredLevel": 1,
+    "restoredSkillRank": 0
+  },
+  "shadowArcher": {
+    "level": 50,
+    "hotkey": "KeyH",
+    "mpBefore": 540,
+    "mpAfter": 290,
+    "remainingCooldown": 74.9171,
+    "firstPatrolScore": 7,
+    "restoredLevel": 1,
+    "restoredSkillRank": 0
+  }
+}

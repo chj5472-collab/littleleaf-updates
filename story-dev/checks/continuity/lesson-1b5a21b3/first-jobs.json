@@ -1,0 +1,182 @@
+{
+  "scope": "Separate Lv10 fixtures. Repositioning, combat, level and scene assists. Actual quest input, travel transitions and rejoining.",
+  "warrior": [
+    {
+      "until": 15,
+      "portals": 69,
+      "from": "caldeonAcademy",
+      "to": "boriyeoul",
+      "rejoined": true,
+      "commander": [
+        [
+          1,
+          170
+        ],
+        [
+          2,
+          190
+        ],
+        [
+          5,
+          210
+        ],
+        [
+          6,
+          230
+        ],
+        [
+          7,
+          230
+        ]
+      ],
+      "areas": 10
+    },
+    {
+      "until": 20,
+      "portals": 49,
+      "from": "boriyeoul",
+      "to": "ashgate",
+      "rejoined": true,
+      "commander": [],
+      "areas": 8
+    },
+    {
+      "until": 25,
+      "portals": 91,
+      "from": "ashgate",
+      "to": "dawnwall",
+      "rejoined": true,
+      "commander": [],
+      "areas": 26
+    },
+    {
+      "until": 30,
+      "portals": 7,
+      "from": "dawnwall",
+      "to": "finale_0_0",
+      "rejoined": true,
+      "commander": [],
+      "areas": 8
+    }
+  ],
+  "others": [
+    {
+      "job": "fighter",
+      "passed": true,
+      "steps": 52,
+      "controls": {
+        "portals": 31,
+        "clues": 32,
+        "finishingAttacks": 20,
+        "bosses": 4,
+        "simulated": 1184
+      },
+      "rejoins": [
+        "accepted",
+        "arrival",
+        "emberstep-boss",
+        "tidebreak-report",
+        "tidebreak-boss",
+        "cinderpit-report",
+        "cinderpit-boss",
+        "openhand-report",
+        "openhand-boss",
+        "promotion"
+      ],
+      "hudMismatch": [],
+      "oathGate": {
+        "level": 27,
+        "xp": 77,
+        "missing": 9028,
+        "onlyHunt": 1171,
+        "local": 112,
+        "all": 0
+      },
+      "archive": {
+        "paid": null,
+        "xp": null
+      },
+      "promoted": {
+        "job": "qigong",
+        "map": "finale_0_0",
+        "oathMemory": null
+      }
+    },
+    {
+      "job": "mage",
+      "passed": true,
+      "steps": 52,
+      "controls": {
+        "portals": 31,
+        "clues": 32,
+        "finishingAttacks": 20,
+        "bosses": 4,
+        "simulated": 1184
+      },
+      "rejoins": [
+        "accepted",
+        "arrival",
+        "wordfall-report",
+        "vowelspring-boss",
+        "maren",
+        "promotion"
+      ],
+      "hudMismatch": [],
+      "oathGate": {
+        "level": 27,
+        "xp": 220,
+        "missing": 8885,
+        "onlyHunt": 1152,
+        "local": 21,
+        "all": 0
+      },
+      "archive": {
+        "paid": 7,
+        "xp": 2468
+      },
+      "promoted": {
+        "job": "druid",
+        "map": "finale_0_0",
+        "oathMemory": 0
+      }
+    },
+    {
+      "job": "archer",
+      "passed": true,
+      "steps": 52,
+      "controls": {
+        "portals": 31,
+        "clues": 32,
+        "finishingAttacks": 20,
+        "bosses": 4,
+        "simulated": 1184
+      },
+      "rejoins": [
+        "accepted",
+        "arrival",
+        "reedveil-report",
+        "nightpine-boss",
+        "maren",
+        "promotion"
+      ],
+      "hudMismatch": [],
+      "oathGate": {
+        "level": 27,
+        "xp": 205,
+        "missing": 8900,
+        "onlyHunt": 1157,
+        "local": 19,
+        "all": 0
+      },
+      "archive": {
+        "paid": 8,
+        "xp": 2978
+      },
+      "promoted": {
+        "job": "shadowArcher",
+        "map": "finale_0_0",
+        "oathMemory": 1
+      }
+    }
+  ]
+}

@@ -208,7 +208,7 @@ const plans={
   ]
  ]
 };
-function prep({job,second,weapon,level,c,skills}){
+function prep({job,second,weapon,level,c,skills,hpStock,mpStock}){
  if(!window.LeafPassage||!window.LeafPassageStory||Story.ids.passage_0==null)throw Error('GAME must include passage-story.js, passage.js and the integration hooks');
  started=true;characterCreated=true;activeCharacterSlot=0;custom.name='원정검수';
  p.story={id:'patrol',items:[],history:{},status:'done',chapter:1,journal:{windhaven:{},pins:[],entries:{},muted:[]}};
@@ -239,7 +239,7 @@ function prep({job,second,weapon,level,c,skills}){
  initJobState();initializeStats();p.hp=maxHP();p.mp=maxMP();p.potions=0;p.coins=700;
  p.map=Story.ids.windhaven;p.story.place='windhaven';
  p.story.springs={active:{spring_windhaven:true},last:'spring_windhaven'};
- p.story.consumables={counts:{return_windhaven:0,hp_potion:22,mp_potion:30},visited:{windhaven:true},until:{}};
+ p.story.consumables={counts:{return_windhaven:0,hp_potion:hpStock,mp_potion:mpStock},visited:{windhaven:true},until:{}};
  const books=Array.from({length:c+1},(_,i)=>({step:i===c?4:6,boss:i===c?0:1,first:300,last:315,clues:[0,1,2],patrols:true,response:i%2,posted:true}));
  j.finale={version:1,chapter:c,books,ended:false};
  loadMap(Story.ids['finale_'+c+'_0']);
@@ -274,12 +274,25 @@ async function duel(browser,second,c){
  let state,last,build,startedAt,begin;
  try{
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:50000});await pause(580);
-  build=await page.evaluate(prep,{job,second,weapon,c,skills,level:bridge?59:level});const {hot}=build;
+  const learn=process.env.LEARN_BEFORE_DUEL==='1';
+  const hpStock=learn?44:22,mpStock=learn?50:30;
+  build=await page.evaluate(prep,{job,second,weapon,c,skills,level:bridge?59:level,hpStock,mpStock});let {hot}=build;
   await load();
   await page.reload({waitUntil:'domcontentloaded'});
   await page.click('#titleStart');await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await load();
   await page.waitForFunction(()=>document.getElementById('titleStart').offsetParent===null&&!document.getElementById('game').inert);
   assert.deepEqual(await page.evaluate(()=>[p.job,p.secondJob,p.level,!!Story.god,MAPS[p.map].storyId]),[job,second,bridge?59:level,false,'finale_'+c+'_0']);
+  if(learn){
+   assert(level>=50&&!bridge);
+   await press('F8');await page.locator('#lab-box[open]').waitFor();
+   assert(await page.isEnabled('#lab-ultimate'));await page.click('#lab-ultimate');await load();
+   const [id,key]=await page.evaluate(()=>{
+    const id=activeJobSkills().find(k=>JOB_SKILLS[k]?.questOnly&&p.jobSkills[k]);
+    return [id,Object.values(bindings).find(k=>k&&controlOnKey(k)===keyboardControl(id))];
+   });
+   assert(id&&key&&!Object.values(hot).includes(key));
+   hot={[id]:key,...hot};console.log('LEARNED',id,key);
+  }
   const kit=await page.evaluate(()=>{
    const F=LeafFirstJob,set=F.craftPool(p,55),items=[];
    const prior=menuOpen;
@@ -334,7 +347,7 @@ async function duel(browser,second,c){
    if(!last||m.phase!==last.m.phase||events.length===0||state.seconds-events.at(-1).seconds>=3){events.push(state);if(m.phase)await shot('phase'+m.phase)}
    last=state;
    if(m.cue!=null)signals.add(m.cue);
-   if(second==='scholar'&&state.seconds>=nextReport){
+   if((learn||second==='scholar')&&state.seconds>=nextReport){
     console.log('DUEL',second,Math.round(state.seconds-begin),JSON.stringify({x:Math.round(state.x),foe:Math.round(m.x),hp:state.hp,left:m.hp,pots:state.hpLeft,mp:Math.round(state.mp),phase:m.phase,uses,presses}));
     nextReport=state.seconds+12;
    }
@@ -361,7 +374,8 @@ async function duel(browser,second,c){
    await pause(45);
   }
   assert(Number.isInteger(state.hpLeft)&&Number.isInteger(state.mpLeft));assert.equal(state.step,deep?6:5);assert.equal(state.boss,deep?2:1);
-  console.log('WIN',prefix,JSON.stringify({seconds:Math.round(state.seconds-begin),usedHP:22-state.hpLeft,usedMP:30-state.mpLeft,price:(52-state.hpLeft-state.mpLeft)*10,mp:state.mp,hp:state.hp,abilities:uses,signals:[...signals]}));
+  console.log('WIN',prefix,JSON.stringify({seconds:Math.round(state.seconds-begin),usedHP:hpStock-state.hpLeft,usedMP:mpStock-state.mpLeft,price:(hpStock+mpStock-state.hpLeft-state.mpLeft)*10,mp:state.mp,hp:state.hp,abilities:uses,signals:[...signals]}));
+  if(learn)assert(presses[Object.keys(hot)[0]]>0);
   await shot('reward');await pause(450);await press('KeyZ');
   if(deep){
    await deep.finish(page,press,load,shot,read);assert.deepEqual(errors,[]);return;

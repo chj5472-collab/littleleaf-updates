@@ -1,0 +1,549 @@
+{
+  "scope": "Four isolated Lv30 saves from the first-job route checks, resumed at the start of the expedition. Repeated combat, boss damage, XP and position assisted, cutscenes shortened. Optional passages skipped. Runtime in milliseconds is QA time.",
+  "results": [
+    {
+      "elapsedMs": 138311,
+      "level": 60,
+      "job": "warrior",
+      "second": "darkKnight",
+      "creditsSeen": true,
+      "ended": true,
+      "reloaded": true,
+      "books": [
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 95,
+          "last": 115,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 105,
+          "last": 130,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 115,
+          "last": 145,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 125,
+          "last": 160,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 135,
+          "last": 175,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 145,
+          "last": 190,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        }
+      ],
+      "mode": "accelerated",
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "inputs": 107
+    },
+    {
+      "elapsedMs": 133037,
+      "level": 60,
+      "job": "fighter",
+      "second": "qigong",
+      "creditsSeen": true,
+      "ended": true,
+      "reloaded": true,
+      "books": [
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 95,
+          "last": 115,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 105,
+          "last": 130,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 115,
+          "last": 145,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 125,
+          "last": 160,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 135,
+          "last": 175,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 145,
+          "last": 190,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        }
+      ],
+      "mode": "accelerated",
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "inputs": 107
+    },
+    {
+      "elapsedMs": 136385,
+      "level": 60,
+      "job": "mage",
+      "second": "druid",
+      "creditsSeen": true,
+      "ended": true,
+      "reloaded": true,
+      "books": [
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 95,
+          "last": 115,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 105,
+          "last": 130,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 115,
+          "last": 145,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 125,
+          "last": 160,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 135,
+          "last": 175,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 145,
+          "last": 190,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        }
+      ],
+      "mode": "accelerated",
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "inputs": 107
+    },
+    {
+      "elapsedMs": 132255,
+      "level": 60,
+      "job": "archer",
+      "second": "shadowArcher",
+      "creditsSeen": true,
+      "ended": true,
+      "reloaded": true,
+      "books": [
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 95,
+          "last": 115,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 105,
+          "last": 130,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 115,
+          "last": 145,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 125,
+          "last": 160,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 135,
+          "last": 175,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 0,
+          "passage": "skip",
+          "won": true
+        },
+        {
+          "step": 6,
+          "boss": 1,
+          "first": 145,
+          "last": 190,
+          "clues": [
+            0,
+            1,
+            2
+          ],
+          "seals": [
+            0,
+            1,
+            2
+          ],
+          "posted": true,
+          "response": 1,
+          "passage": "skip",
+          "won": true
+        }
+      ],
+      "mode": "accelerated",
+      "portals": 35,
+      "assistCount": 24,
+      "choiceCount": 12,
+      "inputs": 107
+    }
+  ]
+}

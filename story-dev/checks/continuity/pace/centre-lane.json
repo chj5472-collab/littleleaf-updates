@@ -1,0 +1,129 @@
+{
+  "field": {
+    "map": "첫 잎의 다리",
+    "role": "fly",
+    "name": "새벽감시학",
+    "base": 6238,
+    "slots": 32,
+    "min": 58
+  },
+  "conditions": "Lv58, zero XP, 103 primary and 41 vigor, six first skills at rank 10, seven grade-2 crafted pieces. Ground sweep x1460–2260, period 27s after 8s travel. Serial Chromium, keyboard inputs, no jump key. Skill-driven movement is allowed.",
+  "scope": "One sample per job. Rates use game time. Kill XP excludes ecology and patrol bonuses. Crafted options, spawns, skill priorities and spare second-job SP differ. The patrol follows a shared x target. groundPct measures sampled player positions at ground level. No gearing or travel time.",
+  "results": [
+    {
+      "job": "warrior",
+      "second": "darkKnight",
+      "build": "merged82",
+      "initialPower": 259.7,
+      "unspentSecondSP": 24,
+      "seconds": 116.09,
+      "wallSeconds": 123.99,
+      "kills": 61,
+      "elite": 1,
+      "captain": 1,
+      "upper": 14,
+      "patrolPoints": 63,
+      "killXP": 2482,
+      "oneOffXP": 3310,
+      "level": 58,
+      "killsPerMin": 31.53,
+      "killXPPerMin": 1282.84,
+      "enemyHPPerMin": 202639.25,
+      "potions": {
+        "hp": 5,
+        "mp": 12,
+        "mixed": 0
+      },
+      "groundPct": 100,
+      "meanTargetErrorPx": 60.86
+    },
+    {
+      "job": "mage",
+      "second": "druid",
+      "build": "merged83",
+      "initialPower": 288.27,
+      "unspentSecondSP": 24,
+      "seconds": 116.13,
+      "wallSeconds": 161.27,
+      "kills": 55,
+      "elite": 1,
+      "captain": 2,
+      "upper": 21,
+      "patrolPoints": 59,
+      "killXP": 2326,
+      "oneOffXP": 3310,
+      "level": 58,
+      "killsPerMin": 28.42,
+      "killXPPerMin": 1201.75,
+      "enemyHPPerMin": 187091.26,
+      "potions": {
+        "hp": 0,
+        "mp": 4,
+        "mixed": 0
+      },
+      "groundPct": 100,
+      "meanTargetErrorPx": 83.92
+    },
+    {
+      "job": "archer",
+      "second": "shadowArcher",
+      "build": "merged83",
+      "initialPower": 233.77,
+      "unspentSecondSP": 24,
+      "seconds": 116.06,
+      "wallSeconds": 196.1,
+      "kills": 62,
+      "elite": 1,
+      "captain": 1,
+      "upper": 34,
+      "patrolPoints": 64,
+      "killXP": 2521,
+      "oneOffXP": 3310,
+      "level": 58,
+      "killsPerMin": 32.05,
+      "killXPPerMin": 1303.27,
+      "enemyHPPerMin": 205906.17,
+      "potions": {
+        "hp": 8,
+        "mp": 9,
+        "mixed": 0
+      },
+      "groundPct": 45.5,
+      "meanTargetErrorPx": 135.29
+    },
+    {
+      "job": "fighter",
+      "second": "qigong",
+      "build": "merged82",
+      "initialPower": 262.66,
+      "unspentSecondSP": 19,
+      "seconds": 116.14,
+      "wallSeconds": 126.14,
+      "kills": 71,
+      "elite": 2,
+      "captain": 2,
+      "upper": 26,
+      "patrolPoints": 75,
+      "killXP": 2975,
+      "oneOffXP": 3310,
+      "level": 58,
+      "killsPerMin": 36.68,
+      "killXPPerMin": 1536.94,
+      "enemyHPPerMin": 240733.39,
+      "potions": {
+        "hp": 1,
+        "mp": 3,
+        "mixed": 0
+      },
+      "groundPct": 100,
+      "meanTargetErrorPx": 28.01
+    }
+  ],
+  "comparison": {
+    "maxKillXpRateRatio": 1.28,
+    "pairwiseMeanDistancePxRange": [
+      48.09,
+      141.81
+    ]
+  }
+}

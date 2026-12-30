@@ -1,0 +1,705 @@
+{
+  "deep": {
+    "build": "1b5a21b3",
+    "first": {
+      "stock": {
+        "hp": 22,
+        "mp": 30
+      },
+      "learned": null,
+      "after": {
+        "hpLeft": 0,
+        "mpLeft": 5,
+        "x": 2700,
+        "y": 574,
+        "dir": 1,
+        "ground": 574,
+        "hp": 880,
+        "mp": 640,
+        "pots": 0,
+        "step": 6,
+        "boss": 1,
+        "area": "windhaven",
+        "cool": 0,
+        "paused": false,
+        "loading": true,
+        "seconds": 150.9210000000129,
+        "actions": [
+          "doubleAttack",
+          "earthQuake"
+        ]
+      }
+    },
+    "second": {
+      "stock": {
+        "hp": 44,
+        "mp": 50
+      },
+      "learned": "abyssJudgment KeyE",
+      "stage": "220400",
+      "gear": {
+        "items": [
+          {
+            "slot": "hat",
+            "name": "새벽의 불꽃 투구",
+            "grade": 2
+          },
+          {
+            "slot": "shirt",
+            "name": "새벽의 불꽃 상의",
+            "grade": 2
+          },
+          {
+            "slot": "pants",
+            "name": "새벽의 불꽃 하의",
+            "grade": 2
+          },
+          {
+            "slot": "gloves",
+            "name": "새벽의 불꽃 장갑",
+            "grade": 2
+          },
+          {
+            "slot": "boots",
+            "name": "새벽의 불꽃 신발",
+            "grade": 2
+          },
+          {
+            "slot": "cape",
+            "name": "새벽의 불꽃 망토",
+            "grade": 2
+          },
+          {
+            "slot": "weapon",
+            "name": "새벽의 불꽃 대검",
+            "grade": 2
+          }
+        ],
+        "power": 271.1168,
+        "maxHP": 880,
+        "maxMP": 640
+      },
+      "fight": [
+        {
+          "seconds": 0,
+          "x": 1270,
+          "foe": 1102,
+          "hp": 880,
+          "left": 220400,
+          "pots": 44,
+          "mp": 640,
+          "phase": 0,
+          "uses": {},
+          "presses": {}
+        },
+        {
+          "seconds": 12,
+          "x": 1083,
+          "foe": 1128,
+          "hp": 644,
+          "left": 203752,
+          "pots": 42,
+          "mp": 312,
+          "phase": 0,
+          "uses": {
+            "abyssJudgment": 1,
+            "crossfire": 2,
+            "shadowBlade": 1,
+            "deathRoar": 1,
+            "abyssGrasp": 1
+          },
+          "presses": {
+            "abyssJudgment": 1,
+            "crossfire": 2,
+            "shadowBlade": 1,
+            "deathRoar": 1,
+            "abyssGrasp": 1
+          }
+        },
+        {
+          "seconds": 24,
+          "x": 1051,
+          "foe": 1005,
+          "hp": 670,
+          "left": 189246,
+          "pots": 40,
+          "mp": 237,
+          "phase": 0,
+          "uses": {
+            "abyssJudgment": 1,
+            "crossfire": 5,
+            "shadowBlade": 2,
+            "deathRoar": 1,
+            "abyssGrasp": 2,
+            "ironGuard": 1,
+            "doubleAttack": 6
+          },
+          "presses": {
+            "abyssJudgment": 1,
+            "crossfire": 5,
+            "shadowBlade": 2,
+            "deathRoar": 1,
+            "abyssGrasp": 2,
+            "ironGuard": 1,
+            "doubleAttack": 6
+          }
+        },
+        {
+          "seconds": 36,
+          "x": 926,
+          "foe": 861,
+          "hp": 653,
+          "left": 171222,
+          "pots": 38,
+          "mp": 243,
+          "phase": 0,
+          "uses": {
+            "abyssJudgment": 1,
+            "crossfire": 9,
+            "shadowBlade": 4,
+            "deathRoar": 2,
+            "abyssGrasp": 3,
+            "ironGuard": 2,
+            "doubleAttack": 9
+          },
+          "presses": {
+            "abyssJudgment": 1,
+            "crossfire": 9,
+            "shadowBlade": 4,
+            "deathRoar": 2,
+            "abyssGrasp": 3,
+            "ironGuard": 2,
+            "doubleAttack": 9
+          }
+        },
+        {
+          "seconds": 48,
+          "x": 854,
+          "foe": 907,
+          "hp": 697,
+          "left": 153097,
+          "pots": 35,
+          "mp": 302,
+          "phase": 0,
+          "uses": {
+            "abyssJudgment": 1,
+            "crossfire": 12,
+            "shadowBlade": 5,
+            "deathRoar": 2,
+            "abyssGrasp": 5,
+            "ironGuard": 3,
+            "doubleAttack": 13
+          },
+          "presses": {
+            "abyssJudgment": 1,
+            "crossfire": 12,
+            "shadowBlade": 5,
+            "deathRoar": 2,
+            "abyssGrasp": 5,
+            "ironGuard": 3,
+            "doubleAttack": 13
+          }
+        },
+        {
+          "seconds": 60,
+          "x": 835,
+          "foe": 893,
+          "hp": 695,
+          "left": 129614,
+          "pots": 32,
+          "mp": 240,
+          "phase": 1,
+          "uses": {
+            "abyssJudgment": 1,
+            "crossfire": 15,
+            "shadowBlade": 6,
+            "deathRoar": 3,
+            "abyssGrasp": 6,
+            "ironGuard": 4,
+            "doubleAttack": 18
+          },
+          "presses": {
+            "abyssJudgment": 1,
+            "crossfire": 15,
+            "shadowBlade": 6,
+            "deathRoar": 3,
+            "abyssGrasp": 6,
+            "ironGuard": 4,
+            "doubleAttack": 18
+          }
+        },
+        {
+          "seconds": 73,
+          "x": 768,
+          "foe": 680,
+          "hp": 621,
+          "left": 100802,
+          "pots": 31,
+          "mp": 340,
+          "phase": 1,
+          "uses": {
+            "abyssJudgment": 2,
+            "crossfire": 18,
+            "shadowBlade": 7,
+            "deathRoar": 3,
+            "abyssGrasp": 7,
+            "ironGuard": 4,
+            "doubleAttack": 18
+          },
+          "presses": {
+            "abyssJudgment": 2,
+            "crossfire": 18,
+            "shadowBlade": 7,
+            "deathRoar": 3,
+            "abyssGrasp": 7,
+            "ironGuard": 4,
+            "doubleAttack": 18
+          }
+        },
+        {
+          "seconds": 85,
+          "x": 708,
+          "foe": 765,
+          "hp": 662,
+          "left": 87575,
+          "pots": 28,
+          "mp": 266,
+          "phase": 1,
+          "uses": {
+            "abyssJudgment": 2,
+            "crossfire": 21,
+            "shadowBlade": 8,
+            "deathRoar": 3,
+            "abyssGrasp": 8,
+            "ironGuard": 5,
+            "doubleAttack": 24
+          },
+          "presses": {
+            "abyssJudgment": 2,
+            "crossfire": 21,
+            "shadowBlade": 8,
+            "deathRoar": 3,
+            "abyssGrasp": 8,
+            "ironGuard": 5,
+            "doubleAttack": 24
+          }
+        },
+        {
+          "seconds": 97,
+          "x": 746,
+          "foe": 642,
+          "hp": 645,
+          "left": 59099,
+          "pots": 26,
+          "mp": 286,
+          "phase": 2,
+          "uses": {
+            "abyssJudgment": 2,
+            "crossfire": 24,
+            "shadowBlade": 10,
+            "deathRoar": 4,
+            "abyssGrasp": 9,
+            "ironGuard": 6,
+            "doubleAttack": 28
+          },
+          "presses": {
+            "abyssJudgment": 2,
+            "crossfire": 24,
+            "shadowBlade": 10,
+            "deathRoar": 4,
+            "abyssGrasp": 9,
+            "ironGuard": 6,
+            "doubleAttack": 28
+          }
+        },
+        {
+          "seconds": 109,
+          "x": 593,
+          "foe": 510,
+          "hp": 648,
+          "left": 46816,
+          "pots": 23,
+          "mp": 338,
+          "phase": 2,
+          "uses": {
+            "abyssJudgment": 2,
+            "crossfire": 28,
+            "shadowBlade": 11,
+            "deathRoar": 4,
+            "abyssGrasp": 11,
+            "ironGuard": 6,
+            "doubleAttack": 32
+          },
+          "presses": {
+            "abyssJudgment": 2,
+            "crossfire": 28,
+            "shadowBlade": 11,
+            "deathRoar": 4,
+            "abyssGrasp": 11,
+            "ironGuard": 6,
+            "doubleAttack": 32
+          }
+        },
+        {
+          "seconds": 121,
+          "x": 588,
+          "foe": 555,
+          "hp": 632,
+          "left": 30765,
+          "pots": 21,
+          "mp": 288,
+          "phase": 2,
+          "uses": {
+            "abyssJudgment": 2,
+            "crossfire": 31,
+            "shadowBlade": 12,
+            "deathRoar": 5,
+            "abyssGrasp": 12,
+            "ironGuard": 7,
+            "doubleAttack": 36
+          },
+          "presses": {
+            "abyssJudgment": 2,
+            "crossfire": 31,
+            "shadowBlade": 15,
+            "deathRoar": 5,
+            "abyssGrasp": 12,
+            "ironGuard": 7,
+            "doubleAttack": 36
+          }
+        },
+        {
+          "seconds": 133,
+          "x": 636,
+          "foe": 694,
+          "hp": 724,
+          "left": 17728,
+          "pots": 18,
+          "mp": 250,
+          "phase": 2,
+          "uses": {
+            "abyssJudgment": 3,
+            "crossfire": 33,
+            "shadowBlade": 13,
+            "deathRoar": 5,
+            "abyssGrasp": 13,
+            "ironGuard": 7,
+            "doubleAttack": 37
+          },
+          "presses": {
+            "abyssJudgment": 3,
+            "crossfire": 33,
+            "shadowBlade": 16,
+            "deathRoar": 5,
+            "abyssGrasp": 13,
+            "ironGuard": 7,
+            "doubleAttack": 37
+          }
+        }
+      ],
+      "win": {
+        "seconds": 141,
+        "usedHP": 27,
+        "usedMP": 24,
+        "price": 510,
+        "mp": 243.71849999998636,
+        "hp": 690,
+        "abilities": {
+          "abyssJudgment": 3,
+          "crossfire": 35,
+          "shadowBlade": 14,
+          "deathRoar": 6,
+          "abyssGrasp": 13,
+          "ironGuard": 8,
+          "doubleAttack": 41
+        },
+        "signals": [
+          3,
+          5,
+          6,
+          4,
+          1,
+          2
+        ]
+      },
+      "ready": [
+        true,
+        131.7,
+        2,
+        6,
+        true,
+        null,
+        7,
+        {
+          "gather_9_ore": 8,
+          "gather_9_crystal": 6,
+          "gather_wood": 2
+        }
+      ],
+      "piece": [
+        true,
+        131.7,
+        2,
+        6,
+        false,
+        "trail_warrior_60_hat",
+        0,
+        {
+          "gather_9_ore": 4,
+          "gather_9_crystal": 3,
+          "gather_wood": 1
+        }
+      ],
+      "restored": [
+        true,
+        131.7,
+        2,
+        6,
+        false,
+        "trail_warrior_60_hat",
+        0,
+        {
+          "gather_9_ore": 4,
+          "gather_9_crystal": 3,
+          "gather_wood": 1
+        }
+      ]
+    }
+  },
+  "normal": {
+    "build": "1b5a21b3",
+    "stock": {
+      "hp": 44,
+      "mp": 50
+    },
+    "learned": "druidWorldTree KeyE",
+    "gear": {
+      "items": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 지팡이",
+          "grade": 2
+        }
+      ],
+      "power": 303.42312,
+      "maxHP": 1100,
+      "maxMP": 858
+    },
+    "fight": [
+      {
+        "seconds": 0,
+        "x": 220,
+        "foe": 1102,
+        "hp": 1100,
+        "left": 152000,
+        "pots": 44,
+        "mp": 858,
+        "phase": 0,
+        "uses": {},
+        "presses": {}
+      },
+      {
+        "seconds": 12,
+        "x": 1151,
+        "foe": 1209,
+        "hp": 1100,
+        "left": 132437,
+        "pots": 44,
+        "mp": 395,
+        "phase": 0,
+        "uses": {
+          "druidWorldTree": 1,
+          "lightningChain": 1,
+          "druidLinkBeam": 1,
+          "druidThorn": 1,
+          "druidSun": 1
+        },
+        "presses": {
+          "druidWorldTree": 1,
+          "lightningChain": 1,
+          "druidLinkBeam": 1,
+          "druidThorn": 1,
+          "druidSun": 1
+        }
+      },
+      {
+        "seconds": 24,
+        "x": 1141,
+        "foe": 991,
+        "hp": 1100,
+        "left": 102011,
+        "pots": 44,
+        "mp": 351,
+        "phase": 0,
+        "uses": {
+          "druidWorldTree": 1,
+          "lightningChain": 3,
+          "druidLinkBeam": 2,
+          "druidThorn": 2,
+          "druidSun": 1,
+          "druidRain": 1,
+          "fireball": 1
+        },
+        "presses": {
+          "druidWorldTree": 1,
+          "lightningChain": 3,
+          "druidLinkBeam": 2,
+          "druidThorn": 2,
+          "druidSun": 1,
+          "druidRain": 1,
+          "fireball": 1
+        }
+      },
+      {
+        "seconds": 36,
+        "x": 934,
+        "foe": 1124,
+        "hp": 1100,
+        "left": 75133,
+        "pots": 44,
+        "mp": 320,
+        "phase": 1,
+        "uses": {
+          "druidWorldTree": 1,
+          "lightningChain": 5,
+          "druidLinkBeam": 5,
+          "druidThorn": 4,
+          "druidSun": 1,
+          "druidRain": 2,
+          "fireball": 3,
+          "magicBolt": 1
+        },
+        "presses": {
+          "druidWorldTree": 1,
+          "lightningChain": 5,
+          "druidLinkBeam": 5,
+          "druidThorn": 4,
+          "druidSun": 1,
+          "druidRain": 2,
+          "fireball": 3,
+          "magicBolt": 1
+        }
+      },
+      {
+        "seconds": 48,
+        "x": 1229,
+        "foe": 1398,
+        "hp": 1100,
+        "left": 49289,
+        "pots": 44,
+        "mp": 437,
+        "phase": 1,
+        "uses": {
+          "druidWorldTree": 1,
+          "lightningChain": 6,
+          "druidLinkBeam": 6,
+          "druidThorn": 5,
+          "druidSun": 2,
+          "druidRain": 2,
+          "fireball": 3,
+          "magicBolt": 1
+        },
+        "presses": {
+          "druidWorldTree": 1,
+          "lightningChain": 6,
+          "druidLinkBeam": 6,
+          "druidThorn": 5,
+          "druidSun": 2,
+          "druidRain": 2,
+          "fireball": 3,
+          "magicBolt": 1
+        }
+      },
+      {
+        "seconds": 60,
+        "x": 1209,
+        "foe": 1112,
+        "hp": 1100,
+        "left": 24090,
+        "pots": 44,
+        "mp": 426,
+        "phase": 2,
+        "uses": {
+          "druidWorldTree": 1,
+          "lightningChain": 8,
+          "druidLinkBeam": 8,
+          "druidThorn": 7,
+          "druidSun": 2,
+          "druidRain": 4,
+          "fireball": 6,
+          "magicBolt": 3
+        },
+        "presses": {
+          "druidWorldTree": 1,
+          "lightningChain": 8,
+          "druidLinkBeam": 8,
+          "druidThorn": 8,
+          "druidSun": 2,
+          "druidRain": 4,
+          "fireball": 6,
+          "magicBolt": 3
+        }
+      }
+    ],
+    "win": {
+      "seconds": 71,
+      "usedHP": 0,
+      "usedMP": 9,
+      "price": 90,
+      "mp": 437.8619999999937,
+      "hp": 1100,
+      "abilities": {
+        "druidWorldTree": 1,
+        "lightningChain": 9,
+        "druidLinkBeam": 9,
+        "druidThorn": 7,
+        "druidSun": 3,
+        "druidRain": 4,
+        "fireball": 6,
+        "magicBolt": 3
+      },
+      "signals": [
+        3,
+        5,
+        6,
+        4,
+        1,
+        2
+      ]
+    },
+    "ready": null,
+    "piece": null,
+    "restored": null,
+    "pass": "druid-60 finale_5_0"
+  }
+}
