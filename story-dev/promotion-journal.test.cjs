@@ -271,3 +271,68 @@ for(const [job,key] of Object.entries(routes)){
   await checkMentorAfterReport(c,key,report.reward.xp);
  });
 }
+
+for(const [job,key] of Object.entries(routes)){
+ test(job+' · a skipped survey can be recovered without mandatory hunts, preserving a hunt override',async()=>{
+  const c=setup(job),render=cards(c),{p,LeafRoads:r,LeafQuestLog:l}=c;
+  nativeXP(c);
+  const town=job==='warrior';
+  p.story.journal.pilgrimage[key].step=13;
+  p.level=town?29:27;p.xp={warrior:1062.5,mage:860.5,archer:706.5,fighter:734.5}[job];
+  const entries={};
+  for(const k of c.LeafJobChapters.paths[job])
+   for(const m of r.monsterBook().filter(m=>m.key===k&&m.kind==='field').slice(0,4))
+    entries[m.id]={kills:1,seen:true};
+  p.story.monsterBook={version:1,entries};
+  const read=()=>{
+   const v=log(c),q=v.quests.find(r=>r.id==='vow:'+key);
+   return {id:q.id,plan:q.oathPlan,...render(v,q)};
+  };
+  const before=JSON.stringify(p),{id,plan:a,card,hud}=read();
+  assert.equal(a.path.townOnly,town);
+  assert(a.path.noHunt);assert.equal(a.path.rounds,town?2:4);
+  assert.equal(a.immediate,town?1150:2978);
+  assert.equal(a.path.road+a.path.drills,a.local);
+  assert.equal(a.path.requests,town?0:4);
+  assert.equal(a.path.collect,2);assert(a.path.rubbing);
+  assert.equal(a.next.x,1070);
+  assert(card.includes('data-recommended="true"'));
+  assert(card.includes(town?'작전판 실습 2건':'주민 부탁 4건'));
+  assert(hud.includes(town?'마을에서':'추가 토벌 없이'));
+  assert.equal(JSON.stringify(p),before);
+  assert(l.prioritizeHunt(id,a.fieldMap,true,0));
+  assert(read().card.includes('사냥만 하면 약'));
+  assert(l.prioritizeHunt(id,a.fieldMap,false,0));
+  p.x=1070;assert(r.talk());await flush();assert(r.talk());await flush();
+  const later=read().plan;
+  assert.equal(later.immediate,0);assert.equal(later.left,a.left-a.immediate);
+  assert.equal(later.next.x,town?2480:1830);
+  assert.equal(r.guidance()[2],later.next.x);
+ });
+ test(job+' · F8 page order, earned but not reported, and claimed lesson XP remain disjoint',()=>{
+  const c=setup(job),{p}=c;
+  cards(c);nativeXP(c);
+  const j=p.story.journal;
+  j.pilgrimage[key].step=13;p.level=27;p.xp=0;
+  const board=c.LeafWayboard;
+  const pages=board.remaining(),n=pages.length;
+  assert.equal(n,job==='warrior'?2:4);
+  const total=board.estimate(),last=pages.at(-1);
+  const plan=()=>log(c).quests.find(q=>q.oathPlan).oathPlan;
+  const first=plan();
+  assert(!first.path.noHunt,'missing observations cannot guarantee a no-combat route');
+  j.labFirstId='wayboard:'+key+':'+last.i;
+  assert.equal(board.estimate(),total);
+  assert.equal(board.remaining()[0].i,last.i);
+  j.wayboard={[key]:{[last.i]:{won:true}}};
+  const ready=plan();
+  assert.equal(ready.immediate,first.immediate+last.xp);
+  assert.equal(ready.path.drills,total-last.xp);
+  assert.equal(ready.local+ready.immediate,first.local+first.immediate);
+  j.wayboard[key][last.i].paid=last.xp;
+  assert.equal(board.estimate(),total-last.xp);
+  assert.deepEqual(Array.from(board.remaining(),r=>r.i),Array.from(pages.slice(0,-1),r=>r.i));
+  const paid=plan();
+  assert.equal(paid.immediate,first.immediate);assert.equal(paid.local,ready.local);
+ });
+}

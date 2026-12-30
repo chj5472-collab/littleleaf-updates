@@ -103,9 +103,8 @@ window.LeafDispatch=(()=>{
     prompt:'사냥터 네 곳에서 부탁을 들어줄까요? 25레벨부터 마친 곳을 따로 보고할 수 있어요.',
     options:['도울게요','나중에 올게요'],select:n=>{pick=n},landscape:()=>LeafRoads.witnessArt(pack.npc)}]);
    if(result!=='complete'||pick!==0||!valid())return;
-   const ledger=journal().dispatch??={};
-   ledger[key]={version:1,marks:{},paid:{}};
-   if(save()===false){delete ledger[key];msg('의뢰를 저장하지 못했어요. 다시 말을 걸어 주세요.');return}
+   const ledger={...journal().dispatch,[key]:{version:1,marks:{},paid:{}}};
+   if(!LeafJobChapters.saveHandoff(journal(),'dispatch',ledger))return;
    hud();msg(pack.title+' · 네 곳 중 어디부터 가도 좋아요.');return;
   }
   const ready=pack.fields.filter(f=>pending(book,f));
@@ -118,13 +117,14 @@ window.LeafDispatch=(()=>{
   if(!next)lines.push(...pack.ending);
   if(!ok(await meet(pack,lines,!next))||!valid())return;
   let xp=0,n=0;
+  const receipt={...book,paid:{...book.paid}};
+  if(p.level>=60)receipt.atCap={...book.atCap};
   for(const f of ready)if(pending(book,f)){
-   book.paid[f.i]=amount(f);n++;
-   if(p.level>=60)(book.atCap??={})[f.i]=true;else xp+=book.paid[f.i];
+   receipt.paid[f.i]=amount(f);n++;
+   if(p.level>=60)receipt.atCap[f.i]=true;else xp+=receipt.paid[f.i];
   }
-  if(!n)return;
-  if(xp)gainXP(xp);
-  save();hud();msg(pack.title+' · '+n+'건 보고'+(xp?'  +'+xp+' EXP':' 완료'));
+  if(!n||!LeafJobChapters.saveHandoff(journal().dispatch,key,receipt,xp))return;
+  hud();msg(pack.title+' · '+n+'건 보고'+(xp?'  +'+xp+' EXP':' 완료'));
  }
  async function visit({key,pack,book,field:f},valid){
   const mark=book.marks[f.i]??={version:1};

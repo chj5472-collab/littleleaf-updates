@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),test=require('node:test'),vm=require('node:vm'),fs=require('node:fs');
+const chapters=fs.readFileSync(__dirname+'/dist/events/job-chapters.js','utf8');
 const src=fs.readFileSync(__dirname+'/dist/events/wayboard.js','utf8');
 function home(job){
  const p={job,level:27,hp:200,map:0,x:2480,y:574,story:{journal:{pilgrimage:{last:{step:13}}}}};
@@ -7,7 +8,10 @@ function home(job){
   LeafJobChapters:{paths:{[job]:['last']},eligible:k=>k==='last',teachers:{[job]:'교관'}},
   LeafEpisodes:{open:async()=>false},StoryEvents:{play:async()=>'complete'},LeafRoads:{caseArt:()=>({})},
   xpToNextLevel:n=>n*101,total:0,gainXP(n){c.total+=n},save:()=>true,hud(){},msg(){}};
- c.window=c;vm.runInNewContext(src,c);return c;
+ const fixture=c.LeafJobChapters;
+ c.window=c;vm.createContext(c);vm.runInContext(chapters,c);
+ c.LeafJobChapters={...fixture,saveHandoff:c.LeafJobChapters.saveHandoff};
+ vm.runInContext(src,c);return c;
 }
 const flush=()=>new Promise(r=>setImmediate(r));
 for(const [job,n] of Object.entries({warrior:2,mage:4,archer:4,fighter:4})){

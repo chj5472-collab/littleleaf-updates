@@ -301,6 +301,9 @@
 #jrwin .jroath .jrroute button[aria-pressed=true]{background:#215942;color:#fff3bf;border-color:#805420}
 #jrwin .jroath .jrchoices{padding:4px 10px;background:#ead39d;font-size:12px;color:#5c3919}
 #jrwin .jroath .jroffer{margin:0}
+#jrwin .jroath .jroffer[data-recommended]{background:#e4efd3;box-shadow:inset 3px 0 #437339}
+#jrwin .jroath .jroffer[data-recommended] span b::before{content:"◆ ";color:#38612e}
+#jrhud .jrvow{display:block;color:#caf5ae;font-size:12px;font-weight:700;line-height:1.35;margin-top:3px}
 #jrwin .jroath .jroffer:last-child{border-bottom-width:0}
 
 @media (max-height:580px){

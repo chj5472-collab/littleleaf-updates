@@ -192,9 +192,16 @@ window.LeafWayboard=(()=>{
   }
   return rows;
  }
+ // Lab saves may open a later page first. The next unpaid lesson then
+ // resumes in normal order. Use receipts, never the visible page number.
+ function remaining(){
+  const key=hub(),r=client(key);if(!r||p.level>=60)return [];
+  const pages=book(key);
+  return [r.i,...lessons[p.job].map((_,i)=>i).filter(i=>i!==r.i&&!pages?.[i]?.paid)]
+   .map(i=>({i,xp:rate(i),won:!!pages?.[i]?.won}));
+ }
  function estimate(){
-  const r=client(hub());if(!r||p.level>=60)return 0;
-  return lessons[p.job].slice(r.i).reduce((n,a,i)=>n+rate(i+r.i),0);
+  return remaining().reduce((n,page)=>n+page.xp,0);
  }
  function draw(g,site,t){
   const x=site.x,y=GROUND;
@@ -229,17 +236,17 @@ window.LeafWayboard=(()=>{
   const ok=r=>r==='complete'||r==='skip';
   if(entry?.won){
    if(!ok(await StoryEvents.play([lines(review)]))||!check())return;
-   entry.paid=rate(i);entry.atCap=p.level>=60;
-   if(!entry.atCap)gainXP(entry.paid);
-   const saved=save();hud();
-   msg(saved===false?'보고를 저장하지 못했어요. 저장 공간을 확인하세요.':title+' 보고 완료'+(entry.atCap?'':' · +'+entry.paid+' EXP')+(client(key)?' · 다음 실습을 선택할 수 있어요.':''));
+   const paid=rate(i),atCap=p.level>=60;
+   if(!LeafJobChapters.saveHandoff(book(key),i,{...entry,paid,atCap},atCap?0:paid))return;
+   hud();
+   msg(title+' 보고 완료'+(atCap?'':' · +'+paid+' EXP')+(client(key)?' · 다음 실습을 선택할 수 있어요.':''));
    return;
   }
   if(!entry){
    if(!ok(await StoryEvents.play([lines(ask,answer)]))||!check())return;
-   const pages=(ledger.wayboard??={})[key]??={};
+   const previous=book(key),pages=Array.isArray(previous)?previous.slice():{...previous};
    pages[i]=entry={version:1};
-   if(save()===false){delete pages[i];msg('저장 공간을 확인한 뒤 다시 시작하세요.');return}
+   if(!LeafJobChapters.saveHandoff(ledger,'wayboard',{...ledger.wayboard,[key]:pages}))return;
    hud();
   }
   if(!check())return;
@@ -258,5 +265,5 @@ window.LeafWayboard=(()=>{
   if(!busy){busy=true;void play(a).finally(()=>{busy=false})}
   return true;
  }
- return Object.freeze({talk,spot,client,draw,log,estimate,sceneFor,debugLessons:job=>(lessons[job]||[]).map(([title])=>title)});
+ return Object.freeze({talk,spot,client,draw,log,estimate,remaining,sceneFor,debugLessons:job=>(lessons[job]||[]).map(([title])=>title)});
 })();

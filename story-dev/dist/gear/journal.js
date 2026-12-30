@@ -321,7 +321,9 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   const {target,left,immediate,local,other,earlier,area,kills,huntOnly,fieldMap,suggestion}=data;
   const hunting=window.LeafQuestLog?.prefersHunt?.(fieldMap);
   const head='<div class="jrprep jroath"><div><b>전직 준비 · Lv. '+number(target)+'</b><span>'+number(left)+' EXP 남음</span></div>';
-  const totals=[['바로 보고',immediate],['이 지역 활동',local],['이전 지역 미완',other,earlier]].filter(([,xp])=>xp>0)
+  const path=data.path;
+  const groups=path?[['작전판',path.drills],['현장',path.road]]:[['이 지역 활동',local]];
+  const totals=[['바로 보고',immediate],...groups,['이전 지역 미완',other,earlier]].filter(([,xp])=>xp>0)
    .map(([label,xp,id])=>{
     const text=label+' <b>+'+number(xp)+' EXP</b>';
     return id?'<button type="button" data-offer="'+escape(id)+'" title="이전 지역의 미완료 의뢰 보기">'+text+' ›</button>':'<span>'+text+'</span>';
@@ -331,16 +333,22 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   if(hunting)estimate=huntOnly?area+'에서 사냥만 하면 약 '+number(huntOnly)+'마리':area+'에서 '+number(left)+' EXP 필요';
   else if(left>immediate+local)estimate=(immediate+local?work+' 후 ':'')+
    (kills?area+'에서 약 '+number(kills)+'마리':number(left-immediate-local)+' EXP 필요');
-  else estimate=(immediate>=left?'보고':work)+'만으로 '+target+'레벨에 도달할 수 있어요.';
+  else if(immediate>=left)estimate='마친 의뢰를 보고하면 '+target+'레벨에 도달할 수 있어요.';
+  else if(path?.townOnly&&path.rounds)estimate=(immediate?'완료한 의뢰를 보고하고 ':'')+'작전판 실습 '+path.rounds+'건을 보고하면 마을에서 '+target+'레벨에 도달해요.';
+  else if(path?.noHunt){
+   const acts=[path.rounds&&'작전판 '+path.rounds+'건',path.requests&&'주민 부탁 '+path.requests+'건',
+    path.collect&&'채집 '+path.collect+'곳',path.rubbing&&'푸른 탁본'].filter(Boolean);
+   estimate='추가 토벌 없이 '+target+'레벨에 도달할 수 있어요. '+(acts.length?acts.join(' · ')+' 후 ':'')+'마을에 보고하세요.';
+  }else estimate=work+'으로 '+target+'레벨에 도달할 수 있어요.';
   const previous=!hunting&&earlier&&Number.isFinite(data.withEarlier)?
    '<br>이전 지역 조사까지 보고하면 '+(data.withEarlier?'추가 사냥 약 '+number(data.withEarlier)+'마리':number(target)+'레벨에 도달해요.'):'';
   const map=Number.isInteger(fieldMap)?'<button type="button" data-prep-map="'+fieldMap+'" title="'+escape(area)+' 지도 보기">'+ico('pin',15)+escape(area)+' 지도</button>':'';
   const toggle=(suggestion||hunting)&&map?'<button type="button" data-hunt="'+fieldMap+'" aria-pressed="'+!!hunting+'">'+ico('flag',15)+'사냥터 우선'+(hunting?' 해제':'')+'</button>':'';
-  const tasks=data.tasks.map(t=>'<button class="jroffer" type="button" data-offer="'+escape(t.id)+'" title="일반 퀘스트 보기">'+
+  const tasks=data.tasks.map(t=>'<button'+(!hunting&&data.next?.id===t.id?' data-recommended="true"':'')+' class="jroffer" type="button" data-offer="'+escape(t.id)+'" title="일반 퀘스트 보기">'+
    ico('book',15)+'<span><b>'+escape(t.name)+'</b>'+(t.area?' · '+escape(t.area):'')+'<small>'+escape(t.hint)+'</small></span><strong>+'+number(t.xp)+' EXP</strong> ›</button>').join('');
   return head+(totals?'<div class="jrtotals">'+totals+'</div>':'')+'<div class="jrplan">'+escape(estimate)+previous+
    (map?'<div class="jrroute">'+map+toggle+'</div>':'')+'</div>'+
-   (tasks?'<div class="jrchoices">선택 활동 · 눌러서 의뢰 보기</div>'+tasks:'')+'</div>';
+   (tasks?'<div class="jrchoices">선택 활동 · 눌러서 의뢰 보기'+(!hunting&&data.next?'　◆ 다음 추천':'')+'</div>'+tasks:'')+'</div>';
  }
  // Keep the HUD at a single side quest. In the notebook, opening a line
  // only switches the detail page. It never accepts, pays, or pins a quest.
@@ -548,6 +556,8 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
     (q.preparation?'<span class="jrturn">'+number(q.preparation.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 수호자 준비</span>':'')+
     (step?'<span class="jrguide jrsurvey">'+escape(q.preparation.area)+' · '+escape(step)+'</span>':'')+
     (plan?'<span class="jrturn">'+number(plan.left)+' EXP 남음 · '+escape(key||'퀘스트')+' 전직 준비</span>':'')+
+    (next&&plan.path?.noHunt?'<span class="jrvow">'+(plan.left<=plan.immediate?'보고만으로 Lv.30 가능':
+     plan.path.townOnly?'마을에서 Lv.30 가능':'추가 토벌 없이 Lv.30 가능')+'</span>':'')+
     (side&&q.fieldNote?'<span class="jrturn">'+escape(q.fieldNote)+'</span>':'')+
     (offer?'<span class="jrguide jrsurvey" data-offer="'+escape(offer.id)+'">선택 · '+escape(offer.line)+' ›</span>':'')+
     (late&&!side&&q.practice?'<span class="jrguide jrsurvey">첫 실전 · <b>'+escape(q.practice.heading)+'</b><br>'+escape(q.practice.detail)+'<br>선택 보상 · '+escape(q.practice.reward)+'</span>':'')+

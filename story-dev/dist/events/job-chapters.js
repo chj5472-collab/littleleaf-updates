@@ -469,6 +469,27 @@ window.LeafJobChapters=(()=>{
   const s=journal().surveys?.[j.key];
   if(j.story&&!s?.copy&&!journal().rubbings?.[j.key])return {x:310,name:'푸른 탁본',key:j.key,mark:'sideOffer'};
  }
+ // Swap in an isolated receipt and save it together with the XP. The normal
+ // gainXP call saves itself, so defer that write until both updates are ready.
+ function saveHandoff(owner,key,next,xp=0){
+  const had=Object.hasOwn(owner,key),prior=owner[key],hero=p;
+  const stats=xp&&{level:hero.level,xp:hero.xp,hp:hero.hp,mp:hero.mp};
+  const pending=typeof levelUpPending!=='undefined'&&levelUpPending;
+  if(Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!window.LeafFieldReaction?.active?.()){
+   owner[key]=next;
+   try{
+    if(xp)gainXP(xp,false);
+    if(save()!==false)return true;
+   }catch{}
+   if(had)owner[key]=prior;else delete owner[key];
+   if(stats){
+    Object.assign(hero,stats);
+    if(typeof levelUpPending!=='undefined')levelUpPending=pending;
+   }
+  }
+  hud();msg('저장하지 못했어요. 저장 공간을 확인한 뒤 다시 말을 걸어 주세요.');
+  return false;
+ }
  function archiveTalk(){
   const a=archive();if(!a||!near(a.x))return false;
   const {key,rows,ready,offered,across}=a;
@@ -513,13 +534,14 @@ window.LeafJobChapters=(()=>{
    if(journal()!==owner||map()?.journey?.key!==key||map().journey.i!==0)return;
    const live=reportDesk(key);
    if(!live||live.across!==across)return;
-   const book=owner.surveys??={};
+   const book={...owner.surveys};
    if(accept){
     for(const id of pages){
      if(!eligible(id)||book[id])continue;
      book[id]=owner.rubbings?.[id]?{paid:{},copy:true}:{paid:{}};
     }
-    save();hud();msg(complete.length?(p.level>=60?'조사 수락 · 마렌에게 다시 보고하세요.':'조사 수락 · 마렌에게 다시 보고하면 '+value(complete)+' EXP'):town+' 현장 조사 수락');return;
+    if(!saveHandoff(owner,'surveys',book))return;
+    hud();msg(complete.length?(p.level>=60?'조사 수락 · 마렌에게 다시 보고하세요.':'조사 수락 · 마렌에게 다시 보고하면 '+value(complete)+' EXP'):town+' 현장 조사 수락');return;
    }
    let xp=0,count=0;
    for(const row of live.ready){
@@ -527,13 +549,12 @@ window.LeafJobChapters=(()=>{
     const [,id,i]=row.id.split(':'),s=book[id];
     if(!s||s.paid?.[i])continue;
     // Keep the old positive receipt even when no experience can be earned.
-    (s.paid??={})[i]=levelXP(row.level);
-    if(p.level>=60)(s.atCap??={})[i]=true;
+    book[id]={...s,paid:{...s.paid,[i]:levelXP(row.level)}};
+    if(p.level>=60)book[id].atCap={...s.atCap,[i]:true};
     xp+=row.reward.xp;count++;
    }
-   if(count){
-    if(xp)gainXP(xp);
-    save();hud();
+   if(count&&saveHandoff(owner,'surveys',book,xp)){
+    hud();
     msg('현장 조사 '+count+'건 보고'+(xp?' · +'+xp+' EXP':' 완료')+(trainingTown()?' · 30레벨까지 '+missing()+' EXP':''));
    }
   });
@@ -583,12 +604,30 @@ window.LeafJobChapters=(()=>{
   const field=open.filter(r=>r.id.startsWith('dispatch:'+hub+':'));
   const reports=field.filter(ready),errands=field.filter(r=>!ready(r));
   const page=open.find(r=>r.id.startsWith('wayboard:'+hub+':'));
-  const board=page?Math.max(page.reward.xp,window.LeafWayboard?.estimate?.()||0):0;
+  const pages=page?window.LeafWayboard?.remaining?.():null;
+  const board=pages?pages.reduce((n,a)=>n+a.xp,0):page?Math.max(page.reward.xp,window.LeafWayboard?.estimate?.()||0):0;
   const sum=list=>list.reduce((n,r)=>n+r.reward.xp,0);
   const signed=page&&ready(page)?page.reward.xp:0;
   const immediate=sum(records)+sum(reports)+signed;
   const local=sum(home)+sum(errands)+board-signed;
   const other=sum(pending)-sum(home);
+  // Separate turn-ins, new drills and fieldwork. A won page is already
+  // in immediate. Old saves may lack species entries, unlike current runs.
+  const drills=board-signed,road=local-drills,townOnly=immediate+drills>=left;
+  const needsFight=home.filter(r=>/:(0|3)$/.test(r.id));
+  const noHunt=immediate+local-sum(needsFight)>=left;
+  const stillInTown=map()?.journey?.key===hub&&map().journey.i===0;
+  let rounds=0,required=left-immediate;
+  for(const a of pages||[]){
+   if(required<=0)break;
+   if(signed&&a===pages[0])continue;
+   required-=a.xp;if(!a.won)rounds++;
+  }
+  const path={townOnly,noHunt,drills,road,rounds,collect:0,rubbing:false,requests:errands.length};
+  for(const r of home){
+   if(r.id.endsWith(':1'))path.collect=r.objectives[0].total-r.objectives[0].count;
+   if(r.id.endsWith(':2'))path.rubbing=true;
+  }
   const tasks=[],muted=journal().muted||[],allowed=r=>!muted.includes(r.id);
   let suggestion=null;
   function task(group,name,hint,x,label,xp=sum(group)){
@@ -605,9 +644,13 @@ window.LeafJobChapters=(()=>{
   if(reports.length)task(reports,reports[0].npc+' · '+reports.length+'건','마을 중앙 오른쪽에서 보고',client?.x,reports[0].npc+'에게 보고');
   const exercise=()=>{
    const tip=signed?'결과 보고':page.status==='available'?'실습 시작':'실습 이어 하기';
-   task([page],'교관의 작전판','오른쪽 끝에서 '+tip+(board>page.reward.xp?' · 다음 실습 포함':''),window.LeafWayboard?.client?.(hub)?.x,'작전판 · '+tip,board);
+   const more=pages?.length>1?' · 남은 '+pages.length+'건 합계':board>page.reward.xp?' · 다음 실습 포함':'';
+   task([page],'교관의 작전판','마을 오른쪽 끝 · '+tip+more,window.LeafWayboard?.client?.(hub)?.x,'작전판 · '+tip,board);
   };
-  if(signed)exercise();
+  // Prioritize the board only in town. An accepted assignment still
+  // points at its object on the field, even one XP short of promotion.
+  const preferBoard=page&&townOnly&&stillInTown;
+  if(signed||preferBoard)exercise();
   if(errands.length){
    const who=errands[0].npc,offer=errands[0].status==='available';
    task(errands,who+' · 부탁 '+errands.length+'건',offer?'마을 중앙 오른쪽에서 수락':'현장을 조사하고 마을에서 보고',client?.x,offer?who+'에게 부탁 받기':'');
@@ -616,7 +659,7 @@ window.LeafJobChapters=(()=>{
    const offer=home[0].status==='available';
    task(home,'마렌 · 현장 조사 '+home.length+'건',offer?'의뢰를 받은 뒤 현장 조사':home[0].objectives[0].label,archiveX,offer?'마렌 · 조사 수락':'');
   }
-  if(page&&!signed)exercise();
+  if(page&&!signed&&!preferBoard)exercise();
   const visits=errands.concat(home).filter(r=>r.status==='active'&&allowed(r));
   suggestion=fieldAdvice(hub,visits,left,immediate,suggestion)||suggestion;
   const hunt=!!window.LeafQuestLog?.prefersHunt?.(fieldMap);
@@ -633,7 +676,7 @@ window.LeafJobChapters=(()=>{
   const earlier=old[0]?.id||null;
   const withEarlier=earlier&&!hunt&&left>immediate+local?
    window.LeafRoads?.trainingKills?.(fieldMap,immediate+local+other)??null:null;
-  aim.oathPlan={target:30,left,immediate,local,other,earlier,withEarlier,area,fieldMap,kills,huntOnly,tasks,suggestion,next};
+  aim.oathPlan={target:30,left,immediate,local,other,earlier,withEarlier,area,fieldMap,kills,huntOnly,tasks,suggestion,next,path};
   if(next){aim.map=next.map;aim.region=MAPS[next.map].name}
   adviceCache={owner:p,story:p.story,map:p.map,level:p.level,xp:p.xp,fieldMap,hunt,next,time:Date.now()};
  }
@@ -1013,6 +1056,6 @@ window.LeafJobChapters=(()=>{
   const mastery=Object.entries(lessons).map(([secondJob,[skill,name,legacy]])=>({secondJob,skill,name,legacy}));
   return {story,mastery,topics:topics.slice(),archiveX};
  }
- return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,bindMastery,updateDescriptions,promotionReady,pledgeEcho,teachers,paths,tally,
+ return Object.freeze({debugPlans,field,active,log,intro,landing,eligible,speak,archive,archiveMark,saveHandoff,trainingTown,trainingAdvice,resident,visit,conclude,mentorVisit,mentorPin,masteryDraw,masteryKill,bindMastery,updateDescriptions,promotionReady,pledgeEcho,teachers,paths,tally,
   townSpeaker:key=>tales[key]?.[1],seen:key=>data()?.[key]?.seen||[]});
 })();
