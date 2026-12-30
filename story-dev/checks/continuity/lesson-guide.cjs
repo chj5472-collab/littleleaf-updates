@@ -69,12 +69,23 @@ async function run(browser,url,test){
  };
 
  const shot=name=>page.screenshot({path:path.join(output,tag+'-'+name+'.png')});
+ // On a busy Windows runner a held key can travel another frame or two
+ // before keyup. Release early, wait for a stop and correct using keys only.
  const move=async x=>{
-  const right=await page.evaluate(x=>p.x<x,x),k=right?'ArrowRight':'ArrowLeft';
-  if(await page.evaluate(x=>Math.abs(p.x-x)<10,x))return;
-  await page.keyboard.down(k);
-  try{await page.waitForFunction(({right,x})=>right?p.x>=x:p.x<=x,{right,x},{timeout:9000})}
-  finally{await page.keyboard.up(k)}
+  for(let attempt=0;attempt<7;attempt++){
+   const delta=await page.evaluate(x=>x-p.x,x);
+   if(Math.abs(delta)<=26)return;
+   const right=delta>0,k=right?'ArrowRight':'ArrowLeft';
+   if(Math.abs(delta)<=100){
+    await page.keyboard.press(k,{delay:Math.max(48,Math.min(155,Math.round(Math.abs(delta)*2.1)))});
+   }else{
+    await page.keyboard.down(k);
+    try{await page.waitForFunction(({right,x})=>right?p.x>=x-42:p.x<=x+42,{right,x},{timeout:15000})}
+    finally{await page.keyboard.up(k)}
+   }
+   await page.waitForTimeout(205);
+  }
+  assert(await page.evaluate(x=>Math.abs(p.x-x)<48,x),'Failed to stop within interaction range '+x);
  };
  const report=async()=>{
   await move(1190);await key('Space');await page.waitForFunction(()=>StoryEvents.active());
@@ -82,7 +93,7 @@ async function run(browser,url,test){
  };
  const travel=async stage=>{
   const x=await page.evaluate(stage=>MAPS[p.map].localLinks.find(e=>e.dir===(stage?1:-1)).x,stage);
-  await move(x+(stage?-45:45));await key('ArrowDown');
+  await move(x);await key('ArrowDown');
   await page.waitForFunction(stage=>MAPS[p.map].finale.stage===stage,stage);await idle();
  };
  const hud=async(direction,n)=>{
