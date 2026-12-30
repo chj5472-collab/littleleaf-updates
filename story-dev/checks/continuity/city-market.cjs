@@ -1,18 +1,20 @@
 'use strict';
 // Three temporary character slots, each in a separate incognito context.
+// PREVIOUS_GAME=/previous/patched/dist tests actual slot migration and Lv.15 gear.
 // BEFORE=1 takes comparable panoramas on a build without the new counters.
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
 const url=pathToFileURL(path.resolve(process.env.GAME,'index.html')).href;
-const output=path.resolve(process.env.PATROL_OUT||path.join(__dirname,'../../../../streets54'));
-const before=process.env.BEFORE==='1',phase=before?'before':'after';
+const oldUrl=process.env.PREVIOUS_GAME&&pathToFileURL(path.resolve(process.env.PREVIOUS_GAME,'index.html')).href;
+const output=path.resolve(process.env.PATROL_OUT||'city-market-qa');
+const before=process.env.BEFORE==='1',phase=oldUrl?'upgrade':before?'before':'after';
 const jobs=[['mage','stillwater','staff'],['archer','pinewatch','shortbow'],['fighter','emberstep','handWrap']];
 fs.mkdirSync(output,{recursive:true});
-function prep({job,town,weapon}){
+function prep({job,town,weapon,level}){
  started=true;characterCreated=true;activeCharacterSlot=0;custom.name='은솔';
  p.story={id:'patrol',items:[],history:{},status:'done',chapter:1,journal:{windhaven:{},pins:[],entries:{},muted:[]}};
  p.level=10;p.xp=0;LeafChapter.debugRouteStart({job,map:Story.ids['landing_'+job]});
- setFirstJob(job);p.level=12;p.secondJob=null;
+ setFirstJob(job);p.level=level;p.secondJob=null;
  const j=p.story.journal;j.windhaven.arrivedJob=job;
  delete j.windhaven.debugReplay;delete j.windhaven.farewellJob;delete j.windhaven.passageJob;
  p.equipment={weapon,armor:false};initJobState();initializeStats();
@@ -28,7 +30,7 @@ function inspect(){
  const m=MAPS[p.map],archive=LeafJobChapters.archive?.(),resident=LeafJobChapters.resident?.(),first=LeafFirstJob;
  const items=first.rows(p).map(r=>{
   const it=first.get(r.itemId);
-  return {uid:r.uid,id:r.itemId,name:it.name,job:it.job,slot:it.slot,grade:LeafEquipment.gradeOf(r),enhance:r.enhance,usable:first.usable(p,it)};
+  return {uid:r.uid,required:first.plan(it).level,worn:first.equipped(p,r),id:r.itemId,name:it.name,job:it.job,slot:it.slot,grade:LeafEquipment.gradeOf(r),enhance:r.enhance,usable:first.usable(p,it)};
  });
  return {area:m.storyId,name:m.name,index:m.journey?.i,x:p.x,y:p.y,width:WORLD,camera:cam,level:p.level,hp:p.hp,job:p.job,
   menu:menuOpen,dialog:StoryDialogue.active(),coins:p.coins,pots:p.potions,
@@ -98,7 +100,7 @@ async function visit(browser,[job,town,weapon]){
  }
  async function buy(root,kind,supply){
   const n=supply?2:1,old=await read();
-  const product=supply?root.locator('.lm-buy[aria-label^="'+supply.name+' ·"]').first():root.locator('.lm-buy').first();
+  const product=supply?root.locator('.lm-buy[aria-label^="'+supply.name+' ·"]').first():root.locator('.lm-buy').nth(oldUrl?(kind==='armor'?6:job==='mage'?4:3):0);
   await product.waitFor({timeout:3700});
   const title=(await product.getAttribute('aria-label')).split(' · ')[0];
   const price=Number((await product.locator('.lm-price').innerText()).replace(/\D/g,''));assert(price>0);
@@ -195,13 +197,41 @@ async function visit(browser,[job,town,weapon]){
   assert.equal(restored.last,home.spring.id);
   assert.equal(restored.survey,end.survey);
  }
+ async function tryOldSlot(start){
+  assert.equal(start.level,15);assert.equal(start.coins,90000);assert.equal(start.district,'square');
+  await snap('migrated');
+  const market=await portal(d=>d.district==='market','to-market');
+  for(const a of market.shops.filter(v=>v.kind==='weapon'||v.kind==='armor')){
+   const root=await meet(a);await buy(root,a.kind);await close();
+  }
+  await tap('KeyI');await wait(550);
+  for(const {item} of trades){
+   assert.equal(item.required,15);assert(!item.worn);
+   let piece=page.locator('#inventoryDetails .ll-cell[aria-label*="'+item.name+'"]:visible').first();
+   if(!await piece.count())await page.locator('#inventoryDetails .skill-tab:has-text("장비")').click();
+   await piece.dblclick();await wait(410);
+   assert((await read()).items.find(r=>r.uid===item.uid).worn,item.name);
+  }
+  await snap('worn');await tap('Escape');await wait(230);
+  const home=await portal(d=>d.id===town,'from-market');
+  await go(1240);await snap('wardrobe');await reopen();
+  const end=await snap('saved');assert(end.items.length===2&&end.items.every(it=>it.worn));
+  assert.deepEqual(ledger(end),ledger(home));assert.equal(end.level,start.level);assert.equal(end.task,start.task);
+ }
  try{
-  await page.goto(url,{waitUntil:'domcontentloaded'});await wait(510);
-  await page.evaluate(prep,{job,town,weapon});await reopen();
+  const level=oldUrl?15:12;
+  await page.goto(oldUrl||url,{waitUntil:'domcontentloaded'});await wait(510);
+  await page.evaluate(prep,{job,town,weapon,level});
+  if(oldUrl){
+   await reopen();const prev=await snap('previous');assert(!prev.district);
+   assert.equal(prev.level,15);assert.equal(prev.index,0);assert.equal(prev.job,job);
+   await page.goto(url,{waitUntil:'domcontentloaded'});await wait(620);
+  }
+  await reopen();
   const start=await read();
-  assert.equal(start.job,job);assert.equal(start.index,0);assert.equal(start.level,12);assert.equal(start.task,1);
-  await panorama();
-  if(!before)await testMarket();
+  assert.equal(start.job,job);assert.equal(start.index,0);assert.equal(start.level,level);assert.equal(start.task,1);
+  if(oldUrl)await tryOldSlot(start);
+  else{await panorama();if(!before)await testMarket()}
   assert.deepEqual(errors,[]);
   console.log('PASS',phase,town);
  }catch(e){
@@ -211,6 +241,6 @@ async function visit(browser,[job,town,weapon]){
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME,args:['--allow-file-access-from-files','--disable-gpu','--disable-accelerated-2d-canvas','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage']});
  const names=process.argv.slice(2),selected=jobs.filter(([job,town])=>!names.length||names.includes(job)||names.includes(town));
- try{assert(selected.length);if(before)await Promise.all(selected.map(cfg=>visit(b,cfg)));else for(const cfg of selected)await visit(b,cfg)}
+ try{assert(selected.length);if(before||oldUrl)await Promise.all(selected.map(cfg=>visit(b,cfg)));else for(const cfg of selected)await visit(b,cfg)}
  finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

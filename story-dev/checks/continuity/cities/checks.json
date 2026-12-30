@@ -1,0 +1,1795 @@
+{
+  "date": "2026-12-30",
+  "build": "e7877e49",
+  "input": "Isolated Playwright browser contexts. Only initial temporary profiles prepared with debugRouteStart. UI actions after slot selection.",
+  "runs": [
+    {
+      "job": "mage",
+      "town": "stillwater",
+      "entry": [
+        {
+          "name": "arrival",
+          "map": "landing_mage",
+          "x": 220,
+          "job": null,
+          "level": 10,
+          "weapon": null,
+          "coins": 30,
+          "scrolls": 0
+        },
+        {
+          "name": "oath",
+          "map": "landing_mage",
+          "x": 256,
+          "job": null,
+          "level": 10,
+          "weapon": null,
+          "coins": 30,
+          "scrolls": 0
+        },
+        {
+          "name": "changed",
+          "map": "landing_mage",
+          "x": 256,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "stillwater",
+          "map": "stillwater",
+          "x": 1600,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "stillwater_market",
+          "map": "stillwater_market",
+          "x": 310,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "smith",
+          "map": "stillwater_market",
+          "x": 473,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "weapon",
+          "map": "stillwater_market",
+          "x": 981,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "armor",
+          "map": "stillwater_market",
+          "x": 1498,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "general",
+          "map": "stillwater_market",
+          "x": 2011,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "scroll",
+          "map": "stillwater_market",
+          "x": 2011,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "stillwater_hall",
+          "map": "stillwater_hall",
+          "x": 1930,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "stillwater",
+          "map": "stillwater",
+          "x": 2475,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "saved",
+          "map": "stillwater",
+          "x": 288,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "stillwater_market",
+          "map": "stillwater_market",
+          "x": 310,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "returned",
+          "map": "stillwater",
+          "x": 690,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 20,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        },
+        {
+          "name": "resumed",
+          "map": "stillwater",
+          "x": 288,
+          "job": "mage",
+          "level": 10,
+          "weapon": "staff",
+          "coins": 20,
+          "scrolls": 0,
+          "task": "vow:stillwater:0"
+        }
+      ],
+      "savedShop": [
+        {
+          "label": "west",
+          "area": "stillwater",
+          "name": "마법도시 아르카나",
+          "coins": 90000,
+          "count": {
+            "hp_potion": 0,
+            "mp_potion": 0
+          },
+          "items": [],
+          "task": 1,
+          "last": "spring_windhaven",
+          "survey": false
+        },
+        {
+          "label": "market-rejoin",
+          "area": "stillwater_market",
+          "name": "달유리 상점가",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "mage_basic_10_hat",
+              "name": "마법 견습생의 고깔모자",
+              "job": "mage",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "mage_basic_10_staff",
+              "name": "마법 견습생의 지팡이",
+              "job": "mage",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_windhaven",
+          "survey": false
+        },
+        {
+          "label": "to-field-arrive",
+          "area": "st_shore",
+          "name": "등불 나루",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "mage_basic_10_hat",
+              "name": "마법 견습생의 고깔모자",
+              "job": "mage",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "mage_basic_10_staff",
+              "name": "마법 견습생의 지팡이",
+              "job": "mage",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_stillwater",
+          "survey": true
+        },
+        {
+          "label": "saved",
+          "area": "stillwater",
+          "name": "마법도시 아르카나",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "mage_basic_10_hat",
+              "name": "마법 견습생의 고깔모자",
+              "job": "mage",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "mage_basic_10_staff",
+              "name": "마법 견습생의 지팡이",
+              "job": "mage",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_stillwater",
+          "survey": true
+        }
+      ],
+      "trades": [
+        {
+          "kind": "general",
+          "n": 2,
+          "price": 10,
+          "title": "체력 물약",
+          "coins": 89980
+        },
+        {
+          "kind": "general",
+          "n": 2,
+          "price": 10,
+          "title": "마나 물약",
+          "coins": 89960
+        },
+        {
+          "kind": "armor",
+          "n": 1,
+          "price": 900,
+          "title": "마법 견습생의 고깔모자",
+          "coins": 89060
+        },
+        {
+          "kind": "weapon",
+          "n": 1,
+          "price": 1900,
+          "title": "마법 견습생의 지팡이",
+          "coins": 87160
+        },
+        {
+          "kind": "smith",
+          "cost": 4,
+          "result": "강화 성공 · +0 → +1\n4 코인 사용"
+        }
+      ],
+      "training": [
+        {
+          "label": "square",
+          "area": "stillwater",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "width960",
+          "area": "stillwater",
+          "targets": [],
+          "rack": 0.14,
+          "badgeClear": true
+        },
+        {
+          "label": "width1366",
+          "area": "stillwater",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "width1280",
+          "area": "stillwater",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "visit-door",
+          "area": "stillwater",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "visit-arrive",
+          "area": "stillwater_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "teacher",
+          "area": "stillwater_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "choose",
+          "area": "stillwater_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "begin",
+          "area": "stillwater_hall",
+          "targets": [
+            1060
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim0",
+          "area": "stillwater_hall",
+          "targets": [
+            1060
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit0",
+          "area": "stillwater_hall",
+          "targets": [
+            1496
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim1",
+          "area": "stillwater_hall",
+          "targets": [
+            1496
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit1",
+          "area": "stillwater_hall",
+          "targets": [
+            882
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim2",
+          "area": "stillwater_hall",
+          "targets": [
+            882
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit2",
+          "area": "stillwater_hall",
+          "targets": [
+            1262
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim3",
+          "area": "stillwater_hall",
+          "targets": [
+            1262
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit3",
+          "area": "stillwater_hall",
+          "targets": [],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "replay",
+          "area": "stillwater_hall",
+          "targets": [],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "market-door",
+          "area": "stillwater_hall",
+          "targets": [
+            1060
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "market-arrive",
+          "area": "stillwater_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "shops",
+          "area": "stillwater_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "atlas",
+          "area": "stillwater_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "back-door",
+          "area": "stillwater_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "back-arrive",
+          "area": "stillwater_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "reopen",
+          "area": "stillwater_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "home-door",
+          "area": "stillwater_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "home-arrive",
+          "area": "stillwater",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        }
+      ],
+      "pageErrors": {
+        "landing": [],
+        "hall": [],
+        "market": [],
+        "migration": []
+      },
+      "fromA2281494": [
+        {
+          "label": "previous",
+          "area": "stillwater",
+          "level": 15,
+          "coins": 90000,
+          "task": 1,
+          "items": []
+        },
+        {
+          "label": "migrated",
+          "area": "stillwater",
+          "level": 15,
+          "coins": 90000,
+          "task": 1,
+          "items": []
+        },
+        {
+          "label": "saved",
+          "area": "stillwater",
+          "level": 15,
+          "coins": 86700,
+          "task": 1,
+          "items": [
+            {
+              "uid": "g1",
+              "required": 15,
+              "worn": true,
+              "id": "mage_basic_15_staff",
+              "name": "물결 서기의 지팡이",
+              "job": "mage",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "required": 15,
+              "worn": true,
+              "id": "mage_basic_15_hat",
+              "name": "물결 서기의 고깔모자",
+              "job": "mage",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "archer",
+      "town": "pinewatch",
+      "entry": [
+        {
+          "name": "arrival",
+          "map": "landing_archer",
+          "x": 220,
+          "job": null,
+          "level": 10,
+          "weapon": null,
+          "coins": 30,
+          "scrolls": 0
+        },
+        {
+          "name": "oath",
+          "map": "landing_archer",
+          "x": 256,
+          "job": null,
+          "level": 10,
+          "weapon": null,
+          "coins": 30,
+          "scrolls": 0
+        },
+        {
+          "name": "changed",
+          "map": "landing_archer",
+          "x": 256,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "pinewatch",
+          "map": "pinewatch",
+          "x": 1600,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "pinewatch_market",
+          "map": "pinewatch_market",
+          "x": 310,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "smith",
+          "map": "pinewatch_market",
+          "x": 482,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "weapon",
+          "map": "pinewatch_market",
+          "x": 985,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "armor",
+          "map": "pinewatch_market",
+          "x": 1497,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "general",
+          "map": "pinewatch_market",
+          "x": 2010,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "scroll",
+          "map": "pinewatch_market",
+          "x": 2010,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "pinewatch_hall",
+          "map": "pinewatch_hall",
+          "x": 1930,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "pinewatch",
+          "map": "pinewatch",
+          "x": 2475,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "saved",
+          "map": "pinewatch",
+          "x": 288,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "pinewatch_market",
+          "map": "pinewatch_market",
+          "x": 310,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "returned",
+          "map": "pinewatch",
+          "x": 690,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 20,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        },
+        {
+          "name": "resumed",
+          "map": "pinewatch",
+          "x": 288,
+          "job": "archer",
+          "level": 10,
+          "weapon": "shortbow",
+          "coins": 20,
+          "scrolls": 0,
+          "task": "vow:pinewatch:0"
+        }
+      ],
+      "savedShop": [
+        {
+          "label": "west",
+          "area": "pinewatch",
+          "name": "솔바람 초소",
+          "coins": 90000,
+          "count": {
+            "hp_potion": 0,
+            "mp_potion": 0
+          },
+          "items": [],
+          "task": 1,
+          "last": "spring_windhaven",
+          "survey": false
+        },
+        {
+          "label": "market-rejoin",
+          "area": "pinewatch_market",
+          "name": "솔그늘 상점가",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "archer_basic_10_hat",
+              "name": "숲길 정찰병의 두건",
+              "job": "archer",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "archer_basic_10_shortbow",
+              "name": "숲길 정찰병의 단궁",
+              "job": "archer",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_windhaven",
+          "survey": false
+        },
+        {
+          "label": "to-field-arrive",
+          "area": "pw_fern",
+          "name": "솔이슬 오솔길",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "archer_basic_10_hat",
+              "name": "숲길 정찰병의 두건",
+              "job": "archer",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "archer_basic_10_shortbow",
+              "name": "숲길 정찰병의 단궁",
+              "job": "archer",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_pinewatch",
+          "survey": true
+        },
+        {
+          "label": "saved",
+          "area": "pinewatch",
+          "name": "솔바람 초소",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "archer_basic_10_hat",
+              "name": "숲길 정찰병의 두건",
+              "job": "archer",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "archer_basic_10_shortbow",
+              "name": "숲길 정찰병의 단궁",
+              "job": "archer",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_pinewatch",
+          "survey": true
+        }
+      ],
+      "trades": [
+        {
+          "kind": "general",
+          "n": 2,
+          "price": 10,
+          "title": "체력 물약",
+          "coins": 89980
+        },
+        {
+          "kind": "general",
+          "n": 2,
+          "price": 10,
+          "title": "마나 물약",
+          "coins": 89960
+        },
+        {
+          "kind": "armor",
+          "n": 1,
+          "price": 900,
+          "title": "숲길 정찰병의 두건",
+          "coins": 89060
+        },
+        {
+          "kind": "weapon",
+          "n": 1,
+          "price": 1900,
+          "title": "숲길 정찰병의 단궁",
+          "coins": 87160
+        },
+        {
+          "kind": "smith",
+          "cost": 4,
+          "result": "강화 성공 · +0 → +1\n4 코인 사용"
+        }
+      ],
+      "training": [
+        {
+          "label": "square",
+          "area": "pinewatch",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "width960",
+          "area": "pinewatch",
+          "targets": [],
+          "rack": 0.14,
+          "badgeClear": true
+        },
+        {
+          "label": "width1366",
+          "area": "pinewatch",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "width1280",
+          "area": "pinewatch",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "visit-door",
+          "area": "pinewatch",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "visit-arrive",
+          "area": "pinewatch_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "teacher",
+          "area": "pinewatch_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "choose",
+          "area": "pinewatch_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "begin",
+          "area": "pinewatch_hall",
+          "targets": [
+            1450
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim0",
+          "area": "pinewatch_hall",
+          "targets": [
+            1450
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit0",
+          "area": "pinewatch_hall",
+          "targets": [
+            1450
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim1",
+          "area": "pinewatch_hall",
+          "targets": [
+            1450
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit1",
+          "area": "pinewatch_hall",
+          "targets": [
+            1450
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim2",
+          "area": "pinewatch_hall",
+          "targets": [
+            1450
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit2",
+          "area": "pinewatch_hall",
+          "targets": [],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "replay",
+          "area": "pinewatch_hall",
+          "targets": [],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "market-door",
+          "area": "pinewatch_hall",
+          "targets": [
+            1450
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "market-arrive",
+          "area": "pinewatch_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "shops",
+          "area": "pinewatch_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "atlas",
+          "area": "pinewatch_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "back-door",
+          "area": "pinewatch_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "back-arrive",
+          "area": "pinewatch_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "reopen",
+          "area": "pinewatch_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "home-door",
+          "area": "pinewatch_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "home-arrive",
+          "area": "pinewatch",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        }
+      ],
+      "pageErrors": {
+        "landing": [],
+        "hall": [],
+        "market": [],
+        "migration": []
+      },
+      "fromA2281494": [
+        {
+          "label": "previous",
+          "area": "pinewatch",
+          "level": 15,
+          "coins": 90000,
+          "task": 1,
+          "items": []
+        },
+        {
+          "label": "migrated",
+          "area": "pinewatch",
+          "level": 15,
+          "coins": 90000,
+          "task": 1,
+          "items": []
+        },
+        {
+          "label": "saved",
+          "area": "pinewatch",
+          "level": 15,
+          "coins": 86700,
+          "task": 1,
+          "items": [
+            {
+              "uid": "g1",
+              "required": 15,
+              "worn": true,
+              "id": "archer_basic_15_shortbow",
+              "name": "백각 추적자의 단궁",
+              "job": "archer",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "required": 15,
+              "worn": true,
+              "id": "archer_basic_15_hat",
+              "name": "백각 추적자의 두건",
+              "job": "archer",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "fighter",
+      "town": "emberstep",
+      "entry": [
+        {
+          "name": "arrival",
+          "map": "landing_fighter",
+          "x": 220,
+          "job": null,
+          "level": 10,
+          "weapon": null,
+          "coins": 30,
+          "scrolls": 0
+        },
+        {
+          "name": "oath",
+          "map": "landing_fighter",
+          "x": 256,
+          "job": null,
+          "level": 10,
+          "weapon": null,
+          "coins": 30,
+          "scrolls": 0
+        },
+        {
+          "name": "changed",
+          "map": "landing_fighter",
+          "x": 256,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "emberstep",
+          "map": "emberstep",
+          "x": 1600,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "emberstep_market",
+          "map": "emberstep_market",
+          "x": 310,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "smith",
+          "map": "emberstep_market",
+          "x": 486,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "weapon",
+          "map": "emberstep_market",
+          "x": 981,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "armor",
+          "map": "emberstep_market",
+          "x": 1499,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "general",
+          "map": "emberstep_market",
+          "x": 2020,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 30,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "scroll",
+          "map": "emberstep_market",
+          "x": 2020,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "emberstep_hall",
+          "map": "emberstep_hall",
+          "x": 1930,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "emberstep",
+          "map": "emberstep",
+          "x": 2475,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "saved",
+          "map": "emberstep",
+          "x": 288,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "emberstep_market",
+          "map": "emberstep_market",
+          "x": 310,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 20,
+          "scrolls": 1,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "returned",
+          "map": "emberstep",
+          "x": 690,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 20,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        },
+        {
+          "name": "resumed",
+          "map": "emberstep",
+          "x": 288,
+          "job": "fighter",
+          "level": 10,
+          "weapon": "handWrap",
+          "coins": 20,
+          "scrolls": 0,
+          "task": "vow:emberstep:0"
+        }
+      ],
+      "savedShop": [
+        {
+          "label": "west",
+          "area": "emberstep",
+          "name": "청운도",
+          "coins": 90000,
+          "count": {
+            "hp_potion": 0,
+            "mp_potion": 0
+          },
+          "items": [],
+          "task": 1,
+          "last": "spring_windhaven",
+          "survey": false
+        },
+        {
+          "label": "market-rejoin",
+          "area": "emberstep_market",
+          "name": "홍등 상점가",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "fighter_basic_10_hat",
+              "name": "수련 문도의 머리띠",
+              "job": "fighter",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "fighter_basic_10_handWrap",
+              "name": "수련 문도의 권갑 붕대",
+              "job": "fighter",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_windhaven",
+          "survey": false
+        },
+        {
+          "label": "to-field-arrive",
+          "area": "es_hill",
+          "name": "붉은 흙길",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "fighter_basic_10_hat",
+              "name": "수련 문도의 머리띠",
+              "job": "fighter",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "fighter_basic_10_handWrap",
+              "name": "수련 문도의 권갑 붕대",
+              "job": "fighter",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_emberstep",
+          "survey": true
+        },
+        {
+          "label": "saved",
+          "area": "emberstep",
+          "name": "청운도",
+          "coins": 87156,
+          "count": {
+            "hp_potion": 2,
+            "mp_potion": 2
+          },
+          "items": [
+            {
+              "uid": "g1",
+              "id": "fighter_basic_10_hat",
+              "name": "수련 문도의 머리띠",
+              "job": "fighter",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "id": "fighter_basic_10_handWrap",
+              "name": "수련 문도의 권갑 붕대",
+              "job": "fighter",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 1,
+              "usable": true
+            }
+          ],
+          "task": 1,
+          "last": "spring_emberstep",
+          "survey": true
+        }
+      ],
+      "trades": [
+        {
+          "kind": "general",
+          "n": 2,
+          "price": 10,
+          "title": "체력 물약",
+          "coins": 89980
+        },
+        {
+          "kind": "general",
+          "n": 2,
+          "price": 10,
+          "title": "마나 물약",
+          "coins": 89960
+        },
+        {
+          "kind": "armor",
+          "n": 1,
+          "price": 900,
+          "title": "수련 문도의 머리띠",
+          "coins": 89060
+        },
+        {
+          "kind": "weapon",
+          "n": 1,
+          "price": 1900,
+          "title": "수련 문도의 권갑 붕대",
+          "coins": 87160
+        },
+        {
+          "kind": "smith",
+          "cost": 4,
+          "result": "강화 성공 · +0 → +1\n4 코인 사용"
+        }
+      ],
+      "training": [
+        {
+          "label": "square",
+          "area": "emberstep",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "width960",
+          "area": "emberstep",
+          "targets": [],
+          "rack": 0.14,
+          "badgeClear": true
+        },
+        {
+          "label": "width1366",
+          "area": "emberstep",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "width1280",
+          "area": "emberstep",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "visit-door",
+          "area": "emberstep",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "visit-arrive",
+          "area": "emberstep_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "teacher",
+          "area": "emberstep_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "choose",
+          "area": "emberstep_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "begin",
+          "area": "emberstep_hall",
+          "targets": [
+            934
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim0",
+          "area": "emberstep_hall",
+          "targets": [
+            934
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit0",
+          "area": "emberstep_hall",
+          "targets": [
+            934
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim1",
+          "area": "emberstep_hall",
+          "targets": [
+            934
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit1",
+          "area": "emberstep_hall",
+          "targets": [
+            1390
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim2",
+          "area": "emberstep_hall",
+          "targets": [
+            1390
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit2",
+          "area": "emberstep_hall",
+          "targets": [
+            1390
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "aim3",
+          "area": "emberstep_hall",
+          "targets": [
+            1390
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "hit3",
+          "area": "emberstep_hall",
+          "targets": [],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "replay",
+          "area": "emberstep_hall",
+          "targets": [],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "market-door",
+          "area": "emberstep_hall",
+          "targets": [
+            934
+          ],
+          "rack": 0.1,
+          "badgeClear": true
+        },
+        {
+          "label": "market-arrive",
+          "area": "emberstep_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "shops",
+          "area": "emberstep_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "atlas",
+          "area": "emberstep_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "back-door",
+          "area": "emberstep_market",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "back-arrive",
+          "area": "emberstep_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "reopen",
+          "area": "emberstep_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "home-door",
+          "area": "emberstep_hall",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        },
+        {
+          "label": "home-arrive",
+          "area": "emberstep",
+          "targets": [],
+          "rack": 1,
+          "badgeClear": true
+        }
+      ],
+      "pageErrors": {
+        "landing": [],
+        "hall": [],
+        "market": [],
+        "migration": []
+      },
+      "fromA2281494": [
+        {
+          "label": "previous",
+          "area": "emberstep",
+          "level": 15,
+          "coins": 90000,
+          "task": 1,
+          "items": []
+        },
+        {
+          "label": "migrated",
+          "area": "emberstep",
+          "level": 15,
+          "coins": 90000,
+          "task": 1,
+          "items": []
+        },
+        {
+          "label": "saved",
+          "area": "emberstep",
+          "level": 15,
+          "coins": 86700,
+          "task": 1,
+          "items": [
+            {
+              "uid": "g1",
+              "required": 15,
+              "worn": true,
+              "id": "fighter_basic_15_handWrap",
+              "name": "불씨 권사의 권갑 붕대",
+              "job": "fighter",
+              "slot": "weapon",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            },
+            {
+              "uid": "g2",
+              "required": 15,
+              "worn": true,
+              "id": "fighter_basic_15_hat",
+              "name": "불씨 권사의 머리띠",
+              "job": "fighter",
+              "slot": "hat",
+              "grade": 1,
+              "enhance": 0,
+              "usable": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
