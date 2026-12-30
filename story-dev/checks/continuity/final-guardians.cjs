@@ -2,7 +2,7 @@
 // Stage an ordinary second job, spent stats, class weapon and earlier chapters.
 // Once the player enters, use game keys only. No HP changes or clock control.
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright');
-const url=require('node:url').pathToFileURL(path.resolve(process.env.GAME,'index.html')).href;
+let url,game;
 const output=path.resolve(process.env.OUTPUT||path.join(__dirname,'proof'));fs.mkdirSync(output,{recursive:true});
 const plans={
  "paladin": [
@@ -345,7 +345,8 @@ async function duel(browser,second,c){
  finally{fs.writeFileSync(path.join(output,prefix+'.json'),JSON.stringify({job,level,c,build,state,events,errors,uses,signals:[...signals]},null,1));await page.close()}
 }
 (async()=>{
+ game=await require('./serve-game.cjs')();url=game.url;
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--disable-accelerated-2d-canvas','--disable-gpu','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required'],headless:true});
  try{for(const item of process.argv.slice(2)){const [job,n]=item.split('-');await duel(browser,job,+n);}}
- finally{await browser.close()}
+ finally{await browser.close();game.close()}
 })();

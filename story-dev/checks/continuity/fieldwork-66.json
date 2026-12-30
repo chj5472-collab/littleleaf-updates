@@ -1,0 +1,383 @@
+{
+ "build": "1133fc21",
+ "profile": "staged",
+ "input": "browser keys",
+ "jobs": [
+  {
+   "job": "warrior",
+   "field": {
+    "classroom": "caldeonCity",
+    "motion": [
+     {
+      "node": 1,
+      "calls": 75,
+      "start": 0.018,
+      "end": 0.994
+     },
+     {
+      "node": 2,
+      "calls": 65,
+      "start": 0.01,
+      "end": 0.994
+     },
+     {
+      "node": 0,
+      "calls": 48,
+      "start": 0.015,
+      "end": 0.987
+     },
+     {
+      "node": 3,
+      "calls": 59,
+      "start": 0.026,
+      "end": 0.996
+     },
+     {
+      "node": 4,
+      "calls": 76,
+      "start": 0.01,
+      "end": 0.995
+     },
+     {
+      "node": 4,
+      "calls": 86,
+      "start": 0.01,
+      "end": 0.997
+     }
+    ],
+    "tools": {
+     "mine": 1,
+     "gather": 1,
+     "explore": 1
+    },
+    "wear": {
+     "mine": 2,
+     "gather": 2,
+     "explore": 2
+    },
+    "coins": 1360,
+    "gear": [
+     2,
+     0
+    ]
+   },
+   "postGame": {
+    "job": "warrior",
+    "career": "darkKnight",
+    "delta": 187.39136000000872,
+    "errors": []
+   },
+   "final": {
+    "job": "darkKnight",
+    "level": 60,
+    "gear": [
+     "새벽의 불꽃 투구",
+     "새벽의 불꽃 상의",
+     "새벽의 불꽃 하의",
+     "새벽의 불꽃 장갑",
+     "새벽의 불꽃 신발",
+     "새벽의 불꽃 망토",
+     "새벽의 불꽃 대검"
+    ],
+    "seconds": 107,
+    "hpPotions": 13,
+    "mpPotions": 18,
+    "hpLeft": 668,
+    "skills": {
+     "crossfire": 30,
+     "shadowBlade": 12,
+     "deathRoar": 5,
+     "abyssGrasp": 12,
+     "ironGuard": 7,
+     "doubleAttack": 37
+    },
+    "boss": 1,
+    "rejoined": true
+   }
+  },
+  {
+   "job": "mage",
+   "field": {
+    "classroom": "stillwater_market",
+    "motion": [
+     {
+      "node": 1,
+      "calls": 66,
+      "start": 0.018,
+      "end": 0.983
+     },
+     {
+      "node": 2,
+      "calls": 63,
+      "start": 0.01,
+      "end": 0.993
+     },
+     {
+      "node": 0,
+      "calls": 41,
+      "start": 0.029,
+      "end": 0.999
+     },
+     {
+      "node": 3,
+      "calls": 43,
+      "start": 0.013,
+      "end": 0.991
+     },
+     {
+      "node": 4,
+      "calls": 65,
+      "start": 0.01,
+      "end": 0.983
+     },
+     {
+      "node": 4,
+      "calls": 64,
+      "start": 0.01,
+      "end": 0.993
+     }
+    ],
+    "tools": {
+     "mine": 1,
+     "gather": 1,
+     "explore": 1
+    },
+    "wear": {
+     "mine": 2,
+     "gather": 2,
+     "explore": 2
+    },
+    "coins": 1360,
+    "gear": [
+     2,
+     0
+    ]
+   },
+   "postGame": {
+    "job": "mage",
+    "career": "druid",
+    "skill": "lightningChain",
+    "delta": 201.32399999999325,
+    "errors": []
+   },
+   "final": {
+    "job": "druid",
+    "level": 60,
+    "gear": [
+     "새벽의 불꽃 화관",
+     "새벽의 불꽃 상의",
+     "새벽의 불꽃 하의",
+     "새벽의 불꽃 장갑",
+     "새벽의 불꽃 신발",
+     "새벽의 불꽃 망토",
+     "새벽의 불꽃 지팡이"
+    ],
+    "seconds": 72,
+    "hpPotions": 0,
+    "mpPotions": 7,
+    "hpLeft": 1100,
+    "skills": {
+     "lightningChain": 11,
+     "druidLinkBeam": 10,
+     "druidThorn": 8,
+     "druidSun": 3,
+     "druidRain": 4,
+     "fireball": 4,
+     "magicBolt": 4,
+     "basic": 1
+    },
+    "boss": 1,
+    "rejoined": true
+   }
+  },
+  {
+   "job": "archer",
+   "field": {
+    "classroom": "pinewatch_market",
+    "motion": [
+     {
+      "node": 1,
+      "calls": 71,
+      "start": 0.009,
+      "end": 0.984
+     },
+     {
+      "node": 2,
+      "calls": 70,
+      "start": 0.021,
+      "end": 0.995
+     },
+     {
+      "node": 0,
+      "calls": 44,
+      "start": 0.029,
+      "end": 0.971
+     },
+     {
+      "node": 3,
+      "calls": 47,
+      "start": 0.026,
+      "end": 0.98
+     },
+     {
+      "node": 4,
+      "calls": 71,
+      "start": 0.02,
+      "end": 0.984
+     },
+     {
+      "node": 4,
+      "calls": 68,
+      "start": 0.02,
+      "end": 0.994
+     }
+    ],
+    "tools": {
+     "mine": 1,
+     "gather": 1,
+     "explore": 1
+    },
+    "wear": {
+     "mine": 2,
+     "gather": 2,
+     "explore": 2
+    },
+    "coins": 1360,
+    "gear": [
+     2,
+     0
+    ]
+   },
+   "postGame": {
+    "job": "archer",
+    "career": "shadowArcher",
+    "skill": "fanShot",
+    "delta": 188.0240000000049,
+    "errors": []
+   },
+   "final": {
+    "job": "shadowArcher",
+    "level": 60,
+    "gear": [
+     "새벽의 불꽃 깃털모자",
+     "새벽의 불꽃 상의",
+     "새벽의 불꽃 하의",
+     "새벽의 불꽃 장갑",
+     "새벽의 불꽃 신발",
+     "새벽의 불꽃 망토",
+     "새벽의 불꽃 단궁"
+    ],
+    "seconds": 71,
+    "hpPotions": 6,
+    "mpPotions": 9,
+    "hpLeft": 520,
+    "skills": {
+     "fanShot": 12,
+     "shadowEnchant": 5,
+     "spiralVolley": 8,
+     "crowStrike": 4,
+     "moonHunt": 4,
+     "piercingShot": 14,
+     "keenEye": 4,
+     "twinShot": 14,
+     "basic": 15
+    },
+    "boss": 1,
+    "rejoined": true
+   }
+  },
+  {
+   "job": "fighter",
+   "field": {
+    "classroom": "emberstep_market",
+    "motion": [
+     {
+      "node": 1,
+      "calls": 70,
+      "start": 0.009,
+      "end": 0.993
+     },
+     {
+      "node": 2,
+      "calls": 69,
+      "start": 0.01,
+      "end": 0.994
+     },
+     {
+      "node": 0,
+      "calls": 45,
+      "start": 0.015,
+      "end": 0.986
+     },
+     {
+      "node": 3,
+      "calls": 52,
+      "start": 0.013,
+      "end": 0.994
+     },
+     {
+      "node": 4,
+      "calls": 69,
+      "start": 0.02,
+      "end": 0.984
+     },
+     {
+      "node": 4,
+      "calls": 60,
+      "start": 0.01,
+      "end": 0.982
+     }
+    ],
+    "tools": {
+     "mine": 1,
+     "gather": 1,
+     "explore": 1
+    },
+    "wear": {
+     "mine": 2,
+     "gather": 2,
+     "explore": 2
+    },
+    "coins": 1360,
+    "gear": [
+     2,
+     0
+    ]
+   },
+   "postGame": {
+    "job": "fighter",
+    "career": "qigong",
+    "delta": 98.95999999999185,
+    "errors": []
+   },
+   "final": {
+    "job": "qigong",
+    "level": 60,
+    "gear": [
+     "새벽의 불꽃 머리띠",
+     "새벽의 불꽃 상의",
+     "새벽의 불꽃 하의",
+     "새벽의 불꽃 장갑",
+     "새벽의 불꽃 신발",
+     "새벽의 불꽃 망토",
+     "새벽의 불꽃 권갑 붕대"
+    ],
+    "seconds": 65,
+    "hpPotions": 10,
+    "mpPotions": 7,
+    "hpLeft": 815,
+    "skills": {
+     "energyPalm": 3,
+     "qiWave": 22,
+     "qiVolley": 8,
+     "qiVortex": 4,
+     "fistChain": 18,
+     "skybreaker": 7,
+     "basic": 1
+    },
+    "boss": 1,
+    "rejoined": true
+   }
+  }
+ ]
+}

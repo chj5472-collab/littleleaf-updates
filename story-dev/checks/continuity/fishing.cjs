@@ -49,6 +49,6 @@ async function run(b,job){
 (async()=>{
  game=await require('./serve-game.cjs')();
  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--disable-accelerated-2d-canvas','--disable-gpu','--no-zygote','--no-sandbox','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required','--disable-dev-shm-usage'],headless:true});
- try{for(const job of process.argv.slice(2))await run(browser,job)}
+ try{for(const job of process.argv.length>2?process.argv.slice(2):['starter','warrior','archer','mage','fighter'])await run(browser,job)}
  finally{await browser.close();game.close()}
 })().catch(e=>{console.error(e.stack);process.exitCode=1});

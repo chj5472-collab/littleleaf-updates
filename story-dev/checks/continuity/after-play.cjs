@@ -4,7 +4,8 @@ const {chromium}=require('playwright'),path=require('node:path'),fs=require('nod
 const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {LEAF_ROUTE:job,CHROME,GAME,LEAF_PROFILE,OUTPUT}=process.env;
 const [,career]=require('./promotion.cjs')(job);
-const [name,skill]=({mage:['나래','lightningChain'],archer:['이슬궁','fanShot'],warrior:['여울'],fighter:['해강']})[job];
+const [priorName,skill]=({mage:['나래','lightningChain'],archer:['이슬궁','fanShot'],warrior:['여울'],fighter:['해강']})[job];
+const name=process.env.LEAF_NAME||priorName;
 function state(skill){
  const j=p.story.journal.finale,b=mobs.find(m=>m.alive&&m.deep);
  return {job:p.job,slot:activeCharacterSlot,name:custom.name,career:p.secondJob,level:p.level,area:MAPS[p.map].storyId,x:p.x,y:p.y,dir:p.dir,
@@ -43,7 +44,20 @@ async function main(){
   }
   await t.goto(process.env.LEAF_TEST_URL||pathToFileURL(path.join(GAME,'index.html')).href);await t.click('#titleStart',{timeout:45000});
   await t.click('.save-slot:not(.empty-slot)');await t.click('#enterSlot');await until(()=>started&&!window.leafLoading&&p.story?.journal?.finale?.ended);
-  const a=await get();log('loaded',a);
+  let a=await get();log('loaded',a);
+  if(process.env.LEAF_TRAIN==='1'&&skill&&(!a.rank||a.key!==a.target)){
+   const title=await t.evaluate(skill=>JOB_SKILLS[skill].name,skill);
+   await press('KeyK');await wait(470);
+   if(!await t.locator('#jobCards').isVisible())await t.click('#tabJob');
+   await t.locator('#jobCards h3:visible').filter({hasText:title}).first().click();
+   await wait(350);
+   if(!a.rank){await t.click('.ls-learn:visible');await wait(450)}
+   await t.locator('.ls-bind:visible').first().click();await wait(440);
+   await t.click('#bindingRows [data-code="KeyJ"]');await wait(520);
+   for(let i=0;i<3&&await t.evaluate(()=>!!menuOpen);i++){await press('Escape');await wait(360)}
+   await until(()=>!Story.paused&&!menuOpen);
+   a=await get();log('trained',a);
+  }
   assert.deepEqual([a.slot,a.name,a.job,a.career,a.level,a.ended,a.god],[0,name,job,career,60,true,false]);
   assert.equal(a.books.filter(b=>b[0]===6&&b[1]&&b[2]===1).length,6);
   if(skill){assert.equal(a.rank,1);assert(a.key&&a.key===a.target)}
