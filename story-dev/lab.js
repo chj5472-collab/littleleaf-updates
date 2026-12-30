@@ -147,7 +147,40 @@ window.LeafCareerLab=(()=>{
   if(!p.job&&n>10&&!Story.here())loadMap(Story.ids.training);
   return true;
  }
- return Object.freeze({rows,level,first,second,adventurer,chapter});
+ // Only the active career may skip its teacher's lesson. Starting the lesson
+ // through the stage picker would also move the hero and advance four books.
+ function ultimate(){
+  if(!p?.secondJob||p.level<30||!p.story?.journal||!allowed(p.level))return;
+  const q=window.LeafJobChapters?.debugPlans?.().mastery?.find(row=>row.secondJob===p.secondJob);
+  if(!q||!JOBS[p.job]?.advancements?.[q.secondJob]||!advancementSkills().includes(q.skill))return;
+  const def=JOB_SKILLS[q.skill];
+  if(!def?.questOnly||def.max!==1||!Number.isInteger(def.min)||def.min>60)return;
+  return {...q,level:def.min,learned:!!p.jobSkills?.[q.skill]};
+ }
+ function grantUltimate(skill){
+  const q=ultimate();
+  if(!q||q.learned||q.skill!==skill)return false;
+  if(p.level<q.level&&!level(q.level))return false;
+  const j=p.story.journal;
+  (j.mastery??={})[skill]=20;
+  if(j.labFirstId==='mastery:'+skill)delete j.labFirstId;
+  (p.jobSkills??={})[skill]=1;
+  p[q.legacy]=null;
+  learnedQuickSkill(skill);
+  // On direct keyboards, use only an unassigned key. Leave custom bindings
+  // and legacy quick bars in the hands of the normal skill UI.
+  if(p.directKeys){
+   const control=keyboardControl(skill),taken=new Set(Object.values(bindings));
+   if(DEFAULT_BINDINGS[control]===null&&!bindings[control]){
+    const free=['KeyH','KeyE','KeyW','KeyC'].find(code=>validKey(code)&&!taken.has(code));
+    if(free)bindings[control]=free;
+   }
+  }
+  if(skill==='druidWorldTree'&&typeof worldTreeAssets==='function')worldTreeAssets();
+  refreshMenus();
+  return true;
+ }
+ return Object.freeze({rows,level,first,second,adventurer,chapter,ultimate,grantUltimate});
 })();
 
 // Development journal for the four independent first-job roads.
@@ -826,6 +859,9 @@ window.LeafLifeLab=(()=>{
  #lab-box #lab-preset{flex:0 1 115px}
  #lab-box #lab-level{width:70px}
  #lab-box #lab-undo{font-size:12px}
+ #lab-box #lab-ultimate-note{flex:1 1 235px}
+ #lab-box #lab-ultimate:enabled{color:#ffdf89;border-color:#ceaf6b}
+ #lab-box #lab-ultimate:enabled:is(:hover,:focus-visible){color:#11272b}
  #lab-box :is(#lab-promote,#lab-apply,#lab-jump){border-color:#ceaf6b;background:#edce8c;color:#162e2a}
  #lab-box :is(#lab-promote,#lab-apply,#lab-jump):hover{background:#fff1bb}
  #lab-box #lab-search-count{color:#f4dc96}
@@ -864,7 +900,8 @@ window.LeafLifeLab=(()=>{
  panel.innerHTML=`<header><h2>리틀리프　·　스토리 개발 도구</h2><button id="lab-close">닫기　F8</button></header>
  <p id="lab-status"></p>
  <section><strong>캐릭터</strong><select id="lab-preset" aria-label="레벨 빠른 선택"></select><input aria-label="레벨" type="number" min="1" max="60" id="lab-level"><button id="lab-apply">레벨 적용</button><select id="lab-career" aria-label="2차 직업"></select><button id="lab-promote">2차 전직</button>
- <div class="quest-pickers f8-wide"><button id="lab-undo">변경 전 복원</button><small>2차 전직은 최소 Lv.30으로 맞춰요. 레벨을 30 또는 10 미만으로 낮추면 전직 단계도 내려가요.</small></div></section>
+ <div class="quest-pickers f8-wide"><button id="lab-ultimate" aria-describedby="lab-ultimate-note" disabled>궁극기 습득</button><small id="lab-ultimate-note"></small><button id="lab-undo">변경 전 복원</button></div>
+ <small>2차 전직은 최소 Lv.30이에요. Lv.30 또는 Lv.10 미만으로 낮추면 전직 단계도 내려가요.</small></section>
  <section><strong>퀘스트</strong>
  <input id="lab-lookup" type="search" placeholder="전체 퀘스트에서 이름 검색" aria-label="전체 퀘스트에서 이름 검색" autocomplete="off">
  <small id="lab-search-count" aria-live="polite"></small>
@@ -964,6 +1001,11 @@ window.LeafLifeLab=(()=>{
   try{reloadSlot(data);msg('변경 전 캐릭터로 돌아왔어요.')}
   catch{msg('복원 지점을 불러오지 못했어요.')}
  }
+ function ultimateKey(skill){
+  const control=keyboardControl(skill);
+  const code=Object.values(bindings).find(k=>k&&controlOnKey(k)===control);
+  return code?'단축키 '+keyName(code):'K → 퀵슬롯 배치';
+ }
  function prepareCareer(){
   const picker=el('career');
   picker.replaceChildren();
@@ -972,6 +1014,14 @@ window.LeafLifeLab=(()=>{
   const chosen=list.find(c=>c.id===p.secondJob)||list.find(c=>c.job===p.job)||list[0];
   if(chosen)picker.value=chosen.id;
   picker.disabled=el('promote').disabled=!canEdit()||!list.length;
+  const u=canEdit()&&LeafCareerLab.ultimate(),button=el('ultimate');
+  button.disabled=!u||u.learned;
+  button.dataset.skill=u?.skill||'';
+  button.textContent=u?.learned?'궁극기 습득 완료':'궁극기 습득';
+  const now=list.find(c=>c.id===p.secondJob);
+  el('ultimate-note').textContent=!now?'먼저 2차 전직을 해 주세요.':!canEdit()?'지금은 변경할 수 없어요.':
+   !u?now.name+' · 퀘스트로 배우는 궁극기가 없어요.':
+   now.name+' · '+u.name+' · '+(u.learned?ultimateKey(u.skill):p.level<u.level?'Lv.'+u.level+'으로 올리고 배워요.':'교관 수련을 건너뛰고 배워요.');
   el('undo').disabled=!canEdit()||!backup;
   el('undo').textContent=backup?'변경 전 복원 · Lv.'+backup.p.level:'변경 전 복원';
   el('apply').disabled=full()&&!canEdit();
@@ -1360,6 +1410,16 @@ window.LeafLifeLab=(()=>{
  el('lookup').oninput=()=>renderStages('job');
  el('undo').onclick=undo;
  el('promote').onclick=()=>doLevel(true);
+ el('ultimate').onclick=()=>{
+  if(!panel.open||!canEdit()||el('ultimate').disabled)return;
+  const q=LeafCareerLab.ultimate();
+  if(!q||q.learned||q.skill!==el('ultimate').dataset.skill)return;
+  change(()=>{
+   if(!LeafCareerLab.grantUltimate(q.skill))return false;
+   msg('Lv.'+p.level+' · '+q.name+' 습득 완료 · '+ultimateKey(q.skill));
+   return true;
+  });
+ };
  el('jump').onclick=()=>{
   if(jumpTo()?.kind==='lifeNotes'&&!el('jump').disabled){const q=jumpTo();close();return q.provider.start(q)}
   if(!el('jump').disabled)change(()=>startPicked(false))};

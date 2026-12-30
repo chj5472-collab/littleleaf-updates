@@ -1062,7 +1062,7 @@ function labWorld(){
  vm.runInContext(fs.readFileSync(__dirname+'/dist/events/warrior-lab.js','utf8'),c);
  for(const file of ["terrain-traversal","ascent","ascent-hunt"])vm.runInContext(fs.readFileSync(__dirname+"/dist/maps/"+file+".js","utf8"),c);
  vm.runInContext("AscentFields.install(MAPS,Story.ids)",c);
- const nodes={},node=()=>({options:[],style:{},append(){},prepend(){},setAttribute(){},focus(){},
+ const nodes={},node=()=>({options:[],style:{},dataset:{},append(){},prepend(){},setAttribute(){},focus(){},
   children:[],replaceChildren(){this.options=[];this.children=[]},add(option){this.options.push(option)},
   appendChild(group){this.children.push(group);group.appendChild=o=>this.add(o)},showModal(){this.open=true},close(){this.open=false}});
  const get=id=>nodes[id]??=node();
