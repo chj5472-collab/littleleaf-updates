@@ -521,8 +521,13 @@ window.LeafGearUI=(()=>{
    if(tab==='기타'&&window.LeafMaterials){
     for(const [id,n] of window.LeafMaterials.entries(p)){
      const item=window.LeafMaterials.get(id);
-     add(window.LeafMaterials.icon(id),item.name,false,null,n,item.source,
-      ()=>({detail:'일반 전리품 · 판매가 '+item.price+' 코인',help:'상점의 기타 탭에서 판매할 수 있어요.'}));
+     add(window.LeafMaterials.icon(id),item.name,false,null,n,item.source,()=>{
+      const use=window.LeafLife?.materialInfo?.(record.player,id);
+      const sale='판매가 '+item.price+' 코인';
+      if(!use)return {detail:'일반 전리품 · '+sale,help:'상점의 기타 탭에서 판매할 수 있어요.'};
+      return {detail:'쓰임새　'+use.uses.join(' · '),source:use.source,
+       meta:'보유 '+n.toLocaleString('ko-KR')+'개 · '+sale,help:use.help};
+     });
     }
    }
   }else if(p.job){

@@ -149,3 +149,23 @@ test('마을의 생활 NPC와 단축키 · 출구를 지나면 전투 표시로 
   }
  }
 });
+
+test('낚시 입질과 도구의 방향을 따라 겹친 곳만 비우고 중단 시 복원한다',()=>{
+ const {run,ctx,mask,rack,nodes}=fixture(960,540,509,173);
+ const panel=nodes.questPanel;
+ rack.toggleAttribute=(key,on)=>on?rack.setAttribute(key,''):rack.removeAttribute(key);
+ run(834);const original=mask();
+ assert(original);assert(!panel.attrs['data-leaf-overlap']);
+ ctx.LeafLife={fishing:()=>({phase:'bite'})};
+ run(834);
+ assert.equal(panel.attrs['data-leaf-overlap'],'player');
+ assert(Object.hasOwn(rack.attrs,'data-leaf-work'));
+ const [r,,right]=mask().match(/-?\d+/g).map(Number);
+ assert(r>parseInt(original.match(/\d+/)[0],10));
+ ctx.LeafLife.fishing=()=>undefined;
+ ctx.LeafGuild={motion:()=>({kind:'mine',dir:-1})};run(834);
+ assert(!panel.attrs['data-leaf-overlap']);
+ assert(Number(mask().match(/-?\d+/g)[2])<right);
+ ctx.LeafGuild.motion=()=>null;run(834);
+ assert(!Object.hasOwn(rack.attrs,'data-leaf-work'));assert.equal(mask(),original);
+});

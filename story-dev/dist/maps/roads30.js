@@ -971,6 +971,9 @@ window.LeafRoads=(()=>{
    if(a.node.kind===1||a.node.kind===2){
     if(before<.309&&after>=.309)leafSound.play('mechanicBoltClack');
     if(before<.742&&after>=.742)leafSound.play('wrenchBounce');
+   }else if(a.node.kind===3){
+    if(before<.302&&after>=.302)leafSound.play('crowPin');
+    if(before<.686&&after>=.686)leafSound.play('crowWing');
    }else if(before<.49&&after>=.49){
     leafSound.play('crowWing');leafSound.play('crowPin');
    }
@@ -1015,6 +1018,25 @@ window.LeafRoads=(()=>{
     g.imageSmoothingEnabled=false;
     if(item.image?.naturalWidth){
      const w=[69,80,74,82][node.kind],h=Math.round(w*(item.image.naturalHeight||item.image.naturalWidth)/item.image.naturalWidth);
+     if(active){
+      // Keep the foot of each node planted. Only the sprite recoils,
+      // never its collision point, yield, or respawn timer.
+      const f=a.elapsed/a.seconds,dir=a.dir;
+      const recoil=(at,len)=>{
+       const q=(f-at)/len;
+       return q<0||q>1?0:Math.sin(q*2*Math.PI)*(1-q)**2;
+      };
+      if(node.kind===0){
+       const bend=Math.max(0,Math.min(1,(f-.32)/.18,(.69-f)/.19));
+       g.rotate(dir*(-.18*bend+.12*recoil(.59,.29)));
+      }else if(node.kind===3){
+       g.rotate(dir*(.081*recoil(.302,.15)+.13*recoil(.686,.2)));
+       g.translate(-dir*4*Math.max(0,Math.min(1,(f-.686)/.1,(.96-f)/.12)),0);
+      }else{
+       const bump=recoil(.309,.14)+recoil(.742,.14);
+       g.translate(Math.round(3*dir*bump),Math.round(bump*2));
+      }
+     }
      g.drawImage(item.image,-Math.floor(w/2),2-h,w,h);
     }
     if(node===near&&window.LeafGuild&&window.LeafWorkMotion){
@@ -1028,10 +1050,17 @@ window.LeafRoads=(()=>{
     text:left>0?item.name+' · '+Math.ceil(left)+'초':item.name+' · '+Story.control('talk')+([1,2].includes(node.kind)?' 채광':' 채집'),
     color:left>0?'#a8b6b4':'#d0f7a5'};
    if(active){
-    const f=Math.min(1,a.elapsed/a.seconds),swing=Math.sin(f*Math.PI*5);
+    const f=Math.min(1,a.elapsed/a.seconds);
     g.fillStyle='#14252e';g.fillRect(p.x-43,p.y-114,86,8);
     g.fillStyle='#9be5ac';g.fillRect(p.x-41,p.y-112,82*f,4);
-    if(swing>.6){g.fillStyle='#ffefac';for(let k=0;k<3;k++)g.fillRect(node.x-8+k*8,node.y-35-k*5,4,4)}
+    if(node.kind===2){
+     const flash=Math.min(Math.abs(f-.309),Math.abs(f-.742));
+     if(flash<.061){
+      g.fillStyle='#edfdff';const n=Math.ceil(10*(1-flash/.061));
+      g.fillRect(node.x-a.dir*14-n,node.y-33,2*n,2);
+      g.fillRect(node.x-a.dir*14-1,node.y-33-n,2,2*n);
+     }
+    }
    }
   }
  }

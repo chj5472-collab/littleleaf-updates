@@ -88,10 +88,10 @@ window.LeafQuestOverlap=(()=>{
  }
  // One small soft opening follows the character. Never resize the slots,
  // edit bindings, touch cooldowns or recalculate the individual key boxes.
- function reveal(panel,box,x,y,size){
+ function reveal(panel,box,x,y,size,working=false){
   const {node,cutout=''}=panel,{style}=node;
   if(!style)return;
-  const rx=Math.ceil((82*size+10)*zoom),ry=Math.ceil((120*size+14)*zoom);
+  const rx=Math.ceil(((working?158:82)*size+10)*zoom),ry=Math.ceil(((working?165:120)*size+14)*zoom);
   const u=box&&Math.round((x-box.left)*zoom);
   const v=box&&Math.round((y-67*size-7-box.top)*zoom);
   const mask=box&&u>-rx&&v>-ry&&u-rx<(box.right-box.left)*zoom&&v-ry<(box.bottom-box.top)*zoom?
@@ -167,6 +167,7 @@ window.LeafQuestOverlap=(()=>{
    const m=typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map];
    const city=!!(m?.cityDistrict||m?.storyId==='boriyeoul'||m?.storyId==='caldeonCity'||m?.storyId==='windhaven'||m?.journey?.i===0||m?.finale?.stage===0);
    rack.toggleAttribute('data-city-aim',!!(field&&training));
+   if(!field||training)rack.toggleAttribute('data-leaf-work',false);
    if(!field||!city||m!==hoveredRoom)hoveredRoom=undefined;
    rack.toggleAttribute('data-city-street',!!(field&&city&&!training));
    rack.toggleAttribute('data-city-hover',!!(field&&city&&hoveredRoom===m));
@@ -177,6 +178,12 @@ window.LeafQuestOverlap=(()=>{
   if(now>=expires){measure();expires=now+250}
   if(caption)arrange(x,y,scale);
   const witness=training||window.LeafFieldStories?.bounds(x,y);
+  const fishing=window.LeafLife?.fishing?.();
+  const work=fishing||window.LeafGuild?.motion?.();
+  // Keep active tools visible through the slot rack, even if the pointer
+  // was left over it after selecting a character. Never alter the bindings.
+  const offset=fishing?37:work?(work.dir<0?-22:22):0;
+  const workX=x+offset*scale;
   for(const panel of panels){
    if(!panel.show)continue;
    if(panel.node===rack&&training){
@@ -187,15 +194,18 @@ window.LeafQuestOverlap=(()=>{
    }
    const {box,dim}=panel,pad=dim?10:3;
    const gate=panel.node===board&&window.LeafRoads?.portalHint?.();
-   const coversSite=box&&witness&&witness.right>box.left&&witness.left<box.right&&witness.bottom>box.top&&witness.top<box.bottom;
+   const coversBite=panel.node===board&&box&&fishing&&box.bottom>y-256&&box.top<y&&box.left<x+257&&box.right>x-249;
+   const coversSite=coversBite||box&&witness&&witness.right>box.left&&witness.left<box.right&&witness.bottom>box.top&&witness.top<box.bottom;
    const coversGate=box&&gate&&gate.right>box.left&&gate.left<box.right&&
       gate.bottom>box.top&&gate.top<box.bottom;
-   const coversPlayer=box&&x+47*scale+pad>box.left&&x-47*scale-pad<box.right&&
-        y+pad>box.top&&y-132*scale-pad<box.bottom;
+   const working=!!work&&panel.node===rack,radius=working?92:47,cx=working?workX:x;
+   const coversPlayer=box&&cx+radius*scale+pad>box.left&&cx-radius*scale-pad<box.right&&
+        y+pad>box.top&&y-(working?190:132)*scale-pad<box.bottom;
+   if(panel.node===rack)rack.toggleAttribute?.('data-leaf-work',!!(working&&coversPlayer));
    // Prefer the player when the same HUD also covers a field target.
    // Do not put two different mask centers on the same panel each frame.
    if(panel.node!==board){
-    if(coversPlayer)reveal(panel,box,x,y,scale);
+    if(coversPlayer)reveal(panel,box,cx,y,scale,working);
     else if(coversSite)reveal(panel,box,witness.x,witness.y,1.15);
     else if(panel.cutout)reveal(panel,null,x,y,scale);
    }

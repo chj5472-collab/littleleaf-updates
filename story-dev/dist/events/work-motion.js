@@ -188,10 +188,10 @@ window.LeafWorkMotion=(()=>{
  }
  const empty=Object.freeze({});
  function prepare(actor,gender,kind,tier){
-  if(!actor||!['mine','gather','explore'].includes(kind))return;
+  if(!actor||!['mine','gather','explore','fish'].includes(kind))return;
   const sex=gender==='female'?'female':'male',job=actor.job||'adventurer';
   if(!poses[job])return;
-  tool(kind,tier);
+  if(kind!=='fish')tool(kind,tier);
   const second=Object.hasOwn(cuts,actor.secondJob)?actor.secondJob:null;
   const visible=actor.job&&!second?(window.LeafFirstJob?.load(actor).visible||empty):empty;
   const mask=actor.job?0:window.LeafStoryOutfit.maskOf(actor)&~16513;
@@ -228,6 +228,14 @@ window.LeafWorkMotion=(()=>{
   [.335,'low',7,5],[.452,'low',41,6],[.508,'bend',47,4],[.595,'bend',50,0],
   [.67,'bend',46,-1],[.742,'low',19,3],[.82,'low',8,2],[.906,'step',11,0],[1,'rest',16,0]
  ];
+ // Tap the twig clear, hook it with the sickle and draw it back.
+ const wood=[
+  [0,'rest',-6,0],[.087,'step',-26,-2],[.184,'brace',-44,-3],
+  [.241,'reach',-15,0],[.302,'low',36,5],[.36,'low',21,4],
+  [.439,'brace',-15,2],[.544,'reach',-8,3],[.615,'low',19,6],
+  [.686,'low',38,7],[.763,'bend',49,2],[.838,'bend',34,-3],
+  [.923,'step',14,-2],[1,'rest',-6,0]
+ ];
  const explore=[
   [0,'rest',-16,0],[.078,'step',-36,1],[.17,'brace',-52,1],[.254,'brace',-36,1],
   [.35,'low',-52,3],[.46,'low',-31,4],[.59,'low',-8,5],[.67,'low',-12,5],
@@ -245,19 +253,128 @@ window.LeafWorkMotion=(()=>{
   return {pose,angle:a+(b-a)*h,x:x+(v-x)*h};
  }
  function particles(g,kind,progress,x,y){
-  const ore=kind==='mine';
-  let q=ore?progress-(progress>=.742?.742:.309):progress-.49;
-  q/=ore?.137:.216;
+  const ore=kind==='mine',branch=kind==='wood';
+  let q=progress-(ore?(progress>=.742?.742:.309):branch?(progress>=.686?.686:.302):.49);
+  q/=ore?.137:branch?.171:.216;
   if(q<0||q>=1)return;
   for(let i=0;i<6;i++){
    const dy=(i%3)*6+14,dx=(i%2?1:-1)*(5+(i*7)%15);
    const xx=Math.round(x+dx*q),yy=Math.round(y-4*dy*q*(1-q)+q*3);
-   g.fillStyle=ore?(i%2?'#ffce58':'#ffefb1'):(i%2?'#9ed442':'#568533');
+   g.fillStyle=branch?(i%2?'#cd8952':'#fed48d'):ore?(i%2?'#ffce58':'#ffefb1'):(i%2?'#9ed442':'#568533');
    g.fillRect(xx,yy,i%2?2:3,2);
-   if(!ore&&q<.78){g.fillStyle='#e6ee80';g.fillRect(xx+(i%2?2:-1),yy-1,2,2)}
+   if(!ore&&!branch&&q<.78){g.fillStyle='#e6ee80';g.fillRect(xx+(i%2?2:-1),yy-1,2,2)}
   }
  }
+ // The angler holds the butt of the rod. Recompute the spring and line
+ // from that frame's grip each tick. The float stays in the water behind
+ // the hull, independently of where the cast began on the near bank.
+ const throwRod=[
+  [0,'rest',-24,0],[.085,'step',-46,-2],[.185,'lift',-92,-4],[.25,'lift',-100,-5],
+  [.33,'brace',-69,0],[.42,'reach',-39,6],[.54,'reach',-27,6],
+  [.69,'reach',-30,5],[.83,'brace',-38,3],[1,'brace',-34,2]
+ ];
+ const reelIn=[
+  [0,'reach',-19,5],[.092,'reach',-34,3],[.176,'brace',-63,-1],[.269,'lift',-79,-6],
+  [.385,'lift',-74,-5],[.518,'step',-56,-2],[.64,'brace',-44,2],[.75,'brace',-37,3],
+  [.88,'step',-29,2],[1,'rest',-23,0]
+ ];
+ function angler(g,actor,u,state){
+  const {phase,ms}=state;
+  const launch=phase==='throw',reel=phase==='reel',tug=phase==='bite';
+  const f=reel?ms/840:launch?ms/680:0,k=Math.min(1,ms/215);
+  const pose=launch?sample(throwRod,f):reel?sample(reelIn,f):
+   tug?{pose:'reach',angle:-34+k*(14+4*Math.sin(ms*.027)),x:2+3*k}:
+   {pose:'brace',angle:-34+1.9*Math.sin(ms*.005),x:2};
+  const frame=owner.poses[pose.pose]||owner.poses.rest;
+  const x=Math.round(actor.x+pose.x*u),y=Math.round(actor.y);
+  const handX=x+Math.round(frame.gx*u),handY=y+Math.round(frame.gy*u);
+  const waterX=1561,waterY=GROUND-154;
+  const bend=tug?10*k:reel?10*(1-f)**3:launch?8*Math.sin(f*2*Math.PI):4;
+  // Foreshorten the pole when casting along the bank. Its tip must be
+  // above the float while waiting, even for a low crouch or a child.
+  const settle=launch?Math.max(0,Math.min(1,(f-.32)/.31)):reel?Math.max(0,1-f/.26):1;
+  const rise=handY-waterY+(tug?33-k*(19+4*Math.sin(ms*.03)):reel?14:33+3*Math.cos(ms*.005))+bend;
+  const reach=Math.max(42,Math.min(90,waterX-handX-17));
+  const angle=(1-settle)*pose.angle*Math.PI/180-settle*Math.atan2(rise,reach);
+  const cs=Math.cos(angle),sn=Math.sin(angle);
+  const len=Math.round((1-settle)*146+settle*Math.hypot(rise,reach));
+  function box(c,a,b,w,h){g.fillStyle=c;g.fillRect(Math.round(a),Math.round(b),w,h)}
+  const dark='#351c2b';
+  function dotLine(x0,y0,x1,y1,sag){
+   const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1));
+   for(let i=0;i<=n;i++){
+    const q=i/n;
+    box('#fff7dac9',x0+(x1-x0)*q,y0+(y1-y0)*q+sag*4*q*(1-q),1,1);
+   }
+  }
+  const tipX=handX+Math.round(len*cs),tipY=handY+Math.round(len*sn+bend);
+  let bx=waterX,by=waterY;
+  if(launch){
+   const r=Math.min(1,Math.max(0,(f-.28)/.72));
+   bx=tipX+(waterX-tipX)*r;
+   by=tipY+33+(waterY-tipY-33)*r-4*r*(1-r)*72;
+  }else if(reel){
+   const r=Math.min(1,f/.84);
+   bx+=((x+66)-bx)*r;by+=((y-59)-by)*r-4*r*(1-r)*94;
+  }else if(tug){
+   bx+=Math.sin(ms*.023)*4;by+=k*10;
+  }else by+=2*Math.sin(ms*.0065);
+  g.save();
+  try{
+   if(!launch&&(!reel||f<.52)){
+    for(let i=0;i<3;i++){
+     const q=(ms/780+i/3)%1,w=5+q*(tug||reel?32:19);
+     const edge=waterY+Math.round(q*5),color=i===1?'#aceeff':'#fff3cc';
+     box(color,waterX-w,edge,Math.ceil(w*.59),1);box(color,waterX+w*.36,edge,Math.ceil(w*.63),1);
+    }
+    if(ms<305){
+     const q=ms/305;
+     for(let i=0;i<9;i++){
+      const h=(tug||reel?18:10)+i%3*6;
+      box(i%2?'#e1ffff':'#85ebff',waterX+(i-4)*7*q,waterY-h*4*q*(1-q),2,3);
+     }
+    }
+   }
+   dotLine(tipX,tipY,bx,by-5,tug||reel?0:launch?8:5);
+   g.imageSmoothingEnabled=true;
+   g.drawImage(frame.image,x+frame.x*u,y+frame.y*u,frame.w*u,frame.h*u);
+   // Three tapered bamboo sections and silk wraps. Leave the fingers clear.
+   for(let pass=0;pass<2;pass++)for(let i=-20;i<=len;i++){
+    if(i>=-3&&i<=3)continue;
+    const w=(i<13?5:i<52?3:i<94?2:1)+(pass?0:2),a=i/len;
+    const shade=i<12?(i%4?'#99542c':'#ffcd74'):i%33<5?'#af3842':i%33===6?'#fff9c5':'#ffd577';
+    box(pass?shade:dark,handX+cs*i-(w>>1),handY+sn*i+(a>0?bend*a*a:0)-(w>>1),w,w);
+   }
+   const hx=handX+cs*10-sn*6,hy=handY+sn*10+cs*6;
+   box(dark,hx-5,hy-5,11,11);box('#bc683a',hx-4,hy-4,9,9);
+   box('#ffe89c',hx-3,hy-3,6,6);box('#523239',hx-1,hy-1,3,3);
+   if(!reel){
+    box(dark,bx-3,by-13,7,13);box('#fff6df',bx-2,by-12,5,10);
+    box('#ff4120',bx-2,by-12,5,5);box('#fc9d34',bx-2,by-4,5,3);
+    if(tug){
+     box(dark,waterX-6,waterY-48,13,24);box('#ffda4c',waterX-4,waterY-46,9,20);
+     box(dark,waterX-6,waterY-22,13,12);box('#fff6cb',waterX-4,waterY-20,9,8);
+    }
+   }else{
+    const fish=window.LeafMaterials?.get('gather_trout')?.image;
+    if(fish?.naturalWidth){
+     g.translate(Math.round(bx),Math.round(by));
+     g.rotate(-.7+Math.sin(f*22)*.25);
+     g.globalAlpha*=Math.min(1,(1-f)*7);
+     const h=46*fish.naturalHeight/fish.naturalWidth;
+     g.drawImage(fish,-23,-h/2,46,h);
+    }
+   }
+  }finally{g.restore()}
+  return true;
+ }
  function draw(g,actor,gender,map,scale=1){
+  const fishing=map?.storyId==='camp'&&window.LeafLife?.fishing?.();
+  if(fishing&&actor?.hp>0){
+   prepare(actor,gender,'fish');
+   if(owner?.actor===actor&&owner.poses.rest)return angler(g,actor,scale,fishing);
+   return false;
+  }
   const state=window.LeafGuild?.motion?.();
   if(!state||!actor||actor.hp<=0||!Object.hasOwn(tracks,state.kind))return false;
   const {kind,tier,node}=state;
@@ -266,7 +383,8 @@ window.LeafWorkMotion=(()=>{
   const toolArt=tool(kind,tier);
   if(!toolArt.naturalWidth)return false;
   const f=Math.max(0,Math.min(1,state.progress)),dir=state.dir<0?-1:1;
-  const sampleAt=sample(tracks[kind],f);
+  const branch=node.kind===3;
+  const sampleAt=sample(branch?wood:tracks[kind],f);
   // Keep the sickle out in front of a mage's crouched feet; her other
   // landing pose brings the hand behind the knee. Other classes draw in.
   if(kind==='gather'&&!owner.second&&owner.job==='mage'&&sampleAt.pose==='bend')sampleAt.pose='low';
@@ -304,7 +422,8 @@ window.LeafWorkMotion=(()=>{
    if(toolInBack)body();
    if(kind!=='explore'){
     const contact=owner.poses.low||frame;
-    particles(g,kind,f,contact.gx+(kind==='mine'?25:20),-9);
+    const seam=Math.max(0,Math.min(distance-offset+20,Math.max(distance-offset-19,contact.gx+24)));
+    particles(g,branch?'wood':kind,f,seam,kind==='mine'?-24:branch?-21:-12);
    }
   }finally{g.restore()}
   return true;

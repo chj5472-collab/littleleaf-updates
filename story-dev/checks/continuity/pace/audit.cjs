@@ -1,10 +1,14 @@
 'use strict';
 // node --expose-internals story-dev/checks/continuity/pace/audit.cjs
+// OUTPUT=- prints only the JSON result. PACE_LEGACY=1 reproduces the
+// historical target order and rescue dialogue for the same route.
 // Read-only ledger simulation and time model. No combat loop, browser, saves or network.
 const fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), assert=require('node:assert/strict');
 // The story route accepts choices offered during a main report, but no
 // side-quest XP. Keep the optional co-op combat separate from that route.
 const main=process.env.MAIN_JOURNEY==='1';
+// Both modes keep the same timed hunt samples.
+const legacy=process.env.PACE_LEGACY==='1';
 const practice=process.env.WAYBOARD==='1';
 const earlyReport=!main&&process.env.EARLY_REPORT==='1';
 // Each chapter contains three boards. A move includes thinking time. Travel
@@ -161,7 +165,39 @@ async function early(job){
  }else assert.equal(oath.lines,0);
  return {oath,keys:[...keys],levels,extra,dispatch,regular,training29,board,carry:levels.at(-1)[1]};
 }
-async function late(job,carry,sideKills=40,echo=true){
+// Visit each spawn slot once per sweep, in the map's array order. The only
+// exception is an active captain: fight it first, removing its slot from
+// this sweep if still pending. A captain promoted on an already visited
+// slot is an extra encounter, not another regular elite or a new sweep.
+// Thus each sweep has at most the map's natural elite count (currently
+// floor(slots / 11)). No camping one spawn or manufacturing elite rolls.
+// The ledger respawns immediately, but each new ordinary spawn waits for
+// the next sweep. Combat and respawn time come from observed kills/min.
+function patrolSlots(mobs){
+ const order=mobs.map((_,i)=>i),pending=new Set();
+ const cap=mobs.filter(m=>m.elite).length;
+ let sweeps=0,elites=0;
+ return {
+  pick(){
+   if(!pending.size){
+    for(const i of order)pending.add(i);
+    sweeps++;
+   }
+   const captain=mobs.findIndex(m=>m.alive&&m.echo);
+   const i=captain>=0?captain:legacy?mobs.findIndex(m=>m.alive&&!m.elite):pending.values().next().value;
+   const m=mobs[i];
+   assert(m?.alive&&!m.paid,'Incomplete field respawn');
+   pending.delete(i);
+   if(m.elite&&!m.echo)elites++;
+   return m;
+  },
+  counts(){
+   assert(elites<=cap*sweeps,'More ordinary elites than available slots');
+   return {slots:order.length,cap,elites,sweeps:legacy?null:sweeps};
+  }
+ };
+}
+async function late(job,carry,sideKills=40){
  const c=world(job);nativeXP(c);const {p}=c;
  Object.assign(c,{leafSound:{setTheme(){},sfx(){}},mobs:[],MAPS:[],Story:{ids:{},here:()=>true,scatter(){},useLocalPortal(){return false}},Windhaven:{data:{springs:{}}},
   StoryEvents:{active:()=>false,play:async()=> 'complete'},started:true,activeCharacterSlot:0,menuOpen:false,
@@ -175,16 +211,18 @@ async function late(job,carry,sideKills=40,echo=true){
  for(let i=0;i<6;i++){
   const arc=p.story.journal.finale,book=arc.books[i],kills=[0,0,0],hp=[0,0,0];let echoes=0;
   go(i,0);await talk(650);if(!main)await talk(850);
+  const fields=[];
+  const startField=k=>{go(i,k);fields.push(patrolSlots(c.mobs))};
   const kill=k=>{
-   const m=(echo&&c.mobs.find(x=>x.alive&&x.echo))||c.mobs.find(x=>x.alive&&!x.elite);
+   const m=k===4?c.mobs[0]:fields[k-1].pick();
    assert(m);if(m.echo)echoes++;
    if(k!==4){kills[k-1]++;hp[k-1]+=m.maxHP}
    m.alive=false;api.killed(m);m.t=0;api.tick(.02);
   };
-  go(i,1);const baseHP=c.mobs[0].maxHP,xp=c.mobs[0].xp;
+  startField(1);const baseHP=c.mobs[0].maxHP,xp=c.mobs[0].xp;
   if(!main)api.patrolCredit(arc,i,book,1,20);
   while(book.step===1){assert(kills[0]<200);kill(1)}
-  assert.equal(book.step,2);go(i,2);
+  assert.equal(book.step,2);startField(2);
   for(let n=0;n<sideKills;n++)kill(2);
   if(!main){
    for(const b of c.MAPS[p.map].platforms.filter(b=>b.y>434).slice(0,3))await talk(b.x+b.w/2,b.y);
@@ -199,7 +237,7 @@ async function late(job,carry,sideKills=40,echo=true){
    go(i,1);go(i,0);await talk(850);assert(book.posted);
    go(i,1);go(i,2);assert.equal(book.step,3);
   }
-  go(i,3);
+  startField(3);
   if(escort){
    // 두 길, 한 걸음. Settle each board before rescue and combat. Rounding
    // applies per board and the native XP ledger clears overflow at Lv.60.
@@ -216,7 +254,8 @@ async function late(job,carry,sideKills=40,echo=true){
   if(!main&&!earlyReport)await talk(850);
   assert.equal(!!book.posted,!main);
   await talk(650);assert.equal(book.step,6);
-  rows.push({level:30+i*5,goals:[api.goal(i,1),api.goal(i,3)],kills,extra,echoes,xp,baseHP,hp,equivalent:sum(hp)/baseHP,carry:p.xp});
+  const spawns=fields.map(f=>f.counts());
+  rows.push({level:30+i*5,goals:[api.goal(i,1),api.goal(i,3)],kills,extra,echoes,elites:sum(spawns.map(f=>f.elites)),spawns,xp,baseHP,hp,equivalent:sum(hp)/baseHP,carry:p.xp});
  }
  assert(p.story.journal.finale.ended);return rows;
 }
@@ -397,6 +436,8 @@ function model(job,e,l,extra,mode){
 (async()=>{
  const output={...(main?{route:'main'}:{}),inputs:{cps,advance,walk,portal,lateSamples:field.length,lateWall:sum(field.map(v=>v.wall)),lateKills:sum(field.map(v=>v.kills)),
   long55:prior.samples.map(({job,kills,wall})=>({job,kills,wall})),lowKpm:prev.earlyKpm,launchXP,city,grain,passage,warriorDialogue:story.warrior.map(({id,chars,lines})=>({id,chars,lines}))},jobs:{}};
+ output.inputs.patrolOrder=legacy?'captain-then-first-normal':'captain-then-slot-sweep';
+ output.inputs.rescueReports=story.rescueReports;
  if(earlyReport)output.inputs.earlyReport=true;
  if(escort)output.inputs.escort={chapters:escort,moveSeconds,interactionSecondsPerChapter:escortUseSeconds};
  for(const job of jobs){
@@ -411,9 +452,10 @@ function model(job,e,l,extra,mode){
    secondary.fieldStudyOnly={minutes:model(job,e,survey,text,'base').minutes,kills:survey.map(r=>r.kills),extra:survey.map(r=>r.extra)};
   }
   output.jobs[job]={e,arr,text,cases,secondary,noField2:noHunt.map(t=>t.kills)};
-  console.log(job, {ordinary:e.regular,late:sum(arr.map(t=>sum(t.kills))),noSecond:sum(noHunt.map(t=>sum(t.kills))),fast:cases.fast.minutes.toFixed(1),ref:minutes.toFixed(1),slow:cases.slow.minutes.toFixed(1),zone:byZone,secondary,kpm:rates});
+  if(process.env.OUTPUT!=='-')console.log(job, {ordinary:e.regular,late:sum(arr.map(t=>sum(t.kills))),noSecond:sum(noHunt.map(t=>sum(t.kills))),fast:cases.fast.minutes.toFixed(1),ref:minutes.toFixed(1),slow:cases.slow.minutes.toFixed(1),zone:byZone,secondary,kpm:rates});
  }
- publish(process.env.OUTPUT||path.resolve('duration-simulation.json'),JSON.stringify(output,null,2)+'\n');
+ if(process.env.OUTPUT==='-')console.log(JSON.stringify(output));
+ else publish(process.env.OUTPUT||path.resolve('duration-simulation.json'),JSON.stringify(output,null,2)+'\n');
 })().catch(err=>{console.error(err);process.exitCode=1});
 // Never truncate an existing evidence file shared with another snapshot.
 function publish(file,body){

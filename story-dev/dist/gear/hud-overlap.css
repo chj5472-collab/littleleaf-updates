@@ -58,3 +58,9 @@
   opacity:.14!important;mask-image:none
  }
 }
+/* Widen the soft opening over the hand and the tool, not the whole rack. */
+@supports (mask-image:radial-gradient(ellipse 10px 10px at 0 0,#0002,#000)){
+ #game #quickRack[data-leaf-work][data-leaf-mask="player"][data-leaf-overlap]:not(:active):not(:has(:focus-visible)){
+  mask-image:radial-gradient(var(--leaf-cutout),transparent 0 63%,#0005 78%,black 100%)
+ }
+}

@@ -105,22 +105,68 @@ window.LeafLife=(()=>{
   if(!ok){msg('저장하지 못해 재료를 남겨 두었어요.');return false}
   sound('portal');msg(detail);window.LeafHuntLog?.push(detail);return true;
  }
- // A cast is deliberately transient. Changing maps, characters or leaving the pier aborts it.
+ // No cast or catch animation is serialized. The fish itself is granted only
+ // by the successful inventory transaction, never by a render event.
  const fishId='gather_trout',pier=1410;
- let cast=null;
+ let cast=null,landing=null;
  const atPier=()=>MAPS[p.map]?.storyId==='camp'&&MAPS[p.map].width>=1700&&
   Math.abs(p.x-pier)<=76&&Math.abs(p.y-GROUND)<=20&&!menuOpen&&usable(p,activeCharacterSlot);
+ const fishingHere=s=>s.owner===p&&s.slot===activeCharacterSlot&&s.map===p.map&&atPier()&&
+  Math.abs(p.x-s.x)<=8&&Math.abs(p.y-GROUND)<=3&&!(typeof action!=='undefined'&&action)&&
+  !window.StoryDialogue?.active?.()&&!window.StoryEvents?.active?.();
  function rod(){
-  if(cast&&(cast.owner!==p||cast.slot!==activeCharacterSlot||cast.map!==p.map||!atPier()))cast=null;
+  if(cast&&!fishingHere(cast))cast=null;
   return cast;
+ }
+ function fishing(){
+  if(!cast&&!landing)return;
+  const now=Date.now();
+  if(landing){
+   if(now<landing.time+840&&fishingHere(landing))return {phase:'reel',ms:now-landing.time};
+   landing=null;
+  }
+  const s=rod();
+  if(!s||now>s.end)return;
+  if(now>=s.bite)return {phase:'bite',ms:now-s.bite};
+  if(now<s.time+680)return {phase:'throw',ms:now-s.time};
+  return {phase:'wait',ms:now-s.time-680};
+ }
+ // Short line, water and float sounds follow the effects volume slider.
+ function splash(kind){
+  const bus=typeof leafSound!=='undefined'&&leafSound.storyBus?.();
+  if(!bus?.out||!bus.ac?.createBuffer||bus.ac.state!=='running')return;
+  const {ac,out}=bus,t=ac.currentTime;
+  const snap=kind==='cast',bite=kind==='bite',up=kind==='reel';
+  const d=snap?.21:up?.27:.13,n=Math.ceil(ac.sampleRate*d);
+  const voice=ac.createBufferSource(),data=voice.buffer=ac.createBuffer(1,n,ac.sampleRate);
+  const values=data.getChannelData(0);
+  // Local noise avoids advancing the game's loot and encounter RNG.
+  let seed=735,prev=0;
+  for(let i=0;i<n;i++){
+   seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+   const r=seed/2147483648-1,f=i/n;
+   prev+=(r-prev)*(snap?.14+.36*f:.46);
+   values[i]=(r-prev)*Math.sin(Math.PI*f)*(1-f)*(snap?.034:up?.075:.045);
+  }
+  voice.connect(out);voice.start(t);
+  if(snap)return;
+  for(let i=0;i<(up?5:2);i++){
+   const start=t+i*(bite?.086:.036),hz=(bite?670:up?290:355)*(1+i*.39);
+   const drop=ac.createOscillator(),level=ac.createGain();
+   drop.frequency.setValueAtTime(hz,start);drop.frequency.exponentialRampToValueAtTime(hz*1.74,start+.065);
+   level.gain.setValueAtTime(.0001,start);level.gain.linearRampToValueAtTime(bite?.083:.047,start+.006);
+   level.gain.exponentialRampToValueAtTime(.0001,start+.104);
+   drop.connect(level);level.connect(out);drop.start(start);drop.stop(start+.108);
+  }
  }
  function fish(){
   const current=rod(),now=Date.now();
-  if(!atPier())return false;
+  if(!atPier()||Math.abs(p.y-GROUND)>3||typeof action!=='undefined'&&action)return false;
   if(!current||now>current.end){
    const bite=now+1700+Math.floor(Math.random()*1600);
-   cast={owner:p,slot:activeCharacterSlot,map:p.map,bite,end:bite+1700};
-   sound('portal');msg('찌가 잠기면 '+Story.control('talk')+' 키로 낚아채세요.');
+   landing=null;
+   cast={owner:p,slot:activeCharacterSlot,map:p.map,x:p.x,time:now,bite,end:bite+1700};
+   splash('cast');msg('찌가 잠기면 '+Story.control('talk')+' 키로 낚아채세요.');
    return true;
   }
   if(now<current.bite){msg('아직 입질이 없어요.');return true}
@@ -132,7 +178,8 @@ window.LeafLife=(()=>{
    bag[fishId]=stock(p,fishId)+1;return true;
   });
   if(ok){
-   sound('questDone');msg('달빛송어 × 1 · 도감의 제작 탭에서 요리할 수 있어요.');
+   landing={owner:p,slot:activeCharacterSlot,map:p.map,x:p.x,time:now};
+   splash('reel');sound('questDone');msg('달빛송어 × 1 · 도감의 제작 탭에서 요리할 수 있어요.');
    window.LeafHuntLog?.push('달빛송어 × 1');
   }else msg('저장하지 못해 송어를 놓아줬어요.');
   return true;
@@ -141,30 +188,32 @@ window.LeafLife=(()=>{
   const current=rod(),now=Date.now();
   if(current&&now>current.end){cast=null;msg('송어가 달아났어요. 다시 낚싯대를 드리우세요.')}
   if(MAPS[p.map].storyId!=='camp'||MAPS[p.map].width<1700)return;
-  const here=atPier(),bite=cast&&now>=cast.bite;
-  if(bite&&!cast.signaled){cast.signaled=true;sound('portal')}
+  const here=atPier(),state=fishing(),bite=state?.phase==='bite';
+  if(here&&window.LeafWorkMotion&&typeof custom!=='undefined')LeafWorkMotion.prepare(p,custom.gender,'fish');
+  if(cast&&!cast.landed&&now>=cast.time+680){cast.landed=true;if(!bite)splash('float')}
+  if(bite&&!cast.signaled){cast.signaled=true;splash('bite')}
   const box=(ink,x,y,w,h)=>{g.fillStyle=ink;g.fillRect(x,y,w,h)};
   g.save();g.translate(pier+48,GROUND);
-  // Oak rod, wraps, reel, fishing line and a banded float.
-  const dark='#341c26';
-  box('#21152177',-40,-3,55,6);
-  for(let i=0;i<32;i++){
-   const x=-24+i*3,y=-i*4+Math.max(0,i-21)*2;
-   box(dark,x-4,y-6,10,8);box(i%6?'#e9af52':'#ffeed0',x-2,y-4,6,4);
+  if(!state){
+   // The spare rod is propped on the bank only while the angler is away.
+   const dark='#341c26';
+   box('#21152177',-40,-3,55,6);
+   for(let i=0;i<32;i++){
+    const x=-24+i*3,y=-i*4+Math.max(0,i-21)*2;
+    box(dark,x-4,y-6,10,8);box(i%6?'#e9af52':'#ffeed0',x-2,y-4,6,4);
+   }
+   box(dark,-13,-31,20,19);box('#91704d',-10,-28,14,13);box('#ffde8a',-7,-26,8,7);
+   box('#e3f0eb',71,-106,1,66);
+   box(dark,67,-49,10,20);box('#fe5c31',69,-47,6,7);box('#ffecb1',69,-40,6,7);
   }
-  box(dark,-13,-31,20,19);box('#91704d',-10,-28,14,13);box('#ffde8a',-7,-26,8,7);
-  const bob=cast?bite?19:Math.round(2*Math.cos(now*.007)):-31;
-  box('#e3f0eb',71,-106,1,bob+107);
-  box(dark,67,bob-11,10,20);box('#fe5c31',69,bob-9,6,7);box('#ffecb1',69,bob-2,6,7);
-  if(cast){
-   box('#56bfd7',49,11,46,3);box('#e2fbec',57,10,14,2);box('#f9ffc0',78,12,8,2);
-   if(bite){box('#ffe56e',68,-140,8,18);box('#fff8ae',68,-118,8,7)}
-  }
-  const label=here?(cast?(bite?Story.control('talk')+' · 낚아채기!':'입질을 기다리는 중'):Story.control('talk')+' · 낚시'):'송어 낚시터';
+  const label=!here?'송어 낚시터':!state?Story.control('talk')+' · 낚시':
+    bite?Story.control('talk')+' · 낚아채기!':state.phase==='reel'?'달빛송어를 낚았어요!':
+    state.phase==='throw'?'찌를 던지는 중':'입질을 기다리는 중';
   g.font='bold 16px sans-serif';g.textAlign='center';
   const w=Math.ceil(g.measureText(label).width/2)+12;
-  box(bite?'#ffe486':'#10292ce6',-w,-235,w*2,30);
-  g.fillStyle=bite?'#542319':'#fff7d4';g.fillText(label,0,-214);
+  g.translate(-127,55);
+  box(bite?'#ffe486':'#10292ce6',-w,-287,w*2,30);
+  g.fillStyle=bite?'#542319':'#fff7d4';g.fillText(label,0,-266);
   g.restore();
  }
  const requirements=(hero,recipe)=>recipe.cost.map(([id,n])=>({name:resource(id).name,n,have:stock(hero,id)}));
@@ -247,8 +296,8 @@ window.LeafLife=(()=>{
    {key:'heal',name:'체력 물약',kind:'hp_potion',amount:n,cost:[[herb,1]]},
    {key:'mana',name:'마나 물약',kind:'mp_potion',amount:n,cost:[[crystal,1]]},
    {key:'mixed',name:'혼합 물약',kind:'mixed_potion',amount:n*2,cost:[[herb,1],[crystal,1]]},
-   {key:'forge',name:'강화석',kind:'shard',amount:n,cost:[[ore,1],[crystal,1]]},
-   {key:'resin',name:'강화석',kind:'shard',amount:n*3,cost:[[ore,1],[resin,1]]},
+   {key:'forge',name:'기본 강화석',kind:'shard',amount:n,cost:[[ore,1],[crystal,1]]},
+   {key:'resin',name:'기본 강화석',kind:'shard',amount:n*3,cost:[[ore,1],[resin,1]]},
    {key:'scroll',name:'가까운 마을 귀환 주문서',kind:'return_nearest',amount:1,cost:[[wood,1],[herb,1]]}
   ];
   if(part===2||part===3){
@@ -273,6 +322,33 @@ window.LeafLife=(()=>{
    rows.unshift(...choices);
   }
   return rows;
+ }
+ // The atlas shows one region. A stack in the bag can span regions (wood
+ // and resin), so include earlier patterns the character can still make.
+ function materialUses(id,rows){
+  const needs=r=>r.cost.some(([key])=>key===id);
+  const goods=new Set(),equipment=new Set();
+  for(const r of rows)if(needs(r)){
+   if(r.gear)equipment.add(r.gear.name);
+   else goods.add(r.name);
+  }
+  if(equipment.size)goods.add(equipment.size===1?[...equipment][0]:'장비');
+  const dishes=kitchen.filter(needs).map(r=>r.name);
+  return {goods:[...goods],dishes};
+ }
+ function materialInfo(hero,id){
+  const it=resource(id);
+  if(!it)return;
+  const rows=[];
+  if(it.gathered&&id!==fishId){
+   if(it.part!=null)rows.push(...recipes(hero,it.part));
+   else for(let i=0;i<=band(hero.level);i++)rows.push(...recipes(hero,i));
+  }
+  const {goods,dishes}=materialUses(id,rows);
+  if(!goods.length&&!dishes.length)return;
+  return {uses:[...goods,...dishes],source:foodSource(hero,id),
+   help:dishes.length?(goods.length?'도감 → 제작 · 요리는 ‘요리와 식사’에서 만들어요.':'도감 → 제작 → 요리와 식사'):
+    '도감 → 제작에서 필요한 재료를 확인하세요.'};
  }
  function craft(hero,slot,part,key){
   if(!usable(hero,slot)||band(hero.level)<part)return false;
@@ -337,7 +413,7 @@ window.LeafLife=(()=>{
   return [
    ['field','로제의 채집 수업','서로 다른 채집물 발견',count,3,40,'gather'],
    ['amber','숲에 갇힌 햇빛','호박빛 수지 발견',acquired(hero,'gather_amber'),1,80,'gather'],
-   ['alchemist','여행자의 작은 공방','서로 다른 물품 제작',crafted,4,120,'craft'],
+   ['alchemist','여행자의 작은 공방','서로 다른 제작법 사용',crafted,4,120,'craft'],
    ['trout','타라의 저녁 식탁','달빛송어 낚기',acquired(hero,fishId),5,50,'gather'],
    ['cook','마르타의 야영 식단','서로 다른 요리 만들기',kitchen.filter(r=>num(v.made[r.key])).length,3,140,'kitchen'],
    ['road','낯선 길에 남긴 발자국','지역 방문',places,12,60,'explore'],
@@ -480,7 +556,7 @@ window.LeafLife=(()=>{
      const sites=maps.filter(m=>window.LeafRoads?.gatherNodes(m).some(node=>node.itemId===(k===4?'gather_wood':id)&&node.part===selected)).map(m=>m.name);
      const last=MAPS.find(m=>m?.storyId===where)?.name;
      const source=(k===4?'마른 가지 채집 시 15% · ':'')+(sites.slice(0,2).join(', ')||it.source);
-     const uses=[...new Set(data.filter(row=>row.cost.some(([key])=>id===key)).map(row=>row.gear?'장비':row.name))];
+     const {goods,dishes}=materialUses(id,data),uses=[...goods,...dishes];
      const extra=selected>=4&&forage.find(row=>row.kind===k);
      if(extra)uses.push(resource(extra.id).name+'도 함께 획득');
      card(it.name,source+(last?'\n최근 발견 · '+last:'')+'\n'+uses.join(' · '),
@@ -490,7 +566,7 @@ window.LeafLife=(()=>{
     card('달빛송어','모닥불 야영지 동쪽 · '+Story.control('talk')+' 키로 낚시\n달빛송어탕',
      n?'보유 '+stock(hero,fishId)+'\n누적 '+n:'미발견',LeafMaterials.icon(fishId)).dataset.known=String(!!n);
    }else{
-    notice.textContent=hero.job?'채집 재료로 제작합니다. 강화석은 대장간에서 강화 비용 대신 사용할 수 있어요.':'전직 후 사냥터에서 재료를 모아 제작하세요.';
+    notice.textContent=hero.job?'강화에는 코인이 들어요. +5부터는 기본 강화석, +9부터는 고급 강화석도 필요해요.':'전직 후 사냥터에서 재료를 모아 제작하세요.';
     if(selected===9&&hero.story?.journal?.finale?.ended){
      const piece=LeafFirstJob.get(progress.deepPiece);
      notice.textContent=progress.deepPiece?'심층 제작 완료 · '+(piece?.name||'전설 장비'):
@@ -598,5 +674,5 @@ window.LeafLife=(()=>{
   if(view.lifeNotice){notice.textContent=view.lifeNotice;notice.dataset.result='1';delete view.lifeNotice}
   list.scrollTop=view.lifeScroll||0;delete view.lifeScroll;
  }
- return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,drawFishing,stopFishing(){cast=null},recordKill,collect,recipes,craft,eat,tasks,reward,mount,deepReady,deepCount});
+ return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,fishing,drawFishing,stopFishing(){cast=null;landing=null},recordKill,collect,recipes,materialInfo,craft,eat,tasks,reward,mount,deepReady,deepCount});
 })();

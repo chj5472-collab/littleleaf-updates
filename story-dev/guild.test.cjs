@@ -284,6 +284,7 @@ test('도구 작업음 · 빠른 도구도 접촉 시점에만 재생하며 취�
  sounds.length=0;collect(1);
  assert.deepEqual(sounds.slice(0,2),['mechanicBoltClack','wrenchBounce']);
  sounds.length=0;collect(0);assert.deepEqual(sounds.slice(0,2),['crowWing','crowPin']);
+ sounds.length=0;collect(3);assert.deepEqual(sounds.slice(0,2),['crowPin','crowWing']);
  sounds.length=0;stone();tick();assert.deepEqual(sounds,['leafText','questDone']);
 });
 

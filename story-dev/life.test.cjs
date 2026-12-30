@@ -294,3 +294,30 @@ test('kitchen and gathering cards point all classes to real sources',()=>{
  p.job='warrior';p.secondJob='paladin';
  assert.match(draw('craft'),/보리쥐 또는 Lv.30/);
 });
+
+test('입질 전후 낚싯대와 챔질은 저장하지 않고 송어만 한 번 지급한다',()=>{
+ const {c,life,p,advance}=world();
+ p.job=null;p.secondJob=null;p.level=7;p.x=1410;
+ p.map=c.MAPS.push({storyId:'camp',width:1800})-1;
+ assert(life.fish());assert.equal(life.fishing().phase,'throw');
+ advance(682);assert.equal(life.fishing().phase,'wait');
+ advance(1818);assert.equal(life.fishing().phase,'bite');
+ assert(life.fish());assert.equal(life.fishing().phase,'reel');
+ const saved=JSON.parse(c.saved);assert.equal(saved.story.materials.gather_trout,1);
+ assert(!/reel|bite|landing/.test(c.saved));
+ for(let i=0;i<5;i++){advance(110);life.drawFishing(c.ctx);assert.equal(life.fishing().phase,'reel')}
+ advance(299);assert.equal(life.fishing(),undefined);
+ assert.equal(p.story.materials.gather_trout,1);
+ assert(life.fish());advance(2500);c.save=()=>false;assert(life.fish());
+ assert.equal(life.fishing(),undefined);assert.equal(p.story.materials.gather_trout,1);
+});
+test('제자리 낚시 중단 · 이동, 공격, 점프, 메뉴, 사망, 캐릭터 교체와 맵 전환',()=>{
+ const {c,life,p,advance}=world();
+ p.map=c.MAPS.push({storyId:'camp',width:1800})-1;p.x=1410;
+ for(const [obj,k,v]of [[p,'x',1422],[p,'y',p.y-5],[p,'hp',0],[c,'action',{}],[c,'menuOpen','gear'],[c,'activeCharacterSlot',1],[c,'p',{...p}],[p,'map',0]]){
+  assert(life.fish());advance(2601);assert.equal(life.fishing().phase,'bite');
+  const init=obj[k];obj[k]=v;assert.equal(life.fishing(),undefined);
+  obj[k]=init;assert.equal(life.fishing(),undefined);
+ }
+ assert(life.fish());life.stopFishing();assert(!life.fishing());assert.equal(p.story.materials,undefined);
+});

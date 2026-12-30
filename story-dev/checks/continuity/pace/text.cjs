@@ -70,6 +70,20 @@ q[5][11]=[variable(late,'yuna'),...(!main?[val(decl(late,'remembered').callee.ob
 const afterPuzzle=variable(late,'afterPuzzle');
 discoveries[1]=afterPuzzle[1];discoveries[2]=afterPuzzle[2];
 const rescue=variable(parse('events/field-rescue'),'routes'),letters=variable(finale,'letters'),desks=variable(parse('events/field-letters'),'rows');
+// Model one qualifying skill hit in each accepted rescue. field-rescue
+// adds one line before the thanks, regardless of how many posts were
+// opened by skills. No extra input, XP or kill is credited here.
+// Set RESCUE_SKILL=0 to measure the ordinary rescue route independently.
+const skillReports=!main&&process.env.PACE_LEGACY!=='1'&&process.env.RESCUE_SKILL!=='0';
+const rescueVoices=variable(parse('events/rescue-voices'),'voices');
+const rescueLine=(c,k)=>{
+ const text=rescueVoices?.[c]?.[k];
+ if(typeof text!=='string'||!text.trim())throw Error('Missing rescue report '+c+'/'+k);
+ return text;
+};
+const reports=rescue.map((tasks,c)=>skillReports?tasks.map((_,k)=>rescueLine(c,k)):[]);
+story.rescueReports=total(reports.flat());
+if(story.rescueReports.lines!==(skillReports?12:0))throw Error('Check the rescue route count');
 const warnings=variable(finale,'warnings');
 const episodes={};
 const after=variable(parse('events/afterword'),'stories').map(x=>x[0]);
@@ -92,7 +106,8 @@ story.lastMemory=Object.fromEntries(Object.keys(origins).map(job=>{
 story.originChars=Object.fromEntries(Object.entries(origins).map(([job,s])=>[job,s.length]));
 for(let i=0;i<6;i++){
  const ep=episodes[i],r=q[i],tasks=rescue[i];
- const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),rows(choices[i].slice(0,3)).join(''),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[letters[i][4],desks[i].offer,...desks[i].thanks,...tasks.flatMap(r=>r.slice(3,6))])];
+ const rescues=tasks.flatMap((t,k)=>skillReports?[t[3],t[4],reports[i][k],t[5]]:t.slice(3,6));
+ const lines=[...spoken([i?news[i-1][0]:origins.mage,r[9],i<5?r[10]:'',r[11],warnings[i],traces[i],discoveries[i],choices[i][3][0],i===5?[...end,...finalOption]:[]].filter(Boolean)),rows(choices[i].slice(0,3)).join(''),...rows([ep.intro,ep.outro]).map(x=>x.replace(/^[@#+*]+/,'')), ...(main?[]:[letters[i][4],desks[i].offer,...desks[i].thanks,...rescues])];
  const af=!main&&after[i-1],lettersBack=af?[...spoken([af.request,af.open,af.thanks]),...(af.puzzle?[[af.title,...af.puzzle.slice(0,3)].join('')]:[])]:[];
  lines.push(...lettersBack);
  story.late.push({id:r[0],afterword:{...total(lettersBack),steps:af?.path?.length||0,puzzle:+!!af?.puzzle},...total(lines),goals:ep.goals.length,posts:tasks.reduce((a,n)=>a+n[6].length,0),cutSec:i===5?14.70:0});
