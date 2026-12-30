@@ -93,6 +93,48 @@ async function review(b,job,desktop=null){
   const first=await read(info);
   const [a,z]=job==='warrior'?areas.warrior.slice(-2):await read(()=>MAPS.filter(m=>m?.journey?.key===LeafJobChapters.paths[p.job][0]&&m.journey.hunt).slice(0,2).map(m=>m.storyId));
   assert(a&&z);
+  if(process.env.WORK_BREAK==='1'){
+   await read(()=>{p.story.life.guild.wear={mine:29,gather:29,explore:29};if(!save())throw Error('Cannot stage final use')});
+   await reload();
+   const tools=()=>read(()=>Object.fromEntries(['mine','gather','explore'].map(k=>[k,LeafLife.condition(k).left])));
+   const field=async area=>{
+    await go(area);await read(()=>{for(const m of mobs){m.alive=false;m.respawn=999}immune=90});
+   };
+   const interact=async (kind,possible)=>{
+    const role=kind===4?'explore':kind===1||kind===2?'mine':'gather';
+    const pos=await read(k=>{const m=MAPS[p.map];return (k===4?LeafGuild.monument(m):LeafRoads.gatherNodes(m).find(n=>n.kind===k)).x},kind);
+    await place(pos);const was=await tools(),before=await read(info);
+    await key();
+    if(possible){
+     await t.waitForFunction(r=>LeafGuild.motion()?.kind===r,role);await wait(375);await shot('final-'+role+'-'+was[role]);
+     await t.waitForFunction(()=>!LeafGuild.motion());await wait(150);
+     assert.deepEqual(await tools(),{...was,[role]:was[role]-1});
+    }else{
+     await wait(270);assert(!await read(()=>LeafGuild.motion()));
+     const toast=await read(()=>document.getElementById('toast').textContent);
+     console.log('BREAK_REFUSED',job,role,toast);assert(toast.includes('내구도 0'),toast);
+     assert.deepEqual(await read(info).then(x=>[x.life,x.coins,x.gear]),[before.life,before.coins,before.gear]);
+    }
+   };
+   assert.deepEqual(await tools(),{mine:1,gather:1,explore:1});await field(a);
+   for(const kind of [1,0,4])await interact(kind,true);
+   await reload();assert.deepEqual(await tools(),{mine:0,gather:0,explore:0});
+   await field(z);for(const kind of [2,3,4])await interact(kind,false);
+   await go(market);
+   for(const [i,k] of kinds.entries()){
+    const before=await tools();await place(xs[i]-41);await key();await wait(320);
+    assert.deepEqual(await tools(),{...before,[k]:30});
+   }
+   assert.equal((await read(info)).coins,first.coins+30);
+   await reload();assert.deepEqual(await tools(),{mine:30,gather:30,explore:30});
+   await field(z);for(const kind of [2,3,4])await interact(kind,true);
+   await go(market);
+   for(let i=0;i<3;i++){await place(xs[i]-54);await conversation('report-'+kinds[i]);await still()}
+   await reload();assert.deepEqual(await tools(),{mine:29,gather:29,explore:29});
+   const end=await read(info);assert.deepEqual(end.quests,['completed','completed','completed','completed']);
+   assert.equal(end.coins,first.coins+660);assert.deepEqual(errors,[]);
+   console.log('BREAK_PASS',job,JSON.stringify({tools:await tools(),coins:end.coins}));return;
+  }
   for(const id of [a,z]){
    await go(id);
    // Isolate the input, not the reward and wear transaction.
