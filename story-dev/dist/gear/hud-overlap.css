@@ -47,3 +47,14 @@
  #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:active,
  #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:has(:focus-visible){mask-image:none}
 }
+
+/* Keep normal hit testing. A cursor left at the slot selection button may
+   hover over the new course. Explicit focus and clicks retain priority. */
+#game #quickRack[data-city-aim][data-leaf-overlap]:not(:active):not(:has(:focus-visible)){
+ opacity:.10!important;mask-image:none;transition-duration:80ms
+}
+@media (max-width:1100px), (max-height:620px){
+ #game #quickRack[data-city-street]:not(:hover):not(:active):not(:has(:focus-visible)){
+  opacity:.14!important;mask-image:none
+ }
+}

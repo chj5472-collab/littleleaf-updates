@@ -552,7 +552,7 @@
   ["game.js", " const portals=[];", " const portals=Story.here()?Story.localPortals().map(e=>e.x):[];\n if(typeof LeafChapter!=='undefined'&&LeafChapter.travel()&&Story.here())for(const e of Windhaven.linksFrom(map.storyId))if(LeafChapter.open(e)&&e.x!==Story.portalX())portals.push(e.x);"],
   ["game.js", "room: '철벽성 기사단 접견실'", "room: '비 갠 산성의 무기고'"],
   ["audio.js", " const fieldTracks={", " const fieldTracks={\n  title:{file:'first-light.ogg'},\n  sunleafMorning:{file:'sunleaf-breeze.ogg'},\n  branArmoury:{file:'bran-armoury.ogg'},\n  mageStudy:{file:'sera-afterglow.ogg'},\n  rianLookout:{file:'rian-pinewatch.ogg'},\n  danTemple:{file:'dan-first-light.ogg'},"],
-  ["index.html", "<script src=\"events/openhand.js\"></script>", "<script src=\"events/openhand.js\"></script><script src=\"maps/roads30.js\"></script>"],
+  ["index.html", "<script src=\"events/openhand.js\"></script>", "<script src=\"events/openhand.js\"></script><script src=\"maps/city-drills.js\"></script><script src=\"maps/capital-wards.js\"></script><script src=\"maps/roads30.js\"></script>"],
   ["game.js", "Story.installPaths(MAPS);", "Story.installPaths(MAPS);if(typeof LeafRoads!=='undefined')LeafRoads.install();"],
   ["game.js", "const map=MAPS[p.map],previous=previousMapIndex();", "if(typeof LeafRoads!=='undefined'&&LeafRoads.portal())return true;const map=MAPS[p.map],previous=previousMapIndex();"],
   ["game.js", "if(Story.here())return Story.board();", "if(typeof LeafRoads!=='undefined'&&LeafRoads.board())return;if(Story.here())return Story.board();"],
@@ -732,7 +732,7 @@
   ["game.js","function welcomeSelectionReady(){return inAdvancementRoom()&&kingExitUnlocked();}","function welcomeSelectionReady(){return window.LeafJobChapters?.promotionReady?.()||(inAdvancementRoom()&&kingExitUnlocked());}"],
   ["game.js","if(p.level<MAPS[p.map].min&&!MAPS[p.map].job","if(p.level<MAPS[p.map].min&&!MAPS[p.map].finale&&!MAPS[p.map].job&&!(MAPS[p.map].journey?.job===p.job&&MAPS[p.map].journey&&window.LeafJobChapters?.eligible?.(MAPS[p.map].journey.key))"],
   ["game.js","isQiMaster()?70:characterLevelCap()","characterLevelCap()"],
-  ["game.js","StoryPrologue.connect(ElinaYard.site);","StoryPrologue.connect(ElinaYard.site);window.LeafFinale?.install(MAPS,Story.ids);"],
+  ["game.js","StoryPrologue.connect(ElinaYard.site);","StoryPrologue.connect(ElinaYard.site);window.LeafFinale?.install(MAPS,Story.ids);window.LeafRoads?.installCities?.();"],
   ["game.js","Story.restore();","Story.restore();window.LeafFinale?.restore();"],
   ["game.js","if(window.LeafHarvest?.talk()","if(window.LeafFinale?.talk()||window.LeafJobChapters?.speak?.())return true;if((MAPS[p.map].rabbit||MAPS[p.map].prairie||MAPS[p.map].finale)&&LeafRoads.beginGather())return true;if(window.LeafHarvest?.talk()"],
   ["game.js","if(typeof LeafRoads!=='undefined'&&LeafRoads.portal())","if(window.LeafFinale?.portal())return true;if(typeof LeafRoads!=='undefined'&&LeafRoads.portal())"],
@@ -809,5 +809,7 @@
   ["game.js","heavyArt:'siege-arrow',fieldOrigin:true","rescueSkill:'siegeMode',heavyArt:'siege-arrow',fieldOrigin:true"],
   ["game.js","0,!r.staffBolt,0,!!r.twin);r.hits.add(target)","0,!r.staffBolt,0,!!r.twin,r.rescueSkill);r.hits.add(target)"],
   ["game.js","else m.hp=Math.max(0,m.hp-amount);if((m.site","else{\n const priorHP=m.hp;\n m.hp=Math.max(0,priorHP-amount);\n if(m.finale&&!m.boss&&m.hp<priorHP&&window.LeafFieldRescue?.contact){\n  const origin=rescueSkill||((kind==='piercing'||kind==='arrow')&&rescueArrow)||kind;\n  const summon=kind==='basic'&&p.secondJob==='yokai'&&typeof yokaiSkillOwner!=='undefined'&&yokaiSkillOwner===p;\n  window.LeafFieldRescue.contact(m,origin,twin,summon);\n }\n}\nif((m.site"],
-  ["game.js","drawAdventureObjects();for(const f of floats)","drawAdventureObjects();if(currentMap.finale)window.LeafFieldRescue?.focus?.(ctx);for(const f of floats)"]
+  ["game.js","drawAdventureObjects();for(const f of floats)","drawAdventureObjects();if(currentMap.finale)window.LeafFieldRescue?.focus?.(ctx);for(const f of floats)"],
+  ["game.js","if(m.trialTarget){StoryTrial.contact();","if(m.trialTarget){if(m.cityTarget)window.LeafCityDrills?.hit(m,kind,amount);else StoryTrial.contact();"],
+  ["game.js","window.LeafFirstJob?.drain(p,m,amount);","if(!m.cityTarget)window.LeafFirstJob?.drain(p,m,amount);"]
 ]

@@ -20,7 +20,7 @@
  #lab-box button:disabled{opacity:.42;cursor:default}
  #lab-box p{margin:10px 0;color:#c6e3ce}
  #lab-box footer{padding-top:8px}
- #lab-badge{position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:10px;font-size:12px;background:#11362bf2;color:#ffedab;border:1px solid #d5bb72}
+ #lab-badge{position:fixed;z-index:9000;left:50%;transform:translateX(-50%);top:10px;white-space:nowrap;font-size:12px;background:#11362bf2;color:#ffedab;border:1px solid #d5bb72}
  #lab-box .quest-pickers{display:flex;align-items:center;gap:8px;flex:1 1 410px;min-width:0;flex-wrap:wrap}
  #lab-box #lab-job{min-width:108px;flex:1 1 108px;color:#ffdf89}
  #lab-box #lab-section{min-width:154px;flex:2 1 180px}
@@ -43,6 +43,22 @@
    if(annotated!==label)badge.textContent=annotated;
   });
   status.observe(badge,{childList:true});
+ }
+ // Reserve the real space between the location panel and the menu. The
+ // native launcher adds a longer build label after the document is ready.
+ const mini=document.querySelector?.('#game .location'),nav=document.querySelector?.('#game .topnav');
+ if(mini&&nav&&typeof ResizeObserver!=='undefined'){
+  function dock(){
+   const a=mini.getBoundingClientRect(),b=nav.getBoundingClientRect();
+   const free=b.left-a.right-16,usable=a.width>0&&b.width>0;
+   const wrap=usable&&free<badge.offsetWidth;
+   const x=usable?wrap?a.left+badge.offsetWidth/2:(a.right+b.left)/2:innerWidth/2;
+   badge.style.left=Math.round(Math.min(innerWidth-badge.offsetWidth/2-5,x))+'px';
+   badge.style.top=Math.round(wrap?Math.max(a.bottom,b.bottom)+6:usable?Math.max(3,Math.min(a.top,b.top)):10)+'px';
+  }
+  const watcher=new ResizeObserver(dock);
+  for(const e of [badge,mini,nav])watcher.observe(e);
+  window.addEventListener('resize',dock);dock();
  }
  const item=document.createElement('button');item.textContent='스토리 개발 도구 · F8';$('settings-test').prepend(item);
  const panel=document.createElement('dialog');panel.id='lab-box';panel.setAttribute('aria-label','스토리 개발 도구');

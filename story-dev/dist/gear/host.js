@@ -9,9 +9,12 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  const wind=['windhaven_weapon','windhaven_armor','windhaven_smith'];
  const onSite=target=>!wind.includes(target)||(typeof Story!=='undefined'&&Story.shopAt()?.target===target&&
   player===p&&slot===activeCharacterSlot);
- let shop=null,scene=null,closed=false;
+ let shop=null,scene=null,closed=false,city=null;
  const job=player.job;
- const valid=()=>!closed&&player.job===job&&gear===player.gear;
+ const atCity=at=>player===p&&slot===activeCharacterSlot&&started&&!window.leafLoading&&!menuOpen&&
+  window.LeafEquipment.cityDesk(at,MAPS[player.map],player)&&Story.shopAt()===at;
+ const valid=()=>!closed&&player.job===job&&gear===player.gear&&
+  (!city||city.map===MAPS[player.map]&&city.second===player.secondJob&&atCity(city.at));
  function price(kind,counter,itemId){
   if(!valid()||shop!==counter||!shop)return null;
   const offer=window.LeafFirstJob?.offer?.(itemId);
@@ -22,6 +25,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
    if(material)return material.price;
   }
   if(kind==='sell'&&offer)return offer.sell;
+  if(kind==='buy'&&city)return stockedBy(shop,itemId,scene,player)?offer.buy:null;
   if(kind==='buy'&&scene==='caldeonCity')return stockedBy(shop,itemId,scene)?offer.buy:null;
   if(wind.includes(shop)){
    const index=all.indexOf(itemId);
@@ -39,7 +43,14 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
   return Number.isSafeInteger(value)&&value>0?value:null;
  }
  function open(at){
-  if(!valid()||shop||!['duncan','camp','veron',...wind].includes(at?.target)||!onSite(at.target))return false;
+  if(!valid()||shop)return false;
+  if(at?.cityMarket){
+   if(!['weapon','armor'].includes(at.kind)||!atCity(at)||at.replay||
+      !model.openShop({shop:at.target,scene:at.scene}))return false;
+   city={at,map:MAPS[player.map],second:player.secondJob};
+   scene=at.scene;shop=at.target;return true;
+  }
+  if(!['duncan','camp','veron',...wind].includes(at?.target)||!onSite(at.target))return false;
   if(job){
    const map=typeof MAPS!=='undefined'?MAPS[player.map]:null;
    if(!window.LeafEquipment.promotedDesk(at,map)||Story.shopAt()?.scene!==at.scene)return false;
@@ -49,7 +60,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
  }
  function close(){
   if(!shop)return;
-  shop=null;model.closeWindow();
+  shop=scene=city=null;model.closeWindow();
  }
  function soldLessonPair(row){
   const a=player.story;
@@ -201,6 +212,7 @@ function attachLeafGearHost({ui,model,link,quote,changed,manualEquip,optionPolic
     const row=model.bag().find(r=>r.uid===uid);
     if(!row||row!==source||row.itemId!==itemId||quantity!==1||
        signature!==JSON.stringify([row.options,row.enhance])||
+       player.gear.firstPresets?.some(group=>group?.pieces?.some(piece=>piece?.uid===uid))||
        uid===window.LeafEquipment.lessonKnifeUid(a)||(a?.chapter&&a.id==='gear'&&a.blades?.includes(uid))||
        window.LeafBag?.protectedItem(player,slot,row)||window.LeafOptions&&!LeafOptions.maySell(row))return false;
     rows.push(row);

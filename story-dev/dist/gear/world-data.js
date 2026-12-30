@@ -212,6 +212,12 @@ const LeafAtlasData=(()=>{
   const town=byStop.get(0),boss=byStop.get(6);
   // The next field is always the left gate. The arena returns below this row.
   for(const [i,node] of byStop){
+   if(node.journey.district){
+    Object.assign(node,{x:i===7?468:670,y:358,kind:'house'});
+    if(town)road.push([town.place,node.place]);
+    if(i===8&&byStop.has(7))road.push([byStop.get(7).place,node.place]);
+    continue;
+   }
    const x=712-104*i,y=i%2?122:234;
    Object.assign(node,{x,y,kind:i===0?'house':node.monster?'peak':'tree'});
    const prev=byStop.get(i-1);

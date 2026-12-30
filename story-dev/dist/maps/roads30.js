@@ -49,6 +49,7 @@ window.LeafRoads=(()=>{
  }
  function images(j){
   const list=scenery(j).images.slice();
+  if(j.district||j.i===0&&j.part===0)list.push(...(window.LeafCapitalWards?.images(j)||[]));
   if(j.hunt||j.i===6)list.push(sheet(j,'cast'));
   if(j.i===6&&window.LeafReunionArt)list.push(...LeafReunionArt.images(j.key));
   if(!j.i)list.push(Windhaven.springImage(),rangeArt[j.key]?residentImage():smithImage());
@@ -449,6 +450,9 @@ window.LeafRoads=(()=>{
    if(book.plan.rows.length)for(const id of areas)Story.ids[id]=index(id);
   }));
  }
+ function installCities(){
+  window.LeafCapitalWards?.install(MAPS,Story.ids,ids,draw,images);
+ }
  function impact(g,m){
   if(!m.alive||m.dust||m.trialTarget||!(m.hurt>.115)||m.x<cam-145||m.x>cam+W+145)return;
   const heavy=m.roadBoss||m.storyBoss;
@@ -675,6 +679,17 @@ window.LeafRoads=(()=>{
   const book=books.get(j.key),list=LeafJobChapters.paths[p.job],i=list.indexOf(j.key),out=[];
   const link=(x,to,arrival,dir)=>{if(to!=null)out.push({x,to,arrival,dir})};
   const far=current().width-150;
+  if(current().cityDistrict){
+   const side=LeafCapitalWards.gates(current());
+   if(j.district){
+    // The last entry is the default story guidance. Always return to
+    // the square unless the player explicitly picked another district.
+    const selected=side.find(d=>MAPS[d.to]?.storyId===q?.map)||side.find(d=>MAPS[d.to]?.storyId===j.key);
+    if(selected)side.push(...side.splice(side.indexOf(selected),1));
+    return side;
+   }
+   out.push(...side);
+  }
   if(j.i){
    const prev=index(book.areas[j.i-1]);
    link(far,prev,300,1);
@@ -728,6 +743,7 @@ window.LeafRoads=(()=>{
   if((!m?.journey&&!m?.landingJob&&!m?.caldeon)||p.secondJob||m.harvest||p.hp<=0)return;
   if(LeafJobChapters.landing?.())return ['talk','교관에게 말 걸기',350,GROUND-212];
   const q=objective();
+  if(m.journey?.district)return [];
   if(!q||!q.id.startsWith('vow:'))return;
   const exercise=window.LeafWayboard?.spot();
   if(exercise&&close(exercise.x,113))return [];
@@ -827,7 +843,7 @@ window.LeafRoads=(()=>{
  }
  function atSmith(){
   return started&&p.hp>0&&!window.leafLoading&&!menuOpen&&current()?.journey?.i===0&&
-   home()===p.map&&close(smithX,82);
+   !current().cityDistrict&&home()===p.map&&close(smithX,82);
  }
  // Field gathering and monster records are character-owned, not global map state.
  const gatherDuration=[1.35,1.8,1.6,1.5], gatherRespawn=[35,50,45,40],gatherNodesCache=new WeakMap();
@@ -1418,6 +1434,7 @@ window.LeafRoads=(()=>{
  }
  function talk(){
   if(!started||Story.paused||menuOpen||window.leafLoading||p.hp<=0)return;
+  if(current().journey?.district)return LeafCapitalWards.talk(current());
   if(window.LeafHearth?.talk()||window.LeafWayboard?.talk()||window.LeafDispatch?.talk()||LeafJobChapters.speak?.()||window.LeafRoadCases?.talk())return true;
   if(current().harvest&&LeafHarvestMaps.inspect())return true;
   if(atSmith()&&window.LeafFirstWorkshop)return window.LeafFirstWorkshop.open(smithX);
@@ -1489,6 +1506,7 @@ window.LeafRoads=(()=>{
    return;
   }
   if(p.x<240){p.x=288;p.dir=1}
+  if(j?.district==='hall')window.LeafCityDrills?.enter(map);
   if(j&&!j.i&&!LeafJobChapters.eligible?.(j.key)&&(p.story[j.key]?.index??0)<2){
    p.x=actorX()-110;p.dir=1;
    if(typeof cameraForPlayer==='function')cam=cameraForPlayer();
@@ -1556,7 +1574,10 @@ window.LeafRoads=(()=>{
   if(request)add(request.x,request.field?'quest':request.mark?'questNpc':'npc',request.mark?'#6fcaff':'#ffe7bf',GROUND,request.name);
   const keepsake=window.LeafHearth?.spot();
   if(keepsake?.done)add(keepsake.x,'quest',keepsake.ready?'#ffdb89':'#b3f6ff',GROUND,keepsake.name);
-  if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
+  if(current().cityDistrict){
+   for(const npc of current().npcs||[])add(npc.x,'npc','#ffcf8f',npc.y,npc.npcName);
+   if(current().journey.district)return markers;
+  }else if(current().journey.i===0)add(smithX,'npc','#ffc372',GROUND,'대장장이');
   for(const n of current().harvest?.people||[])add(n.x,'npc','#ffe7bf',n.y,n.npcName);
   for(const obj of current().harvest?.objects||[])add(obj.x,'quest','#ffcf86',obj.y,obj.label);
   if(current().spring)add(current().spring.x,'spring','#61ecac');
@@ -1758,12 +1779,13 @@ window.LeafRoads=(()=>{
   return {...row,npcs};
  }
  function describe(map){
+  if(map.journey.district)return {monster:'',level:null,npcs:map.npcs.map(n=>n.npcName)};
   const row=catalog().find(v=>v.mapId===map.storyId),book=books.get(map.journey.key);
   const npcs=book.plan.rows.filter(q=>q.kind==='talk'&&q.map===map.storyId)
    .map(q=>book.plan.people[q.target]||book.plan.people[q.who]).filter(Boolean);
   if(map.journey.i===0){
    if(rangeArt[map.journey.key])npcs.push('기록관 마렌');
-   npcs.push('대장장이 · 보급품');
+   if(!map.cityDistrict)npcs.push('대장장이 · 보급품');
   }
   const level=row?.kind==='boss'?String(map.min):row?map.range.replace('Lv.',''):null;
   return {monster:row?.monsters.map(v=>v.name).join(' · ')||'',level,npcs:[...new Set(npcs)]};
@@ -1926,6 +1948,10 @@ window.LeafRoads=(()=>{
   if(window.leafLoading||Story.paused||menuOpen||p.hp<=0)return;
   const map=current(),j=map?.journey;
   if(!j)return;
+  if(j.district){
+   if(j.district==='hall')window.LeafCityDrills?.tick(dt);
+   return;
+  }
   const book=books.get(j.key),q=objective();
   const local=q?.map===map.storyId,combat=local&&q.kind==='kill'&&count()<q.total;
   if(victory&&(victory.map!==map||victory.owner!==p||victory.roster!==mobs||(victory.age+=dt)>=2))victory=null;
@@ -2396,7 +2422,7 @@ window.LeafRoads=(()=>{
    if(art!==lastScene){scenes.delete(uid);scenes.set(uid,art);lastScene=art}
    return art;
   }
-  const page=rangeArt[j.key],i=j.i,n=districtsInAtlas.indexOf(j.key);
+  const page=rangeArt[j.key],i=j.district?0:j.i,n=districtsInAtlas.indexOf(j.key);
   const index=i===6?n:+page?.[0][i],bank=+(page||rangeArt.dawnwall)[2][i];
   const root='assets/story/ranges/',name=i===6?'boss'+(n>>1):j.key+['','-story','-wild'][index>>1];
   const texture=path=>{
@@ -2495,9 +2521,13 @@ window.LeafRoads=(()=>{
   const map=current(),j=map.journey,art=scenery(j);
   g.save();g.imageSmoothingEnabled=false;
   g.fillStyle=palette[j.style][0];g.fillRect(0,0,w,720);
-  panorama(g,map,art,view,w,lift);
-  air(g,j,w,view,t);detail(g,map,view,w,lift);
-  g.translate(-view,lift);pavement(g,art,view,w,lift);
+  if(!map.cityDistrict||!LeafCapitalWards.background(g,map,view,w,t,lift)){
+   panorama(g,map,art,view,w,lift);
+   air(g,j,w,view,t);detail(g,map,view,w,lift);
+  }else if(j.district==='market')detail(g,map,view,w,lift);
+  g.translate(-view,lift);
+  if(map.cityDistrict)LeafCapitalWards.street(g,map,view,w,t);
+  if(!map.cityDistrict||!LeafCapitalWards.floor(g,map))pavement(g,art,view,w,lift);
   for(const b of map.platforms)bridge(g,art,b,view,w);
   g.restore();return true;
  }
@@ -2734,6 +2764,10 @@ window.LeafRoads=(()=>{
    }
   }
   if(j){
+   if(j.district){
+    LeafCapitalWards.front(g,map,t,canPrompt,tag);
+    g.restore();return;
+   }
    const q=objective(),book=books.get(j.key),a=palette[j.style];
    const spot=j.story&&window.LeafRoadCases?.spot();
    if(spot){
@@ -2751,14 +2785,14 @@ window.LeafRoads=(()=>{
     }
    }
    if(j.i===0){
-    if(Math.abs(smithX-cam-W/2)<W/2+80){
+    if(!map.cityDistrict&&Math.abs(smithX-cam-W/2)<W/2+80){
      if(rangeArt[j.key])actor(g,'대장장이',smithX,t);
      else{
       const sheet=smithImage(),h=144+Math.round(Math.sin(t*2));
       if(sheet.naturalWidth)g.drawImage(sheet,384,144,96,144,smithX-48,574-h,96,h);
      }
     }
-    Story.npcName?.(g,'대장장이 · 보급품',smithX,412);
+    if(!map.cityDistrict)Story.npcName?.(g,'대장장이 · 보급품',smithX,412);
     window.LeafHearth?.draw(g,t,canPrompt,tag);
    }
    if(map.spring){
@@ -2965,9 +2999,5 @@ window.LeafRoads=(()=>{
    draw(g){if(art.vista?.naturalWidth)g.drawImage(art.vista,Math.floor((art.vista.naturalWidth-960)/2),art.top+54,960,376,0,0,960,376)}
   };
  }
- return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt,witnessArt});
+ return Object.freeze({dialogueFace:face,mentorImage,drawMentor,resumeTown,migrateLegacy,gatherNodes,beginGather,monsterBook,trackList,noteSpoils,knowledge,getFieldDrops,openFieldBook,redirect,legacyField,firstTown,beginJob,ambience,react,impact,patrol,boltHit,bossBar,atSmith,home,recoverHuntXP,trainingXP,encounter,damage,install,installCities,score,portrait,dialogueBust,info,catalog,enter,restore,mini,miniMarkers,gates,near,ready,portal,board,talk,tick,killed,strike,sign,routeGate,portalHint,guidance,townGuideY,gatherHint,caseArt,witnessArt});
 })();
-
-
-
-

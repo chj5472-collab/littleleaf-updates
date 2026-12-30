@@ -877,11 +877,18 @@ window.LeafGearUI=(()=>{
    a.hatExplained=true;save();
   });
  }
- function available(){
+ function available(request){
   if(!started||menuOpen||window.leafLoading||Story.paused||StoryEvents.active()||
      StoryDialogue.active()||StoryTrial.active()||!Story.here())return null;
   const s=Story.shopAt();
   if(!s)return null;
+  // These NPCs are greeted by their district. Only that exact counter may
+  // open the common market; leave its talk prompt and input to the map.
+  if(request?.cityMarket||s.cityMarket){
+   if(request!==s||!window.LeafEquipment.cityDesk(s,MAPS[p.map],p)||s.kind==='smith')return null;
+   if(s.generalStore&&window.LeafConsumables?.snapshot().shop!==s.scene)return null;
+   return s;
+  }
   const supply=supplyShop(s);
   if(p.job&&!supply&&!window.LeafEquipment.promotedDesk(s,MAPS[p.map]))return null;
   if(supply){
@@ -921,15 +928,15 @@ window.LeafGearUI=(()=>{
  function teachTrade(){
   return trading()&&available()?.target==='duncan'&&openShop();
  }
- function openShop(){
-  const at=available();
+ function openShop(request){
+  const at=available(request);
   if(!at||store)return false;
   if(typeof LeafHarbor!=='undefined'&&LeafHarbor.armorDirections?.(at))return LeafHarbor.residentTalk();
   const only=!!supplyShop(at),host=only?null:bound(true);
   if(only&&!(window.LeafMarket&&window.LeafSupplyUI?.market))return false;
   // Never alias Windhaven to another merchant or enable preview trading here.
   const smith=at.target==='windhaven_smith';
-  if(windGear(at.target)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
+  if((windGear(at.target)||at.cityMarket&&!only)&&(!host?.open||!(smith?host.forge:window.LeafMarket&&host.price&&host.perform)))return false;
   if(host?.open&&!host.open(at))return false;
   window.LeafBuyback?.clear?.(p);
   store={...owner(),paused:Story.paused,host,target:at.target,scene:at.scene,lesson:trading()&&at.target==='duncan',
@@ -940,10 +947,12 @@ window.LeafGearUI=(()=>{
    if(p.job&&at.scene==='windhaven'&&!only&&!smith)
     label.textContent+=at.target==='windhaven_weapon'&&p.secondJob?' · 모험가용 (2차 직업 착용 불가)':' · 모험가용';
    dialog.setAttribute('aria-label',label.textContent);
-   const visit=store,job=p.job;
+   const visit=store,job=p.job,second=p.secondJob,map=MAPS[p.map];
    const atCounter=()=>{
     if(store!==visit||!same(visit)||!started||job!==p.job)return false;
     const desk=Story.shopAt();
+    if(at.cityMarket)return desk===at&&map===MAPS[p.map]&&second===p.secondJob&&!window.leafLoading&&
+     !menuOpen&&window.LeafEquipment.cityDesk(at,map,p);
     // Sunleaf creates a fresh descriptor per lookup. Overseas desks have stable identities.
     return job&&at.scene!=='village'?desk===at:desk?.target===at.target&&desk.scene===at.scene;
    };
@@ -964,7 +973,7 @@ window.LeafGearUI=(()=>{
     if(dialog.open)explainHat(visit);
    };
    bar.replaceChildren(label);
-   if(supplies&&!only&&!windGear(at.target)){
+   if(supplies&&!only&&!at.cityMarket&&!windGear(at.target)){
     const swap=btn('잡화',()=>{
      if(visit!==store||!same(visit)||visit.forge)return;
      visit.feedback='';visit.stockScroll=0;visit.bagScroll=0;supplyMode=!supplyMode;swap.textContent=supplyMode?'장비':'잡화';redraw();dialog.scrollTop=0;

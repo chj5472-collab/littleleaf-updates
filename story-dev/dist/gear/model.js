@@ -23,7 +23,29 @@
     const capitalGear=at=>at?.scene==='caldeonCity'&&gearDesk(at);
     const promotedDesk=(at,map)=>capitalGear(at)||at?.scene==='windhaven'&&gearDesk(at)&&
       map?.storyId==='windhaven'&&map.shops?.includes(at);
-    function stockedBy(shop,id,scene){
+    // The first three city markets are separate maps. Keep a single whitelist
+    // for shop sessions, purchases and the smith. Descriptors belong to a map.
+    const markets={stillwater_market:'mage',pinewatch_market:'archer',emberstep_market:'fighter'};
+    const marketJob=scene=>Object.hasOwn(markets,scene)?markets[scene]:null;
+    const marketShop=(scene,target)=>marketJob(scene)&&(target===scene+'_weapon'||target===scene+'_armor');
+    function cityDesk(at,map,a){
+      const j=map?.journey,scene=map?.storyId,job=marketJob(scene);
+      return !!(job&&map.cityDistrict==='market'&&j?.i===7&&scene===j.key+'_market'&&j.job===job&&
+        a?.job===job&&a.level>=10&&a.hp>0&&a.story&&window.LeafFirstJob?.eligible(a)&&
+        at?.cityMarket===true&&map.shops?.includes(at)&&at.scene===scene&&at.target===scene+'_'+at.kind&&
+        ['general','weapon','armor','smith'].includes(at.kind)&&!!at.generalStore===(at.kind==='general')&&
+        Math.abs(a.x-at.x)<=at.rangeX&&Math.abs(a.y-at.y)<=at.rangeY);
+    }
+    function stockedBy(shop,id,scene,actor){
+      const job=marketJob(scene);
+      if(job){
+        const item=offer(id)?.item;
+        if(!item?.roadBasic||item.job!==job||![10,15].includes(item.level)||
+           shop!==scene+(item.slot==='weapon'?'_weapon':'_armor'))return false;
+        // A first-job character can purchase the next tier in advance. A
+        // specialist revisiting home is offered only their own weapon kit.
+        return !actor||actor.job===job&&(!actor.secondJob||window.LeafFirstJob.usable(actor,item));
+      }
       if(scene==='caldeonCity')return !!shop&&offer(id)?.shop===shop;
       if(shop==='duncan'||shop==='veron')return ids.includes(id);
       const i=itemIds.indexOf(id);
@@ -431,7 +453,8 @@
       }
       // Prices are supplied by the independent shop's test inventory.
       function buy(itemId,price) {
-        if (current?.kind!=='shop' || !stockedBy(current.shop,itemId,current.scene) || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
+        if (current?.kind!=='shop' || !stockedBy(current.shop,itemId,current.scene,p) || !Number.isSafeInteger(price) || price<1 || p.coins<price) return null;
+        if(marketJob(current.scene)&&price!==offer(itemId)?.buy)return null;
         // A returning visitor's adventurer copies are kept outside the job bag.
         if(separateCarried&&p.job&&allIds.includes(itemId)&&bagUsage(p,inventory).stored>=capacity)return null;
         const item = receive(itemId);
@@ -461,14 +484,15 @@
       return Object.freeze({slot,p,capacity,receive,equip,unequip,select,equippedMask,visualMask,grantOnce,buy,sell,discardBatch,
         ...(pinned?{getWeaponAtk}:{}),getBonuses,bag,pending,protectLesson,onDefeat,collectPending,onWindowClosed,closeWindow,
         openEquipment:()=>open({kind:'equipment'}),
-        openShop:({shop,scene}={})=>['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop) && open({kind:'shop',shop,scene}),
+        openShop:({shop,scene}={})=>(marketJob(scene)?marketJob(scene)===p.job&&marketShop(scene,shop):
+          ['duncan','camp','veron','windhaven_weapon','windhaven_armor','windhaven_smith'].includes(shop)) && open({kind:'shop',shop,scene}),
         openCompare:({quest}={})=>quest==='gear' && open({kind:'compare',quest})});
     }
     function lessonKnifeUid(story) {
       return story?.id==='knife' && !story.count && !story.history?.knife &&
         (story.status==='active'||story.status==='ready') ? story.knifeUid : undefined;
     }
-    return Object.freeze({lessonKnifeUid,create,restoreGear,bagUsage,appearance,defaultBlade,slots,ids,campIds,itemIds,capitalGear,promotedDesk,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
+    return Object.freeze({lessonKnifeUid,create,restoreGear,bagUsage,appearance,defaultBlade,slots,ids,campIds,itemIds,capitalGear,promotedDesk,cityDesk,stockedBy,trialDrops,milestone,huntIds,allIds,huntDrops,fieldLoot,fieldItem,gradeNames,gradeColors,setLevels,levelOf,gradeCap,rangeAt,canWear,intrinsic,rollBase,equippedBase,gradeOf,bestGrade,rememberGrade});
   }
   return Object.freeze(contract(false));
 });

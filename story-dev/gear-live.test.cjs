@@ -5,6 +5,10 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
 const gear=name=>read('dist/gear/'+name+'.js');
 class Node {
+ insertBefore(node,before){
+  const i=this.children.indexOf(before);assert.ok(i>=0);
+  node.parentNode=this;this.children.splice(i,0,node);
+ }
  after(node){if(this.parentNode){const siblings=this.parentNode.children;siblings.splice(siblings.indexOf(this)+1,0,node);node.parentNode=this.parentNode}}
  constructor(tag){
   this.tag=tag;this.children=[];this.className='';this.style={setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}};this.dataset={};
@@ -2630,4 +2634,123 @@ test('a Caldeon militia hat displays and pays the same workshop price in single 
  };
  pick('일괄 판매');pick('중복만 선택');pick('판매 검토');pick('일괄 판매 확정');
  assert.equal(c.p.coins,before+316);assert.equal(m.bag().length,1);
+});
+
+// These tests exercise the common shop and the normal inventory. The real
+// district registrations and field return routes are checked in first-job-live.
+function districtMarket(key,job){
+ const lab=catalogLab(job),{c,run,field,dialog,click,body}=lab;
+ bagStorage(c);
+ run(read('dist/maps/capital-wards.js'));
+ c.Story.ids={[key]:0};
+ c.MAPS=[{storyId:key,journey:{key,job,i:0}}];
+ c.LeafCapitalWards.install(c.MAPS,c.Story.ids,new Map(),()=>{},()=>[]);
+ const district=c.Story.ids[key+'_market'],map=c.MAPS[district],shops=map.shops;
+ Object.assign(c,{GROUND:574,refreshMenus(){},DEFAULT_BINDINGS:{},validKey:()=>true,ACTION_NAMES:{},
+  setInterval(){},controlArt:()=>({}),quickButtons:[],controlOnKey:()=>null,queueMicrotask(){},msg(){},
+  currentArmor:()=>null,currentWeapons:()=>Object.fromEntries(c.LeafFirstWeapons.list(job).map(it=>[it.kit,it]))});
+ Object.assign(c.p,{map:district,level:10,potions:0,coins:10000,job});
+ c.Story.shopAt=()=>c.MAPS[c.p.map]?.shops?.find(s=>field.shopAt(s,c.p.x,c.p.y))||null;
+ for(const name of ['market','supplies','buyback','first-workshop'])run(gear(name));
+ function open(kind){
+  const at=shops.find(v=>v.kind===kind);
+  c.p.x=at.x;const w=c.LeafFirstWorkshop;
+  assert(!w.open(at.x+1,kind,at.name));
+  assert(!w.open(at.x,kind==='weapon'?'armor':'weapon',at.name));
+  assert(!w.open(at.x,kind,'다른 가게'));
+  assert(c.LeafCapitalWards.talk(map));
+  const active=kind==='smith'?body.querySelector('.lfw'):dialog;
+  assert(active.open);assert.equal(active['aria-label'],at.name);return active;
+ }
+ const confirm=()=>click(dialog.querySelector('.lm-quantity'),'구매하기');
+ const stock=()=>dialog.querySelectorAll('.lm-buy');
+ return {...lab,map,shops,open,confirm,stock};
+}
+for(const [key,job,name] of [['stillwater','mage','마법사'],['pinewatch','archer','궁수'],['emberstep','fighter','격투가']]){
+ test(name+' 상점가 · 네 점포를 분리하고 10·15레벨 물품을 일반 코인으로 구매·착용·강화한다',()=>{
+  const {c,dialog,open,confirm,click,stock,m,run}=districtMarket(key,job);
+  const {p,LeafFirstJob:F}=c;
+  for(const kind of ['weapon','armor']){
+   open(kind);
+   assert(!dialog.querySelector('.lsu-toggle'));
+   const items=F.roadStock.filter(it=>it.job===job&&it.level<=15&&(it.slot==='weapon')===(kind==='weapon'));
+   assert.equal(items.length,kind==='armor'?12:job==='mage'?8:6);
+   assert.deepEqual(stock().map(n=>n.querySelector('.lm-name-text').textContent),Array.from(items,it=>it.name));
+   const next=items.findIndex(it=>it.level===15);
+   stock()[next].onclick({detail:1});
+   const prompt=dialog.querySelector('.lm-quantity');
+   assert(prompt.all().some(row=>row.textContent?.startsWith(name+' Lv.15 이상')));
+   click(prompt,'취소');
+   const item=items[0],balance=p.coins;
+   assert(F.source(p,item,true).includes(c.MAPS[p.map].name));
+   stock()[0].onclick({detail:1});confirm();
+   const row=m.bag().at(-1);
+   assert.equal(row.itemId,item.id);assert.equal(row.options.length,1);
+   assert.equal(p.coins,balance-F.offer(item.id).buy);assert(p.gear.collection.includes(item.id));
+   const cell=dialog.querySelectorAll('.lm-grid .ll-cell').at(-1);
+   assert.equal(cell.dataset.rimRank,'1');assert.equal(cell.style['--rim'],c.LeafEquipment.gradeColors[0]);
+   stock()[next].onclick({detail:1});confirm();
+   const later=m.bag().at(-1);
+   assert.equal(later.itemId,items[next].id);
+   assert.equal(p.coins,balance-F.offer(item.id).buy-F.offer(later.itemId).buy);
+   click(dialog,'닫기');c.menuOpen='inventory';
+   assert(!F.equip(p,0,item.slot,later.uid));
+   assert(F.equip(p,0,item.slot,row.uid));assert(F.equipped(p,row));
+   assert.equal(F.load(p).items[item.slot].id,item.id);
+   c.menuOpen=null;
+  }
+  const bought=m.bag()[0],balance=p.coins,smith=open('smith');
+  assert(smith.all().some(b=>b.textContent==='재구매'));
+  assert(smith.all().some(b=>b.textContent?.startsWith('옵션 재설정')));
+  assert(!smith.all().some(b=>b.textContent==='보급품'));
+  const upgrade=smith.all().find(b=>b.textContent?.startsWith('강화 ·'));
+  assert(!upgrade.disabled);upgrade.onclick();click(smith,'강화 확정');
+  assert.equal(bought.enhance,1);assert(p.coins<balance);click(smith,'닫기');
+  open('general');const wallet=p.coins;
+  for(const id of ['hp_potion','mp_potion','return_nearest']){
+   const item=c.LeafConsumables.catalog()[id];
+   stock().find(b=>b['aria-label'].startsWith(item.name+' ·')).onclick({detail:1});confirm();
+   assert.equal(c.LeafConsumables.snapshot().counts[id],1);
+  }
+  assert.equal(wallet-p.coins,30);click(dialog,'닫기');
+  c.p=JSON.parse(c.saved);run('StoryLedger.restore(p)');
+  assert.equal(F.rows(c.p).length,4);assert.equal(F.rows(c.p)[0].enhance,1);
+  for(const row of F.rows(c.p))assert.equal(F.equipped(c.p,row),F.get(row.itemId).level===10);
+  c.p.level=15;c.menuOpen='inventory';
+  for(const row of F.rows(c.p)){
+   const next=F.get(row.itemId);if(next.level!==15)continue;
+   assert(F.equip(c.p,0,next.slot,row.uid));assert.equal(F.load(c.p).items[next.slot],next);
+  }
+ });
+}
+test('상점가 · 캐릭터·위치·판매대·세부 직업 변경, 잔액 부족, 가방이 꽉 찼을 때 결제를 거부한다',()=>{
+ for(const mutate of [
+  c=>c.activeCharacterSlot++,c=>c.p={...c.p},c=>c.p.y+=25,c=>c.p.x+=83,
+  c=>c.MAPS[c.p.map].shops[1]={...c.MAPS[c.p.map].shops[1]},c=>c.p.secondJob='druid',
+  c=>c.p.hp=0,c=>c.p.job='fighter',c=>c.p.coins=0,c=>c.leafLoading=true,
+  (c,m)=>{for(let i=0;i<50;i++)assert(m.receive('mage_basic_10_staff'))}
+ ]){
+  const {c,m,open,confirm,stock}=districtMarket('stillwater','mage');
+  const owner=c.p;open('weapon');stock()[0].onclick({detail:1});
+  mutate(c,m);const before=JSON.stringify(owner);
+  confirm();assert.equal(JSON.stringify(owner),before);
+ }
+});
+test('상점가 · 전문 직업은 자기 무기만 다시 구매하며 판매·재구매 때 강화와 등급을 유지한다',async()=>{
+ const {c,m,open,click,stock,dialog}=districtMarket('pinewatch','archer');
+ Object.assign(c.p,{level:30,secondJob:'heavyArcher'});
+ const row=m.receive('archer_basic_15_longbow');
+ row.options=[{walkPct:1},{attackPct:1}];row.enhance=1;
+ const snapshot=JSON.stringify(row),wallet=c.p.coins,price=c.LeafFirstJob.offer(row.itemId).sell;
+ open('weapon');assert.equal(stock().length,2);
+ assert(stock().every(b=>b['aria-label'].includes('장궁')));
+ click(dialog,'판매');const cell=dialog.querySelector('.lm-grid .ll-cell');
+ assert.equal(cell.dataset.rimRank,'2');cell.ondblclick();
+ dialog.querySelector('.lm-checkout').onclick();
+ assert(dialog.querySelector('.lo-sale .ljb-armor-art'));
+ assert.equal(await decide(dialog),'이번만 해제');await acceptSale(dialog);
+ assert.equal(c.p.coins,wallet+price);assert.equal(m.bag().length,0);
+ click(dialog,'재구매');dialog.querySelector('.leaf-buyback button').onclick({detail:1});
+ assert.equal(c.p.coins,wallet-Math.ceil(price/10));
+ assert.equal(JSON.stringify(m.bag()[0]),snapshot);click(dialog,'닫기');
 });

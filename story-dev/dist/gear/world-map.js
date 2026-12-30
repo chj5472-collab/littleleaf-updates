@@ -120,6 +120,15 @@ window.LeafAtlas=(()=>{
  }
  let pages=[],selected,timer,legend;
  function vista(el,j,pin){
+  if(j.district==='hall'){
+   el.style.backgroundImage='url("assets/job-rooms/'+j.job+'-background.webp")';
+   el.style.backgroundSize='cover';el.style.backgroundPosition='center';return;
+  }
+  if(j.district==='market'){
+   el.style.backgroundImage='url("assets/story/capitals/shops.webp")';
+   el.style.backgroundSize=pin?'400% 300%':'200% 300%';
+   el.style.backgroundPosition='0% '+([0,50,100][j.style-1])+'%';return;
+  }
   el.style.backgroundImage='url("assets/story/roads30/vista-'+j.style+j.part+'.webp")';
   el.style.backgroundSize=pin?'232% 700%':'100% 700%';
   el.style.backgroundPosition='center '+(100*j.i/6)+'%';
@@ -154,7 +163,9 @@ window.LeafAtlas=(()=>{
   }
   const empty=node.preview||node.zoom?'—':'없음';
   put(enemy,node.zoom?empty:node.monster?node.monster+' (Lv.'+node.level+')':node.landscapePosition?'없음':empty);
-  put(people,node.zoom?empty:node.npcs.join(' · ')||empty);
+  const market=node.journey?.district==='market';
+  if(people.style)people.style.whiteSpace=market?'pre-line':'';
+  put(people,node.zoom?empty:node.npcs.join(market?'\n':' · ')||empty);
   clearTimeout(timer);
   art.style.backgroundSize='';art.style.backgroundPosition='';
   if(node.journey){art.replaceChildren();vista(art,node.journey,false);return}

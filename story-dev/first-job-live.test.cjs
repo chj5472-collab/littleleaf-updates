@@ -24,6 +24,31 @@ function setup(job='warrior'){
  c.p.map=c.MAPS.findIndex(m=>m.journey?.job===job&&m.journey.i===0);
  return c;
 }
+// Keep the original gear tests on the real district that owns each service.
+// Older road towns combine supplies and smithing at x=330.
+function installMarkets(c){
+ for(const file of ['story-field','capital-wards']){
+  vm.runInContext(fs.readFileSync(__dirname+'/dist/maps/'+file+'.js','utf8'),c,{filename:file});
+ }
+ c.LeafRoads.installCities();
+ const field=vm.runInContext('StoryField',c);
+ c.Story.shopAt=()=>{
+  const map=c.MAPS[c.p.map];
+  return map?.shops?.find(s=>s.scene===map.storyId&&field.shopAt(s,c.p.x,c.p.y))||null;
+ };
+}
+function merchant(c,kind){
+ const {p}=c,key=c.MAPS[p.map].journey.key;
+ if(!['stillwater','pinewatch','emberstep'].includes(key)){
+  p.x=330;return 'road';
+ }
+ const index=c.MAPS.findIndex(m=>m.storyId===key+'_market'),map=c.MAPS[index];
+ assert(map,key);
+ if(c.loadMap)c.loadMap(index);else p.map=index;
+ const desk=map.shops.find(s=>s.kind===kind);assert(desk,key+' '+kind);
+ p.x=desk.x;p.y=desk.y;assert.equal(c.Story.shopAt(),desk);
+ return map.storyId;
+}
 for(const job of ['warrior','mage','archer','fighter']){
  test(job+' · all actual sources, option, UID, level gate, wear, save, restore, unequip',()=>{
   const c=setup(job),{F,L}=c;
@@ -183,7 +208,8 @@ for(const job of ['warrior','mage','archer','fighter']){
   const c=setup(job),{p,LeafRoads:f}=c;
   Object.assign(c,{CustomEvent:class{},dispatchEvent(){},cameraForPlayer:()=>0,cam:0,menuOpen:null,
    loadMap(i){p.map=i;p.x=288;p.y=574;p.story.place=c.MAPS[i].storyId;c.LeafConsumables.arrive();c.LeafSprings.arrive()}});
-  Object.assign(c.Story,{here:()=>true,shopAt:()=>null,exit:()=>undefined,healed(){}});
+  installMarkets(c);
+  Object.assign(c.Story,{here:()=>true,exit:()=>undefined,healed(){}});
   for(const n of ['consumables','springs'])vm.runInContext(fs.readFileSync(__dirname+'/dist/events/'+n+'.js','utf8'),c);
   const a=c.LeafConsumables,b=c.LeafSprings;
   c.L.session(p,0).model.receive('shared_rabbit_hat');
@@ -194,11 +220,13 @@ for(const job of ['warrior','mage','archer','fighter']){
    const boss=c.MAPS.findIndex(m=>m.journey?.key===key&&m.journey.i===6);
    const state=p.story[key]={index:2,count:3,receipts:{one:true,two:true}};
    const before=JSON.stringify(state);
-   c.loadMap(hub);p.x=330;p.coins=100;
-   assert.equal(f.home(),hub);assert.equal(a.snapshot().shop,'road');
+   c.loadMap(hub);p.coins=100;
+   const shop=merchant(c,'general');
+   assert.equal(f.home(),hub);assert.equal(a.snapshot().shop,shop);
    assert.ok(a.buy('hp_potion',5,0).ok);assert.ok(a.buy('return_nearest',1,0).ok);assert.equal(p.coins,40);
    assert.ok(!a.buy('return_windhaven',1,0).ok);
-   p.x=town.spring.x;assert(p.x-330>=340);assert.ok(!a.buy('hp_potion',1,0).ok);
+   p.x+=120;assert.ok(!a.buy('hp_potion',1,0).ok);
+   c.loadMap(hub);p.x=town.spring.x;assert.ok(!a.buy('hp_potion',1,0).ok);
    assert.ok(b.interact());c.loadMap(boss);
    assert.ok(!a.use('return_nearest',0).ok);assert.equal(a.snapshot().counts.return_nearest,1);
    c.loadMap(field);assert.equal(a.previewReturn('return_nearest',0).map,hub);
@@ -435,8 +463,8 @@ for(const job of ['warrior','mage','archer','fighter']){
  test(job+' · bulk salvage requires a current, unique, unprotected selection and is atomic',()=>{
   const c=setup(job),{p,L,F}=c,m=L.session(p,0).model;
   const first=m.receive('shared_rabbit_hat'),other=m.receive(first.itemId);
-  c.menuOpen=null;
-  const v=c.LeafFirstWorkshop.visit(330);
+  c.menuOpen=null;installMarkets(c);merchant(c,'smith');
+  const smithX=p.x,v=c.LeafFirstWorkshop.visit(smithX);
   assert.equal(v.batchQuote([first,first]),null);
   let t=v.batchQuote([first,other]);assert.equal(t.count,4);
   assert.ok(!v.dismantle(t));assert.ok(!v.dismantle(t,true));
@@ -445,8 +473,8 @@ for(const job of ['warrior','mage','archer','fighter']){
   other.enhance=0;t=v.batchQuote([first,other]);
   c.LeafBag={protectedItem:(a,s,r)=>r===other};
   assert.ok(!v.dismantle(t,true));assert.equal(F.rows(p).length,2);
-  c.LeafBag=null;t=v.batchQuote([first,other]);p.x=450;
-  assert.ok(!v.dismantle(t,true));p.x=330;
+  c.LeafBag=null;t=v.batchQuote([first,other]);p.x=smithX+120;
+  assert.ok(!v.dismantle(t,true));p.x=smithX;
   t=v.batchQuote([first,other]);assert.ok(v.dismantle(t,true));assert.ok(!v.dismantle(t,true));
   assert.equal(p.gear.forgeShards,4);assert.equal(p.coins,100);
   assert.equal(JSON.parse(c.saved).gear.inventory.length,0);
@@ -503,7 +531,7 @@ test('first job forge uses the same growth as the equipped stats, prices and odd
 });
 for(const job of ['warrior','mage','archer','fighter']){
  test(job+' · boss-only drops, codex, permanent effect, wardrobe, protection and reload',()=>{
-  const c=setup(job),{L,F,LeafRoads:roads}=c;
+  const c=setup(job),{L,F,LeafRoads:roads}=c;installMarkets(c);
   assert.equal(F.trophies.length,16);
   assert.equal(new Set(F.trophies.map(it=>it.skill)).size,16);
   const bosses=roads.catalog().filter(r=>r.job===job&&r.kind==='boss');
@@ -535,8 +563,8 @@ for(const job of ['warrior','mage','archer','fighter']){
    assert.equal(F.stat(b,it.key),it.value);
    assert.ok(F.equip(b,0,'cape',null));assert.equal(F.stat(b,it.key),0);
    b.map=c.MAPS.findIndex(m=>m.journey?.job===job&&m.journey.i===0);
-   c.menuOpen=null;
-   const v=c.LeafFirstWorkshop.visit(330,()=>0),r=F.rows(b)[0];
+   c.menuOpen=null;merchant(c,'smith');
+   const v=c.LeafFirstWorkshop.visit(b.x,()=>0),r=F.rows(b)[0];
    assert.ok(v.salvageQuote(r).extra);assert.equal(v.batchQuote([r]),null);
    const opt=v.options.draw(v.options.quote(r.uid));assert.ok(opt&&v.options.resolve(opt,true));
    assert.ok(v.forge.attempt(v.forge.quote(r.uid)).success);
@@ -726,7 +754,7 @@ test('all thirteen active class hubs keep their local and mainland scroll routes
   const c=setup(job),{p,LeafRoads:roads,LeafJobChapters:chapters}=c;
   c.menuOpen=null;
   c.loadMap=i=>{p.map=i;p.x=288;p.y=574;p.story.place=c.MAPS[i].storyId;c.LeafConsumables.arrive()};
-  c.Story.shopAt=()=>null;
+  installMarkets(c);
   vm.runInContext(fs.readFileSync(__dirname+'/dist/events/consumables.js','utf8'),c);
   const mainland=c.Story.ids.windhaven=c.MAPS.push({storyId:'windhaven',name:'바람결 마을'})-1;
   const a=c.LeafConsumables,route=chapters.paths[job];
@@ -737,9 +765,14 @@ test('all thirteen active class hubs keep their local and mainland scroll routes
    const field=c.MAPS.findIndex(m=>m.journey?.key===key&&m.journey?.hunt);
    for(const promoted of [false,true]){
     Object.assign(p,{level:promoted?60:job==='warrior'?25:10+i*5,secondJob:promoted?second:null,coins:100});
-    c.loadMap(hub);p.x=330;
-    const visit=c.LeafFirstWorkshop.visit(330),name=town.name+' Lv.'+p.level;
-    assert(visit?.current(),name);assert.equal(roads.home(),hub,name);assert.equal(a.snapshot().shop,'road');
+    c.loadMap(hub);const shop=merchant(c,'smith'),name=town.name+' Lv.'+p.level;
+    const visit=c.LeafFirstWorkshop.visit(p.x);
+    assert(visit?.current(),name);assert.equal(roads.home(),hub,name);
+    if(shop!=='road'){
+     assert.equal(a.snapshot().shop,null);
+     merchant(c,'general');assert(!visit.current());assert(!c.LeafFirstWorkshop.visit(p.x));
+    }
+    assert.equal(a.snapshot().shop,shop);
     assert(a.buy('return_windhaven',1,0).ok,name);assert(a.buy('return_nearest',1,0).ok,name);
     assert.equal(p.coins,75);c.loadMap(field);assert(!visit.current());
     assert.equal(a.previewReturn('return_nearest',0).map,hub,name);assert(a.use('return_nearest',0).ok);assert.equal(p.map,hub);

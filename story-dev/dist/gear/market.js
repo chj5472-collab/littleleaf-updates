@@ -74,7 +74,9 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
     return ['kind','uid','itemId','quantity','quoted','signature','source'].every(k=>e[k]===now[k])&&
      (!e.source||e.signature===JSON.stringify([e.source.options,e.source.enhance]));
    });
-   const rows=protectedRows.map(e=>({...e,index:e.row.i}));
+   const rows=protectedRows.map(e=>({
+    ...e,index:e.row.i,art:window.LeafFirstJob?.offer?.(e.itemId)?()=>glyph(e.row.i):undefined
+   }));
    return LeafOptions.confirmSale(box,rows,player,total,cart.reduce((n,e)=>n+e.quantity,0),unchanged,finish);
   },'ll-button ll-main lm-checkout');
   sell.disabled=!cart.length;
@@ -124,7 +126,9 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
    el('div','lm-after','보유 '+format(balance)+' → '+verb+' 후 '+format(balance+(buy?-price:price))),actions);
   if(offer){
    const api=window.LeafFirstJob,item=offer.item;
-   const requirement=api.usable(player,item)?'착용 가능':api.wearable(item)?'전사 Lv.'+api.plan(item).level+' 이상':'현재 착용 불가';
+   const job={warrior:'전사',mage:'마법사',archer:'궁수',fighter:'격투가'}[item.job];
+   const requirement=api.usable(player,item)?'착용 가능':api.wearable(item)&&item.job===player.job?
+    job+' Lv.'+api.plan(item).level+' 이상':'현재 착용 불가';
    dialog.insertBefore(el('div','lm-after',requirement+' · 판매가 '+offer.sell+' 코인'),actions);
   }
   dialog.oncancel=e=>{e.preventDefault();finish(false)};
@@ -198,6 +202,8 @@ window.LeafMarket=({root,visit,shop,host,supply,el,btn,glyph,ids,items,grades,in
   addProduct(cell,glyph(i),name,quoted);
   info.attach(cell,active,()=>({...info.gear(player,slot,i),help:coins<quoted?'코인 부족':'클릭하여 구매'}));
  }
+ if(mode==='구매'&&!supply&&!stock.children.length&&player.secondJob&&shop.endsWith('_market_weapon'))
+  stock.append(el('p','lm-empty','현재 직업에 맞는 무기가 없어요. 도감의 제작 탭에서 원정 무기를 확인해 보세요.'));
  // A moved shop can establish a containing block for fixed descendants.
  // Keep the quote in the top layer so it never expands the shop's scroll area.
  const tip=el('div','lm-quote');tip.hidden=true;

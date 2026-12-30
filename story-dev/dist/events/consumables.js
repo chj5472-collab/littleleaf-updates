@@ -81,7 +81,7 @@ window.LeafConsumables=(()=>{
   const {town,group}=catalog[id];
   // The outbound voyage is one way. A promoted visitor can buy the return
   // scroll abroad, using the same destination check as the inventory.
-  if(town==='windhaven'&&(at==='caldeon'||at==='boriyeoul'||at==='road'||MAPS[p.map]?.finale?.stage===0))
+  if(town==='windhaven'&&(at==='caldeon'||at==='boriyeoul'||at==='road'||MAPS[p.map]?.cityDistrict==='market'||MAPS[p.map]?.finale?.stage===0))
    return !!p.job&&p.level>=10&&destination(town,d)!=null;
   if(at==='caldeon')return group==='potion'||town==='caldeonCity'||town==='nearest';
   if(at==='camp')return group==='potion'||town==='windhaven'||town==='nearest';

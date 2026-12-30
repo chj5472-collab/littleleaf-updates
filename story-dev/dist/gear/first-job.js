@@ -686,7 +686,13 @@ window.LeafFirstJob=(()=>{
    const part=item.tier;
    const maps=typeof MAPS==='undefined'?[]:MAPS.filter(m=>m?.journey?.job===item.job&&
     (m.journey.i===6?m.journey.part===part-1:m.journey.hunt&&m.journey.part===part));
-   return maps.map(m=>m.name).join(' · ')||data.acquisition;
+   const sources=maps.map(m=>m.name);
+   if(part<2&&typeof MAPS!=='undefined'){
+    const market=MAPS.find(m=>m?.cityDistrict==='market'&&m.journey?.job===item.job);
+    const desk=market?.shops?.find(s=>s.kind===(item.kit?'weapon':'armor'));
+    if(desk&&window.LeafEquipment.stockedBy(desk.target,item.id,market.storyId,a))sources.unshift(market.name+' · '+desk.name);
+   }
+   return sources.join(' · ')||data.acquisition;
   }
   if(item.late){
    const chapter=Math.max(0,Math.floor((item.level-30)/5));

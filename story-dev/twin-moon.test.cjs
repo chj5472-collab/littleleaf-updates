@@ -16,7 +16,7 @@ function slice(s,a,b){
 }
 const game=patched('game.js'),jobs=base('jobs.js'),hero=base('adventurer.js');
 const effect=fs.readFileSync(path.join(__dirname,'dist/gear/twin-moon.js'),'utf8');
-const contacts=slice(game,"if(kind==='earthQuake'&&amount>0&&window.LeafTwinMoon","if(m.trialTarget){StoryTrial.contact");
+const contacts=slice(game,"if(kind==='earthQuake'&&amount>0&&window.LeafTwinMoon","if(m.trialTarget){");
 const setupCode=[
  slice(hero,'const twinMoonFrames=','function drawTwinMoon('),
  slice(jobs,'function castJobSkill(','function addPlayerProjectile('),

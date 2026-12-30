@@ -23,7 +23,7 @@ window.LeafMinimap=(()=>{
  };
  function theme(map){
   const id=map.storyId||'',style=String(map.journey?.style||'');
-  if(['village','windhaven','boriyeoul','caldeonCity','leafHarbor','home','homeYard','camp'].includes(id)||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
+  if(['village','windhaven','boriyeoul','caldeonCity','leafHarbor','home','homeYard','camp'].includes(id)||map.cityDistrict||map.journey?.i===0||map.room||map.capitalStage!=null&&!map.mob)return 'town';
   if(id==='fire'||id==='ruins'||/cinder|ember|ash/.test(style+id))return 'fire';
   if(id==='ag_under')return 'town';
   if(id.startsWith('ag_'))return 'stone';
@@ -47,6 +47,8 @@ window.LeafMinimap=(()=>{
   else if(id==='fire'||id==='ruins'){/* destroyed buildings, not functioning shops */}
   else if(id==='homeYard')add('house',map.yard?.door?.x);
   else if(id==='camp')add('tent',map.campMerchant?.counterX??map.shop?.x);
+  else if(map.cityDistrict==='square'){add('shop',398);add('house',1372);add('hall',2475)}
+  else if(map.cityDistrict==='hall')add('hall',535);
   else if(map.journey?.i===0){add('forge',330);}
   else if(Array.isArray(map.shops))for(const s of map.shops){
    const target=String(s.target||s.npcId||'');

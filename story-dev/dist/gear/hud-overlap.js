@@ -108,7 +108,7 @@ window.LeafQuestOverlap=(()=>{
   if(!toastBox)return;
   const {top,bottom,left,right}=toastBox,h=bottom-top,gap=8/zoom;
   const hero={left:x-51*size,right:x+51*size,top:y-132*size-30,bottom:y+6};
-  const witness=window.LeafFieldStories?.bounds(x,y);
+  const witness=window.LeafCityDrills?.bounds?.(x,y)||window.LeafFieldStories?.bounds(x,y);
   const avoid=[hero,...headroom,...(witness?[witness]:[])].filter(b=>b.right+gap>left&&b.left-gap<right);
   const free=t=>t>=gap&&t+h<=H-gap&&avoid.every(b=>t+h+gap<=b.top||t-gap>=b.bottom);
   if(positioned&&free(top+shift/zoom))return;
@@ -146,14 +146,29 @@ window.LeafQuestOverlap=(()=>{
    if(show)visible=true;
    else{fade(panel,false);if(panel.cutout)reveal(panel,null,x,y,scale)}
   }
+  // A pointer left on the slot-selection button may now be over the
+  // quick keys. Do not let this passive hover obscure an entire course.
+  const training=window.LeafCityDrills?.bounds?.(x,y);
+  if(rack?.toggleAttribute){
+   const field=!editing&&!menuOpen&&!window.leafLoading&&stack&&!stack.hidden&&stack.contains(rack);
+   const city=typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map]?.cityDistrict;
+   rack.toggleAttribute('data-city-aim',!!(field&&training));
+   rack.toggleAttribute('data-city-street',!!(field&&city&&!training));
+  }
   if(!visible&&!caption)return;
   const now=performance.now();
   // Handle position-only shifts without forcing layout every frame.
   if(now>=expires){measure();expires=now+250}
   if(caption)arrange(x,y,scale);
-  const witness=window.LeafFieldStories?.bounds(x,y);
+  const witness=training||window.LeafFieldStories?.bounds(x,y);
   for(const panel of panels){
    if(!panel.show)continue;
+   if(panel.node===rack&&training){
+    // All upcoming targets and marks should remain visible during an
+    // exercise. Hover, keyboard focus and open windows still take priority.
+    if(panel.cutout)reveal(panel,null,x,y,scale);
+    fade(panel,true);continue;
+   }
    const {box,dim}=panel,pad=dim?10:3;
    const gate=panel.node===board&&window.LeafRoads?.portalHint?.();
    const coversSite=box&&witness&&witness.right>box.left&&witness.left<box.right&&witness.bottom>box.top&&witness.top<box.bottom;
