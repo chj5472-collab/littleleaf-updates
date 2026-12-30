@@ -256,7 +256,9 @@ async function start(){
    if(s.mobs.length){
     if(s.hp<66)await key('Digit1');
     const d=s.focus[0]-s.x;
-    if(Math.abs(d)>500)return hold(d<0?'ArrowLeft':'ArrowRight',890)
+    // A quick regression can reuse approach positioning in already-tested fields.
+    // go() still sends the configured portal key, and the destination is never written.
+    if(process.env.LEAF_QUICK_ROUTE!=='1'&&Math.abs(d)>500)return hold(d<0?'ArrowLeft':'ArrowRight',890)
    }
    return go(s.focus[0])
   }
