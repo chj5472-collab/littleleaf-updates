@@ -6,7 +6,7 @@
 
 첫 처치 장비를 남겨 두고 마을로 돌아왔어도 다시 싸울 필요는 없어요. **Q → 해당 원정 퀘스트**에 남은 장비의 위치가 표시돼요. 보고까지 했다면 완료한 퀘스트에서 확인하세요. 같은 수호자 방에 다시 들어가면 장비를 주울 수 있어요. 재도전 장비와 코인은 방을 떠나기 전에 직접 주워야 해요.
 
-[직전 개발판 장비 교체와 원정 복귀 검수](checks/continuity/OUTFIT.md) · [직전 개발판의 스킬·궁극기 검증](checks/continuity/MENTOR.md) · [현재 빌드의 변경 내용](FINALE.md) · [게임 조작](FINALE.md) · [직업과 스킬](CLASSES.md) · [지역별 안내](REGIONS.md) · [개발자 모드](F8-GUIDE.md)
+[Windows 두 패키지, 수호자 전리품, 궁극기와 강화 검수](checks/continuity/GUARDIAN.md) · [직전 개발판 장비 교체와 원정 복귀 검수](checks/continuity/OUTFIT.md) · [직전 개발판의 스킬·궁극기 검증](checks/continuity/MENTOR.md) · [현재 빌드의 변경 내용](FINALE.md) · [게임 조작](FINALE.md) · [직업과 스킬](CLASSES.md) · [지역별 안내](REGIONS.md) · [개발자 모드](F8-GUIDE.md)
 
 처음 실행한다면 무설치판을 모두 풀고 **LittleLeaf.exe**를 연다. 기존 개발판은 온라인 상태에서 게임을 완전히 종료한 뒤 다시 연다. 첫 화면에서 빌드 번호 **a4dffb8f**를 확인할 수 있다. 정식판은 v1.0.675를 유지한다.
 

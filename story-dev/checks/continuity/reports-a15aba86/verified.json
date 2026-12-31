@@ -1,0 +1,103 @@
+{
+  "build": "a15aba86",
+  "source": "901af5103d7ca9011a6802ebc87f77e459519462",
+  "ci": 52882084480,
+  "jobs": [
+    [
+      163713020019,
+      "success"
+    ],
+    [
+      163716662712,
+      "success"
+    ]
+  ],
+  "review": [
+    "ℹ tests 2762",
+    "ℹ suites 0",
+    "ℹ pass 2762",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 88344.3386",
+    "ℹ pass 2762",
+    "ℹ fail 0",
+    "ℹ skipped 0",
+    "online a15aba86 1007 downloads 0",
+    "UPGRADE a4dffb8f to a15aba86 downloads 2 bytes 158507 reopen 0",
+    "UPGRADE d8ffbe5d to a15aba86 downloads 10 bytes 347454 reopen 0",
+    "UPGRADE 3df06de4 to a15aba86 downloads 12 bytes 553392 reopen 0",
+    "SUPPLY_PASS {\"samples\":16,\"positive\":16,\"coins\":2154,\"consumed\":410,\"refill\":530,\"left\":1214,\"least\":24,\"most\":192}",
+    "HUNT_RANGE {\"itemMeanP50P90P95\":[[53.702110529225195,47,78,89],[50,47,78,89],[50.00000702465652,50,50,50]],\"main\":{\"gates\":[112,44],\"regularPlusBoss\":[566.03,761.34],\"additional\":[212.47,460.49],\"fixed50\":832,\"additional10to25\":[828.96,789,832,860],\"all10to25\":[1798.37,1792,1798,1807]},\"withRequests\":{\"gates\":[112,13],\"regularPlusBoss\":[447.56,436.78],\"additional\":[94,135.93],\"fixed50\":358,\"additional10to25\":[354.93,314,358,386],\"all10to25\":[1324.34,1318,1324,1333]},\"combatOnlyMinutes\":28.07311}",
+    "GAME_CLOCK {\"job\":\"warrior\",\"minutes\":{\"base\":560.798,\"removedHunt\":15.872,\"removedPortals\":2.333,\"lateDelta\":-0.754,\"added\":5.924,\"recovered\":547.764,\"withRegionalQuests\":551.198,\"withCooperation\":553.164,\"regionalCooperation\":556.598},\"parts\":{\"dock\":71.47947500000002,\"early\":269.39035957209455,\"late\":179.95583967683137,\"dungeon\":26.93831353640963,\"retry\":0}}",
+    "GAME_CLOCK {\"job\":\"mage\",\"minutes\":{\"base\":549.219,\"removedHunt\":59.464,\"removedPortals\":2.333,\"lateDelta\":-1.347,\"added\":22.204,\"recovered\":508.279,\"withRegionalQuests\":505.044,\"withCooperation\":513.309,\"regionalCooperation\":510.074},\"parts\":{\"dock\":71.47947500000002,\"early\":214.41440912640235,\"late\":194.16956157125864,\"dungeon\":28.215247790631217,\"retry\":0}}",
+    "GAME_CLOCK {\"job\":\"archer\",\"minutes\":{\"base\":536.096,\"removedHunt\":68.148,\"removedPortals\":2.333,\"lateDelta\":-1.067,\"added\":21.679,\"recovered\":486.227,\"withRegionalQuests\":494.998,\"withCooperation\":491.901,\"regionalCooperation\":500.673},\"parts\":{\"dock\":71.47947500000002,\"early\":219.36188972667432,\"late\":169.43005363030966,\"dungeon\":25.955479008360193,\"retry\":0}}",
+    "GAME_CLOCK {\"job\":\"fighter\",\"minutes\":{\"base\":497.761,\"removedHunt\":64.078,\"removedPortals\":2.333,\"lateDelta\":-1.077,\"added\":20.667,\"recovered\":450.939,\"withRegionalQuests\":471.753,\"withCooperation\":457.296,\"regionalCooperation\":478.111},\"parts\":{\"dock\":71.47947500000002,\"early\":210.54720232035547,\"late\":145.17952991270622,\"dungeon\":23.732529543926496,\"retry\":0}}",
+    "TROPHY_HINT fallen {\"status\":\"ready\",\"dest\":\"finale_5_0\",\"arrow\":[\"right\",\"수호자 장비 가까이 이동\"],\"cue\":\"수호자 장비 가까이 이동 →\",\"hud\":\"메인 퀘스트\\n내일을 고르는 사람\\n수호자 장비 가까이 이동 →\\n선택 · 장비를 챙긴 뒤 거점으로\"}",
+    "REVIVED {\"map\":\"finale_5_0\",\"job\":\"shadowArcher\",\"place\":\"finale_5_0\",\"hp\":515,\"mp\":640,\"x\":1040,\"dx\":null,\"weapon\":\"shortbow\",\"boss\":1,\"step\":5,\"guardian\":0,\"trophy\":{\"itemId\":\"trail_archer_60_shirt\",\"lines\":3},\"size\":0,\"kills\":1,\"spring\":{\"id\":\"spring_finale_5_0\",\"mapId\":\"finale_5_0\",\"x\":1040,\"y\":574,\"state\":\"revive\",\"active\":true,\"near\":true},\"max\":515,\"last\":\"spring_finale_5_0\",\"cd\":{}}",
+    "TROPHY_HINT home {\"status\":\"ready\",\"dest\":\"finale_5_0\",\"hud\":\"메인 퀘스트\\n내일을 고르는 사람\\n마지막 샘\\n레온에게 보고\\n0 / 1\\n선택 · 마을 일손은 잡화상점 오른쪽\"}",
+    "TROPHY_HINT within {\"status\":\"ready\",\"dest\":\"finale_5_0\",\"arrow\":[\"pickup\",\"수호자 장비 줍기\"],\"cue\":\"Z · 수호자 장비 줍기\",\"hud\":\"메인 퀘스트\\n내일을 고르는 사람\\nZ · 수호자 장비 줍기\\n선택 · 장비를 챙긴 뒤 거점으로\"}",
+    "TROPHY_HINT taken {\"status\":\"ready\",\"dest\":\"finale_5_0\",\"hud\":\"메인 퀘스트\\n내일을 고르는 사람\\n마지막 샘\\nSPACE · 중앙 금빛 표식 · 거점 귀환\\n레온에게 보고\\n0 / 1\"}",
+    "RETRY_PASS {\"map\":\"finale_5_4\",\"job\":\"shadowArcher\",\"place\":\"finale_5_4\",\"hp\":515,\"mp\":640,\"x\":220,\"dx\":null,\"weapon\":\"shortbow\",\"boss\":1,\"step\":5,\"guardian\":0,\"size\":1,\"kills\":1,\"spring\":null,\"max\":515,\"last\":\"spring_finale_5_0\",\"worn\":{\"shirt\":\"g1\"},\"cd\":{}}",
+    "PASS darkKnight {\"lv\":[30,50],\"sp\":[0,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "PASS druid {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "REWARD_PASS heavyArcher 20 공성 행진",
+    "REWARD_PASS shadowArcher 7 그림자 군단",
+    "PASS heavyArcher {\"lv\":[60,60],\"sp\":[90,90],\"progress\":[20,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"siegeMarch\",\"ok\":true,\"spent\":60,\"cost\":60,\"cd\":75,\"action\":\"siegeMarch\"},\"restored\":true}",
+    "PASS shadowArcher {\"lv\":[54,54],\"sp\":[72,72],\"progress\":[7,20],\"binding\":\"KeyH\",\"cast\":{\"k\":\"shadowLegion\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"shadowLegion\"},\"restored\":true}",
+    "PASS disabled bladeDancer,paladin,elementalMaster,scholar,yokai,mechanic,qigong,wildcard,breaker first job + adventurer",
+    "PASS druid-full {\"lv\":[50,50],\"sp\":[60,60],\"progress\":[null,20],\"binding\":\"KeyU\",\"cast\":{\"k\":\"druidWorldTree\",\"ok\":true,\"spent\":250,\"cost\":250,\"cd\":75,\"action\":\"druidWorldTree\"},\"restored\":true}",
+    "PASS darkKnight-custom {\"lv\":[49,50],\"sp\":[57,60],\"progress\":[null,20],\"binding\":\"KeyJ\",\"cast\":{\"k\":\"abyssJudgment\",\"ok\":true,\"spent\":200,\"cost\":200,\"cd\":60,\"action\":\"abyssJudgment\"},\"restored\":true}",
+    "MENTOR_SAVE_PASS darkKnight accept 1",
+    "MENTOR_SAVE_PASS druid report 1",
+    "warrior {\"roads\":46,\"travel\":6,\"missing\":[],\"before\":[\"left\",\"묻힌 수레길 이동\",150]}",
+    "warrior caldeonGate → 칼데온 시가지 낡은 초소 / ← 왼쪽 포탈 · 칼데온 시가지",
+    "warrior caldeonAcademy → 동문 아랫마을 낡은 초소 / 중앙 포탈 · 동문 아랫마을",
+    "warrior dandelionWay → 네잎풀 초원 낡은 초소 / 오른쪽 → 포탈 · 네잎풀 초원",
+    "warrior goatRidge → 여울목 숲길 낡은 초소 / ← 왼쪽 포탈 · 여울목 숲길",
+    "warrior ag_wall → 까마귀 망루 낡은 초소 / 오른쪽 → 포탈 · 까마귀 망루",
+    "warrior dawnwall_1 → 동문 아랫마을 낡은 초소 / 오른쪽 → 포탈 · 동문 아랫마을",
+    "warrior caldeonCity → 바람잠 고개 낡은 초소 / 다음 포탈 · 바람잠 고개",
+    "mage {\"roads\":27,\"travel\":4,\"missing\":[],\"before\":[\"left\",\"등불 나루 이동\",150]}",
+    "mage landing_mage → 마법도시 아르카나 낡은 초소 / ← 왼쪽 포탈 · 마법도시 아르카나",
+    "mage stillwater_market → 마법도시 아르카나 낡은 초소 / ← 왼쪽 포탈 · 마법도시 아르카나",
+    "mage unbound_1 → 무명성 제본소 낡은 초소 / 오른쪽 → 포탈 · 무명성 제본소",
+    "mage unbound_6 → 무명성 제본소 낡은 초소 / ← 왼쪽 포탈 · 무명성 제본소",
+    "archer {\"roads\":27,\"travel\":4,\"missing\":[],\"before\":[\"left\",\"솔이슬 오솔길 이동\",150]}",
+    "archer landing_archer → 솔바람 초소 낡은 초소 / ← 왼쪽 포탈 · 솔바람 초소",
+    "archer pinewatch_market → 솔바람 초소 낡은 초소 / ← 왼쪽 포탈 · 솔바람 초소",
+    "archer reedveil_1 → 갈대나루 낡은 초소 / 오른쪽 → 포탈 · 갈대나루",
+    "archer reedveil_6 → 갈대나루 낡은 초소 / ← 왼쪽 포탈 · 갈대나루",
+    "fighter {\"roads\":27,\"travel\":4,\"missing\":[],\"before\":[\"left\",\"붉은 흙길 이동\",150]}",
+    "fighter landing_fighter → 청운도 낡은 초소 / ← 왼쪽 포탈 · 청운도",
+    "fighter emberstep_market → 청운도 낡은 초소 / ← 왼쪽 포탈 · 청운도",
+    "fighter tidebreak_1 → 물굽이 도장 낡은 초소 / 오른쪽 → 포탈 · 물굽이 도장",
+    "fighter tidebreak_6 → 물굽이 도장 낡은 초소 / ← 왼쪽 포탈 · 물굽이 도장",
+    "verified tester a15aba86",
+    "Checked review build a15aba86",
+    "Checked Tester build a15aba86"
+  ],
+  "installed": [
+    "Verified from download Portable/resources/app 1007",
+    "Verified from download Small 1007",
+    "LAUNCHED D:\\a\\littleleaf-updates\\littleleaf-updates\\Portable\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판",
+    "LAUNCHED C:\\Users\\runneradmin\\AppData\\Local\\LittleLeaf-Story-Dev4\\runtime\\LittleLeaf.exe 리틀리프 2.0 · 스토리 개발판"
+  ],
+  "artifacts": [
+    {
+      "id": 18295639430,
+      "name": "LittleLeaf-Dev-Tester",
+      "size": 406170032,
+      "digest": "sha256:2acaf158c9d14f3f8e1da9a5ad3b6731e50706aa2a5878642ebb6f3f3b1af12d",
+      "expires": "2027-01-14T02:01:37Z"
+    },
+    {
+      "id": 18294939612,
+      "name": "LittleLeaf-Windows-Review",
+      "size": 1252847624,
+      "digest": "sha256:ac11957e913b6cd46d901b0b83cbebfef08dce7a4828152da338371f343fe60c",
+      "expires": "2027-01-14T02:01:50Z"
+    }
+  ]
+}
