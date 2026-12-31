@@ -99,6 +99,15 @@ async function run(browser,url,mode){
   assert(!has(paid,first));assert.equal(has(paid,second),qty===1);
   assert.deepEqual(pending(paid),[]);assert(has(paid,waiting));assert(paid.live.known.includes(known));
   assert.equal(await receipts.count(),qty);
+  if(!control){
+   await frame.locator('.lfw-craft').click();
+   await t.locator('[data-leaf-panel="inventory"] .life-list:visible').waitFor({timeout:4200});
+   assert.equal(await receipts.count(),qty);
+   await t.keyboard.press('Escape',{delay:50});
+   await t.locator('[data-leaf-panel="inventory"] .life-list:visible').waitFor({state:'hidden'});
+   await frame.waitFor({state:'visible',timeout:2600});assert.equal(await receipts.count(),qty);
+   unchanged(paid,await read());console.log('WORK_COUNTER',mode,qty);
+  }
   if(mode==='single'){
    // The pending item immediately took the free slot. Buying back must cost nothing until a slot opens.
    await receipts.first().click();unchanged(paid,await read());assert.equal(await receipts.count(),1);

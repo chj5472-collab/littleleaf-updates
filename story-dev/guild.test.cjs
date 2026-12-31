@@ -514,3 +514,18 @@ test('길돌 한 곳당 한 번의 수입을 기준으로 산정한 탐사경 �
  for(const role of ['mine','gather','explore'])
   assert.deepEqual(copy(G.tools(role).map(t=>t.price)),role==='explore'?[0,240,480]:[0,800,2400]);
 });
+
+for(const job of Object.keys(jobs))test(job+' · 원정 채광 실습은 위층, 지상 경계, 몬스터와 작업 중을 구분한다',async()=>{
+ const {c,visit,road,row}=trip(job,0);
+ await visit('mine');await visit('mine');c.p.map=road;
+ const nodes=c.LeafRoads.gatherNodes(c.MAPS[road]),node=nodes.find(n=>n.kind===2);
+ Object.assign(c.p,{x:node.x,y:c.GROUND-111});
+ const text=()=>row('mine').fieldNote;
+ assert.match(text(),/지상으로 내려가기/);
+ c.p.x=node.x+67;c.p.y=c.GROUND-20;assert.match(text(),/지상으로 내려가기/);
+ c.p.y=c.GROUND-19;assert.match(text(),/Space/);
+ c.mobs=[{alive:true,finale:true,x:node.x,y:c.GROUND}];assert.match(text(),/몬스터 먼저/);
+ c.mobs[0].alive=false;assert.match(text(),/Space/);
+ c.p.y=c.GROUND;c.p.x=node.x;
+ assert(c.LeafRoads.beginGather());assert.match(text(),/채광 중/);
+});

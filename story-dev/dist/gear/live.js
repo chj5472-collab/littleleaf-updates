@@ -549,9 +549,11 @@ window.LeafGearUI=(()=>{
     for(const [id,item] of Object.entries(currentWeapons())){
      const plan=jobPlan?.(p,id);
      const worn=p.equipment?.weapon===id&&!(first?.eligible(p)&&p.gear?.firstEquipped?.weapon);
-     add(gearIcon(id),item.name+' · '+gearStats(item),worn,()=>changeEquipment('weapon',worn?null:id),
+     const fixed=worn&&first?.advanced?.(p);
+     add(gearIcon(id),item.name+' · '+gearStats(item),worn,fixed?null:()=>changeEquipment('weapon',worn?null:id),
       null,'',()=>{
        const data=kitInfo(id,item,worn);
+       if(fixed)data.help='착용 중 · 같은 계열 무기로 교체할 수 있어요.';
        return plan?{...data,tag:plan.weaponTag}:data;
       });
     }
@@ -815,8 +817,9 @@ window.LeafGearUI=(()=>{
   if(!plan)return;
   openBook(plan);
  }
- function openBook(request){
-  if(!started||!p?.story||p.hp<=0||window.leafLoading||Story.paused||capturing||store||
+ function openBook(request,smith){
+  const fromSmith=smith&&smith===store&&store.expedition==='smith'&&same(store)&&request?.recipe?.key;
+  if(!started||!p?.story||p.hp<=0||window.leafLoading||Story.paused||capturing||store&&!fromSmith||
      menuOpen&&menuOpen!=='inventory'||document.querySelector('dialog:modal'))return;
   const windows=window.LeafWindows;
   const focus=request?.recipe?.key&&request?.part>=4;
@@ -1071,6 +1074,10 @@ window.LeafGearUI=(()=>{
       if(!atCounter()||visit.forge||body.querySelector('dialog[open]'))return;
       const current=LeafLife.smithPlan(p,part);
       if(!current?.recipe)return;
+      // Keep the counter alive beneath the book until the player actually leaves.
+      if(window.LeafWindows&&window.LeafBuyback?.hasReceipts?.(p)){
+       hideTip();openBook(current,visit);return;
+      }
       closeShop();
       if(same(visit)&&MAPS[p.map]===map)openBook(current);
      },'ll-button lfw-craft');

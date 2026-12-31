@@ -490,8 +490,8 @@ window.LeafGuild=(()=>{
      node.kind===pending[0]&&!r.a||node.kind===pending[1]&&!r.b);
    const area=source?Story.ids[source.map.storyId]:doing&&!repairFirst?fieldFor(kind,desk):desk;
    const resource=source&&window.LeafMaterials?.get(source.node.itemId);
-   const point=resource&&(source.wait?' · '+source.wait+'초 후':area!==p.map?'':Math.abs(p.x-source.node.x)<67?
-    ' · '+Story.control('talk'):(source.node.x<p.x?' · 왼쪽':' · 오른쪽'));
+   const point=resource&&(source.wait?' · '+source.wait+'초 후':area!==p.map?'':
+    ' · '+(LeafLife.nodeAction(source.node)||(source.node.x<p.x?'왼쪽':'오른쪽')));
    const unlock=camp!==null&&kind==='explore'&&doing&&!repairFirst&&MAPS[area]?.finale&&p.level<MAPS[area].min?
     'Lv. '+MAPS[area].min+'부터 길돌 조사 가능':'';
    const label=kind==='mine'?['광석 채광','수정 채광']:['약초 채집','마른 가지 채집'];

@@ -500,3 +500,14 @@ test('a personal pin wins over the suggestion and a failed craft cannot spend th
  assert.deepEqual(Array.from(life.recipes(p,5).find(r=>r.key===plan.pick.key).cost,x=>x[1]),[2,2,1]);
  assert(life.smithPlan(p,4).pick);
 });
+
+for(const mode of ['refuse','throw'])test('craft reports persistence '+mode+' only after valid inputs and allows retry',()=>{
+ const {life,p,c,gather}=world(),save=c.save;
+ let warning=0;
+ const brew=()=>life.craft(p,0,4,'heal',()=>{warning++});
+ assert(!brew());assert.equal(warning,0);
+ gather(1,0);const before=JSON.stringify(p.story.materials);
+ c.save=()=>{if(mode==='throw')throw Error('no storage');return false};
+ assert(!brew());assert.equal(warning,1);assert.equal(JSON.stringify(p.story.materials),before);
+ c.save=save;assert(brew());assert.equal(warning,1);assert.equal(p.story.life.made.heal,1);
+});
