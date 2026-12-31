@@ -352,16 +352,8 @@ if(window.LeafFirstJob&&typeof JOB_ITEMS!=='undefined'){
  };
  changeEquipment=function(part,value){
   if(part==='weapon'&&first.advanced?.(p)&&value!==first.kitFor(p))return false;
-  let notify;
-  if(first.eligible(p)&&started&&!window.leafLoading&&['inventory','character'].includes(menuOpen)&&
-     (part==='weapon'&&(value===null||Object.hasOwn(currentWeapons(),value))||
-      part==='armor'&&typeof value==='boolean'&&(!value||currentArmor()))){
-   notify=window.LeafGearFeedback?.watch?.(p,activeCharacterSlot);
-   first.clear(p,part==='weapon'?'weapon':'shirt');
-  }
-  const result=nativeChange(part,value);
-  if(result)notify?.(value?'장비 장착':'장비 해제');
-  return result;
+  if(first.eligible(p)&&first.changeKit)return first.changeKit(p,activeCharacterSlot,part,value);
+  return nativeChange(part,value);
  };
  for(const job of window.LeafFirstJobDrops.jobs)for(const item of Object.values(JOB_ITEMS[job])){
   const {interval,range}=item;

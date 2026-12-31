@@ -123,3 +123,19 @@
  #game #menuBackdrop .ljb-keepsake-row canvas{width:32px;height:32px}
  #game #menuBackdrop .ljb-keepsake-row span{margin:0;display:block}
 }
+
+/* Show the effects of swapping a specific copy before the player commits. */
+#game #menuBackdrop .ljb-outcome{display:grid;gap:3px;background:#fff7df;border:1px solid #cda15a;border-radius:7px;padding:7px 10px;margin-bottom:6px;color:#5c3b14;font-size:13px;line-height:1.35}
+#game #menuBackdrop .ljb-delta{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+#game #menuBackdrop .ljb-delta strong{text-align:right}
+#game #menuBackdrop .ljb-gain{color:#15603c}
+#game #menuBackdrop .ljb-loss{color:#9a361d}
+@media(min-width:700px) and (min-height:460px){
+ #game #menuBackdrop .ljb-compare[open]{width:min(730px,94vw);height:min(525px,92dvh);max-height:92dvh;grid-template-columns:minmax(0,4fr) minmax(0,5fr);grid-template-rows:auto minmax(0,1fr) auto;gap:9px 12px}
+ #game #menuBackdrop .ljb-compare>.ljb-dialog-head{grid-column:1/-1;padding-bottom:6px;border-bottom:1px solid #bf955a}
+ #game #menuBackdrop .ljb-compare>.ljb-options{grid-row:2/4;grid-template-columns:1fr;overscroll-behavior:contain}
+ #game #menuBackdrop .ljb-compare>.ljb-dialog-msg{max-height:none;min-width:0;scrollbar-width:thin}
+ #game #menuBackdrop .ljb-compare .ljb-choice-name small{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+ #game #menuBackdrop .ljb-compare .ll-detail-facts{display:flex;flex-wrap:wrap;justify-content:space-between}
+ #game #menuBackdrop .ljb-compare .ll-tip-stats{gap:4px}
+}

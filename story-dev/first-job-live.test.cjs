@@ -820,3 +820,45 @@ test('all four smith routes apply one point per rank on weapons and armor and re
   }
  }
 });
+
+for(const job of ['warrior','mage','archer','fighter'])for(const fault of ['return','throw']){
+ test(job+' · failed '+fault+' keeps old gear, caps and hot presets until the next successful save',()=>{
+  const c=setup(job),{p,F,L}=c,model=L.session(p,0).model;
+  c.menuOpen='character';c.currentArmor=()=>true;
+  const kit=c.basic.find(it=>it.level===25&&it.kit);
+  p.equipment.weapon=kit.kit;
+  const run=(i,op)=>F.preset(p,0,i,op,JSON.stringify(p.gear.firstPresets?.[i]??null));
+  assert.equal(run(0,'store'),'');
+  for(const part of ['shirt','hat','pants','weapon']){
+   const item=part==='weapon'?kit:c.basic.find(it=>it.level===25&&it.slot===part);
+   assert(F.equip(p,0,part,model.receive(item.id).uid));
+  }
+  c.maxHP=()=>100+F.stat(p,'maxHp');
+  c.maxMP=()=>80+(F.load(p).items.hat?40:0);
+  p.hp=c.maxHP();p.mp=c.maxMP();
+  assert(p.hp>100&&p.mp>80);
+  const extra=model.receive('shared_rabbit_hat');
+  const old=F.load(p),g=p.gear,refs=[p.equipment,g.firstEquipped,g.firstPresets];
+  const before=JSON.stringify(p);let writes=0,announcements=0;
+  c.LeafGearFeedback={watch:()=>()=>announcements++};
+  c.save=()=>{writes++;if(fault==='throw')throw Error('storage full');return false};
+  const fail=fn=>{
+   const count=writes;
+   assert(fn());assert.equal(writes,count+1);
+   assert.equal(JSON.stringify(p),before);assert.equal(F.load(p),old);
+   assert.equal(p.equipment,refs[0]);assert.equal(g.firstEquipped,refs[1]);assert.equal(g.firstPresets,refs[2]);
+   assert.equal(announcements,0);
+  };
+  fail(()=>!F.equip(p,0,'pants',null));
+  fail(()=>!F.equip(p,0,'hat',null));
+  fail(()=>!F.equip(p,0,'hat',extra.uid));
+  fail(()=>!c.changeEquipment('armor',true));
+  fail(()=>!c.changeEquipment('weapon',null));
+  fail(()=>!F.style(p,0,'hat',extra.itemId));
+  for(const action of ['apply','store','clear'])fail(()=>run(0,action).includes('저장'));
+  c.save=()=>{writes++;c.saved=JSON.stringify(p);return true};
+  assert.equal(run(0,'apply'),'');assert.equal(announcements,1);
+  assert.equal(p.hp,100);assert.equal(p.mp,80);
+  assert.equal(JSON.stringify(p),c.saved);assert.equal(writes,10);
+ });
+}

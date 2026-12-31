@@ -54,11 +54,13 @@ window.LeafBuyback=(()=>{
    undo=()=>{if(old===undefined)delete bag[key];else bag[key]=old};
   }
   a.coins-=r.cost;visits.set(a,before.filter(v=>v!==r));
-  if(save()===false){
+  let saved=false;
+  try{saved=save()!==false}catch{}
+  if(!saved){
    a.coins=coins;visits.set(a,before);undo();return '저장하지 못해 재구매를 취소했어요.';
   }
-  if(a.job&&r.row)window.LeafFirstJob.changed(a);else hud();
-  window.LeafWindows?.refresh();
+  if(a.job&&r.row)window.LeafFirstJob.changed(a,true);
+  else{hud();window.LeafWindows?.refresh()}
   window.LeafGearFeedback?.trade?.('buy');
   return '재구매 완료 · '+title(r);
  }

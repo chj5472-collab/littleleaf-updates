@@ -239,8 +239,7 @@ window.LeafFirstJob=(()=>{
     next[part]=id;
    }
   }
-  a.gear.firstStyle=next;
-  save();return true;
+  return saveField(a.gear,'firstStyle',next);
  }
  function power(stat,n){
   const level=Number.isInteger(n)&&n>=1&&n<=(window.LeafForge?.limit??10)?n:0;
@@ -363,19 +362,60 @@ window.LeafFirstJob=(()=>{
   if(a.gear?.firstEquipped)delete a.gear.firstEquipped[part];
   cache.delete(a);
  }
+ function writeGear(){
+  try{return save()!==false}catch{return false}
+ }
+ function saveField(g,key,value){
+  const had=Object.hasOwn(g,key),old=g[key];
+  g[key]=value;
+  if(writeGear())return true;
+  if(had)g[key]=old;else delete g[key];
+  return false;
+ }
+ // A lower stat cap can reduce HP or MP before the save. Restore the old
+ // caps, loadout and combat cache together if the slot cannot be written.
+ function commitEquipment(a,worn,weapon,armor){
+  const g=a.gear,was=cache.get(a),had=Object.hasOwn(g,'firstEquipped');
+  const old=g.firstEquipped,kit=a.equipment,prev={...kit},hp=a.hp,mp=a.mp;
+  g.firstEquipped=worn;
+  kit.weapon=weapon;kit.armor=armor;
+  invalidate(a);
+  if(!writeGear()){
+   if(had)g.firstEquipped=old;else delete g.firstEquipped;
+   for(const k of ['weapon','armor'])if(Object.hasOwn(prev,k))kit[k]=prev[k];else delete kit[k];
+   a.hp=hp;a.mp=mp;
+   if(was)cache.set(a,was);else cache.delete(a);
+   return false;
+  }
+  hud();window.LeafWindows?.refresh();refreshMenus();return true;
+ }
+ // Base weapons and the uniform replace a rolled item in the same slot.
+ function changeKit(a,slot,part,value){
+  if(!eligible(a)||a!==p||activeCharacterSlot!==slot||!Number.isInteger(slot)||slot<0||
+     !started||window.leafLoading||!['character','inventory'].includes(menuOpen)||
+     !a.equipment||!StoryLedger.session(a,slot))return false;
+  if(part==='weapon'){
+   if(advanced(a)&&value!==kitFor(a)||value!==null&&!Object.hasOwn(currentWeapons(),value))return false;
+  }else if(part!=='armor'||typeof value!=='boolean'||value&&!currentArmor())return false;
+  const worn={...a.gear.firstEquipped},notify=window.LeafGearFeedback?.watch?.(a,slot);
+  delete worn[part==='weapon'?'weapon':'shirt'];
+  if(!commitEquipment(a,worn,part==='weapon'?value:a.equipment.weapon,
+      part==='armor'?value:a.equipment.armor))return false;
+  notify?.(value?'장비 장착':'장비 해제');return true;
+ }
  function equip(a,slot,part,uid){
   if(!eligible(a)||a!==p||activeCharacterSlot!==slot||!Number.isInteger(slot)||slot<0||
      !parts.includes(part)||!a.equipment||!a.gear||!['character','inventory'].includes(menuOpen)||
      !started||window.leafLoading||!StoryLedger.session(a,slot))return false;
   const row=choices(a,part).find(r=>r.uid===uid),item=piece(row?.itemId,a);
   if(uid!==null&&(!usable(a,item)||item.kit&&!Object.hasOwn(currentWeapons(),item.kit)))return false;
-  const worn=a.gear.firstEquipped??={};
+  const worn={...a.gear.firstEquipped};
   if(uid===null&&!worn[part])return false;
   const notify=window.LeafGearFeedback?.watch?.(a,slot);
-  if(part==='weapon')a.equipment.weapon=item?.kit??kitFor(a);
-  if(part==='shirt')a.equipment.armor=false;
   if(uid===null)delete worn[part];else worn[part]=uid;
-  changed(a);refreshMenus();notify?.(uid===null?'장비 해제':'장비 장착');return true;
+  if(!commitEquipment(a,worn,part==='weapon'?(item?.kit??kitFor(a)):a.equipment.weapon,
+      part==='shirt'?false:a.equipment.armor))return false;
+  notify?.(uid===null?'장비 해제':'장비 장착');return true;
  }
  const presetSlots=Object.freeze(['hat','weapon','shirt','gloves','pants','boots','cape']);
  function capture(a){
@@ -428,17 +468,19 @@ window.LeafFirstJob=(()=>{
    if(result.error)return result.error;
    if(action==='apply'){
     const notify=window.LeafGearFeedback?.watch?.(a,slot);
-    a.gear.firstEquipped=result.worn;
-    a.equipment.weapon=result.weapon;a.equipment.armor=entry.armor;
-    changed(a);refreshMenus();notify?.('프리셋 적용');return '';
+    if(!commitEquipment(a,result.worn,result.weapon,entry.armor))return '저장하지 못해 이전 장비를 유지했어요.';
+    notify?.('프리셋 적용');return '';
    }
    entries[index]=entry;
   }else return '저장된 조합을 선택하세요.';
-  a.gear.firstPresets=entries;save();return '';
+  return saveField(a.gear,'firstPresets',entries)?'':'저장하지 못해 이전 조합을 유지했어요.';
  }
- function changed(a,persisted=false){
+ function invalidate(a){
   cache.delete(a);
   a.hp=Math.min(a.hp,maxHP());a.mp=Math.min(a.mp,maxMP());
+ }
+ function changed(a,persisted=false){
+  invalidate(a);
   if(!persisted)save();
   hud();window.LeafWindows?.refresh();
  }
@@ -779,12 +821,12 @@ window.LeafFirstJob=(()=>{
     return [n+'세트 '+({active:'✓ 발동',locked:'미달',gain:'＋ 활성',loss:'− 해제'})[state],text+(on===will?'':will?' · 미적용 → 적용':' · 적용 → 미적용'),state];
    })];
  }
- function comparison(a,row,remove=false){
+ function comparison(a,row,remove=false,baseKit){
   const item=piece(row.itemId,a),part=item.slot,before=load(a),old=before.items[part];
   if(!usable(a,item)||!remove&&equipped(a,row))return setFacts(a,item);
   const equipment={...a.equipment};
-  if(part==='shirt')equipment.armor=false;
-  if(part==='weapon')equipment.weapon=remove?null:item.kit;
+  if(part==='shirt')equipment.armor=remove&&baseKit===true;
+  if(part==='weapon')equipment.weapon=remove?baseKit??kitFor(a):item.kit;
   const gear={...a.gear,firstEquipped:{...a.gear.firstEquipped,[part]:remove?null:row.uid}};
   const next=load({...a,gear,equipment},true);
   const facts=[];
@@ -833,6 +875,6 @@ window.LeafFirstJob=(()=>{
  return Object.freeze({
   get roadStock(){return scholar()?scholarRoad:roadStock},
   get tradeStock(){return scholar()?scholarTrade:tradeStock},
-  broomArt,advanced,keepsakes,hasKeepsake,wornKeepsake,setKeepsake,keepsakeBonus,wearer,weaponRole,fieldPatterns,craftPool,expeditionPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon
+  broomArt,advanced,keepsakes,hasKeepsake,wornKeepsake,setKeepsake,keepsakeBonus,wearer,weaponRole,fieldPatterns,craftPool,expeditionPool,craft,late,kitFor,piece,choices,inherit,starterReady,stampStarter,wearable,basicIcons,weaponIcons,stock,desertStock,harvestStock,legacy,offer,enabled,stampTrophy,trophies,power,unlocked,comparison,rewards,claimReward,preset,inspectPreset,price,compatible,style,detail,setFacts,source,get,plan,rows,load,stat,restore,equip,changeKit,clear,equipped,eligible,usable,bonus,roll,changed,prepare,hit,drain,tick,defenseBonus,draw,icon
  });
 })();

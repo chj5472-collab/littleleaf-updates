@@ -266,7 +266,7 @@ window.LeafBag=(()=>{
   }
   return offers.length?{coins:player.coins,offers}:null;
  }
- function settleSale(model,price,first,ticket,selection){
+ function settleSale(model,price,first,ticket,selection,commit=apply=>apply()){
   const {p:player,slot}=model;
   if(!ticket||!Array.isArray(selection)||!selection.length)return false;
   const fresh=quoteSale(player,slot,price,first);
@@ -276,8 +276,12 @@ window.LeafBag=(()=>{
   const total=chosen.reduce((sum,r)=>sum+r.amount,0);
   if(!Number.isSafeInteger(player.coins+total))return false;
   const rows=player.gear.inventory.filter(r=>wanted.has(r.uid));
-  if(!model.discardBatch(rows))return false;
-  player.coins+=total;
+  // The smith saves the removal and any waiting drops before issuing receipts.
+  if(!commit(()=>{
+   if(!model.discardBatch(rows))return false;
+   player.coins+=total;
+   return true;
+  }))return false;
   const prices=new Map(chosen.map(r=>[r.uid,r.amount]));
   for(const row of rows)window.LeafBuyback?.record(player,'gear',row.itemId,1,prices.get(row.uid),row);
   window.LeafGearFeedback?.trade?.('sell',total);
@@ -356,7 +360,7 @@ window.LeafBag=(()=>{
      close();
      if(!current()||!trigger.isConnected)return;
      const ok=host.batchSale(shop,ticket,chosen.map(r=>r.uid));
-     done(ok?(carried?'모험가 장비 '+chosen.length+'개 판매 · +'+total+' 코인':''):'가방이나 가격이 바뀌어 판매하지 않았어요. 다시 확인하세요.');
+     done(ok?(carried?'모험가 장비 '+chosen.length+'개 판매 · +'+total+' 코인':''):host.saleError||'가방이나 가격이 바뀌어 판매하지 않았어요. 다시 확인하세요.');
     },'lb-sale-ok');
     next.disabled=!chosen.length||!Number.isSafeInteger(coins+total);
     actions.append(next);

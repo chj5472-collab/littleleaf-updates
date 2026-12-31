@@ -47,8 +47,9 @@ window.LeafFirstWorkshop=(()=>{
    offer=ticket.reason?null:{row,ticket};
    return ticket;
   }
-  let salvageSaveFailed=false;
-  function settleSalvage(remove,total){
+  let salvageSaveFailed=false,saleError='';
+  function commitRemoval(remove,total){
+   const sale=total===undefined,coins=a.coins;
    // The ledger closes over both arrays. Restore in place, including the
    // original row references used by workshop selections and outstanding quotes.
    const g=live.gear,rows=g.inventory.slice(),waiting=rows.filter(r=>r.pending).map(r=>[r,r.pending]);
@@ -57,7 +58,7 @@ window.LeafFirstWorkshop=(()=>{
    if(!remove())return false;
    let saved=false;
    try{
-    g.forgeShards=total;
+    if(!sale)g.forgeShards=total;
     live.model.collectPending();
     saved=save()!==false;
    }catch{saved=false}
@@ -73,10 +74,14 @@ window.LeafFirstWorkshop=(()=>{
     }
     if(hadGrades)g.bestGrades=grades;else delete g.bestGrades;
     if(hadShards)g.forgeShards=shards;else delete g.forgeShards;
-    salvageSaveFailed=true;
+    if(sale){
+     a.coins=coins;
+     saleError='저장 실패 · 판매를 취소했어요. 장비와 코인은 그대로예요.';
+    }else salvageSaveFailed=true;
     return false;
    }
-   hud();return true;
+   if(sale)api.changed(a,true);else hud();
+   return true;
   }
   function salvage(ticket,confirmed=false){
    salvageSaveFailed=false;
@@ -85,7 +90,7 @@ window.LeafFirstWorkshop=(()=>{
    const now=salvageTerms(row);
    if(now.reason||ticket.extra&&confirmed!==true||Object.keys(ticket).some(k=>ticket[k]!==now[k]))return false;
    // Remove exactly one UID using the ledger's existing removal guards, with no coin payout.
-   return settleSalvage(()=>live.model.sell(row.uid,0),ticket.balance+ticket.count);
+   return commitRemoval(()=>live.model.sell(row.uid,0),ticket.balance+ticket.count);
   }
   function candidate(row){
    const t=salvageTerms(row);
@@ -114,7 +119,7 @@ window.LeafFirstWorkshop=(()=>{
    }
    const now=rows.map(candidate);
    if(confirmed!==true||snapshot!==JSON.stringify(now))return false;
-   return settleSalvage(()=>live.model.discardBatch(rows),now[0].balance+ticket.count);
+   return commitRemoval(()=>live.model.discardBatch(rows),now[0].balance+ticket.count);
   }
   // Use the same quote at every counter. Gear outside the market catalog
   // (such as unique rewards) retains its existing workshop-only valuation.
@@ -126,10 +131,11 @@ window.LeafFirstWorkshop=(()=>{
   const rate=shop=>shop==='workshop'?priceFor:shop==='adventurer'?StoryLedger.adventurerSale:null;
   const counter={
    price:(kind,shop,id)=>kind==='sell'&&current()?rate(shop)?.(id)??null:null,
+   get saleError(){return saleError},
    batchSale(shop,ticket,uids){
+    saleError='';
     const price=rate(shop);
-    if(!price||!current()||!window.LeafBag.settleSale(live.model,price,shop==='workshop',ticket,uids))return false;
-    live.model.collectPending();api.changed(a);return true;
+    return !!price&&current()&&window.LeafBag.settleSale(live.model,price,shop==='workshop',ticket,uids,commitRemoval);
    }
   };
   function canSell(row){
@@ -138,12 +144,14 @@ window.LeafFirstWorkshop=(()=>{
     !window.LeafBag?.protectedItem(a,slot,row);
   }
   function sell(row){
+   saleError='';
    if(!canSell(row))return false;
    const price=priceFor(row.itemId);
-   if(!Number.isSafeInteger(a.coins)||a.coins<0||!Number.isSafeInteger(a.coins+price)||!live.model.sell(row.uid,price))return false;
+   if(!Number.isSafeInteger(a.coins)||a.coins<0||!Number.isSafeInteger(a.coins+price)||
+      !commitRemoval(()=>live.model.sell(row.uid,price)))return false;
    window.LeafBuyback?.record(a,'gear',row.itemId,1,price,row);
    window.LeafGearFeedback?.trade?.('sell',price);
-   live.model.collectPending();api.changed(a);return true;
+   return true;
   }
   return {current,counter,forge,options,canSell,sell,candidate,batchQuote,dismantle,salvageQuote,salvage,get salvageSaveFailed(){return salvageSaveFailed},close(){closed=true;forge.close();options.close()}};
  }
@@ -485,7 +493,7 @@ window.LeafFirstWorkshop=(()=>{
      if(pending){api.changed(p,pending.persisted);window.LeafGearFeedback?.option?.('draw',pending.after.rank)}
      draw(v.options.saveFailed?'저장 실패 · 코인을 돌려드렸어요.':'');
     },!!option.reason),button('판매 · '+price+' 코인',()=>{
-     const sell=()=>draw(v.sell(r)?'':'판매할 수 없습니다.');
+     const sell=()=>draw(v.sell(r)?'':v.counter.saleError||'판매할 수 없습니다.');
      if(!window.LeafOptions.describe(r.options).protected)return confirm('이 장비 판매 확정',sell);
      const entry={source:r,name:d.title,quoted:price,art:()=>api.icon(item)};
      window.LeafOptions.confirmSale(dialog,[entry],p,price,1,valid,sell);

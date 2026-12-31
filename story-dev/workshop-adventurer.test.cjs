@@ -243,3 +243,37 @@ test('returning visitors cannot use a buyback receipt to overfill the separate a
  assert(m.sell(replacements[0].uid,0));click('밀짚모자');
  assert.equal(p.coins,before-3);assert.equal(c.LeafEquipment.bagUsage(p).stored,50);
 });
+
+for(const batch of [false,true])for(const fail of ['return','throw']){
+ test((batch?'batch':'single')+' sale rolls back pending drops and receipts on save '+fail,()=>{
+  const {p,c,m}=setup('warrior'),g=p.gear,desk=c.LeafFirstWorkshop.visit(330);
+  const item='warrior_basic_10_hat',bag=Array.from({length:m.capacity},()=>m.receive(item));
+  const waiting=m.receive('warrior_basic_15_shirt',true);waiting.options=[{walkPct:1},{attackPct:1}];
+  assert(waiting.pending);const selected=batch?[bag[2],bag[4]]:[bag[3]],price=id=>desk.counter.price('sell','workshop',id);
+  let quote;
+  if(batch){
+   const host={price:desk.counter.price,batchSale(shop,ticket){quote=ticket;return true}};
+   const btn=(text,fn)=>Object.assign(new Element('button'),{onclick:fn,textContent:text});
+   const pop=c.LeafBag.sellButton({player:p,slot:1,shop:'workshop',host,first:true,btn,current:desk.current,done:()=>{}});
+   const body=c.document.body;
+   body.append(pop);pop.onclick();
+   const tap=cls=>body.all().find(b=>b.matches(cls)).onclick({detail:1});
+   for(const ix of [2,4])body.all().filter(b=>b.matches('.lb-sale-row'))[ix].onclick({detail:1});
+   tap('.lb-sale-ok');tap('.lb-sale-ok');assert(quote);
+  }
+  const refs=g.inventory.slice(),before=JSON.stringify(p);
+  const commit=()=>batch?desk.counter.batchSale('workshop',quote,selected.map(r=>r.uid)):desk.sell(selected[0]);
+  const receipts=[],sounds=[];c.LeafBuyback={record:(...args)=>receipts.push(args)};
+  c.LeafGearFeedback={trade:(...args)=>sounds.push(args)};
+  let ok=false,attempts=0;
+  c.save=()=>{attempts++;if(!ok&&fail==='throw')throw Error('storage full');return ok};
+  assert(!commit());assert.equal(attempts,1);assert.match(desk.counter.saleError,/저장 실패/);
+  assert.equal(JSON.stringify(p),before);refs.forEach((r,i)=>assert.equal(g.inventory[i],r));
+  assert(waiting.pending);assert.equal(receipts.length,0);assert.equal(sounds.length,0);
+  ok=true;assert(commit());assert.equal(attempts,2);assert(!waiting.pending);
+  assert.equal(g.bestGrades[waiting.itemId],2);assert(g.collection.includes(waiting.itemId));
+  assert.equal(receipts.length,selected.length);assert.equal(sounds.length,1);
+  assert.equal(p.coins,641+price(item)*selected.length);
+  assert(!commit());assert.equal(attempts,2);assert.equal(receipts.length,selected.length);
+ });
+}

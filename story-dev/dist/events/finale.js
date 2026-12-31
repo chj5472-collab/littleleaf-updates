@@ -366,7 +366,8 @@ window.LeafFinale=(()=>{
   if(gateAt(m,base)!=null)return rows[current().chapter].places[0];
   if(m.journey&&!m.harvest){
    const town=MAPS[Story.ids[m.journey.key]];
-   const door=window.LeafRoads?.routeGate?.(town);
+   const door=window.LeafRoads?.routeGate?.(town)||
+    window.LeafRoads?.gates?.().find(e=>MAPS[e.to]?.storyId===m.journey.key);
    if(door)return MAPS[door.to]?.name;
   }
   if(m.landingJob||m.storyId==='caldeonAcademy'){
@@ -401,9 +402,35 @@ window.LeafFinale=(()=>{
  }
  // Resolve the next physical door, including a passage that replaced a
  // field link. Direct neighbours need a direction in the tracker too.
+ function springExit(via){
+  const m=now();
+  if(!via||!m||m.finale||!permitted()||!current())return;
+  // Match the same order and interaction ranges as travelPortal. A
+  // Caldeon field door is narrower than a local or first-job portal.
+  if(m.journey||m.landingJob||m.storyId==='caldeonAcademy'){
+   const door=window.LeafRoads?.gates?.().find(e=>MAPS[e.to]?.name===via);
+   if(door)return {door,ready:window.LeafRoads.gateCue?.(door)==='dropThrough'};
+  }
+  const local=Story.localPortals?.()||m.localLinks||[];
+  if(local.length){
+   const door=local.find(e=>MAPS[Story.ids[e.to]]?.name===via);
+   if(door)return {door,ready:atTravelGate(door.x)};
+   return;
+  }
+  if(!window.LeafChapter?.handlesPortal?.())return;
+  const door=m.fieldLinks?.find(e=>LeafChapter.open(e)&&
+   MAPS[e.to==='hall'?Windhaven.indexOf?.(e.to):Story.ids[e.to]]?.name===via);
+  if(door)return {door,ready:Math.abs(p.x-door.x)<=door.rangeX&&Math.abs(p.y-door.y)<=door.rangeY};
+ }
  function nextGate(via){
   const m=now(),f=m?.finale;
-  if(!via||!f||f.grove||f.twins)return;
+  if(!via)return;
+  if(!f){
+   // The crafting guide reads dir. Older field links only store x.
+   const door=springExit(via)?.door;
+   return door&&door.dir==null?{...door,dir:door.x<m.width/2?-1:1}:door;
+  }
+  if(f.grove||f.twins)return;
   if(f.passage)return window.LeafPassage?.nextGate?.(via);
   return m.localLinks?.find(e=>gateName(e)===via);
  }
@@ -440,7 +467,9 @@ window.LeafFinale=(()=>{
   const gate=(x,name)=>move(x,name+' 이동',true,atTravelGate(x),gateHeight()-98);
   if(!f){
    const marker=travelMarker();
-   return marker?gate(marker.x,marker.name):[];
+   if(marker)return gate(marker.x,marker.name);
+   const via=toSpring(),exit=springExit(via);
+   return exit?move(exit.door.x,via+' 이동',true,exit.ready,gateHeight()-98):[];
   }
   if(f.stage===0&&f.chapter!==c){
    const visit=window.LeafReturnRoad?.info?.();

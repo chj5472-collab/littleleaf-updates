@@ -1,7 +1,7 @@
 'use strict';
 // Read equipment by UID. No character, shop session or quest is created to inspect an item.
 window.LeafItemDetails=({items,ids,read,grade,shopName,prices,glyph,el})=>{
- const stats=[['maxHp','최대 HP',''],['maxMp','최대 MP',''],['reduce','받는 피해 감소','%'],['haste','공격속도','%'],['attackFlat','공격력',''],['attackPct','공격력','%'],['walkPct','보행 속도','%'],['critChancePct','치명타 확률','%p'],['critDamagePct','치명타 데미지','%']];
+ const stats=[['maxHp','최대 HP',''],['maxMp','최대 MP',''],['defense','방어력',''],['reduce','받는 피해 감소','%'],['haste','공격속도','%'],['attackFlat','공격력',''],['attackPct','공격력','%'],['walkPct','보행 속도','%'],['critChancePct','치명타 확률','%p'],['critDamagePct','치명타 데미지','%']];
  const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
  const diff=(a,b)=>Math.round((a-b)*1000)/1000;
  const rank=n=>Number.isSafeInteger(n)&&n>=0?n:0;

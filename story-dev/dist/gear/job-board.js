@@ -488,6 +488,10 @@
    const label=slots.find(([k])=>k===slot)[1];
    const dialog=el('dialog','ljb-dialog'),toolbar=el('div','ljb-dialog-head'),list=el('div','ljb-options'),msg=el('div','ljb-dialog-msg');
    dialog.setAttribute('aria-label',label+' 선택');msg.setAttribute('role','status');
+   if(live&&!fitting&&!styling){
+    dialog.classList.add('ljb-compare');
+    msg.tabIndex=0;msg.textContent='목록에서 장비를 선택하세요.';
+   }
    let closed=false,selected=null;
    const valid=()=>!closed&&dialog.open&&dialog.isConnected&&alive()&&state.mode()===mode&&context().kit===here.kit&&context().armor===here.armor;
    function close(){if(closed)return;closed=true;if(styling){cleanup();if(alive())drawFit()}dialog.close();dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})}
@@ -531,6 +535,23 @@
       if(skin)candidate[slot]=skin;else delete candidate[slot];
       controller?.abort();drawFit(candidate,preview);return;
      }
+     // Project only the selected copy, including a switch to a basic kit.
+     const replacing=!fitting&&!option.first&&owned[slot]&&live?.choices(here.actor,slot).find(r=>live.equipped(here.actor,r));
+     const row=option.row||replacing;
+     if(row&&!checked&&!option.blocked&&live?.comparison){
+       const delta=live.comparison(here.actor,row,!!option.remove||!!replacing,option.value)
+        .filter(([,value,tone])=>tone==='gain'||tone==='loss');
+       if(delta.length){
+        const box=el('div','ljb-outcome');
+        box.append(el('strong','',option.remove?'해제 시 장비 능력치 변화':'착용 시 장비 능력치 변화'));
+        for(const [name,value,tone] of delta){
+         const line=el('div','ljb-delta ljb-'+tone);
+         line.append(el('span','',name),el('strong','',value.replace(/ · (?:미적용 → 적용|적용 → 미적용)$/,'')));
+         box.append(line);
+        }
+        msg.append(box);
+       }
+     }
      if(option.detail&&detailPanel)msg.append(detailPanel(option.detail()));
      else if(!fitting&&option.info&&detailPanel)msg.append(detailPanel({...option.info(),title:option.name,detail:description}));
      else{msg.textContent=description;if(!fitting&&option.info&&compare)msg.append(compare(option.info()))}},'ljb-choice');
@@ -557,11 +578,11 @@
     if(live){
      if(owned[slot]){
       const worn=live.choices(here.actor,slot).find(r=>live.equipped(here.actor,r));
-      if(worn)add({name:label+' 해제',first:true,uid:null,remove:true,detail:()=>live.detail(here.actor,worn,true)},null,'착용한 장비를 벗습니다.');
+      if(worn)add({name:label+' 해제',first:true,uid:null,remove:true,row:worn,detail:()=>live.detail(here.actor,worn)},null,'착용한 장비를 벗습니다.');
      }
      for(const row of live.choices(here.actor,slot)){
       const item=live.piece(row.itemId),d=live.detail(here.actor,row);
-      add({first:true,uid:row.uid,name:d.title,detail:()=>d,blocked:!live.usable(here.actor,item)},live.icon(item),d.detail,live.equipped(here.actor,row));
+      add({first:true,row,uid:row.uid,name:d.title,detail:()=>d,blocked:!live.usable(here.actor,item)},live.icon(item),d.detail,live.equipped(here.actor,row));
      }
      if(slot!=='weapon'&&slot!=='shirt'&&!list.children.length)msg.textContent='보유한 '+label+' 장비가 없어요. 장비 도감에서 획득처를 확인하세요.';
     }
