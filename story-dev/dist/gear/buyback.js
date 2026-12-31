@@ -85,5 +85,5 @@ window.LeafBuyback=(()=>{
   }
   root.replaceChildren(box);
  }
- return Object.freeze({record,redeem,draw,clear});
+ return Object.freeze({record,redeem,draw,clear,hasReceipts:a=>history(a).length>0});
 })();

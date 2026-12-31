@@ -150,4 +150,5 @@ async function main(){
   }
  }finally{await browser.close();server.close()}
 }
-main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={fixture};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});

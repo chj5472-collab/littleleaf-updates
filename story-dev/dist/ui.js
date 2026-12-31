@@ -137,7 +137,8 @@ function chooseAdvancement(id){
   if(isBreaker()){p.jobSkills.deadBolt=1;learnedQuickSkill('deadBolt');}
   if(isWildcard()){p.jobSkills.cardSnap=1;learnedQuickSkill('cardSnap');}
  }
- p.mp=Math.min(maxMP(),p.mp+maxMP()-previousMaxMP);
+ const nextMaxMP=maxMP();
+ p.mp=Math.max(0,Math.min(nextMaxMP,p.mp+nextMaxMP-previousMaxMP));
  skillTab=advancementSkills().length?'advancement':'job';
  prepareChangedPlayerArt();save();closeMenu();hud();msg(currentJobName(p)+'로 전직했어요!');
 }

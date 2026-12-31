@@ -18,11 +18,11 @@ window.LeafLife=(()=>{
   return {...old,version:1,xp:num(old.xp),counts:{...obj(old.counts)},where:{...obj(old.where)},made:{...obj(old.made)},rewards:{...obj(old.rewards)}};
  }
  function acquired(hero,id){return Math.max(stock(hero,id),num(hero.story.life?.counts?.[id]))}
- function saveChange(hero,operation){
+ function saveChange(hero,operation,onSaveFailure){
   const old={life:hero.story.life,materials:hero.story.materials,gathering:hero.story.gathering,consumables:hero.story.consumables};
   const {coins,potions,gear,hp,mp}=hero;
   const life=book(hero),bag={...obj(old.materials)};
-  let undoGear;
+  let undoGear,writing=false;
   try{
    const result=operation(life,bag,()=>{
     // StoryLedger caches references to inventory and collection. Restore those arrays
@@ -40,10 +40,11 @@ window.LeafLife=(()=>{
     };
    });
    if(!result)throw Error('transaction');
-   hero.story.life=life;hero.story.materials=bag;
+   hero.story.life=life;hero.story.materials=bag;writing=true;
    if(save()!==true)throw Error('save');
   }catch{
    Object.assign(hero.story,old);hero.coins=coins;hero.potions=potions;hero.hp=hp;hero.mp=mp;undoGear?.();
+   if(writing)onSaveFailure?.();
    return false;
   }
   hud();window.LeafWindows?.refresh();return true;
@@ -427,7 +428,7 @@ window.LeafLife=(()=>{
    help:dishes.length?(goods.length?'도감 → 제작 · 요리는 ‘요리와 식사’에서 만들어요.':'도감 → 제작 → 요리와 식사'):
     '도감 → 제작에서 필요한 재료를 확인하세요.'};
  }
- function craft(hero,slot,part,key){
+ function craft(hero,slot,part,key,onSaveFailure){
   if(!usable(hero,slot)||band(hero.level)<part)return false;
   if(typeof key!=='string')return false;
   if(!key.startsWith('food/')&&(!hero.job||hero.level<10))return false;
@@ -466,7 +467,7 @@ window.LeafLife=(()=>{
    if(pin?.part===part&&pin.key===key||recipe.deep&&typeof pin?.key==='string'&&pin.key.startsWith('deep/'))delete life.blueprint;
    life.made[key]=num(life.made[key])+1;life.xp+=2;
    return true;
-  });
+  },onSaveFailure);
   if(ok){sound('questDone');msg(recipe.name+' × '+amount+' 제작 완료')}
   return ok;
  }
@@ -503,6 +504,14 @@ window.LeafLife=(()=>{
   const waiting=api.bagUsage(hero,queued).used;
   return '직업 장비 '+(used-limit+waiting+1)+'개 정리'+(waiting?' · 대기 '+waiting+'개':'');
  }
+ // Match the field interaction at both the platform and horizontal boundaries.
+ function nodeAction(node){
+  if(LeafRoads.work?.()?.node===node)return node.kind===1||node.kind===2?'채광 중':'채집 중';
+  const dx=Math.abs(node.x-p.x);
+  if(dx<=67&&Math.abs(p.y-node.y)>=20)return '지상으로 내려가기';
+  if(dx<230&&LeafRoads.gatheringThreat?.(node))return '주변 몬스터 먼저 처치';
+  if(dx<=67)return Story.control('talk');
+ }
  function planHint(){
   activeNode=undefined;
   const plan=blueprint(p);
@@ -537,9 +546,7 @@ window.LeafLife=(()=>{
   if(wait)return hint(name+' · '+wait+'초 후');
   activeNode={hero:p,slot:activeCharacterSlot,map,materials:p.story.materials,pin:p.story.life.blueprint,node};
   const dx=node.x-p.x;
-  if(LeafRoads.work()?.node===node)return hint(name+(node.kind===3?' · 채집 중':' · 채광 중'));
-  if(Math.abs(dx)<230&&LeafRoads.gatheringThreat(node))return hint(name+' · 주변 몬스터 먼저 처치');
-  if(Math.abs(dx)<=67)return hint(name+' · '+(Math.abs(p.y-node.y)>20?'지상':Story.control('talk')));
+  const action=nodeAction(node);if(action)return hint(name+' · '+action);
   return hint((dx<0?'← 왼쪽':'오른쪽 →')+' · '+name);
  }
  function recordKill(m){
@@ -642,6 +649,12 @@ window.LeafLife=(()=>{
    });
    list.scrollTop=0;back.focus({preventScroll:true});
   }
+  function makeRecipe(part,key,success,blocked){
+   let failed=false;
+   const ok=craft(hero,slot,part,key,()=>{failed=true});
+   if(ok&&key.startsWith('deep/'))list.scrollTop=0;
+   repaint(ok?success():failed?'저장하지 못해 제작을 취소했어요. 재료는 그대로예요. 저장 공간을 확인해 주세요.':blocked);
+  }
   function repaint(note){
    const top=list.scrollTop;
    view.lifeNotice=note;view.lifeScroll=top;
@@ -672,7 +685,7 @@ window.LeafLife=(()=>{
     const n=serving(hero,r),needs=requirements(hero,r),effects=[r.hp?'HP '+r.hp+'%':'',r.mp?'MP '+r.mp+'%':''].filter(Boolean).join(' · ');
     const cost=r.cost.map(([id],i)=>needs[i].name+' '+needs[i].have+'/'+needs[i].n+' ('+foodSource(hero,id)+')').join('\n');
     const actions=el('aside','life-actions');
-    actions.append(button('요리',()=>repaint(craft(hero,slot,0,r.key)?r.name+' · 요리 완료':'재료와 저장 상태를 확인해 주세요.'),
+    actions.append(button('요리',()=>makeRecipe(0,r.key,()=>r.name+' · 요리 완료','재료와 보유 한도를 확인해 주세요.'),
       n<99&&needs.every(v=>v.have>=v.n)),
      button('먹기',()=>{
       const wait=Math.ceil((num(hero.story.life?.mealUntil)-Date.now())/1000);
@@ -777,9 +790,7 @@ window.LeafLife=(()=>{
       const selectPiece=()=>{
        resetChoice?.();resetChoice=reset;
        actions.replaceChildren(button('제작 확정',()=>{
-        const ok=craft(hero,slot,selected,recipe.key);
-        if(ok)list.scrollTop=0;
-        repaint(ok?'전설 · '+name+' 제작 완료':'가방 여유와 재료를 확인해 주세요. 제작 기회는 남아 있어요.');
+        makeRecipe(selected,recipe.key,()=>'전설 · '+name+' 제작 완료','가방 여유와 재료를 확인해 주세요. 제작 기회는 남아 있어요.');
        }),button('취소',reset));
       };
       function reset(){actions.replaceChildren(craftButton('선택',selectPiece),trackingButton(recipe))}
@@ -792,16 +803,14 @@ window.LeafLife=(()=>{
       const quote=shardQuote(hero,recipe);
       const detail=needs.map(r=>r.name+' '+r.have+'/'+r.n).join(' · ');
       const make=button('제작',()=>{
-       const ok=craft(hero,slot,selected,recipe.key);
-       repaint(ok?'고급 강화석 제작 완료 · 보유 '+hero.gear.forgeHighShards+'개':'재료와 보유 한도, 저장 상태를 확인해 주세요.');
+       makeRecipe(selected,recipe.key,()=>'고급 강화석 제작 완료 · 보유 '+hero.gear.forgeHighShards+'개','재료와 보유 한도를 확인해 주세요.');
       },enabled&&!quote.reason);
       const actions=el('aside','life-actions');actions.append(make,trackingButton(recipe));
       mark(card('고급 강화석 × 1',detail+'\n'+(quote.reason||'+9 강화부터 사용 · 보유 '+quote.count+'개'),actions,stoneIcon(true)));
       continue;
      }
      const b=craftButton('제작',()=>{
-      const ok=craft(hero,slot,selected,recipe.key);
-      repaint(ok?recipe.name+' × '+recipe.amount+' 제작 완료':'재료, 가방 여유와 보유 한도를 확인해 주세요.');
+      makeRecipe(selected,recipe.key,()=>recipe.name+' × '+recipe.amount+' 제작 완료','재료, 가방 여유와 보유 한도를 확인해 주세요.');
      });
      const archivedWeapon=recipe.gear?.kit&&hero.secondJob&&recipe.gear.kit!==LeafFirstJob.kitFor(hero);
      const name=recipe.name+(archivedWeapon?' · 수집용 (착용 불가)':' × '+recipe.amount);
@@ -888,5 +897,5 @@ window.LeafLife=(()=>{
   if(view.lifeNotice){notice.textContent=view.lifeNotice;notice.dataset.result='1';delete view.lifeNotice}
   list.scrollTop=view.lifeScroll||0;delete view.lifeScroll;
  }
- return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,fishing,drawFishing,track,blueprint,planHint,workTarget,firstFit,smithPlan,stopFishing(){cast=null;landing=null},recordKill,collect,recipes,materialInfo,craft,eat,tasks,reward,mount,deepReady,deepCount});
+ return Object.freeze({guildChange,tool:k=>LeafGuild.tool(k),tools:k=>LeafGuild.tools(k),atTool:k=>LeafGuild.atTool(k),buyTool:(k,t)=>LeafGuild.buyTool(k,t),condition:k=>LeafGuild.condition(k),repair:k=>LeafGuild.repair(k),fish,fishing,drawFishing,track,blueprint,nodeAction,planHint,workTarget,firstFit,smithPlan,stopFishing(){cast=null;landing=null},recordKill,collect,recipes,materialInfo,craft,eat,tasks,reward,mount,deepReady,deepCount});
 })();
