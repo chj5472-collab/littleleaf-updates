@@ -88,8 +88,9 @@ test('combat slots fade independently of the quest tracker and restore immediate
  c.leafLoading=true;tick(810,574);assert(!dim());
  const css=read('dist/gear/hud-overlap.css');
  assert.match(css,/#quickRack\[data-leaf-overlap="player"\]\{opacity:\.15!important/);
- assert.match(css,/#quickRack\[data-leaf-overlap\]:hover\{opacity:1!important/);
- for(const state of ['hover','active','focus-visible'])assert(css.includes(':'+state));
+ assert.doesNotMatch(css,/#quickRack\[data-leaf-overlap\]:hover/);
+ assert.match(css,/#quickRack\[data-leaf-overlap\]\[data-rack-hover\]:hover\{opacity:1!important/);
+ assert.match(css,/#quickRack\[data-leaf-overlap\]:active,\s*#game #quickRack\[data-leaf-overlap\]:has\(:focus-visible\)\{opacity:1!important/);
  assert(!src.includes('localStorage')&&!src.includes('prefs'));
  // The scrollable quest body may use the space above the hotbar. Keep
  // direct writes to slot opacity, scale, layout and key bindings forbidden.
