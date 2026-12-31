@@ -395,3 +395,14 @@ test('원정 조사 표식 옆 이름과 체력만 올리고 카메라·전투 �
  foe.echo=true;foe.darkMarks=1;check();assert(Math.max(...crowns)+2<foe.y-high-37-16);
  a.clues=[0];api.draw();assert.equal(check(),h);
 });
+
+test('빈 발판으로 끌린 25번째 적도 원래 발판에 대장을 한 번만 남긴다',()=>{
+ const g=setup(),a=g.p.story.journal.finale.books[0],api=g.LeafFinale;
+ Object.assign(a,{step:1,patrols:true,trail:[0,24,0,0]});
+ g.loadMap(g.Story.ids.finale_0_1);
+ const target=g.mobs.find(m=>m.base!==574),floor=target.base;
+ Object.assign(target,{home:501,base:123,y:123,alive:false});
+ api.killed(target);target.t=0;api.tick(.1);
+ const leaders=g.mobs.filter(m=>m.echo);
+ assert.equal(leaders.length,1);assert.equal(leaders[0].base,floor);
+});

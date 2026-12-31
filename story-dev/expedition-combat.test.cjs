@@ -94,3 +94,47 @@ test('Second press hints stop at the gameplay boundaries',()=>{
   assert.equal(cue(id,closed),null,id);
  }
 });
+
+for(const fps of [30,60,120])test('정원의 개화 시간과 단비 중 실제 연사 간격 · '+fps+' FPS',()=>{
+ const result=vm.runInNewContext(setup+'\n'+scripts+'\n('+((fps)=>{
+  basicPower=()=>100;
+  const record=wet=>{
+   resetAwakening();if(wet)startGrowthRain({});
+   mobs=[{finale:true,alive:true,hp:50000,x:620,y:574,home:620,base:574}];
+   const plant={id:1,x:480,y:574,dir:1,state:'flower',stateAge:0,age:0,shots:0,cooldown:0};
+   const shots=[],settings=druidGardenSettings();
+   for(let n=1;n<=4*fps;n++){
+    const count=plant.shots;advanceDruidGardenPlant(plant,1/fps,settings);
+    if(count!==plant.shots)shots.push(n);
+   }
+   return {shots,age:plant.stateAge};
+  };
+  return [record(false),record(true)];
+ }).toString()+')(fps)',{fps});
+ for(const [i,s] of result.entries()){
+  assert(Math.abs(s.age-4)<1e-6);assert.equal(s.shots.length,i?6:4);
+  for(let n=1;n<s.shots.length;n++)assert.equal(s.shots[n]-s.shots[n-1],fps*(i?.7:1));
+ }
+});
+test('일반 적을 모으되 수호자는 끌려가거나 경고를 멈추지 않고 타격만 받는다',()=>{
+ const jobs=read('dist/jobs.js');
+ const grasp=jobs.slice(jobs.indexOf('const graspWindup='),jobs.indexOf('function advanceShadowBlade('));
+ const probe=()=>{
+  const one=(x,flags={})=>({x,y:574,home:x,base:574,alive:true,hp:9999,...flags});
+  const boss=one(710,{boss:true,finaleBoss:true}),foe=one(750);mobs=[boss,foe];
+  p.x=300;
+  const a={kind:'abyssGrasp',dir:1,elapsed:1.25,soulPower:140};
+  action=a;startGrasp(a,selectGraspTargets(),1);advanceGrasp(a,0);
+  const first=[graspHolds(boss),graspHolds(foe),hits.length,boss.x,boss.home,foe.home];
+  const wave={x:625,y:550,pulling:true,dir:1,life:vortexLife-vortexFlight,hitCount:0,amount:160};
+  updateVortex(wave,.1);
+  const still=boss.x;updateVortex(wave,1.72);
+  const count=hits.length;
+  const upper={target:boss,dir:1,contactX:boss.x,space:60,entry:0,finish:.60,floor:574,rank:1,power:100,scrapes:0,elapsed:.6};
+  advanceGroundUpper(upper);
+  return [first,still,boss.x,boss.base,boss.home,upper.contactX,p.x,count,hits.length];
+ };
+ const scope={fx(){},jobFX:[],performance:{now:()=>0}};
+ const r=vm.runInNewContext(setup.replace('action=null,','').replace('let mobs=[]','let action=null,mobs=[]')+'\n'+scripts+'\n'+grasp+'\n breakerBlastContact=()=>{};('+probe+')()',scope);
+ assert.deepEqual(JSON.parse(JSON.stringify(r)),[[false,true,4,710,710,358],710,710,574,710,710,650,12,16]);
+});

@@ -211,14 +211,35 @@ window.LeafFirstOath=(()=>{
   function advance(){
    const now=plan();
    if(p.story?.journal!==journal||now?.job!==job||now.stage!==a.stage||now.place!==a.map)return;
-   journal.firstOath={job,stage:a.stage+1};
-   if(a.stage===6){
-    setFirstJob(job);p.equipment.weapon=scenes[job].weapon;
-    p.hp=maxHP();p.mp=maxMP();prepareChangedPlayerArt();advancementStarted=performance.now();
+   const promote=a.stage===6,hero=p;
+   const remember=(obj,keys)=>keys.map(k=>[obj,k,Object.hasOwn(obj,k),obj[k]]);
+   const before=remember(journal,['firstOath','firstSkillVersion']);
+   if(promote)before.push(...remember(hero,['job','secondJob','jobSkills','equipment','gear','hp','mp']));
+   let stored=false;
+   try{
+    journal.firstOath={job,stage:a.stage+1};
+    if(promote){
+     // Reading promoted HP or MP can transfer the adventurer's equipped items.
+     const g=hero.gear;
+     if(g?.equipped){
+      hero.gear={...g,equipped:{...g.equipped}};
+      if(g.firstEquipped)hero.gear.firstEquipped={...g.firstEquipped};
+     }
+     setFirstJob(job);hero.equipment.weapon=scenes[job].weapon;
+     hero.hp=maxHP();hero.mp=maxMP();
+    }
+    stored=Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!window.LeafFieldReaction?.active?.()&&save()===true;
+   }catch{}
+   if(!stored){
+    for(const [obj,key,had,value] of before){if(had)obj[key]=value;else delete obj[key]}
+    hud();msg('진행을 저장하지 못했어요. 저장 공간을 확인한 뒤 같은 곳에서 다시 시도하세요.');return;
+   }
+   if(promote){
+    prepareChangedPlayerArt();advancementStarted=performance.now();
     window.LeafCityDrills?.enter(MAPS[p.map]);refreshMenus();
    }
-   save();hud();
-   if(a.stage===6)msg(JOBS[job].name+' 전직 완료 · 왼쪽 포탈로 나가 '+a.resident+' 만나기');
+   hud();
+   if(promote)msg(JOBS[job].name+' 전직 완료 · 왼쪽 포탈로 나가 '+a.resident+' 만나기');
    else if(!a.trial)msg(plan()?.label||'');
   }
   if(a.trial){

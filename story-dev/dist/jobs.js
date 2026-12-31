@@ -939,7 +939,7 @@ function graspFrame(t){
  return t<.10?0:t<.22?1:t<.34?2:t<graspWindup?3:graspProgress(t)<.25?4:graspProgress(t)<.6?5:graspProgress(t)<1?6:7;
 }
 function graspProgress(t){return Math.max(0,Math.min(1,(t-graspWindup)/graspPull));}
-function graspHolds(m){return action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&action.victims.some(v=>v.m===m);}
+function graspHolds(m){return action?.kind==='abyssGrasp'&&action.elapsed>=graspWindup&&!grabAnchor(m)&&action.victims.some(v=>v.m===m);}
 function advanceGrasp(a,previous){
  if(a.elapsed<graspWindup)return;
  if(previous<graspWindup){
@@ -948,7 +948,7 @@ function advanceGrasp(a,previous){
  }
  if(previous<graspWindup+graspPull&&a.elapsed>=graspWindup+graspPull)leafSound.play('graspFinish');
  const progress=graspProgress(a.elapsed);
- for(const {m,x,y} of a.victims)if(m.alive){
+ for(const {m,x,y} of a.victims)if(m.alive&&!grabAnchor(m)){
   m.x=x+(a.toX-x)*progress;m.y=y+(a.toY-y)*progress;m.knock=0;
   if(progress===1){m.x=a.toX;m.y=a.toY;m.home=a.toX;m.base=a.toY;m.stun=Math.max(m.stun||0,.3);}
  }
