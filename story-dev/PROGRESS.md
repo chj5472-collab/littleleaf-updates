@@ -1,5 +1,9 @@
 # 리틀리프 완성 작업 기록
 
+## 3df06de4 · 첫 집으로 걸어갈 때
+
+모험 시작 버튼을 누른 뒤 마우스를 그대로 둬도 단축키에 가린 캐릭터가 보여요. 단축키 위에서 직접 마우스를 움직이면 아이콘을 확인할 수 있어요. 화면을 옮기거나 대화를 마치면 그 자리에 남은 포인터 때문에 주인공이 가려지지 않아요.
+
 ## 5f41ae54 · 수호자를 만나기 전의 마지막 부탁
 
 [마지막 사냥터의 여섯 경로](checks/continuity/fighter-turns.cjs) · [저장 실패 복구](road-retry.test.cjs) · [전직과 광장 안내](checks/continuity/arrival-keys.cjs) · [원정 전투](checks/continuity/garden-guardian.cjs)

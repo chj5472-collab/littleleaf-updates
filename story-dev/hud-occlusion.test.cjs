@@ -10,7 +10,7 @@ function fixture(width,height,rackWidth,rackHeight){
   const attrs={},values={};
   return {x,y,w,h,attrs,values,
    style:{setProperty(k,v){writes++;values[k]=v},removeProperty(k){writes++;delete values[k]}},
-   setAttribute(k,v){attrs[k]=v},removeAttribute(k){delete attrs[k]},addEventListener(){},
+   setAttribute(k,v){attrs[k]=v},removeAttribute(k){delete attrs[k]},listeners:{},addEventListener(k,cb){this.listeners[k]=cb},
    getBoundingClientRect(){
     reads++;
     const top=this.y+(parseFloat(values['--leaf-notice-y'])||0);
@@ -227,4 +227,23 @@ test('원정 방 안내 · 메뉴 아래 여백과 카메라 보정, 토스트�
   const nav=ctx.document.querySelector('.topnav');nav.h+=36;resize();run(280);
   assert(origin+(ctx.LeafQuestOverlap.passageY-1)*s>=nav.y+nav.h+4);
  }
+});
+
+test('새 캐릭터 입장과 이동 후에는 커서가 멈춰 있어도 문 앞의 모험가가 보인다',()=>{
+ const {rack,run,mask,ctx}=fixture(960,540,509,173);
+ rack.toggleAttribute=(k,v)=>{if(v)rack.attrs[k]='';else delete rack.attrs[k]};
+ ctx.p={map:0};ctx.MAPS=[{storyId:'homeYard'},{storyId:'home'},{journey:{i:2}},{finale:{stage:1}}];
+ ctx.Story={paused:false};
+ const over=()=>'data-rack-hover' in rack.attrs;
+ for(let i=0;i<ctx.MAPS.length;i++){
+  ctx.p.map=i;run(820);assert(mask());assert(!over());
+  rack.listeners.pointermove();run(820);assert(over());
+  rack.listeners.pointerleave();run(820);assert(!over());
+  rack.listeners.pointermove();run(820);assert(over());
+  ctx.Story.paused=true;run(820);assert(!over());ctx.Story.paused=false;
+  rack.listeners.pointermove();run(820);assert(over());
+ }
+ ctx.menuOpen=true;run(820);assert(!over());
+ assert(css.includes('#quickRack[data-leaf-overlap][data-rack-hover]:hover'));
+ assert(css.includes(':is(#quickRack[data-rack-hover],.status.panel)'));
 });

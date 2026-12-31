@@ -217,7 +217,10 @@ window.LeafQuestOverlap=(()=>{
    rack.toggleAttribute('data-city-aim',!!(field&&training));
    if(!field||training)rack.toggleAttribute('data-leaf-work',false);
    const battle=field&&(m?.finale?.stage>0||m?.journey?.i===6);
-   if(!field||!city&&!battle||m!==hoveredRoom)hoveredRoom=undefined;
+   if(!field||m!==hoveredRoom||typeof Story!=='undefined'&&Story.paused)hoveredRoom=undefined;
+   // The slot-selection button can land on top of these keys without a
+   // pointer move. Only deliberate movement in this room reveals the rack.
+   rack.toggleAttribute('data-rack-hover',!!(m&&hoveredRoom===m));
    rack.toggleAttribute('data-combat-hover',!!(battle&&hoveredRoom===m));
    rack.toggleAttribute('data-city-street',!!(field&&city&&!training));
    rack.toggleAttribute('data-city-hover',!!(field&&city&&hoveredRoom===m));

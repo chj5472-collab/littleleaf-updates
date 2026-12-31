@@ -9,7 +9,7 @@
 #game #quickRack[data-leaf-overlap]:has(:focus-visible){opacity:1!important;transition-duration:0s}
 @media(any-hover:hover){
  #game .status.panel[data-leaf-overlap]:hover,
- #game #quickRack[data-leaf-overlap]:hover{opacity:1!important;transition-duration:0s}
+ #game #quickRack[data-leaf-overlap][data-rack-hover]:hover{opacity:1!important;transition-duration:0s}
 }
 @media(prefers-reduced-motion:reduce){
  #game #questPanel,#game #questPanel[data-leaf-overlap="player"],
@@ -42,7 +42,7 @@
   #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]{transition:--leaf-focus-alpha 100ms ease-out}
  }
  @media(any-hover:hover){
-  #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:hover{mask-image:none;transition:none}
+  #game :is(#quickRack[data-rack-hover],.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:hover{mask-image:none;transition:none}
  }
  #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:active,
  #game :is(#quickRack,.status.panel)[data-leaf-mask="player"][data-leaf-overlap]:has(:focus-visible){mask-image:none}
