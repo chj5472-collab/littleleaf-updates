@@ -17,18 +17,28 @@ const per={};for(const m of h.route){
 const keep=c.LeafRoads.encounter(25,true,1);per.ag_keep={level:25,field:'ag_keep',hp:keep.hp,touch:keep.touch,coins:15,width:1672};
 const X=c.xpToNextLevel;
 const snapshots=[];
-function harvest({side=false,flour=50,cogs=50,spawnXP=0,same=false,log=false}={}){
+function harvest({side=false,flour=50,cogs=50,spawnXP=0,same=false,log=false,ledger=null}={}){
  const p=c.p;p.level=15;p.xp=spawnXP;p.story={journal:{}};
  function gain(x){p.xp+=x;while(p.xp>=X(p.level))p.xp-=X(p.level++);}
+ let levelling=false;
  let part=0,kills=[0,0],extra=[0,0],coins=[0,0],rewards=[0,0],rewardCoins=0;
  const fields={18:'goatRidge',19:'brookwoodTrail',20:'ag_road',21:'ag_roost',22:'ag_lock',23:'ag_kennel',24:'ag_span'};
- const fight=(id,n)=>{const f=per[id];assert(f);for(let j=0;j<n;j++){gain(harvestXP(f.level,id==='ag_keep',true));kills[part]++;coins[part]+=f.coins;}};
+ const fight=(id,n)=>{
+  const f=per[id];assert(f);
+  for(let j=0;j<n;j++){
+   const xp=harvestXP(f.level,id==='ag_keep',true);
+   if(ledger)ledger.push({level:p.level,field:id,xp,boss:id==='ag_keep',extra:levelling});
+   gain(xp);kills[part]++;coins[part]+=f.coins;
+  }
+ };
  const reward=n=>{gain(n);rewards[part]+=n};
  for(const i of order){
   const row=rows[i];
   if(i===11||i===19){
    if(log)console.log('Gate',row.minimum,p.level,p.xp,kills[part],rewards[part]);
+   levelling=true;
    while(p.level<row.minimum){fight(same?fields[p.level]:destination(null,row),1);extra[part]++}
+   levelling=false;
    if(i===11)part=1;
   }
   if(row.field&&!row.sites)fight(row.field,i===5?Math.max(row.total,flour):i===15?cogs:row.total);

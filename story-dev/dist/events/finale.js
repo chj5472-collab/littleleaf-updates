@@ -886,14 +886,15 @@ window.LeafFinale=(()=>{
     (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
     (grove&&!grove.endsWith('✓')?'\n탐험 · '+grove:'')+
     (day?'\n'+(step===5?'선택 · ':'')+day:'')+
-    (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'')+
-    (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
+    (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'');
+   const practiceLine=practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'';
    const passage=window.LeafPassage?.log(c);
    const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort,advice):undefined;
    return {practice,keeperHint,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,requestMap:idx(c,0),region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
-    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
-    reward:replay?null:{xp:reportXP,coins:600+200*c,items:[]},...passage};
+    status:done?'completed':step===5?'ready':'active',claimed:done,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    reward:replay?null:{xp:reportXP,coins:600+200*c,items:[]},...passage,
+    description:(passage?.description??description)+practiceLine};
   });
  }
  function extras(){
@@ -1221,8 +1222,10 @@ window.LeafFinale=(()=>{
    if(back)gate(150,back.name);
    for(const n of map.npcs){
     const state=townMark(n,a,c),suffix=state==='report'?' · 보고':state==='sideOffer'?' · 일반 의뢰':state==='offer'?' · 메인 의뢰':'';
-    pins.push({x:n.x,y:n.y??GROUND,kind:state?'questNpc':'npc',name:n.npcName+suffix});
+    const guide=n.x===650&&s.ended&&a?.step===6?' · 거점·심층 안내':'';
+    pins.push({x:n.x,y:n.y??GROUND,kind:state?'questNpc':'npc',name:n.npcName+suffix+guide});
    }
+   if(s.ended&&c===5)point(265,GROUND,'에필로그 다시 보기');
    if(roadHome(s,c)){
     const returning=window.LeafReturnRoad?.arriving?.();
     const dest=returning?rows[s.chapter].places[3]:rows[c===s.chapter?0:s.chapter].places[0];
@@ -1245,7 +1248,11 @@ window.LeafFinale=(()=>{
    if(escort)point(escort.x,escort.y,escort.label);
   }else if(stage===4){
    if(c===5)gate(map.width-150,rows[c].places[0]);
-   if(a?.boss&&!mobs.some(m=>m.alive))point(760,GROUND,'귀환 · '+rows[c].places[0]);
+   if(a?.boss&&!mobs.some(m=>m.alive)){
+    point(760,GROUND,'귀환 · '+rows[c].places[0]);
+    point(1010,GROUND,'수호자 재도전');
+    if(s.ended)point(1270,GROUND,'심층 도전');
+   }
   }
   return pins;
  }
@@ -1517,6 +1524,8 @@ window.LeafFinale=(()=>{
    const letter=a.posted?'의뢰 완료':a.seals?.length===3?'보고 가능':a.seals?'조사 '+a.seals.length+'/3':'새 의뢰';
    const remaining=window.LeafAfterword?.pending?.(i+1);
    add(text,'small',letters[i][1]+' · '+letter+(remaining?' · 전갈 '+remaining.step+'/3':''));
+   const walk=window.LeafEscort?.tip?.(i,a);
+   if(walk)add(text,'small',r.places[3]+' 입구 쪽 지상 · 기록 속 아이 · '+walk);
    const memory=window.LeafDusk?.memory?.(i,a);
    if(memory)add(text,'small',r.places[3]+' 오른쪽 검은 잎 · '+memory.title+' '+(memory.i+1)+'/6 회상');
    const day=window.LeafTownDays?.journal(i,a);
