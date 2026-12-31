@@ -47,6 +47,15 @@ async function run(browser,url,job){
  const rejoin=async()=>{await t.reload({waitUntil:'domcontentloaded'});for(const s of ['#titleStart','.save-slot:not(.empty-slot)','#enterSlot'])await t.click(s);await idle()};
  async function travel(x){
   const d=await t.evaluate(x=>x-p.x,x);if(Math.abs(d)<13)return;
+  // Long crossings can outlast a single interaction timeout if the player
+  // takes contact knockback. Check progress and drink between walking legs.
+  if(Math.abs(d)>950){
+   const start=x-d;
+   await travel(start+Math.sign(d)*810);await health();
+   const left=await t.evaluate(x=>Math.abs(x-p.x),x);
+   assert(left<Math.abs(d)-400,'not advancing toward '+x);
+   return travel(x);
+  }
   const dir=d>0?'ArrowRight':'ArrowLeft';
   await t.keyboard.down(dir);
   try{await t.waitForFunction(([x,d])=>d*(p.x-x)>=0,[x,d])}finally{await t.keyboard.up(dir)}
@@ -115,8 +124,21 @@ async function run(browser,url,job){
    const a=await log('GATHER');assert(a.work);assert.equal(a.hint,i+'/3');
    for(let n=0;n<16;n++){
     const state=await read();if(state.hint!==a.hint)break;
-    if(await clear(a.work))continue;
-    await travel(a.work-34);await key();await wait(350);
+    // Stay at the resource. Chasing any monster up to 142 px away can
+    // leave the player outside interaction range through a whole respawn.
+    await health();await travel(a.work-23);
+    const danger=await t.evaluate(x=>{
+     const node=LeafLife.workTarget(MAPS[p.map]);
+     if(node?.x!==x||!LeafRoads.gatheringThreat(node))return null;
+     return mobs.filter(m=>m.alive&&m.finale&&Math.abs(m.y-node.y)<80&&Math.abs(m.x-x)<100)
+      .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]?.x<p.x?'ArrowLeft':'ArrowRight';
+    },a.work);
+    if(danger){
+     await key(danger,45);await key('KeyD');await wait(235);await key('KeyX',210);
+     await t.waitForFunction(()=>!action);await key('KeyZ');
+     await travel(a.work-23);
+    }
+    await key();await wait(350);
     if(!i&&await t.evaluate(()=>!!LeafRoads.work()))await shot('harvest');
     await t.waitForFunction(()=>!LeafRoads.work());await wait(180);
    }
