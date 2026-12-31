@@ -144,10 +144,10 @@ test('마을의 생활 NPC와 단축키 · 출구를 지나면 전투 표시로 
  const {rack,ctx,run}=fixture(960,540,450,176);
  rack.toggleAttribute=(attr,enabled)=>{if(enabled)rack.attrs[attr]='';else delete rack.attrs[attr]};
  ctx.p={map:0};
- for(const map of [{cityDistrict:'market'},{storyId:'caldeonCity'},{storyId:'windhaven'},{storyId:'boriyeoul'},
+ for(const map of [{spring:{id:'active'}},{caldeon:true},{landingJob:'archer'},{storyId:'camp'},{interior:true},{cityDistrict:'market'},{storyId:'caldeonCity'},{storyId:'windhaven'},{storyId:'boriyeoul'},
   {journey:{i:0},harvest:{}},{journey:{i:0}},{finale:{stage:0}}]){
   ctx.MAPS=[map];run();assert('data-city-street' in rack.attrs);
-  for(const out of [undefined,{journey:{i:4}},{journey:{i:6}},{finale:{stage:1}},{finale:{stage:4}},{finale:{stage:6,passage:true}}]){
+  for(const out of [undefined,{spring:{dry:true}},{ascent:1,spring:{}},{rabbit:true},{prairie:true},{journey:{i:4}},{journey:{i:6}},{finale:{stage:1}},{finale:{stage:4}},{finale:{stage:6,passage:true}}]){
    ctx.MAPS=[out];run();assert(!('data-city-street' in rack.attrs));
   }
  }
@@ -246,4 +246,33 @@ test('새 캐릭터 입장과 이동 후에는 커서가 멈춰 있어도 문 �
  ctx.menuOpen=true;run(820);assert(!over());
  assert(css.includes('#quickRack[data-leaf-overlap][data-rack-hover]:hover'));
  assert(css.includes(':is(#quickRack[data-rack-hover],.status.panel)'));
+});
+
+test('칼데온 청소 훈련이 끝날 때까지 전투 단축키를 유지한다',()=>{
+ const {ctx,rack,run}=fixture(960,540,509,173);
+ rack.toggleAttribute=(k,v)=>{if(v)rack.attrs[k]='';else delete rack.attrs[k]};
+ ctx.p={map:0};ctx.MAPS=[{caldeon:true}];ctx.mobs=[{dust:true,alive:true}];
+ run();assert(!('data-city-street' in rack.attrs));
+ Object.assign(ctx.mobs[0],{alive:false,death:1});run();assert(!('data-city-street' in rack.attrs));
+ ctx.mobs[0].death=0;run();assert('data-city-street' in rack.attrs);
+});
+test('종나루 알림은 이름과 퀘스트 화살표를 비우고 마을 경계는 발밑에 고정된다',()=>{
+ for(const [w,h,rw,rh] of [[960,540,509,173],[1280,720,528,179]]){
+  const {ctx,rack,nodes,toast,show,run,reads,writes}=fixture(w,h,rw,rh);
+  rack.toggleAttribute=(k,v)=>{if(v)rack.attrs[k]='';else delete rack.attrs[k]};
+  ctx.p={map:0,x:520,y:574};
+  ctx.MAPS=[{groundY:574,finale:{stage:0},npcs:[{x:650,y:574,npcName:'신호수 린'}]},{finale:{stage:1}}];
+  const guide=nodes['leaf-guide'];guide.hidden=false;guide.h=w===960?40:50;
+  show();run();
+  const b=toast.getBoundingClientRect();
+  assert(b.top>=guide.y+guide.h+8&&b.bottom<=(574-282)*h/720-8);
+  const edge='--leaf-street-edge';
+  assert.equal(rack.values[edge],Math.ceil(577*h/720-rack.y)+'px');
+  const before=[reads(),writes()];run();run();assert.deepEqual([reads(),writes()],before);
+  run(512,574,300);assert.deepEqual(toast.getBoundingClientRect(),b);
+  ctx.p.y=494;run(512,494);assert.equal(rack.values[edge],Math.ceil(577*h/720-rack.y)+'px');
+  ctx.menuOpen=true;run();assert(!rack.values[edge]);
+  ctx.menuOpen=false;run(512,494);assert(rack.values[edge]);
+  ctx.p.map=1;run();assert(!rack.values[edge]);
+ }
 });

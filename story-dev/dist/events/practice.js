@@ -160,5 +160,5 @@ window.LeafPractice=(()=>{
   const table=tips[p.secondJob];
   return Object.hasOwn(table,id)?table[id]+'.':'';
  }
- return Object.freeze({hint,advice});
+ return Object.freeze({hint,advice,quantity});
 })();
