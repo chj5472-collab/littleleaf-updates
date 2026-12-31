@@ -336,7 +336,7 @@ window.LeafJobChapters=(()=>{
   return !!(f?.chapter>=4&&f.stage===0&&p.level>=50&&teachers[p.job]&&Object.hasOwn(coaching,p.secondJob));
  }
  function mentorVisit(){
-  if(!started||playing||menuOpen||Story.paused||window.leafLoading||p.hp<=0||!mentorHere()||!near(1190)||Math.abs(p.x-1190)>74)return false;
+  if(!started||playing||menuOpen||Story.paused||window.leafLoading||p.hp<=0||!mentorHere()||!near(1190)||Math.abs(p.x-1190)>=75)return false;
   const m=mastery();
   if(m&&!m.done)return training();
   const [id,...lines]=coaching[p.secondJob],who=teachers[p.job],ended=p.story.journal.finale?.ended;
@@ -374,7 +374,7 @@ window.LeafJobChapters=(()=>{
   return bindings[control];
  }
  function training(){
-  const m=mastery();if(!m?.here||m.done||Math.abs(p.x-1190)>74||!near(1190))return false;
+  const m=mastery();if(!m?.here||m.done||Math.abs(p.x-1190)>=75||!near(1190))return false;
   if(m.status==='active'){msg(m.name+' 수련 · 원정지 몬스터 '+m.count+' / 20');return true}
   const report=m.status==='ready';
   const reply={

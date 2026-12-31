@@ -67,9 +67,9 @@ test('chapter 6 · sanctuary exit keeps the ordinary travel range',()=>{
  checkGate(w,id,w.maps[w.ids[id]].width-150,'finale_5_0');
  assert.equal(w.book.step,5);assert.equal(w.book.boss,1);
 });
-test('chapter 5 · the spring wins at x1120 and remains the revive point after a chapter 6 lesson',async()=>{
+test('chapter 5 · the spring wins the midpoint tie and remains the revive point after a chapter 6 lesson',async()=>{
  const w=expedition(5),{p,g,journal,go,f,events}=w;
- go('finale_4_0');p.x=1120;
+ go('finale_4_0');p.x=1115;
  assert.equal(f.talk(),true);await new Promise(resolve=>setImmediate(resolve));
  assert.equal(events.length,0);assert.equal(journal.mastery,undefined);
  assert.equal(p.story.springs.last,'spring_finale_4_0');
@@ -81,6 +81,17 @@ test('chapter 5 · the spring wins at x1120 and remains the revive point after a
  go('passage_5');p.hp=0;assert.equal(g.LeafSprings.revive(),true);
  assert.equal(p.map,w.ids.finale_4_0);assert.equal(p.x,1040);
  assert.equal(journal.mastery.abyssJudgment,0);
+});
+test('mentor side of the spring boundary includes fractional player positions in both towns',async()=>{
+ for(const chapter of [4,5])for(const x of [1115.01,1115.5,1116,1120,1127,1130,1190,1264.99]){
+  const w=expedition(chapter);
+  w.go('finale_'+chapter+'_0');w.p.x=x;
+  assert.equal(w.f.talk(),true,String(x));await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(w.events.length,1,String(x));
+  assert.equal(w.journal.mastery.abyssJudgment,0);
+  assert.equal(w.p.story.springs?.last,undefined);
+  assert.equal(w.p.hp,250);
+ }
 });
 for(const [job,second,id] of [['warrior','darkKnight','abyssJudgment'],['mage','druid','druidWorldTree'],
  ['archer','heavyArcher','siegeMarch'],['archer','shadowArcher','shadowLegion']]){
