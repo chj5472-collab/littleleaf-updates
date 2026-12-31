@@ -115,8 +115,21 @@ async function run(browser,url,job){
    const a=await log('GATHER');assert(a.work);assert.equal(a.hint,i+'/3');
    for(let n=0;n<16;n++){
     const state=await read();if(state.hint!==a.hint)break;
-    if(await clear(a.work))continue;
-    await travel(a.work-34);await key();await wait(350);
+    // Stay at the resource. Chasing any monster up to 142 px away can
+    // leave the player outside interaction range through a whole respawn.
+    await health();await travel(a.work-23);
+    const danger=await t.evaluate(x=>{
+     const node=LeafLife.workTarget(MAPS[p.map]);
+     if(node?.x!==x||!LeafRoads.gatheringThreat(node))return null;
+     return mobs.filter(m=>m.alive&&m.finale&&Math.abs(m.y-node.y)<80&&Math.abs(m.x-x)<100)
+      .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]?.x<p.x?'ArrowLeft':'ArrowRight';
+    },a.work);
+    if(danger){
+     await key(danger,45);await key('KeyD');await wait(235);await key('KeyX',210);
+     await t.waitForFunction(()=>!action);await key('KeyZ');
+     await travel(a.work-23);
+    }
+    await key();await wait(350);
     if(!i&&await t.evaluate(()=>!!LeafRoads.work()))await shot('harvest');
     await t.waitForFunction(()=>!LeafRoads.work());await wait(180);
    }
