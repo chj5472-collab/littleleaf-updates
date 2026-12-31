@@ -503,7 +503,7 @@ function updateVortex(r,dt){
  const pull=Math.max(0,Math.min(next,vortexBlast)-age);
  if(pull){
   for(const m of mobs){
-   if(!m.alive||m.king)continue;
+   if(!m.alive||grabAnchor(m))continue;
    const dx=r.x-m.x,dy=Math.max(0,r.y-m.y,m.y-monsterHitHeight(m)-r.y);
    if(Math.hypot(dx,dy)>180*vortexScale)continue;
    m.x+=dx*(1-Math.exp(-4*pull));m.knock=0;m.stun=Math.max(m.stun||0,.12);
@@ -523,7 +523,7 @@ function updateVortex(r,dt){
   while(r.hitCount<due){
    for(const m of r.targets)if(m.alive){
     damageMob(m,'qiVortex',Math.sign(m.x-r.x)||r.dir,r.amount,.18,false,r.hitCount*8);
-    if(r.hitCount+1<total)m.knock=0;
+    if(r.hitCount+1<total||grabAnchor(m))m.knock=0;
    }
    r.hitCount++;
   }
@@ -1881,7 +1881,7 @@ function releaseGrab(a){
  a.target=null;a.fromX=a.x;a.fromY=a.y;setGrabPhase(a,'retract');
 }
 // Guardians keep their arena anchor. The breaker travels to them instead.
-function grabAnchor(m){return m.king||m.boss||m.finaleBoss||m.storyBoss}
+function grabAnchor(m){return m.king||m.boss||m.finaleBoss||m.storyBoss||m.roadBoss||m.albert||m.trialTarget}
 function beginGrabPull(a){
  const m=a.target;
  a.self=Boolean(grabAnchor(m)||a.selfRequested);
@@ -2200,13 +2200,14 @@ function advanceGroundUpper(a){
   a.dragX=clampX(a.contactX-a.dir*a.space);
   const ledge=platforms.find(b=>b.y===a.floor&&a.contactX>=b.x&&a.contactX<=b.x+b.w);
   const limit=a.dir>0?(ledge?ledge.x+ledge.w-12:WORLD-36):(ledge?ledge.x+12:36);
-  a.distance=Math.max(0,Math.min(235,(limit-a.contactX)*a.dir));
+  a.distance=a.target&&grabAnchor(m)?0:Math.max(0,Math.min(235,(limit-a.contactX)*a.dir));
   fx('upperContact',a.contactX,a.floor,a.dir,.20);
  }
  const u=Math.min(1,(t-a.entry)/.50);
- p.x=clampX(a.dragX+a.dir*a.distance*u);p.y=a.floor;p.vy=0;
- a.contactX=clampX(p.x+a.dir*a.space);
- if(a.target){m.x=a.contactX;m.y=a.floor;m.knock=0;m.home=m.x;m.base=a.floor;}
+ const anchored=a.target&&grabAnchor(m);
+ p.x=clampX(anchored?m.x-a.dir*a.space:a.dragX+a.dir*a.distance*u);p.y=a.floor;p.vy=0;
+ a.contactX=anchored?m.x:clampX(p.x+a.dir*a.space);
+ if(a.target&&!anchored){m.x=a.contactX;m.y=a.floor;m.knock=0;m.home=m.x;m.base=a.floor;}
  const pulses=Math.min(3,1+Math.floor((t-a.entry)/.18));
  while(a.scrapes<pulses){
   a.scrapes++;leafSound.play('groundScrape');
@@ -2219,7 +2220,10 @@ function advanceGroundUpper(a){
   a.finished=true;fx('upperEruption',a.contactX,a.floor,a.dir,upperDuration);leafSound.play('groundBurst');
   const targets=groundUpperTargets(a,296,484,720);
   breakerBlastContact(targets[0],a.dir);
-  for(const enemy of targets)damageMob(enemy,'groundUpper',a.dir,a.power*(335+15*a.rank)/100,.40,false);
+  for(const enemy of targets){
+   damageMob(enemy,'groundUpper',a.dir,a.power*(335+15*a.rank)/100,.40,false);
+   if(grabAnchor(enemy))enemy.knock=0;
+  }
  }
 }
 function drawUpperSheet(name,frame,x,y,dir,w,h,anchor){

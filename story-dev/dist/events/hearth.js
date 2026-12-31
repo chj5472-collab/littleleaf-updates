@@ -116,9 +116,12 @@ window.LeafHearth=(()=>{
    if(bridge.length)steps.push(original(bridge));
    const r=await StoryEvents.play(steps);
    if(valid()&&finished(r)){
-    if(mark?.won)mark.read=true;
-    if(pre)settle(r);
-    else{save();hud()}
+    if(pre){
+     // The chapter commits the read flag with the town receipt and XP.
+     settle(r);
+    }else if(mark?.won){
+     if(LeafJobChapters.saveHandoff(mark,'read',true))hud();
+    }
    }
   };
   if(running||!valid())return;

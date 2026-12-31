@@ -115,6 +115,12 @@ window.LeafFieldStories=(()=>{
  function decide(a,prompt,options,select){
   return {type:'choice',title:a.event.title,prompt,options,select,landscape:()=>LeafRoads.witnessArt(a.event.npc)};
  }
+ function write(a,mark){
+  const journal=p.story.journal;
+  if(!LeafJobChapters.saveHandoff(journal,'witnesses',{...journal.witnesses,[a.q.id]:mark},0,[],
+     '조사 기록을 저장하지 못했어요. 같은 자리에서 다시 시도해 주세요.'))return false;
+  a.mark=mark;hud();return true;
+ }
  async function converse(a,credit,lead){
   const hero=p,slot=activeCharacterSlot,map=p.map,journal=p.story.journal;
   const ok=()=>{
@@ -138,9 +144,8 @@ window.LeafFieldStories=(()=>{
     if(!ok())return;
     if(state==='skip'&&pick==null){credit('skip');return}
     if(state!=='complete'||pick==null)return;
-    const mark={pick,hits:0};
-    (journal.witnesses??={})[q.id]=mark;
-    a.mark=mark;a.choice=e.choices[pick];save();hud();
+    if(!write(a,{pick,hits:0}))return;
+    a.choice=e.choices[pick];
     await StoryEvents.play([say(a,a.choice.start)]);
     if(ok())msg(a.choice.target+' · '+tip(target(a))+'  '+Story.control('basic'));
     return;
@@ -149,7 +154,7 @@ window.LeafFieldStories=(()=>{
     let help;
     const result=await StoryEvents.play([decide(a,'빛을 따라가서 '+a.choice.target+'에 기본 공격을 써 보자.',['직접 해 볼게요',e.npc+'에게 도움 요청'],n=>{help=n===1})]);
     if(!ok()||!help||result!=='complete')return;
-    a.mark.hits=total(a);a.mark.assisted=true;save();
+    if(!write(a,{...a.mark,hits:total(a),assisted:true}))return;
    }
    const result=await StoryEvents.play([say(a,a.choice.end)]);
    if(ok()&&(result==='complete'||result==='skip'))credit(result);
@@ -167,9 +172,9 @@ window.LeafFieldStories=(()=>{
  function strike(a,t,dir){
   if(t.turn&&dir!==t.turn){msg(tip(t));return false}
   if(!t.open){msg('조금만 기다려요. 고리가 밝아질 때!');return false}
-  a.mark.hits=t.k+1;
+  if(!write(a,{...a.mark,hits:t.k+1}))return false;
   flash={room:p.map,hero:p,x:t.cx,y:t.cy,when:time};
-  leafSound.play('portal');save();hud();
+  leafSound.play('portal');
   msg(t.k+1===t.n?a.event.npc+'에게 보고하세요.':a.choice.target+'  '+(t.k+1)+' / '+t.n+' · '+tip(target(a)));
   return true;
  }

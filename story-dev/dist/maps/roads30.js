@@ -749,7 +749,11 @@ window.LeafRoads=(()=>{
   const oath=window.LeafFirstOath?.plan();
   if(oath)return LeafFirstOath.guidance(oath);
   const q=objective();
-  if(m.journey?.district)return [];
+  if(m.journey?.district){
+   if(!q?.id?.startsWith('vow:')||menuOpen||Story.paused||window.leafLoading)return [];
+   if(m.cityDistrict==='hall'&&window.LeafCityDrills?.active?.())return [];
+   if(m.cityDistrict==='market'&&m.shops?.includes(Story.shopAt?.()))return [];
+  }
   if(!q||!q.id.startsWith('vow:'))return;
   const exercise=window.LeafWayboard?.spot();
   if(q.training&&exercise&&close(exercise.x,113))return [];
@@ -1617,9 +1621,18 @@ window.LeafRoads=(()=>{
    const n=Array.from({length:q.total},(_,i)=>i+1).find(i=>window.LeafFieldStories?.field()?LeafFieldStories.near():close(siteX(i,q.total),96));
    if(!n)return msg(q.label);
    const key=q.target+'_'+n;
-   if(!LeafJobChapters.active().record(activeCharacterSlot,q.id,{kind:'inspect',key}))return msg('이미 조사했거나 순서가 달라요.');
+   const api=LeafJobChapters.active(),entry=p.story?.journal?.pilgrimage?.[api.key];
+   const page=q.id?.startsWith('vow:')&&entry;
+   if(!api.record(activeCharacterSlot,q.id,{kind:'inspect',key}))return msg('이미 조사했거나 순서가 달라요.');
+   if(page){
+    let stored=false;
+    try{stored=save()!==false}catch{}
+    if(!stored){
+     page.seen.pop();page.count--;hud();msg('조사를 저장하지 못했어요. 같은 자리에서 다시 시도해 주세요.');return true;
+    }
+   }else save();
    leafSound.play('portal');
-   save();hud();if(!ready())return msg(q.label+'  '+count()+' / '+q.total);
+   hud();if(!ready())return msg(q.label+'  '+count()+' / '+q.total);
   }
   if(ready())return LeafJobChapters.eligible?.(current().journey?.key)?LeafJobChapters.conclude():StoryTrial.chapterTalk(false,true);
   msg(q.label);
