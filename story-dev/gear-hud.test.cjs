@@ -92,11 +92,13 @@ test('combat slots fade independently of the quest tracker and restore immediate
  assert.match(css,/#quickRack\[data-leaf-overlap\]\[data-rack-hover\]:hover\{opacity:1!important/);
  assert.match(css,/#quickRack\[data-leaf-overlap\]:active,\s*#game #quickRack\[data-leaf-overlap\]:has\(:focus-visible\)\{opacity:1!important/);
  assert(!src.includes('localStorage')&&!src.includes('prefs'));
- // The scrollable quest body may use the space above the hotbar. Keep
+ // Only the tracker height and street mask edge are needed here. Keep
  // direct writes to slot opacity, scale, layout and key bindings forbidden.
  assert.deepEqual(src.match(/\b\w+\.style\.[^;]+/g),[
   "hud.style.setProperty('--jr-room',room)",
-  "hud.style.removeProperty('--jr-room')"
+  "hud.style.removeProperty('--jr-room')",
+  "node.style.setProperty('--leaf-street-edge',value)",
+  "node.style.removeProperty('--leaf-street-edge')"
  ]);
  assert.doesNotMatch(src,/\b(?:rack|stack)\.style\b/);
 });

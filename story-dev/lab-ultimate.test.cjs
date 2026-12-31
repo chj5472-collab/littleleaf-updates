@@ -81,17 +81,17 @@ test('F8 keeps the original slot and a separate pre-ultimate snapshot through ca
  const file=fs.readFileSync(__dirname+'/lab.js','utf8');
  const methods=file.slice(file.indexOf(' const pointKey='),file.indexOf(' function ultimateKey('));
  const slot='char0',backup=slot+'-f8-restore',skill='siegeMarch';
- const mem=new Map(),status={};let limited=false,allow=true,n=0;
+ const mem=new Map(),status={};let limited=false,allow=true,n=0,refuse=false,denied=0;
  const g={p:{level:12,story:{},job:'archer',coins:700,jobSkills:{}},custom:{name:'하늘'},
   localStorage:{
    getItem:key=>mem.get(key)??null,
-   setItem(key,val){if(limited&&key===backup)throw Error('storage full');mem.set(key,val)},
+   setItem(key,val){if(refuse){denied++;throw Error('full')}if(limited&&key===backup)throw Error('storage full');mem.set(key,val)},
    removeItem:key=>mem.delete(key)
   },
   full:()=>true,canEdit:()=>true,activeCharacterSlot:0,characterSlotKey:i=>'char'+i,
   panel:{open:true},close(){},el:()=>status,confirm:()=>allow,
   crypto:{randomUUID:()=>'token-'+(++n)},console:{error(){}},
-  save(){mem.set(slot,JSON.stringify({p:g.p,custom:g.custom}));return true},
+  save(){try{g.localStorage.setItem(slot,JSON.stringify({p:g.p,custom:g.custom}));return true}catch{return false}},
   readCharacterSlot:()=>JSON.parse(mem.get(slot)),
   activateCharacterSlot(){Object.assign(g,g.readCharacterSlot())},
   LeafCareerLab:{ultimate:()=>({skill,name:'공성 행진',learned:!!g.p.jobSkills[skill]})},
@@ -105,6 +105,12 @@ test('F8 keeps the original slot and a separate pre-ultimate snapshot through ca
  limited=true;change(grant,skill);limited=false;
  assert.match(status.textContent,/저장 공간/);assert.equal(g.p.level,30);assert.equal(mem.get(backup),original);
  change(()=>{grant();return false},skill);assert.equal(g.p.level,30);assert.equal(mem.get(backup),original);
+ // Both the post-change save and the old checkpoint write are rejected.
+ // The main slot still contains the exact pre-grant state.
+ change(()=>{refuse=true;return grant()},skill);refuse=false;
+ assert.equal(denied,2);assert.equal(g.p.level,30);assert(!g.p.jobSkills[skill]);
+ assert.equal(checkpoint().p.level,12);assert.equal(checkpoint(skill),undefined);
+ assert(g.save());assert(!g.readCharacterSlot().p.jobSkills[skill]);
  change(grant,skill);
  assert.equal(checkpoint().p.level,12);assert.equal(checkpoint(skill).p.level,30);assert.equal(g.p.level,50);
  assert.equal(checkpoint('shadowLegion'),undefined);
