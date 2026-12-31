@@ -58,4 +58,50 @@ module.exports=async function afterCredits(page,role,output){
  console.log('AFTER_CREDITS',JSON.stringify({role,card,second,slot:first.slot,name:first.name,weapon:first.weapon,
   level:first.level,books:first.books,coins:first.coins,skill:id,ranks:[skill.rank,skill.rank+1],sp:[before.sp,paid.sp],buttons,
   map:first.map,reloaded:true}));
+ if(process.env.LEAF_REVIEW_ULTIMATE==='1')await postGameGrant(page,first,shot,idle,key);
 };
+// Optional end-to-end check on the character that just rejoined the first outpost.
+// Only the developer panel and normal character selection write the save here.
+async function postGameGrant(page,first,shot,idle,key){
+ function inspect(skill){
+ const id=p.secondJob,meta=LeafJobChapters.debugPlans().mastery.find(k=>k.secondJob===id);
+ const row=skill&&LeafJobChapters.log().find(r=>r.id==='mastery:'+skill);
+ const control=skill?keyboardControl(skill):'';
+ return {id,job:p.job,lv:p.level,xp:p.xp,coins:p.coins,weapon:p.equipment?.weapon,location:MAPS[p.map].storyId,
+  base:skillPoints(),first:jobPoints(),second:advancementPoints(),rank:p.jobSkills[skill]||0,
+  other:Object.fromEntries(Object.entries(p.jobSkills).filter(([k])=>k!==skill)),
+  progress:p.story.journal?.mastery?.[skill]??null,legacy:meta?p[meta.legacy]??null:null,
+  status:row?.status||null,claimed:!!row?.claimed,
+  finale:JSON.stringify(p.story.journal?.finale),owned:quickConfig.learned.filter(k=>k===skill).length,
+  key:bindings[control]??null,control,restorable:!!custom.labReturn,bindings:Object.fromEntries(Object.entries(bindings).filter(([k])=>k!==control))};
+}
+ const skill=await page.evaluate(()=>advancementSkills().find(k=>JOB_SKILLS[k].questOnly)||null);
+ const read=()=>page.evaluate(inspect,skill);
+ const rejoin=async()=>{
+  await page.reload({waitUntil:'domcontentloaded'});
+  await require('./finale-play.cjs').selectSlot(page,first.slot,first.name);await idle();
+ };
+ const open=async()=>{await key('F8');await page.locator('#lab-box[open]').waitFor()};
+ const answer=d=>d.accept();
+ page.on('dialog',answer);
+ try{
+  const before=await read();assert.equal(before.id,first.second);assert.equal(before.lv,60);
+  await open();
+  if(!skill){
+   assert.equal(first.second,'qigong');assert(await page.isDisabled('#lab-ultimate'));
+   await key('F8');await idle();assert.deepEqual(await read(),before);
+   console.log('POST_PANEL',first.second,'no quest');return;
+  }
+  assert.equal(before.rank,0);
+  assert(!await page.isDisabled('#lab-ultimate'));await shot('before-grant');
+  await page.click('#lab-ultimate');await idle();
+  const after=await read();
+  for(const k of ['id','job','lv','xp','location','coins','weapon','base','first','second','other','finale','bindings'])assert.deepEqual(after[k],before[k],k);
+  assert.equal(after.rank,1);assert.equal(after.status,'completed');assert.equal(after.progress,20);assert(after.claimed);
+  await rejoin();assert.deepEqual(await read(),after,'grant after rejoin');
+  await open();assert(await page.isDisabled('#lab-ultimate'));await shot('granted');
+  await page.click('#lab-undo');await idle();assert.deepEqual(await read(),before,'undo');
+  await rejoin();assert.deepEqual(await read(),before,'undo after rejoin');
+  console.log('POST_PANEL',first.second,skill,after.key,after.rank,after.progress,after.status,'undo reloaded');
+ }finally{page.off('dialog',answer)}
+}
