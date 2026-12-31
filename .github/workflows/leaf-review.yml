@@ -1,0 +1,71 @@
+name: LittleLeaf isolated review
+on:
+  push:
+    branches: [review/windows-finale]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unpack:
+    name: Open both downloaded packages
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LittleLeaf-Windows-Review
+          github-token: ${{ github.token }}
+          run-id: 52888059066
+          path: Portable
+      - uses: actions/download-artifact@v4
+        with:
+          name: LittleLeaf-Dev-Tester
+          github-token: ${{ github.token }}
+          run-id: 52888059066
+          path: Small
+      - uses: actions/download-artifact@v4
+        with:
+          name: LittleLeaf-Review-2ba50b13
+          github-token: ${{ github.token }}
+          run-id: 52888059066
+          path: Screens
+      - uses: actions/download-artifact@v4
+        with:
+          name: First-gear-2ba50b13
+          github-token: ${{ github.token }}
+          run-id: 52888885547
+          path: Screens/earn-first
+      - name: Read the field, workshop and skill screens
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs'); for(const [folder,n] of [['keeper-rematch','keeper-fallen'],['earn-first','mage-retry'],['earn-first','fighter-worn'],['earn-first','archer-arrival'],['earn-first','warrior-worn'],['ultimate-grant','shadowArcher-reward']]){const b=fs.readFileSync('Screens/'+folder+'/'+n+'.jpg').toString('base64');console.log('CAPTURE_SIZE',n,b.length);for(let i=0;i<b.length;i+=3600)console.log('CAPTURE_JPG',n,i,b.slice(i,i+3600));}"
+      - name: Read shipped files and start both offline
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          $env:LITTLELEAF_OFFLINE='1'
+          node -e "const fs=require('node:fs'),assert=require('node:assert/strict'),p=require('node:path');for(const dir of ['Portable/resources/app','Small']){const u=require(p.resolve(dir,'update.cjs')),b=fs.readFileSync(p.join(dir,'snapshot.json')),files=JSON.parse(b);assert.equal(u.hash(b).slice(0,8),'2ba50b13');assert.equal(files.length,1007);for(const f of files){const rel=['story.js','lab.js','rules.json'].includes(f.name)?f.name:'dist/'+f.name;assert.equal(u.hash(fs.readFileSync(p.join(dir,rel))),f.sha,rel)}console.log('Verified from download',dir,files.length)}"
+          function Test-LeafLaunch([string]$expected) {
+            $process=$null
+            for ($i=0;$i -lt 35;$i++) {
+              Start-Sleep 1
+              $process=Get-Process -Name LittleLeaf -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $expected -and $_.MainWindowTitle -match '리틀리프|LittleLeaf' } | Select-Object -First 1
+              if ($process) { break }
+            }
+            if (!$process) { throw "No game window for $expected" }
+            try {
+              Start-Sleep 8
+              $process.Refresh()
+              if ($process.HasExited -or !$process.Responding) { throw "Game window did not respond" }
+              Write-Host 'LAUNCHED' $process.Path $process.MainWindowTitle
+            } finally {
+              if (!$process.HasExited) { $process.Kill($true);$process.WaitForExit() }
+            }
+          }
+          $app=(Resolve-Path 'Portable/LittleLeaf.exe').Path
+          Start-Process $app
+          Test-LeafLaunch $app
+          Start-Sleep 2
+          Start-Process -FilePath 'cmd.exe' -ArgumentList @('/d','/c','Small\Start-Offline.cmd',"$app")
+          Test-LeafLaunch (Join-Path $env:LOCALAPPDATA 'LittleLeaf-Story-Dev4/runtime/LittleLeaf.exe' | ForEach-Object {[System.IO.Path]::GetFullPath($_)})
