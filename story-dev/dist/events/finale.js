@@ -530,6 +530,19 @@ window.LeafFinale=(()=>{
   '떨어지는 햇살을 받으세요. 두 번째 기억은 멀리 있는 빛을 지난 뒤 몸을 돌려 가까운 빛으로 돌아와요.',
   '첫 잎을 지나 다음 잎으로 뛰어올라요. 마지막에는 떠오른 잎에 닿고 뒤돌아 새싹 위에 내려서세요.'
  ];
+ // A floor drop is optional. Keep the report target and reward unchanged.
+ // keeperLoot omits objects already requested with the player's pickup key.
+ function keeperAction(c,a){
+  const f=now()?.finale;
+  if(a.step!==5||f?.stage!==4||f.chapter!==c||p.hp<=0||mobs.some(m=>m.alive))return;
+  const cue=Story.keeperLoot?.();
+  if(!cue)return;
+  const [action,label]=cue;
+  const key=Story.control('pickup');
+  if(key==='미지정')return label;
+  if(action==='pickup')return key+' · '+label;
+  return label+(action==='left'?' ←':' →');
+ }
  function stepHint(c,a){
   const r=rows[c],s=a.step;
   if(s===0)return r.speaker[1]+' 만나기';
@@ -825,6 +838,10 @@ window.LeafFinale=(()=>{
    const reportXP=c===5||a.reportAtCap?0:done?a.partialReportXP??award:
     p.level<59?award:Math.min(award,Math.max(0,missingXP(60)-beforeReport));
    const label=done?'기록 복원':stepHint(c,a);
+   const keeperHint=keeperAction(c,a);
+   const leftBehind=(done||step===5)&&a.keeperDrop&&a.boss>0&&now()!==MAPS[idx(c,4)];
+   const lootNote=keeperHint?keeperHint+' · 주운 뒤 거점으로 돌아가세요.':
+    leftBehind?r.places[4]+'에 첫 처치 장비가 남아 있어요. 다시 들어가면 주울 수 있어요.':'';
    const rescue=now()?.finale?.chapter===c&&window.LeafFieldRescue?.hint(now())||eliteCredit&&window.LeafFieldRescue?.hint(MAPS[map]);
    const awayRescues=openRescues(a).filter(i=>!rescue||now()!==MAPS[idx(c,i)]);
    const escort=window.LeafEscort?.tip?.(c,a);
@@ -848,7 +865,7 @@ window.LeafFinale=(()=>{
    const day=window.LeafTownDays?.journal(c,a);
    const localDay=day&&step===5&&now()===MAPS[map]&&!a.homeShift?.finished?'선택 · 마을 일손은 잡화상점 오른쪽':'';
    const charm=window.LeafFirstJob?.keepsakes?.[c];
-   const description=(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
+   const description=(lootNote?lootNote+'\n':'')+(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
     (replay?'\n다시 보기 · 이미 보고한 장은 보상을 다시 받지 않아요.':'')+
     (charm&&(done||step===5)&&!replay?'\n원정 장신구 · '+charm.name+' · '+charm.description+(done?' · 장비 창에서 착용':' · 보고 시 획득'):'')+
     (memory?'\n회상 · '+r.places[3]+' 오른쪽 검은 잎에서 '+memory.title+' '+(memory.i+1)+'/6':
@@ -866,7 +883,7 @@ window.LeafFinale=(()=>{
     (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
    const passage=window.LeafPassage?.log(c);
    const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort,advice):undefined;
-   return {practice,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,requestMap:idx(c,0),region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
+   return {practice,keeperHint,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,requestMap:idx(c,0),region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
     status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
     reward:replay?null:{xp:reportXP,coins:600+200*c,items:[]},...passage};
@@ -901,7 +918,7 @@ window.LeafFinale=(()=>{
   const panel=$('questPanel');
   if(panel.dataset.ready!==q.id){panel.open=true;panel.dataset.ready=q.id}
   panel.hidden=false;$('questTitle').textContent=q.title;
-  $('questText').textContent=q.region+' · '+o.label;$('count').textContent=o.count+' / '+o.total;
+  $('questText').textContent=q.keeperHint||q.region+' · '+o.label;$('count').textContent=o.count+' / '+o.total;
   $('questProgress').max=o.total;$('questProgress').value=o.count;return true;
  }
  function next(s,c,a,xp=0){
@@ -911,7 +928,7 @@ window.LeafFinale=(()=>{
    const help=nearbyHelp(c,a,true,window.LeafEscort?.tip?.(c,a),window.LeafDusk?.offer(c,a));
    const notice=help?'선택 · '+help:keyLabel('questLog','Q')+'에서 조사와 의뢰 확인';
    msg(min(c,4)+'레벨까지 '+remainingXP(min(c,4))+' EXP 남음 · '+notice);
-  }else if(a.step<6)msg((window.LeafPassage?.log(c)?.region||rows[c].places[dest(c,a)])+' · '+stepHint(c,a));
+  }else if(a.step<6)msg(keeperAction(c,a)||(window.LeafPassage?.log(c)?.region||rows[c].places[dest(c,a)])+' · '+stepHint(c,a));
  }
  // Only actual kills can trigger the ecology bonus, captain, or loot.
  // Both kinds of patrol credit use the same cap and end-of-patrol bonus.
