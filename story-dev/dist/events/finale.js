@@ -865,7 +865,14 @@ window.LeafFinale=(()=>{
    const day=window.LeafTownDays?.journal(c,a);
    const localDay=day&&step===5&&now()===MAPS[map]&&!a.homeShift?.finished?'선택 · 마을 일손은 잡화상점 오른쪽':'';
    const charm=window.LeafFirstJob?.keepsakes?.[c];
-   const description=(lootNote?lootNote+'\n':'')+(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+
+   const supplies=c===0&&step===1&&now()===MAPS[idx(0,0)]&&!replay;
+   const needsSpring=supplies&&now().spring&&p.story.springs?.last!==now().spring.id;
+   const practiceCount=supplies&&!a.practice&&window.LeafPractice?.quantity;
+   const departure=supplies?
+    (needsSpring?'\n생명의 샘에서 '+keyLabel('talk','SPACE')+' · 체력·마나 회복 및 부활 지점 등록':'')+
+    '\n샘 오른쪽 로지 · 물약과 귀환 주문서 판매'+
+    (practiceCount?'\n'+r.places[1]+'에서 2차 액티브 스킬 첫 사용 · 혼합 물약 '+practiceCount+'개':''):'';
+   const description=(lootNote?lootNote+'\n':'')+(gate?total+'레벨까지 '+remainingXP(total)+' EXP 남음':eliteCredit?label+' · 일반 1점, 무리 대장 3점':label)+departure+
     (replay?'\n다시 보기 · 이미 보고한 장은 보상을 다시 받지 않아요.':'')+
     (charm&&(done||step===5)&&!replay?'\n원정 장신구 · '+charm.name+' · '+charm.description+(done?' · 장비 창에서 착용':' · 보고 시 획득'):'')+
     (memory?'\n회상 · '+r.places[3]+' 오른쪽 검은 잎에서 '+memory.title+' '+(memory.i+1)+'/6':
@@ -1619,7 +1626,9 @@ window.LeafFinale=(()=>{
     const prior=c?LastLeaf.news[c-1][s.books[c-1]?.response]:'나 '+origins[p.job];
     const clue=c===0?LastLeaf.riverClue?.(p.job,p.secondJob)??r.clue:r.clue;
     const echo=c===0&&window.LeafJobChapters?.pledgeEcho?.('arrival');
-    const briefing=[echo&&'나 '+echo,prior,r.begin,c<5?clue:null,r.guide+' '+warnings[c]].filter(Boolean);
+    const rest=c===0&&now().spring&&p.story.springs?.last!==now().spring.id&&
+     '린 떠나기 전에 오른쪽 샘에 손을 담그고 가요. 안개 속에서 쓰러져도 이 나루로 돌아올 수 있게요.';
+    const briefing=[echo&&'나 '+echo,prior,r.begin,c<5?clue:null,rest,r.guide+' '+warnings[c]].filter(Boolean);
     const passage=window.LeafPassage?.scene(c,'brief');
     void play([dialogue(briefing.join('|')),...(passage?.steps||[])],()=>{
      const episode=window.LeafEpisodes?.begin(c);

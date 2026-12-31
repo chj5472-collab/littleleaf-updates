@@ -975,7 +975,10 @@ window.LeafLifeLab=(()=>{
   }catch{}
  }
  function reloadSlot(data){
-  localStorage.setItem(characterSlotKey(activeCharacterSlot),JSON.stringify(data));
+  // A rejected setItem leaves the old slot intact. Load it even when
+  // storage is still full, without requiring another successful write.
+  const slot=characterSlotKey(activeCharacterSlot),encoded=JSON.stringify(data);
+  if(localStorage.getItem(slot)!==encoded)localStorage.setItem(slot,encoded);
   activateCharacterSlot(activeCharacterSlot);prepareChangedPlayerArt();refreshMenus();hud();
  }
  function change(run,skill){
@@ -1006,12 +1009,15 @@ window.LeafLifeLab=(()=>{
    hud();
   }catch(err){
    console.error('F8',err);
+   // A failing checkpoint write must not keep the rejected grant in RAM.
+   let restored=true;
+   if(key)try{
+    if(oldPoint==null)localStorage.removeItem(key);
+    else localStorage.setItem(key,oldPoint);
+   }catch{restored=false}
    try{
-    if(key){
-     if(oldPoint==null)localStorage.removeItem(key);
-     else localStorage.setItem(key,oldPoint);
-    }
-    reloadSlot(previous);msg('변경할 수 없어 직전 상태로 돌아왔어요.');
+    reloadSlot(previous);
+    msg(restored?'변경할 수 없어 직전 상태로 돌아왔어요.':'변경을 취소했어요. 저장 공간과 F8 복원 지점을 확인하세요.');
    }
    catch{msg('변경 실패 · 저장 공간과 F8 복원 지점을 확인하세요.')}
   }

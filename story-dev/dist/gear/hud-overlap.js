@@ -116,6 +116,16 @@ window.LeafQuestOverlap=(()=>{
    style.removeProperty('--leaf-cutout');
   }
  }
+ function inTown(m){
+  if(!m)return false;
+  if(m.finale)return m.finale.stage===0;
+  if(m.journey)return m.journey.i===0||!!m.cityDistrict;
+  if(m.ascent!=null||m.rabbit||m.prairie)return false;
+  if(m.caldeon&&typeof mobs!=='undefined'&&mobs.some(a=>a.dust&&(a.alive||a.death>0)))return false;
+  return !!(m.cityDistrict||m.caldeon||m.interior||m.yard||m.landingJob||
+   m.storyId==='camp'||m.storyId==='leafHarbor'||m.storyId==='boriyeoul'||
+   m.storyId==='caldeonCity'||m.storyId==='windhaven'||m.spring&&!m.spring.dry&&!window.LeafSprings?.dry?.(m));
+ }
  // Move the complete message, including long Korean text, as a unit.
  // Prefer its ordinary anchor and keep the chosen lane for this message
  // until it would actually cover the player or a control again.
@@ -125,6 +135,17 @@ window.LeafQuestOverlap=(()=>{
   const hero={left:x-51*size,right:x+51*size,top:y-132*size-30,bottom:y+6};
   const witness=window.LeafCityDrills?.bounds?.(x,y)||window.LeafFirstOath?.bounds?.(x,y)||window.LeafFieldStories?.bounds(x,y);
   const avoid=[hero,...headroom,...(witness?[witness]:[])].filter(b=>b.right+gap>left&&b.left-gap<right);
+  const m=typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map];
+  // Name (148px), quest mark and the moving arrow at 248px are painted in
+  // world space. Project only the street characters under the notice.
+  if(m?.finale?.stage===0&&m.npcs&&Number.isFinite(p.x)&&Number.isFinite(p.y)){
+   for(const npc of m.npcs){
+    const u=x-p.x+npc.x,base=y-p.y+(npc.y??m.groundY);
+    const half=Math.max(48,(npc.npcName?.length||0)*8+4);
+    if(u+half+gap>left&&u-half-gap<right&&Number.isFinite(base))
+     avoid.push({top:base-282,bottom:base+6});
+   }
+  }
   const free=t=>t>=gap&&t+h<=H-gap&&avoid.every(b=>t+h+gap<=b.top||t-gap>=b.bottom);
   if(positioned&&free(top+shift/zoom))return;
   // Stack below an active medal first. The teacher's name and optional
@@ -182,6 +203,18 @@ window.LeafQuestOverlap=(()=>{
   if(on)panel.node.setAttribute('data-leaf-overlap','player');
   else panel.node.removeAttribute('data-leaf-overlap');
  }
+ // Fade the part of the rack above the street, leaving the lower keys readable.
+ // Convert camera-relative ground to CSS pixels once per change, not per key.
+ function streetEdge(panel,m,y){
+  const {box,node}=panel;
+  const edge=m&&box&&Number.isFinite(m.groundY)&&Number.isFinite(p.y)?
+   Math.ceil((m.groundY+y-p.y+3-box.top)*zoom):0;
+  const value=edge>0?edge+'px':'';
+  if(value===(panel.edge||''))return;
+  if(value)node.style.setProperty('--leaf-street-edge',value);
+  else node.style.removeProperty('--leaf-street-edge');
+  panel.edge=value;
+ }
  function update(x,y,scale){
   update.passageViewY=typeof p!=='undefined'&&Number.isFinite(p?.y)?y-p.y:0;
   let visible=false;
@@ -205,15 +238,16 @@ window.LeafQuestOverlap=(()=>{
     (n===board||!editing)&&(n!==rack||!stack.hidden&&stack.contains(rack));
    if(show!==panel.show){panel.show=show;invalidate()}
    if(show)visible=true;
-   else{fade(panel,false);if(panel.cues)combat(panel,null);if(panel.cutout)reveal(panel,null,x,y,scale)}
+   else{if(panel.edge)streetEdge(panel,null);fade(panel,false);if(panel.cues)combat(panel,null);if(panel.cutout)reveal(panel,null,x,y,scale)}
   }
   // A pointer left on the slot-selection button may now be over the
   // quick keys. Do not let this passive hover obscure an entire course.
   const training=window.LeafCityDrills?.bounds?.(x,y)||window.LeafFirstOath?.bounds(x,y);
+  let street;
   if(rack?.toggleAttribute){
    const field=!editing&&!menuOpen&&!window.leafLoading&&stack&&!stack.hidden&&stack.contains(rack);
    const m=typeof MAPS!=='undefined'&&typeof p!=='undefined'&&MAPS[p?.map];
-   const city=!!(m?.cityDistrict||m?.storyId==='boriyeoul'||m?.storyId==='caldeonCity'||m?.storyId==='windhaven'||m?.journey?.i===0||m?.finale?.stage===0);
+   if(field&&!training&&inTown(m))street=m;
    rack.toggleAttribute('data-city-aim',!!(field&&training));
    if(!field||training)rack.toggleAttribute('data-leaf-work',false);
    const battle=field&&(m?.finale?.stage>0||m?.journey?.i===6);
@@ -222,8 +256,8 @@ window.LeafQuestOverlap=(()=>{
    // pointer move. Only deliberate movement in this room reveals the rack.
    rack.toggleAttribute('data-rack-hover',!!(m&&hoveredRoom===m));
    rack.toggleAttribute('data-combat-hover',!!(battle&&hoveredRoom===m));
-   rack.toggleAttribute('data-city-street',!!(field&&city&&!training));
-   rack.toggleAttribute('data-city-hover',!!(field&&city&&hoveredRoom===m));
+   rack.toggleAttribute('data-city-street',!!street);
+   rack.toggleAttribute('data-city-hover',!!(street&&hoveredRoom===m));
   }
   if(!visible&&!caption)return;
   const now=performance.now();
@@ -239,7 +273,10 @@ window.LeafQuestOverlap=(()=>{
   const workX=x+offset*scale;
   for(const panel of panels){
    if(!panel.show)continue;
-   if(panel.node===rack)combat(panel,training||work?null:panel.box,x,y);
+   if(panel.node===rack){
+    streetEdge(panel,work?null:street,y);
+    combat(panel,training||work?null:panel.box,x,y);
+   }
    if(panel.node===rack&&training){
     // All upcoming targets and marks should remain visible during an
     // exercise. Hover, keyboard focus and open windows still take priority.
