@@ -528,6 +528,13 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
   summary.innerHTML=ico('book',19)+'진행 중인 퀘스트'+(key?'<kbd>'+escape(key)+'</kbd>':'');
   hud.innerHTML=tracked.map(q=>{
    const side=q.type==='side',ready=q.status==='ready';
+   if(!side&&ready&&q.keeperHint){
+    return '<button class="jrsection jrmain" data-id="'+escape(q.id)+'">'+
+     '<span class="jrkind">'+symbol(q.type)+'메인 퀘스트</span>'+
+     '<strong>'+escape(q.title)+'</strong>'+
+     '<span class="jrturn">'+escape(q.keeperHint)+'</span>'+
+     '<span class="jrguide">선택 · 장비를 챙긴 뒤 거점으로</span></button>';
+   }
    const mastery=q.id.startsWith('mastery:');
    const late=mastery||q.id.startsWith('lastleaf:')||q.id.startsWith('twins:')||q.id.startsWith('guild:')&&!!MAPS[q.map]?.finale;
    const tip=late&&!side&&q.surveyTip;
@@ -597,6 +604,7 @@ const ico=(key,w=18)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'">'+i
  // Match the inventory preview, including blocked rooms and which towns
  // this slot has visited. A nearby town isn't necessarily the reporter's.
  function returnScroll(q,slot){
+  if(q?.keeperHint)return '';
   const supplies=window.LeafConsumables;
   // The gate captain hands over the leaf immediately. This single talk
   // objective stays active until the commander receives it in the academy.

@@ -56,7 +56,26 @@ async function run(browser,url,role,dir,mode=false){
     damageMob(mobs.find(m=>m.finaleBoss&&m.alive),'basic',1,1e8,0,false);
     return p.story.journal.finale.books[5].keeperDrop;
   });
-  assert(row?.itemId);await rejoin();await move(988);
+  const checkHint=async phase=>{
+   await t.waitForFunction(phase=>{
+    const hud=document.querySelector('#jrhud [data-id="lastleaf:5"]')?.innerText;
+    if(!hud)return false;
+    const q=LeafQuestLog.snapshot().quests.find(o=>o.id==='lastleaf:5');
+    if(phase==='home')return !q.keeperHint&&q.description.includes('첫 처치 장비가 남아')&&hud.includes('보고');
+    if(phase==='taken')return !q.keeperHint&&!q.description.includes('첫 처치 장비가 남아')&&hud.includes('중앙 금빛 표식')&&hud.includes('보고');
+    return q.keeperHint&&hud.includes(q.keeperHint)&&!hud.includes('귀환')&&!hud.includes('보고')&&
+     (phase!=='within'||q.keeperHint===Story.control('pickup')+' · 수호자 장비 줍기');
+   },phase,{timeout:6000});
+   const info=await t.evaluate(()=>{
+    const q=LeafQuestLog.snapshot().quests.find(o=>o.id==='lastleaf:5');
+    return {status:q.status,dest:MAPS[q.map].storyId,arrow:Story.keeperLoot()?.slice(0,2),
+     cue:q.keeperHint,hud:document.querySelector('#jrhud [data-id="lastleaf:5"]').innerText};
+   });
+   assert.equal(info.status,'ready');assert.equal(info.dest,'finale_5_0');
+   if(info.cue)assert(info.cue.includes(info.arrow[1]));
+   console.log('TROPHY_HINT',phase,JSON.stringify(info));await shot('keeper-'+phase);
+  };
+  assert(row?.itemId);await checkHint('fallen');await rejoin();await move(988);
   const ready=await read();console.log('BEFORE_RETRY',JSON.stringify(ready));
   assert.deepEqual(ready.trophy,row);assert.equal(ready.boss,1);assert.equal(ready.kills,1);
   await t.evaluate(()=>{p.hp=1;hud()});
@@ -68,10 +87,12 @@ async function run(browser,url,role,dir,mode=false){
   console.log('REVIVED',JSON.stringify(spring));await shot('revived');
   assert.equal(spring.last,spring.spring.id);assert(spring.spring.near);assert.equal(spring.kills,1);assert.deepEqual(spring.trophy,row);
   await rejoin();let again=await read();assert.equal(again.map,spring.map);assert.equal(again.boss,1);assert.deepEqual(again.trophy,row);
+  await checkHint('home');
   // Skip the already traversed fields. No equipment or claim is given here.
   await t.evaluate(()=>loadMap(Story.ids.finale_5_4));await idle();await t.waitForFunction(()=>Story.keeperLoot());
-  await move((await read()).info[2]-45);await key('KeyZ');
+  await move((await read()).info[2]-45);await checkHint('within');await key('KeyZ');
   await t.waitForFunction(()=>!p.story.journal.finale.books[5].keeperDrop);await t.waitForTimeout(350);
+  await checkHint('taken');
   const claimed=await read(),item=await t.evaluate(()=>p.gear.inventory.at(-1));
   assert.equal(item.itemId,row.itemId);assert.equal(item.options.length,row.lines);assert.equal(claimed.size,1);
   console.log("AFTER_RETRY",JSON.stringify({claimed,item}));
@@ -83,7 +104,7 @@ async function run(browser,url,role,dir,mode=false){
   await rejoin();let kept=await read();
   assert.equal(kept.kills,1);assert(!kept.trophy);assert.equal(kept.size,1);assert(Object.values(kept.worn).includes(item.uid));
   assert.deepEqual(errors,[]);console.log('RETRY_PASS',JSON.stringify(kept));
- }catch(e){await shot('retry-issue');console.error('RETRY_FAIL',e.stack,JSON.stringify({errors,values:await t.evaluate(status).catch(String)}));process.exitCode=1}
+ }catch(e){await shot('retry-issue');console.error('RETRY_HUD',await t.evaluate(()=>JSON.stringify({text:document.getElementById('jrhud')?.innerText,current:LeafFinale.log()?.at(-1)?.keeperHint,guide:Story.keeperLoot()})).catch(String));console.error('RETRY_FAIL',e.stack,JSON.stringify({errors,values:await t.evaluate(status).catch(String)}));process.exitCode=1}
  finally{await t.close()}
 }
 (async()=>{

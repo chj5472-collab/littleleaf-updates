@@ -12,7 +12,7 @@ function game(){
   dispatchEvent(){},CustomEvent:class{},performance,StoryTrial:{active:()=>false},
   spawn:(x,y)=>({x,y,base:y,home:x,alive:true}),maxHP:()=>500,maxMP:()=>500,hud(){},msg(){},refreshMenus(){},
   currentWeapons:()=>({swordShield:{}}),xpToNextLevel:()=>5000,Image:class{async decode(){}cloneNode(){return new this.constructor()}},
-  keys:new Set(),action:null,bindings:{left:'ArrowLeft',right:'ArrowRight',pickup:'KeyZ'}});
+  keys:new Set(),action:null,keyName:code=>code?.replace(/^Key/,'')||'',bindings:{left:'ArrowLeft',right:'ArrowRight',pickup:'KeyZ'}});
  c.window=c;
  for(const file of ['dist/maps/story-field','dist/maps/elina-yard','story',...['model','ledger','weapon-catalog','first-job-data','first-job-drops',
   'shared-armor','first-job','options','materials','expedition-shop'].map(s=>'dist/gear/'+s),
@@ -249,4 +249,26 @@ test('reunion from each hub reads the original choice and completed errand witho
  }
  const old=open();c.activeCharacterSlot=1;lines=null;
  old.footer[2].onclick();await new Promise(resolve=>setImmediate(resolve));assert.equal(lines,null);
+});
+
+for(let i=0;i<6;i++)test('keeper '+i+' · optional pickup, new binding, town hint and return target',()=>{
+ const g=game(),{c,p,s}=g,story=p.story.journal.finale;
+ story.chapter=i;story.books.length=i+1;
+ const chamber=s.ids['finale_'+i+'_4'],town=s.ids['finale_'+i+'_0'];
+ c.loadMap(chamber);g.kill();
+ const q=()=>c.LeafFinale.log()[i],book=story.books[i];
+ assert.equal(q().map,town);assert.equal(q().status,'ready');assert.equal(book.step,5);
+ assert.equal(q().keeperHint,'Z · 수호자 장비 줍기');
+ c.bindings.pickup='KeyV';assert.equal(q().keeperHint,'V · 수호자 장비 줍기');
+ delete c.bindings.pickup;assert.match(q().keeperHint,/줍기 키 지정/);
+ c.bindings.pickup='KeyV';p.x=100;assert.match(q().keeperHint,/이동 →/);
+ assert(book.keeperDrop);const item=book.keeperDrop.itemId;
+ c.loadMap(town);assert.equal(q().keeperHint,undefined);
+ assert(q().description.includes(c.MAPS[chamber].name));assert.match(q().description,/첫 처치 장비/);
+ c.loadMap(chamber);p.x=1120;p.y=c.GROUND;
+ assert.equal(q().keeperHint,'V · 수호자 장비 줍기');
+ s.pickup();assert.equal(q().keeperHint,undefined);c.loadMap(town);
+ assert.doesNotMatch(q().description,/첫 처치 장비/);
+ assert.equal(q().status,'ready');assert.equal(q().map,town);
+ assert.equal(p.gear.inventory.filter(r=>r.itemId===item).length,1);assert.equal(book.boss,1);
 });
