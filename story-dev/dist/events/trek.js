@@ -187,7 +187,9 @@ window.LeafTrek=(()=>{
   }
   if(!f.near)return [arrow(x),f.object+' 쪽으로 이동',x,Math.max(112,y-210),progress];
   const id=action==='strike'?'basic':action==='down'?'dropThrough':action==='jump'?'jump':'talk';
-  return [id,tip,x,Math.max(112,y-210),progress];
+  // The card has a separate keycap. Keep the complete binding in the quest log.
+  const k=key(id),caption=tip.startsWith(k+' ')?tip.slice(k.length+1):tip.endsWith(' '+k)?tip.slice(0,-k.length-1):tip;
+  return [id,caption,x,Math.max(112,y-210),progress];
  }
  function description(q,done,base){
   if(done)return;

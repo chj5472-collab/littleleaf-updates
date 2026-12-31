@@ -4,7 +4,7 @@ const flush=()=>new Promise(r=>setImmediate(r));
 function world(job,{installCities=true}={}){
  const c={window:null,p:{job:job==='warrior'?job:null,level:job==='warrior'?25:10,hp:150,x:360,y:574,story:{chapter:1,history:{},journal:{windhaven:{destinationJob:job,farewellJob:job,passageJob:job,arrivedJob:job},harvest:{i:job==='warrior'?22:0}}}},
  MAPS:[],GROUND:574,started:true,activeCharacterSlot:0,menuOpen:null,leafSound:{play(){}},Story:{here:()=>false,ids:{},paused:false,control:()=>'',scatter(){}},mobs:[],
- JOBS:{[job]:{name:job}},ROUTE_FIELDS:{[job]:[]},Windhaven:{data:{springs:{}}},save(){},hud(){},msg(){},
+ JOBS:{[job]:{name:job}},ROUTE_FIELDS:{[job]:[]},Windhaven:{data:{springs:{}}},save(){return true},hud(){},msg(){},
  maxHP:()=>100,maxMP:()=>100,prepareChangedPlayerArt(){},refreshMenus(){},advancementStarted:null,
  openMenu(id){c.menuOpen=id},setFirstJob(id){c.p.job=id;c.p.equipment={}},gainXP(v){c.xp+=v},xp:0,xpToNextLevel:l=>100*l,
  LeafSprings:{interact:()=>false},StoryEvents:{active:()=>false,play:()=>Promise.resolve('complete')},Image:class{},loadMap(i){c.p.map=i;c.p.story.place=c.MAPS[i].storyId;c.mobs=[];c.LeafRoads.enter()},
