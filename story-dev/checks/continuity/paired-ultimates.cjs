@@ -64,6 +64,35 @@ function read(samples){
     assert.match(await page.locator('#lab-status').textContent(),/변경하지 않았/);
     assert.deepEqual(await snapshot(),live);console.log('BACKUP_REFUSED');
    }
+   if(!undo){
+    // Allow the checkpoint and reject all subsequent slot writes until the
+    // player frees space, including an attempted write during rollback.
+    const capture=skill=>({level:p.level,xp:p.xp,rank:p.jobSkills[skill]||0,
+     count:p.story.journal.mastery?.[skill]??null,coins:p.coins,
+     learned:quickConfig.learned.includes(skill),slots:quickConfig.slots,
+     key:Object.values(bindings).find(k=>k&&controlOnKey(k)===keyboardControl(skill))||null,
+     token:custom.labReturn||null,last:custom.labUltimate||null});
+    const before=await page.evaluate(capture,q.skill);
+    await page.evaluate(()=>{
+     const fn=Storage.prototype.setItem,slot=characterSlotKey(activeCharacterSlot);
+     let writes=0;
+     Storage.prototype.setItem=function(k,v){
+      if(k===slot&&++writes>1)throw new DOMException('Test persistent save failure','QuotaExceededError');
+      return fn.call(this,k,v);
+     };
+     window.resumeWrites=()=>{Storage.prototype.setItem=fn;return writes};
+    });
+    await page.click('#lab-ultimate');await idle();
+    const after=await page.evaluate(capture,q.skill);
+    const writes=await page.evaluate(()=>window.resumeWrites());
+    console.log('ULTIMATE_REFUSAL',q.id,writes,JSON.stringify({before,after}));
+    assert(writes>=2);assert.deepEqual(after,before);
+    assert.deepEqual(await snapshot(),live);assert(await page.evaluate(()=>save()));
+    await enter(i);assert.deepEqual(await snapshot(),live);
+    assert.deepEqual(await page.evaluate(capture,q.skill),before);
+    assert.equal(await page.isDisabled('#lab-ultimate'),false);
+    console.log('REFUSAL_PASS',q.id);
+   }
    await page.click(undo?'#lab-undo':'#lab-ultimate');await idle();
    const q=initial[i];
    live[i]=undo?q:{...q,lv:Math.max(q.lv,50),xp:q.lv<50?0:q.xp,rank:1,count:20,saved:q.name};
