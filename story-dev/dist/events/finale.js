@@ -886,14 +886,15 @@ window.LeafFinale=(()=>{
     (step===4&&!gate&&!a.boss?'\n'+memoryTips[c]+' 기억을 모으고 붉은 경고까지 피하면 반격할 시간이 1.5초 늘어나요.':'')+
     (grove&&!grove.endsWith('✓')?'\n탐험 · '+grove:'')+
     (day?'\n'+(step===5?'선택 · ':'')+day:'')+
-    (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'')+
-    (practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'');
+    (late?'\n지난 전갈 · '+r.places[0]+' 오른쪽에서 '+late.title+' 이어 보기':'');
+   const practiceLine=practice?'\n첫 실전 · '+practice.heading+' · '+practice.detail+'\n2차 스킬을 쓰면 한 번만 지급 · '+practice.reward:'';
    const passage=window.LeafPassage?.log(c);
    const nearby=!passage&&step>=1&&step<=3?fieldPlan(c,a,rescue,escort,advice):undefined;
    return {practice,keeperHint,fieldPlan:nearby,preparation:gate?preparation(c,a,escort):undefined,id:'lastleaf:'+c,type:'main',title:r.title,level:min(c,Math.min(step,4)),map,requestMap:idx(c,0),region:MAPS[map].name,npc:r.speaker[1],npcId:r.speaker[0],
     surveyTip:guide?.area&&!visitor?guide:undefined,
-    status:done?'completed':step===5?'ready':'active',claimed:done,description,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
-    reward:replay?null:{xp:reportXP,coins:600+200*c,items:[]},...passage};
+    status:done?'completed':step===5?'ready':'active',claimed:done,survey:visitor||atLetter?errand:rescue?.active||rescue?.entrance?rescue.short:help?'선택 · '+help:light&&(!walkHere||p.x>1320)?light:walkHere&&(!errand||gate||a.escort)?'선택 · 기록 속 아이 '+(a.escort?.i||0)+'/3':errand||survey||rescue?.short||localDay,objectives:[{eliteCredit,kind:gate?'level':d===2?'inspect':d?'kill':'talk',label,count,total}],
+    reward:replay?null:{xp:reportXP,coins:600+200*c,items:[]},...passage,
+    description:(passage?.description??description)+practiceLine};
   });
  }
  function extras(){
