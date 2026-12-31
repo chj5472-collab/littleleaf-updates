@@ -1,0 +1,581 @@
+{
+  "assumptions": [
+    "Start Lv.30 with zero XP carry, no expedition collection. Input model uses the same kill ledger for every second job, without weapon-specific time or survival estimates.",
+    "Keeper first clear awards one piece from the next tier, counted in that tier, including Lv.60. Assume all drops collected, no rematches, crafted gear or purchases in baseline.",
+    "Regional route assumes 40 kills in field 2, three escort boards, rescue points and an early collection report each chapter.",
+    "Bag overflow is a separate no-selling scenario with 50 available slots or 30 when 20 job items are already stored. Carried adventurer gear is excluded.",
+    "Two choices and one targeted craft are comparisons only. Only the latter is currently possible."
+  ],
+  "modes": [
+    0.018,
+    1,
+    0.35
+  ],
+  "roles": 13,
+  "probes": 2184,
+  "gear": 259,
+  "gradeRates": [
+    6000,
+    2800,
+    900,
+    250,
+    50,
+    0
+  ],
+  "routes": {
+    "main": {
+      "total": 2940,
+      "dropQty": 58.92,
+      "pendingIfEmpty": 0.8805,
+      "pendingWith20": 1,
+      "chapters": [
+        {
+          "level": 30,
+          "kills": [
+            89,
+            0,
+            345
+          ],
+          "extra": 238,
+          "fieldHP": [
+            897,
+            1089
+          ],
+          "boss": [
+            21000,
+            41
+          ],
+          "stats": 21,
+          "dropQty": 7.812,
+          "duplicates": 3.1018,
+          "weaponMissingThisTier": 0.3271,
+          "beforeBossNoExpeditionWeapon": 0.3271,
+          "afterBossNoExpeditionWeapon": 0.2804,
+          "seen": {
+            "mean": 4.7102,
+            "two": 0.9941,
+            "four": 0.8372,
+            "six": 0.2737,
+            "full": 0.0616
+          },
+          "twoChoices": {
+            "mean": 5.4924,
+            "two": 0.9964,
+            "four": 0.9296,
+            "six": 0.555,
+            "full": 0.2305
+          },
+          "oneTargetedCraft": {
+            "mean": 5.6486,
+            "two": 0.9996,
+            "four": 0.959,
+            "six": 0.585,
+            "full": 0.2737
+          }
+        },
+        {
+          "level": 35,
+          "kills": [
+            99,
+            0,
+            321
+          ],
+          "extra": 199,
+          "fieldHP": [
+            1358,
+            1640
+          ],
+          "boss": [
+            33000,
+            50
+          ],
+          "stats": 25,
+          "dropQty": 8.56,
+          "duplicates": 3.5947,
+          "weaponMissingThisTier": 0.2907,
+          "beforeBossNoExpeditionWeapon": 0.0951,
+          "afterBossNoExpeditionWeapon": 0.0815,
+          "seen": {
+            "mean": 4.9653,
+            "two": 0.9985,
+            "four": 0.895,
+            "six": 0.3389,
+            "full": 0.0824
+          },
+          "twoChoices": {
+            "mean": 5.7728,
+            "two": 0.9994,
+            "four": 0.9662,
+            "six": 0.6482,
+            "full": 0.2927
+          },
+          "oneTargetedCraft": {
+            "mean": 5.8829,
+            "two": 1,
+            "four": 0.9811,
+            "six": 0.6693,
+            "full": 0.3389
+          }
+        },
+        {
+          "level": 40,
+          "kills": [
+            107,
+            0,
+            358
+          ],
+          "extra": 223,
+          "fieldHP": [
+            2014,
+            2399
+          ],
+          "boss": [
+            50000,
+            61
+          ],
+          "stats": 30,
+          "dropQty": 9.37,
+          "duplicates": 4.1821,
+          "weaponMissingThisTier": 0.2589,
+          "beforeBossNoExpeditionWeapon": 0.0246,
+          "afterBossNoExpeditionWeapon": 0.0211,
+          "seen": {
+            "mean": 5.1879,
+            "two": 0.9993,
+            "four": 0.9287,
+            "six": 0.4151,
+            "full": 0.1146
+          },
+          "twoChoices": {
+            "mean": 5.9923,
+            "two": 0.9997,
+            "four": 0.9806,
+            "six": 0.7297,
+            "full": 0.3699
+          },
+          "oneTargetedCraft": {
+            "mean": 6.0732,
+            "two": 1,
+            "four": 0.989,
+            "six": 0.7412,
+            "full": 0.4151
+          }
+        },
+        {
+          "level": 45,
+          "kills": [
+            117,
+            0,
+            387
+          ],
+          "extra": 237,
+          "fieldHP": [
+            2897,
+            3397
+          ],
+          "boss": [
+            71000,
+            71
+          ],
+          "stats": 36,
+          "dropQty": 10.072,
+          "duplicates": 4.711,
+          "weaponMissingThisTier": 0.2341,
+          "beforeBossNoExpeditionWeapon": 0.0058,
+          "afterBossNoExpeditionWeapon": 0.0049,
+          "seen": {
+            "mean": 5.361,
+            "two": 0.9996,
+            "four": 0.9495,
+            "six": 0.4794,
+            "full": 0.1464
+          },
+          "twoChoices": {
+            "mean": 6.1524,
+            "two": 0.9999,
+            "four": 0.9881,
+            "six": 0.7881,
+            "full": 0.4363
+          },
+          "oneTargetedCraft": {
+            "mean": 6.2146,
+            "two": 1,
+            "four": 0.9932,
+            "six": 0.793,
+            "full": 0.4794
+          }
+        },
+        {
+          "level": 50,
+          "kills": [
+            126,
+            0,
+            413
+          ],
+          "extra": 250,
+          "fieldHP": [
+            4039,
+            4667
+          ],
+          "boss": [
+            98000,
+            83
+          ],
+          "stats": 42,
+          "dropQty": 10.702,
+          "duplicates": 5.1998,
+          "weaponMissingThisTier": 0.214,
+          "beforeBossNoExpeditionWeapon": 0.0012,
+          "afterBossNoExpeditionWeapon": 0.0011,
+          "seen": {
+            "mean": 5.5022,
+            "two": 0.9998,
+            "four": 0.9631,
+            "six": 0.5345,
+            "full": 0.1774
+          },
+          "twoChoices": {
+            "mean": 6.2755,
+            "two": 0.9999,
+            "four": 0.9924,
+            "six": 0.8315,
+            "full": 0.494
+          },
+          "oneTargetedCraft": {
+            "mean": 6.3248,
+            "two": 1,
+            "four": 0.9955,
+            "six": 0.8319,
+            "full": 0.5345
+          }
+        },
+        {
+          "level": 55,
+          "kills": [
+            135,
+            0,
+            443
+          ],
+          "extra": 267,
+          "fieldHP": [
+            5470,
+            6238
+          ],
+          "boss": [
+            152000,
+            96
+          ],
+          "stats": 49,
+          "dropQty": 11.404,
+          "duplicates": 5.7587,
+          "weaponMissingThisTier": 0.1935,
+          "beforeBossNoExpeditionWeapon": 0.0002,
+          "afterBossNoExpeditionWeapon": 0.0002,
+          "seen": {
+            "mean": 5.6453,
+            "two": 0.9999,
+            "four": 0.9742,
+            "six": 0.592,
+            "full": 0.2143
+          },
+          "twoChoices": {
+            "mean": 6.3927,
+            "two": 1,
+            "four": 0.9954,
+            "six": 0.8708,
+            "full": 0.555
+          },
+          "oneTargetedCraft": {
+            "mean": 6.431,
+            "two": 1,
+            "four": 0.9972,
+            "six": 0.8676,
+            "full": 0.592
+          }
+        }
+      ],
+      "expectedUniqueInc60": 32.3719,
+      "expectedSixPiece": 2.6335,
+      "expectedFull": 0.7967,
+      "anyFullSet": 0.5794,
+      "legendaryAny": 0.2552
+    },
+    "regional": {
+      "total": 1489,
+      "dropQty": 32.802,
+      "pendingIfEmpty": 0.0007,
+      "pendingWith20": 0.664,
+      "chapters": [
+        {
+          "level": 30,
+          "kills": [
+            71,
+            40,
+            79
+          ],
+          "extra": 0,
+          "fieldHP": [
+            897,
+            1089
+          ],
+          "boss": [
+            21000,
+            41
+          ],
+          "stats": 21,
+          "dropQty": 3.42,
+          "duplicates": 0.7118,
+          "weaponMissingThisTier": 0.6131,
+          "beforeBossNoExpeditionWeapon": 0.6131,
+          "afterBossNoExpeditionWeapon": 0.5255,
+          "seen": {
+            "mean": 2.7082,
+            "two": 0.8254,
+            "four": 0.2636,
+            "six": 0.0151,
+            "full": 0.0012
+          },
+          "twoChoices": {
+            "mean": 3.0907,
+            "two": 0.8539,
+            "four": 0.3888,
+            "six": 0.053,
+            "full": 0.008
+          },
+          "oneTargetedCraft": {
+            "mean": 3.707,
+            "two": 0.9683,
+            "four": 0.552,
+            "six": 0.0826,
+            "full": 0.0151
+          }
+        },
+        {
+          "level": 35,
+          "kills": [
+            79,
+            40,
+            94
+          ],
+          "extra": 0,
+          "fieldHP": [
+            1358,
+            1640
+          ],
+          "boss": [
+            33000,
+            50
+          ],
+          "stats": 25,
+          "dropQty": 4.834,
+          "duplicates": 1.3012,
+          "weaponMissingThisTier": 0.4953,
+          "beforeBossNoExpeditionWeapon": 0.3037,
+          "afterBossNoExpeditionWeapon": 0.2603,
+          "seen": {
+            "mean": 3.5328,
+            "two": 0.9636,
+            "four": 0.5017,
+            "six": 0.0511,
+            "full": 0.0054
+          },
+          "twoChoices": {
+            "mean": 4.116,
+            "two": 0.9774,
+            "four": 0.6721,
+            "six": 0.1583,
+            "full": 0.0319
+          },
+          "oneTargetedCraft": {
+            "mean": 4.5274,
+            "two": 1,
+            "four": 0.8011,
+            "six": 0.2099,
+            "full": 0.0511
+          }
+        },
+        {
+          "level": 40,
+          "kills": [
+            89,
+            40,
+            107
+          ],
+          "extra": 0,
+          "fieldHP": [
+            2014,
+            2399
+          ],
+          "boss": [
+            50000,
+            61
+          ],
+          "stats": 30,
+          "dropQty": 5.248,
+          "duplicates": 1.5158,
+          "weaponMissingThisTier": 0.4668,
+          "beforeBossNoExpeditionWeapon": 0.1418,
+          "afterBossNoExpeditionWeapon": 0.1215,
+          "seen": {
+            "mean": 3.7322,
+            "two": 0.9745,
+            "four": 0.5698,
+            "six": 0.0718,
+            "full": 0.0086
+          },
+          "twoChoices": {
+            "mean": 4.3631,
+            "two": 0.985,
+            "four": 0.737,
+            "six": 0.2091,
+            "full": 0.0476
+          },
+          "oneTargetedCraft": {
+            "mean": 4.7236,
+            "two": 1,
+            "four": 0.8444,
+            "six": 0.2631,
+            "full": 0.0718
+          }
+        },
+        {
+          "level": 45,
+          "kills": [
+            99,
+            40,
+            122
+          ],
+          "extra": 0,
+          "fieldHP": [
+            2897,
+            3397
+          ],
+          "boss": [
+            71000,
+            71
+          ],
+          "stats": 36,
+          "dropQty": 5.698,
+          "duplicates": 1.7621,
+          "weaponMissingThisTier": 0.4377,
+          "beforeBossNoExpeditionWeapon": 0.0621,
+          "afterBossNoExpeditionWeapon": 0.0532,
+          "seen": {
+            "mean": 3.9359,
+            "two": 0.9827,
+            "four": 0.6368,
+            "six": 0.0984,
+            "full": 0.0133
+          },
+          "twoChoices": {
+            "mean": 4.6119,
+            "two": 0.9904,
+            "four": 0.7955,
+            "six": 0.2691,
+            "full": 0.0691
+          },
+          "oneTargetedCraft": {
+            "mean": 4.9226,
+            "two": 1,
+            "four": 0.8816,
+            "six": 0.323,
+            "full": 0.0984
+          }
+        },
+        {
+          "level": 50,
+          "kills": [
+            107,
+            40,
+            135
+          ],
+          "extra": 0,
+          "fieldHP": [
+            4039,
+            4667
+          ],
+          "boss": [
+            98000,
+            83
+          ],
+          "stats": 42,
+          "dropQty": 6.076,
+          "duplicates": 1.9788,
+          "weaponMissingThisTier": 0.4147,
+          "beforeBossNoExpeditionWeapon": 0.0257,
+          "afterBossNoExpeditionWeapon": 0.0221,
+          "seen": {
+            "mean": 4.0972,
+            "two": 0.9875,
+            "four": 0.687,
+            "six": 0.124,
+            "full": 0.0185
+          },
+          "twoChoices": {
+            "mean": 4.8057,
+            "two": 0.9934,
+            "four": 0.8358,
+            "six": 0.3219,
+            "full": 0.0907
+          },
+          "oneTargetedCraft": {
+            "mean": 5.0787,
+            "two": 1,
+            "four": 0.9063,
+            "six": 0.3739,
+            "full": 0.124
+          }
+        },
+        {
+          "level": 55,
+          "kills": [
+            117,
+            40,
+            150
+          ],
+          "extra": 0,
+          "fieldHP": [
+            5470,
+            6238
+          ],
+          "boss": [
+            152000,
+            96
+          ],
+          "stats": 49,
+          "dropQty": 6.526,
+          "duplicates": 2.2479,
+          "weaponMissingThisTier": 0.3888,
+          "beforeBossNoExpeditionWeapon": 0.01,
+          "afterBossNoExpeditionWeapon": 0.0086,
+          "seen": {
+            "mean": 4.2781,
+            "two": 0.9915,
+            "four": 0.7397,
+            "six": 0.1578,
+            "full": 0.026
+          },
+          "twoChoices": {
+            "mean": 5.0188,
+            "two": 0.9958,
+            "four": 0.8747,
+            "six": 0.3856,
+            "full": 0.1203
+          },
+          "oneTargetedCraft": {
+            "mean": 5.2521,
+            "two": 1,
+            "four": 0.9293,
+            "six": 0.4337,
+            "full": 0.1578
+          }
+        }
+      ],
+      "expectedUniqueInc60": 23.2844,
+      "expectedSixPiece": 0.5183,
+      "expectedFull": 0.0731,
+      "anyFullSet": 0.0711,
+      "legendaryAny": 0.1513
+    }
+  }
+}

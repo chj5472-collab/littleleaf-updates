@@ -1,5 +1,7 @@
 # 퀘스트와 저장을 이어서 확인한 기록
 
+[a4dffb8f Windows 개발판, 장비 교체와 저장 실패, 원정 복귀, 물약과 코인](OUTFIT.md)
+
 [d8ffbe5d 13개 직업의 궁극기, 교관 보고와 복원, 마지막 샘, 최종전](MENTOR.md)
 
 [3df06de4 Windows 개발판, 첫 집과 상점, 궁극기, 여섯 탐험 경로와 저장 복구](CROSSINGS.md)
