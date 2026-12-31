@@ -52,11 +52,10 @@ window.LeafFirstTrails=(()=>{
   }
   leafSound.play('portal');hud();msg(scenes.get(key).title+' · '+JOB_SKILLS[id].name+'에 숨은 흔적이 드러났어요.');
  }
- function record(key,book){
+ function record(key,book,j=p.story.journal){
   const r=book?.trek;
   if(!scenes.has(key)||book?.step!==1||!r||r.v!==1||!(r.pick===0||r.pick===1)||r.reply||
      !(r.short||r.help||r.step===scenes.get(key).branches[r.pick].steps.length))return;
-  const j=p.story.journal;
   if(j.firstTrails?.[key])return;
   const skill=signal(key,book);
   j.firstTrails={...j.firstTrails,[key]:{pick:r.pick,...(skill?{skill}:{}),direct:!r.short&&!r.help}};

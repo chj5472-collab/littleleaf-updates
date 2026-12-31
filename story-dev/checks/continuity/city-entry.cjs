@@ -49,14 +49,17 @@ async function run(browser,[job,town,weapon]){
  const ready=async map=>{await page.waitForFunction(map=>started&&!window.leafLoading&&!Story.paused&&!menuOpen&&MAPS[p.map].storyId===map&&!StoryEvents.active(),map);await wait(315)};
  const snap=async name=>{const s=await read();events.push({name,...s});console.log(job,name,s.map,s.x,s.job,s.task);
   await page.screenshot({path:id+'-'+name+'.jpg',quality:89});return s};
- async function walk(x){
+ async function walk(x,merchant){
+  // A slow renderer may miss a precise frame while already in shop range.
+  const arrived=()=>page.evaluate(([x,merchant])=>merchant?Story.shopAt()?.name===merchant:Math.abs(x-p.x)<20,[x,merchant]);
   for(let i=0;i<5;i++){
-   const d=Math.sign(x-(await read()).x);if(Math.abs(x-(await read()).x)<20)return;
+   if(await arrived())return;
+   const d=Math.sign(x-(await read()).x);
    const dir=d<0?'ArrowLeft':'ArrowRight';await kb.down(dir);
    try{await page.waitForFunction(([x,d])=>d*(p.x-x)>=-9,[x,d])}finally{await kb.up(dir)}
    await wait(200);
   }
-  assert(Math.abs(x-(await read()).x)<28,'Missed target at '+x);
+  assert(merchant?await arrived():Math.abs(x-(await read()).x)<28,'Missed target at '+x);
  }
  async function enter(map,x){
   if(!x)x=(await read()).doors.find(d=>d.to===map)?.x;
@@ -139,7 +142,7 @@ async function run(browser,[job,town,weapon]){
   const plaza=await snap(town);assert.equal(plaza.doors.length,2);assert.equal(plaza.task,'vow:'+town+':1');
   const market=await enter(town+'_market');assert.deepEqual(market.shops.map(s=>s.kind),['smith','weapon','armor','general']);
   for(const {kind,x,name} of market.shops){
-   await walk(x-45);await key('Space');
+   await walk(x-45,name);await key('Space');
    const ui=page.locator(kind==='smith'?'dialog.lfw[open]':'dialog.ll-shop[open]');
    await ui.waitFor();assert((await ui.innerText()).includes(name));await snap(kind);
    if(kind==='general'){

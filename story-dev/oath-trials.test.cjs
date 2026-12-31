@@ -28,7 +28,7 @@ function setup(job,n=0){
   LeafHarvestProps:{image:()=>({naturalWidth:640}),draw:(g,id,x,y)=>{assert.equal(id,'boy');boy.push([x,y])}},
   custom:{name:'별사탕'},Image:class{naturalWidth=416},
   performance:{now:()=>now},leafSound:{storyBus:()=>bus},msg:s=>notices.push(s),
-  save(){++saves},hud(){},menuOpen:false};
+  save(){++saves;return true},hud(){},menuOpen:false};
  env.window=env;vm.createContext(env);game.runInContext(env);controller.runInContext(env);
  const api=env.LeafOathTrials,first=env.LeafFirstOath;
  function draw(prompt=true){

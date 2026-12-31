@@ -1,5 +1,11 @@
 # 리틀리프 개발판 진행 검수
 
+## 5f41ae54 · 수호자를 만나기 전의 마지막 부탁
+
+[마지막 사냥터의 여섯 경로](checks/continuity/fighter-turns.cjs) · [저장 실패 복구](road-retry.test.cjs) · [전직과 광장 안내](checks/continuity/arrival-keys.cjs) · [원정 전투](checks/continuity/garden-guardian.cjs)
+
+기존 캐릭터로 이전에 내린 선택이 없는 경우에도 이야기를 이어갈 수 있다. 사냥 목표와 보상 경험치, 전직 레벨은 그대로다. 원정 수호자를 끌어당기는 기술과 정원 꽃의 연사 속도를 점검한다. 개발판 전용 변경이며 정식판은 유지한다.
+
 ## 7f34133e · 두 사람의 발자국과 무리 대장 관찰
 
 [Windows 실행 파일과 검증 결과](checks/continuity/PATROL.md) · [58레벨 사냥과 SP 배분](checks/continuity/patrol-7f34133e/combat.json) · [계산 시간 비교](checks/continuity/patrol-7f34133e/pace.json)
