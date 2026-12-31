@@ -1,0 +1,102 @@
+{
+  "heavyArcher": {
+    "job": 163755740260,
+    "code": "fdb9b7d81f9bd8a2c1f26e9bd8cf5510c7ce2fdd",
+    "ci": 52894942857,
+    "passed": true,
+    "log": [
+      "START [",
+      "heavyArcher arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"heavyArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "Grant [50,\"archer\",\"heavyArcher\",1,true,\"KeyH\",540,0,0]",
+      "heavyArcher learned {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "SHOP blacksmith 9975",
+      "heavyArcher rejoin {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "heavyArcher speak {\"name\":\"finale_0_0\",\"x\":610.8960000000002,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+      "LIN_SCRIPT heavyArcher [[\"전직가\",\"솔바람 초소에서 딱 한 장만 바람을 거슬러 날았어요. 그 검은 잎이 이쪽으로 왔군요.\"],[\"신호수 린\",\"저쪽 강가에서 제 목소리가 들려요. 저는 어제 여기 없었거든요.\"],[\"전직가\",\"뭐라고 하는데요?\"],[\"신호수 린\",\"실종자 명단을 읽고 있어요. 그런데 마지막에 제 이름도 있어요.\"],[\"전직가\",\"그 명단, 제가 가져올게요. 여기서 계속 말을 걸어 줘요. 어느 쪽이 진짜인지 알 수 있게.\"],[\"신호수 린\",\"강바닥에서 종이 울리면 둑에 새겨진 글자가 떠오른대요.\"],[\"전직가\",\"장궁을 겨눌 때처럼 한쪽 눈을 감아 보세요. 건너편 둑까지 한 줄로 들어오죠?\"],[\"신호수 린\",\"물속에서 종이 세 번 울리면 발밑을 봐요. 둑을 타고 파도가 올라와요.\"],[\"신호수 린\",\"떠나기 전에 오른쪽 샘에 손을 담그고 가요. 안개 속에서 쓰러져도 이 나루로 돌아올 수 있게요.\"],[\"신호수 린\",\"오늘 아침엔 물을 거슬러 올라오는 게 있더라고요. 네모나고, 달그락거리고…\"],[\"전직가\",\"작은 배요?\"],[\"신호수 린\",\"배에 저런 반찬 냄새가 나나요?\"]]",
+      "heavyArcher accept {\"name\":\"finale_0_0\",\"x\":556,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+      "SHOP vendor 9950",
+      "heavyArcher portal {\"name\":\"finale_0_0\",\"x\":2024.7659999999864,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+      "heavyArcher hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · E · 시즈모드\\n안전한 땅에 활을 고정해 피해를 높여요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+      "CAST [50,\"archer\",\"heavyArcher\",1,true,\"KeyH\",480,74.917,9950]",
+      "AFTER [50,\"archer\",\"heavyArcher\",1,true,\"KeyH\",509.0270000000005,66.0618000000004,9950] {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n10 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+      "heavyArcher return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":50,\"second\":\"heavyArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n10 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+      "SCORE 10",
+      "RESTORED [1,null,null,0,true,null,50,0,0]"
+    ]
+  },
+  "shadowArcher": {
+    "job": 163755740609,
+    "code": "fdb9b7d81f9bd8a2c1f26e9bd8cf5510c7ce2fdd",
+    "ci": 52894942857,
+    "passed": true,
+    "log": [
+      "START [",
+      "shadowArcher arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"shadowArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "Grant [50,\"archer\",\"shadowArcher\",1,true,\"KeyH\",540,0,0]",
+      "shadowArcher learned {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "SHOP blacksmith 9975",
+      "shadowArcher rejoin {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "shadowArcher speak {\"name\":\"finale_0_0\",\"x\":610.9739999999999,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+      "LIN_SCRIPT shadowArcher [[\"전직가\",\"솔바람 초소에서 딱 한 장만 바람을 거슬러 날았어요. 그 검은 잎이 이쪽으로 왔군요.\"],[\"신호수 린\",\"저쪽 강가에서 제 목소리가 들려요. 저는 어제 여기 없었거든요.\"],[\"전직가\",\"뭐라고 하는데요?\"],[\"신호수 린\",\"실종자 명단을 읽고 있어요. 그런데 마지막에 제 이름도 있어요.\"],[\"전직가\",\"그 명단, 제가 가져올게요. 여기서 계속 말을 걸어 줘요. 어느 쪽이 진짜인지 알 수 있게.\"],[\"신호수 린\",\"강바닥에서 종이 울리면 둑에 새겨진 글자가 떠오른대요.\"],[\"전직가\",\"제 그림자를 먼저 보낼게요. 물빛이 눈부셔도 그늘 안에선 글자가 보일 거예요.\"],[\"신호수 린\",\"물속에서 종이 세 번 울리면 발밑을 봐요. 둑을 타고 파도가 올라와요.\"],[\"신호수 린\",\"떠나기 전에 오른쪽 샘에 손을 담그고 가요. 안개 속에서 쓰러져도 이 나루로 돌아올 수 있게요.\"],[\"신호수 린\",\"오늘 아침엔 물을 거슬러 올라오는 게 있더라고요. 네모나고, 달그락거리고…\"],[\"전직가\",\"작은 배요?\"],[\"신호수 린\",\"배에 저런 반찬 냄새가 나나요?\"]]",
+      "shadowArcher accept {\"name\":\"finale_0_0\",\"x\":556,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+      "SHOP vendor 9950",
+      "shadowArcher portal {\"name\":\"finale_0_0\",\"x\":2024.2979999999861,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+      "shadowArcher hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · E · 그림자 화살\\n먼저 켜고 기본 공격으로 다른 적도 맞혀요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+      "CAST [50,\"archer\",\"shadowArcher\",1,true,\"KeyH\",290,74.9499,9950]",
+      "AFTER [50,\"archer\",\"shadowArcher\",1,true,\"KeyH\",359.7109999999989,57.94120000000018,9950] {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n7 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+      "shadowArcher return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":50,\"second\":\"shadowArcher\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n7 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+      "SCORE 7",
+      "RESTORED [1,null,null,0,true,null,50,0,0]"
+    ]
+  },
+  "darkKnight": {
+    "job": 163755740634,
+    "code": "fdb9b7d81f9bd8a2c1f26e9bd8cf5510c7ce2fdd",
+    "ci": 52894942857,
+    "passed": true,
+    "log": [
+      "START [",
+      "darkKnight arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "Grant [50,\"warrior\",\"darkKnight\",1,true,\"KeyH\",540,0,0]",
+      "darkKnight learned {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "SHOP blacksmith 9975",
+      "darkKnight rejoin {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "darkKnight speak {\"name\":\"finale_0_0\",\"x\":611.0000000000005,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+      "LIN_SCRIPT darkKnight [[\"전직가\",\"잿빛 관문에서 그자가 아르덴 경의 갑옷 틈에 떨군 잎이네요. 살아 계시단 말에 겨우 숨을 돌렸죠.\"],[\"신호수 린\",\"저쪽 강가에서 제 목소리가 들려요. 저는 어제 여기 없었거든요.\"],[\"전직가\",\"뭐라고 하는데요?\"],[\"신호수 린\",\"실종자 명단을 읽고 있어요. 그런데 마지막에 제 이름도 있어요.\"],[\"전직가\",\"그 명단, 제가 가져올게요. 여기서 계속 말을 걸어 줘요. 어느 쪽이 진짜인지 알 수 있게.\"],[\"신호수 린\",\"강바닥에서 종이 울리면 둑에 새겨진 글자가 떠오른대요.\"],[\"전직가\",\"대검 끝을 둑에 대 볼게요. 저 깊은 데서 울려도 손잡이까지 떨리거든요.\"],[\"신호수 린\",\"물속에서 종이 세 번 울리면 발밑을 봐요. 둑을 타고 파도가 올라와요.\"],[\"신호수 린\",\"떠나기 전에 오른쪽 샘에 손을 담그고 가요. 안개 속에서 쓰러져도 이 나루로 돌아올 수 있게요.\"],[\"신호수 린\",\"오늘 아침엔 물을 거슬러 올라오는 게 있더라고요. 네모나고, 달그락거리고…\"],[\"전직가\",\"작은 배요?\"],[\"신호수 린\",\"배에 저런 반찬 냄새가 나나요?\"]]",
+      "darkKnight accept {\"name\":\"finale_0_0\",\"x\":556,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+      "SHOP vendor 9950",
+      "darkKnight portal {\"name\":\"finale_0_0\",\"x\":2024.8959999999881,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+      "darkKnight hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · R · 흑염십자참\\n줄지은 적을 검기로 꿰뚫어요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+      "CAST [50,\"warrior\",\"darkKnight\",1,true,\"KeyH\",340,59.95,9950]",
+      "AFTER [50,\"warrior\",\"darkKnight\",1,true,\"KeyH\",363.597000000001,52.19739999999999,9950] {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n7 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+      "darkKnight return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":50,\"second\":\"darkKnight\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n7 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+      "SCORE 7",
+      "RESTORED [1,null,null,0,true,null,50,0,0]"
+    ]
+  },
+  "druid": {
+    "job": 163755740639,
+    "code": "fdb9b7d81f9bd8a2c1f26e9bd8cf5510c7ce2fdd",
+    "ci": 52894942857,
+    "passed": true,
+    "log": [
+      "START [",
+      "druid arrive {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":30,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "Grant [50,\"mage\",\"druid\",1,true,\"KeyH\",580,0,0]",
+      "druid learned {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "SHOP blacksmith 9975",
+      "druid rejoin {\"name\":\"finale_0_0\",\"x\":520,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"right\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\n→\\n신호수 린 만나기\",\"key\":\"→\"}",
+      "druid speak {\"name\":\"finale_0_0\",\"x\":610.9480000000001,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":0,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물안개 종나루\\n신호수 린 만나기\\n0 / 1\",\"hint\":[\"talk\",\"신호수 린 만나기\",650,326,\"\",true],\"card\":\"✦\\nSPACE\\n신호수 린 만나기\",\"key\":\"SPACE\"}",
+      "LIN_SCRIPT druid [[\"전직가\",\"아르카나에서 들었던 그 음이에요. 사람이 이름을 잊을 때마다 낮아지던 소리.\"],[\"신호수 린\",\"저쪽 강가에서 제 목소리가 들려요. 저는 어제 여기 없었거든요.\"],[\"전직가\",\"뭐라고 하는데요?\"],[\"신호수 린\",\"실종자 명단을 읽고 있어요. 그런데 마지막에 제 이름도 있어요.\"],[\"전직가\",\"그 명단, 제가 가져올게요. 여기서 계속 말을 걸어 줘요. 어느 쪽이 진짜인지 알 수 있게.\"],[\"신호수 린\",\"강바닥에서 종이 울리면 둑에 새겨진 글자가 떠오른대요.\"],[\"전직가\",\"물풀한테 부탁해 볼까요? 종이 울리는 동안만 잎을 좀 걷어 달라고요.\"],[\"신호수 린\",\"물속에서 종이 세 번 울리면 발밑을 봐요. 둑을 타고 파도가 올라와요.\"],[\"신호수 린\",\"떠나기 전에 오른쪽 샘에 손을 담그고 가요. 안개 속에서 쓰러져도 이 나루로 돌아올 수 있게요.\"],[\"신호수 린\",\"오늘 아침엔 물을 거슬러 올라오는 게 있더라고요. 네모나고, 달그락거리고…\"],[\"전직가\",\"작은 배요?\"],[\"신호수 린\",\"배에 저런 반찬 냄새가 나나요?\"]]",
+      "druid accept {\"name\":\"finale_0_0\",\"x\":556,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+      "SHOP vendor 9950",
+      "druid portal {\"name\":\"finale_0_0\",\"x\":2024.5319999999858,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"dropThrough\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n↓\\n물잠긴 이정표 이동\",\"key\":\"↓\"}",
+      "druid hunt {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n0 / 95점\\n일반 1점 · 무리 대장 3점\\n첫 실전 · R · 태양꽃 광선\\n지상에서 두 적을 광선으로 이어요\\n선택 보상 · 혼합 물약 8개\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+      "CAST [50,\"mage\",\"druid\",1,true,\"KeyH\",330,74.9333,9950]",
+      "AFTER [50,\"mage\",\"druid\",1,true,\"KeyH\",401.6409999999976,57.538600000000116,9950] {\"name\":\"finale_0_1\",\"x\":310,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n물잠긴 이정표\\n나루토끼 토벌\\n6 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티 · 피난길 돕기 (최대 20점)\",\"hint\":[],\"card\":\"\",\"key\":null}",
+      "druid return {\"name\":\"finale_0_0\",\"x\":1890,\"y\":574,\"level\":50,\"second\":\"druid\",\"step\":1,\"pinned\":\"lastleaf:0\",\"panel\":true,\"main\":\"메인 퀘스트\\n물길에 쓴 이름\\n오른쪽 → 포탈 · 물잠긴 이정표\\n나루토끼 토벌\\n6 / 95점\\n일반 1점 · 무리 대장 3점\\n선택 · 베티에게 부탁 받기 ›\",\"hint\":[\"right\",\"물잠긴 이정표 이동\",2070,308,\"\",true],\"card\":\"✦\\n→\\n물잠긴 이정표 이동\",\"key\":\"→\"}",
+      "SCORE 6",
+      "RESTORED [1,null,null,0,true,null,50,0,0]"
+    ]
+  }
+}

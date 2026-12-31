@@ -1,0 +1,114 @@
+{
+  "commit": "bf3294229b7b49e4e964171b1f065b1ccd923dfb",
+  "run": 52892596613,
+  "priorLab": "46db0d247d4cb8c95b68e06c620549e2874a42a5",
+  "previous": {
+    "job": "druid",
+    "writes": 3,
+    "before": {
+      "level": 49,
+      "xp": 43,
+      "rank": 0,
+      "count": null,
+      "coins": 2300,
+      "learned": false,
+      "slots": [
+        "druidLinkBeam"
+      ],
+      "key": null,
+      "token": false,
+      "last": false
+    },
+    "after": {
+      "level": 50,
+      "xp": 0,
+      "rank": 1,
+      "count": 20,
+      "coins": 2300,
+      "learned": true,
+      "slots": [
+        "druidLinkBeam",
+        "druidWorldTree"
+      ],
+      "key": "KeyH",
+      "token": true,
+      "last": false
+    }
+  },
+  "fixed": [
+    {
+      "job": "druid",
+      "writes": 3,
+      "before": {
+        "level": 49,
+        "xp": 43,
+        "rank": 0,
+        "count": null,
+        "coins": 2300,
+        "learned": false,
+        "slots": [
+          "druidLinkBeam"
+        ],
+        "key": null,
+        "token": false,
+        "last": false
+      },
+      "after": {
+        "level": 49,
+        "xp": 43,
+        "rank": 0,
+        "count": null,
+        "coins": 2300,
+        "learned": false,
+        "slots": [
+          "druidLinkBeam"
+        ],
+        "key": null,
+        "token": false,
+        "last": false
+      }
+    },
+    {
+      "job": "shadowArcher",
+      "writes": 3,
+      "before": {
+        "level": 57,
+        "xp": 179,
+        "rank": 0,
+        "count": 7,
+        "coins": 2301,
+        "learned": false,
+        "slots": [
+          "shadowEnchant"
+        ],
+        "key": null,
+        "token": false,
+        "last": false
+      },
+      "after": {
+        "level": 57,
+        "xp": 179,
+        "rank": 0,
+        "count": 7,
+        "coins": 2301,
+        "learned": false,
+        "slots": [
+          "shadowEnchant"
+        ],
+        "key": null,
+        "token": false,
+        "last": false
+      }
+    }
+  ],
+  "paired": [
+    "REFUSAL_PASS druid",
+    "GRANT 0 [{\"id\":\"druid\",\"name\":\"가람숲\",\"lv\":50,\"xp\":0,\"coins\":2300,\"rank\":1,\"count\":20,\"saved\":\"가람숲\"},{\"id\":\"shadowArcher\",\"name\":\"가람달\",\"lv\":57,\"xp\":179,\"coins\":2301,\"rank\":0,\"count\":7,\"saved\":null}]",
+    "BACKUP_REFUSED",
+    "REFUSAL_PASS shadowArcher",
+    "GRANT 1 [{\"id\":\"druid\",\"name\":\"가람숲\",\"lv\":50,\"xp\":0,\"coins\":2300,\"rank\":1,\"count\":20,\"saved\":\"가람숲\"},{\"id\":\"shadowArcher\",\"name\":\"가람달\",\"lv\":57,\"xp\":179,\"coins\":2301,\"rank\":1,\"count\":20,\"saved\":\"가람달\"}]",
+    "UNDO 0 [{\"id\":\"druid\",\"name\":\"가람숲\",\"lv\":49,\"xp\":43,\"coins\":2300,\"rank\":0,\"count\":null,\"saved\":null},{\"id\":\"shadowArcher\",\"name\":\"가람달\",\"lv\":57,\"xp\":179,\"coins\":2301,\"rank\":1,\"count\":20,\"saved\":\"가람달\"}]",
+    "UNDO 1 [{\"id\":\"druid\",\"name\":\"가람숲\",\"lv\":49,\"xp\":43,\"coins\":2300,\"rank\":0,\"count\":null,\"saved\":null},{\"id\":\"shadowArcher\",\"name\":\"가람달\",\"lv\":57,\"xp\":179,\"coins\":2301,\"rank\":0,\"count\":7,\"saved\":null}]",
+    "TWO_SLOTS_PASS"
+  ]
+}

@@ -85,7 +85,22 @@ async function play(browser,url){
   await move(513);await t.waitForTimeout(210);
   await rejoin();await check('rejoin','right',who);await move(610);
   await check('speak','talk',who);await key('Space');await t.waitForFunction(()=>StoryEvents.active());
-  await t.waitForTimeout(350);await key('Escape');
+  await t.waitForFunction(()=>StoryDialogue.active());
+  const speech=[];
+  for(let n=0;n<55;n++){
+   await t.waitForTimeout(155);
+   const row=await t.evaluate(()=>StoryDialogue.active()?[$('ld-name').textContent,$('ld-line').textContent,document.querySelector('#leaf-dialogue .ld-next span').textContent]:null);
+   if(!row)break;
+   if(row[2]!=='바로 보기'&&speech.at(-1)?.[1]!==row[1]){
+    speech.push(row.slice(0,2));
+    if(row[1].includes('종이 세 번'))await shot('bell');
+    if(row[1].includes('오른쪽 샘'))await shot('spring');
+   }
+   await key('Space');
+  }
+  const bell=speech.findIndex(row=>row[1].includes('강바닥에서 종이'));
+  console.log('LIN_SCRIPT',second,JSON.stringify(speech));
+  assert(bell>=0);assert.match(speech[bell+2][1],/종이 세 번.*파도/);assert.match(speech[bell+3][1],/오른쪽 샘/);
   const next=await check('accept','right',hunt);assert.equal(next.step,1);assert.match(next.main,/95점/);
   assert.match(next.main,/오른쪽 → 포탈 · 물잠긴 이정표/);
   await shop(1510,'vendor');await move(next.hint[2]-46);
