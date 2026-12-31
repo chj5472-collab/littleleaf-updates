@@ -159,3 +159,33 @@ for(const job of ['mage','archer','fighter'])test(job+' keeps the oath in Q on a
  assert.equal(row().objectives[0].label,previous);assert(!p.job);
  assert(!p.story.journal.windhaven.items['pass_'+job]);
 });
+
+for(const job of ['mage','archer','fighter'])test(job+' 첫 전직 저장 실패와 광장행 포탈',async()=>{
+ const c=world(job),{p,r,j,cross}=inspect(c),town=j.paths[job][0];
+ cross(town);cross(town+'_hall');p.x=535;
+ const b=p.story.journal;b.firstOath={job,stage:6};b.firstSkillVersion=1;
+ p.equipment={weapon:'knife'};p.gear={equipped:{hat:'h'},firstEquipped:{gloves:'g'}};
+ const raw=JSON.stringify(p),gear=p.gear;
+ let note,art=0,slot;
+ c.msg=x=>note=x;c.prepareChangedPlayerArt=()=>art++;
+ c.setFirstJob=id=>{p.job=id;p.secondJob=null;p.jobSkills={};p.equipment={};b.firstSkillVersion=2};
+ c.maxHP=()=>{p.gear.firstEquipped.hat=p.gear.equipped.hat;p.gear.equipped.hat=null;return 204};
+ for(const save of [()=>false,()=>{throw Error('quota')},()=>undefined]){
+  c.save=save;assert(j.speak());await flush();assert.match(note,/저장/);
+  assert.equal(JSON.stringify(p),raw);assert.equal(p.gear,gear);assert.equal(art,0);
+ }
+ c.save=()=>{slot=JSON.stringify(p);return true};assert(j.speak());await flush();
+ assert.equal(slot,JSON.stringify(p));assert.equal(art,1);assert.equal(p.job,job);assert.equal(b.firstOath.stage,7);
+ for(const id of [town+'_hall',town+'_market']){
+  if(id.endsWith('_market'))cross(id);
+  p.x=535;assert.equal(r.guidance()[0],'left');assert.equal(r.guidance()[2],150);
+  if(id.endsWith('_market')){
+   const room=c.MAPS[p.map],merchant={};room.shops=[merchant];c.Story.shopAt=()=>merchant;
+   assert.equal(r.guidance().length,0);c.Story.shopAt=()=>null;
+  }else{
+   c.LeafCityDrills={active:()=>true};assert.equal(r.guidance().length,0);delete c.LeafCityDrills;
+  }
+  p.x=150;p.y=540;assert.notEqual(r.guidance()[0],'dropThrough');assert(!r.portal());
+  p.y=574;assert.equal(r.guidance()[0],'dropThrough');cross(town);assert.equal(j.active().current().id,'vow:'+town+':0');
+ }
+});

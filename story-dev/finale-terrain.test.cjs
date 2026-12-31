@@ -42,6 +42,10 @@ test('18 fields preserve encounters, portal clearance, stable respawns and raise
   }
   c.LeafFinale.tick(.02);
   assert.deepEqual(c.mobs.map(m=>[m.x,m.y,m.elite,m.level,m.hp]),initial);
+  // Both the warrior's Grasp and the breaker's carry can change home/base.
+  for(const m of c.mobs)Object.assign(m,{alive:false,t:0,home:558,base:574,x:558,y:574});
+  c.LeafFinale.tick(.02);
+  assert.deepEqual(c.mobs.map(m=>[m.x,m.y,m.elite,m.level,m.hp]),initial);
  }
  assert.equal(groves,6);
 });
