@@ -494,23 +494,26 @@ window.LeafJobChapters=(()=>{
  }
  // Swap in an isolated receipt and save it together with the XP. The normal
  // gainXP call saves itself, so defer that write until both updates are ready.
- function saveHandoff(owner,key,next,xp=0){
-  const had=Object.hasOwn(owner,key),prior=owner[key],hero=p;
+ function saveHandoff(owner,key,next,xp=0,related=[],notice='저장하지 못했어요. 저장 공간을 확인한 뒤 다시 말을 걸어 주세요.'){
+  const hero=p,writes=[[owner,key,next],...related];
+  const rollback=writes.map(([object,id])=>[object,id,Object.hasOwn(object,id),object[id]]);
   const stats=xp&&{level:hero.level,xp:hero.xp,hp:hero.hp,mp:hero.mp};
   const pending=typeof levelUpPending!=='undefined'&&levelUpPending;
   if(Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!window.LeafFieldReaction?.active?.()){
-   owner[key]=next;
    try{
+    for(const [object,id,value] of writes)object[id]=value;
     if(xp)gainXP(xp,false);
     if(save()!==false)return true;
    }catch{}
-   if(had)owner[key]=prior;else delete owner[key];
+   for(const [object,id,had,prior] of rollback){
+    if(had)object[id]=prior;else delete object[id];
+   }
    if(stats){
     Object.assign(hero,stats);
     if(typeof levelUpPending!=='undefined')levelUpPending=pending;
    }
   }
-  hud();msg('저장하지 못했어요. 저장 공간을 확인한 뒤 다시 말을 걸어 주세요.');
+  hud();msg(notice);
   return false;
  }
  function archiveTalk(){
@@ -518,9 +521,8 @@ window.LeafJobChapters=(()=>{
   const {key,rows,ready,offered,across}=a;
   if(!rows){
    const book=journal(),record=book.surveys?.[key];
-   if(record)record.copy=true;
-   else (book.rubbings??={})[key]=true;
-   save();hud();msg(record?'탁본을 떠 두었습니다. '+archivist+'에게 보고하세요.':'푸른 탁본 보관 · 마을에서 마렌의 의뢰를 받은 뒤 보고하세요.');return true;
+   if(!(record?saveHandoff(record,'copy',true):saveHandoff(book,'rubbings',{...book.rubbings,[key]:true})))return true;
+   hud();msg(record?'탁본을 떠 두었습니다. '+archivist+'에게 보고하세요.':'푸른 탁본 보관 · 마을에서 마렌의 의뢰를 받은 뒤 보고하세요.');return true;
   }
   const accept=a.mark==='sideOffer';
   if(!accept&&!ready.length){
@@ -973,26 +975,26 @@ window.LeafJobChapters=(()=>{
   if(serial(api.key)===6)lines.push(...exchange('middle'));
   const credit=(result,pick)=>{
    if(api.current()?.id!==q.id)return;
-   const j=journal(),book=j.pilgrimage??={};
+   const j=journal(),book=j.pilgrimage||{},extra=[];
    // Never rewrite a completed chapter when F8 reopens it. Older saves
    // without an answer keep the unbranched report, even on replay.
    if(serial(api.key)===11&&(pick===0||pick===1)&&book[api.key]?.reunion?.pick===pick&&
       (j.labVowThrough?.[api.key]??0)<12){
     const saved=j.roadAnswers?.[api.key];
-    if(saved!==0&&saved!==1)j.roadAnswers={...j.roadAnswers,[api.key]:pick};
+    if(saved!==0&&saved!==1)extra.push([j,'roadAnswers',{...j.roadAnswers,[api.key]:pick}]);
    }
-   if(serial(api.key)===1)window.LeafFirstTrails?.record(api.key,book[api.key]);
+   if(serial(api.key)===1){
+    const draft={firstTrails:j.firstTrails};
+    window.LeafFirstTrails?.record(api.key,book[api.key],draft);
+    if(draft.firstTrails!==j.firstTrails)extra.push([j,'firstTrails',draft.firstTrails]);
+   }
    const xp=replayStep(api.key)?0:levelXP(q.level);
    const page={step:serial(api.key)+1,count:0,seen:[]};
-   // A town report opens a route or the promotion. Commit it with the XP
-   // so a failed save leaves the same NPC available for another attempt.
-   if(!next){
-    if(!saveHandoff(book,api.key,page,xp))return;
-   }else{
-    book[api.key]=page;
-    if(xp)gainXP(xp);
-    save();
-   }
+   // The first encounter, answer and XP belong to the same saved step.
+   const hearth=j.hearth?.[api.key];
+   if(!next&&hearth?.won&&!hearth.read)extra.push([hearth,'read',true]);
+   if(!j.pilgrimage)extra.push([j,'pilgrimage',book]);
+   if(!saveHandoff(book,api.key,page,xp,extra))return;
    hud();
    const earned=xp?'+'+xp+' EXP':'다시 보기';
    const follow=!next&&active()?.current();
@@ -1097,7 +1099,7 @@ window.LeafJobChapters=(()=>{
   const key=map().journey.key;
   const extra=all.get(key)?.completed()&&!journal().recalledAnimals?.[key]?memory(key):[];
   void play([[npc.name,npc.line],...extra],()=>{
-   if(extra.length){(journal().recalledAnimals??={})[key]=true;save()}
+   if(extra.length)saveHandoff(journal(),'recalledAnimals',{...journal().recalledAnimals,[key]:true})
   });
   return true;
  }
