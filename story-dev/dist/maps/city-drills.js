@@ -337,5 +337,5 @@ window.LeafCityDrills=(()=>{
   const x=px+(s.target?.x??p.x)-p.x,y=py+ground-p.y;
   return {x,y,left:x-52,right:x+52,top:y-122,bottom:y+4};
  }
- return Object.freeze({enter,talk,draw,slime,hit,tick,bounds,images:()=>[]});
+ return Object.freeze({enter,talk,draw,slime,hit,tick,bounds,active:()=>valid(visit)&&(visit.playing||visit.asking||visit.praise>0),images:()=>[]});
 })();

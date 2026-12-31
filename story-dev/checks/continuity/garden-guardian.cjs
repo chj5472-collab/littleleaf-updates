@@ -20,6 +20,7 @@ function kit({role,skills}){
  return buttons.map((id,i)=>[id,keys[i],p.jobSkills[id]]);
 }
 const loadouts={
+ darkKnight:{abyssGrasp:3},
  druid:{druidGarden:15,druidBond:7,druidRain:10,druidSun:5},
  breaker:{ironGrab:4,groundUpper:4,redline:4},
  qigong:{innerQi:1,energyPalm:5,qiVortex:6},
@@ -55,7 +56,55 @@ async function run(b,url,role){
   await page.reload({waitUntil:'domcontentloaded'});await page.click('#titleStart');
   await page.click('.save-slot:not(.empty-slot)');await page.click('#enterSlot');await idle();
   assert(await page.evaluate(h=>h.every(([id,k,r])=>controlOnKey(k)===keyboardControl(id)&&p.jobSkills[id]===r),hot));
-  if(role==='druid'){
+  if(role==='darkKnight'){
+   await load(3);
+   // Capture original seats first. Stage casting range on a real field,
+   // use the keyboard skill and let the normal respawn clock run.
+   const cohort=await page.evaluate(()=>{
+    const origin=mobs.filter(m=>m.base===GROUND).sort((a,b)=>a.home-b.home)[0];
+    Object.assign(p,{dir:1,x:origin.home-118,y:GROUND});cam=cameraForPlayer();
+    return mobs.map(m=>[m.home,m.base]);
+   });
+   await key('D');await page.waitForFunction(()=>action?.kind==='abyssGrasp'&&action.ticks>0);
+   await shot('pull');await ready();
+   const changed=await page.evaluate(seats=>{
+    const pulled=mobs.filter(m=>m.alive&&m.home!==seats[m.fieldSlot][0]);
+    window.pulledOld=pulled;
+    for(const m of pulled)damageMob(m,'basic',1,1e6,0,false);
+    return pulled.map(m=>[m.fieldSlot,m.home,m.base,m.paid]);
+   },cohort);
+   assert(changed.length&&changed.every(d=>d[3]));
+   await page.waitForFunction(()=>pulledOld.every(m=>mobs[m.fieldSlot]!==m),null,{timeout:33000});
+   const returned=await page.evaluate(()=>mobs.map(m=>[m.home,m.base]));
+   assert.deepEqual(returned,cohort);checks.push({changed,returned:changed.map(d=>returned[d[0]])});
+   await load(0);await load(4);
+   await page.keyboard.down('ArrowRight');
+   try{await page.waitForFunction(()=>mobs.some(m=>m.finaleBoss&&m.x-p.x<465))}
+   finally{await page.keyboard.up('ArrowRight')}
+   await ready();
+   const readBoss=()=>page.evaluate(()=>{
+    const m=mobs.find(m=>m.finaleBoss);return {home:m.home,base:m.base,hp:m.hp,held:graspHolds(m),cd:m.cd,warning:m.warn?.t??0};
+   });
+   await page.evaluate(()=>{
+    const draw=ctx.fillText;
+    window.bossLabels=[];
+    ctx.fillText=function(text,x,y,...rest){
+     if(String(text).includes(mobs.find(m=>m.finaleBoss)?.name)){
+      window.bossLabels.push([String(text),y]);
+     }
+     return draw.call(this,text,x,y,...rest);
+    };
+    window.finishLabels=()=>{ctx.fillText=draw;return window.bossLabels};
+   });
+   const first=await readBoss();await key('D');await page.waitForFunction(()=>action?.kind==='abyssGrasp'&&action.ticks>0);
+   const during=await readBoss();await shot('anchor');await ready();const end=await readBoss();
+   const labels=await page.evaluate(()=>finishLabels());
+   assert(labels.length&&labels.every(([t,y])=>y===56&&t.includes('Lv.60 ')&&t.includes('%')),JSON.stringify(labels.slice(0,4)));
+   checks.push({first,during,end,label:labels[0][0]});
+   assert(!during.held&&end.hp<first.hp);
+   assert.equal(end.home,first.home);assert.equal(end.base,first.base);
+   assert(during.cd<first.cd||during.warning!==first.warning);
+  }else if(role==='druid'){
    await load(3);
    await page.waitForFunction(()=>druidGardenPlants.some(n=>n.state==='waiting'));
    const check=await page.evaluate(()=>{
@@ -104,7 +153,10 @@ async function run(b,url,role){
    await page.waitForFunction(()=>action?.kind==='groundUpper'&&action.linked);
    const upper=await page.evaluate(info);checks.push({before,upper});
    assert(upper.x>before.x+300);assert.equal(upper.guardian[0][1],before.guardian[0][1]);
-   await shot('upper');await ready();await key('G');
+   await shot('upper');await ready();
+   const after=await page.evaluate(info);checks.push({after});
+   assert.equal(after.guardian[0][1],before.guardian[0][1]);assert(after.guardian[0][2]<upper.guardian[0][2]);
+   await key('G');
    await cue('G','발사');await cue('G','강타');await key('G',12);
    await page.waitForFunction(()=>action?.kind==='redline'&&action.perfect);
   }else if(role==='qigong'){

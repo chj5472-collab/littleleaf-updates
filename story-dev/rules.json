@@ -825,5 +825,6 @@
   ["index.html","전직 1 SP + Lv.11–30 매 레벨 1 SP = 총 21 SP","Lv.10~29 매 레벨 3 SP · 총 60 SP · 1차 스킬 6종 모두 마스터 가능"],
   ["index.html","<script src=\"fighter.js?v=zero-impact\"></script>","<script src=\"fighter.js?v=zero-impact\"></script><script src=\"gear/stomp.js\"></script>"],
   ["game.js","if(!front)drawFighterSprite(g,x,y,scale,walk,pose);","if(!front)drawFighterSprite(g,x,y,scale,walk,pose?.kind===\"thunderStomp\"?LeafStomp.pose(pose):pose);"],
-  ["game.js","(p.jobSkills?.wisdom||0)*25","Math.round(firstPower('wisdom')*25)"]
+  ["game.js","(p.jobSkills?.wisdom||0)*25","Math.round(firstPower('wisdom')*25)"],
+  ["game.js","if(action?.target===m&&((action.kind==='ironGrab'","if(action?.target===m&&!m.boss&&!m.roadBoss&&!m.storyBoss&&!m.finaleBoss&&((action.kind==='ironGrab'"]
 ]

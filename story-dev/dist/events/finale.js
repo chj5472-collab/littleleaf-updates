@@ -306,7 +306,7 @@ window.LeafFinale=(()=>{
   const patrols=book?.patrols||!(book?.step>0&&book.step<6);
   const hp=boss?[21000,33000,50000,71000,98000,152000][c]:Math.round((390+l*25+l*l*.95)*(k%11===10?1.65:1)*(patrols?2.3+.22*c:1));
   const foe=c*3+stage-1,elite=!boss&&k%11===10;
-  return {...spawn(x,y),foe,role:boss?'keeper':roles[foe],elite,name:(elite?'정예 ':'')+map.mob,level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,
+  return {...spawn(x,y),foe,role:boss?'keeper':roles[foe],elite,name:(elite?'정예 ':'')+map.mob,level,monsterId:map.storyId+'_mob',finale:true,finaleBoss:boss,boss,fieldSlot:k,
    hp,maxHP:hp,touch:boss?[41,50,61,71,83,96][c]:Math.round(23+l*1.18),xp:fieldXP(level,c,patrols),paid:false,
    finaleRematch:!!current()?.books[c]?.boss,cd:boss?2.5:2+k%4,cycle:k,mode:stage===4?c:(stage+c)%6};
  }
@@ -941,7 +941,12 @@ window.LeafFinale=(()=>{
    .sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
   // A multi-target attack can empty a whole platform on the 25th kill.
   // Reserve the first returning monster on the same floor.
-  if(!foe){waitingLeader={mobs,c,stage,base:fallen.base};return}
+  if(!foe){
+   // The killing blow may land on a platform with no original spawn.
+   const seats=now().finale.slots;
+   const base=seats.some(s=>s[1]===fallen.base)?fallen.base:seats[fallen.fieldSlot][1];
+   waitingLeader={mobs,c,stage,base};return;
+  }
   makeLeader(c,stage,foe,true);
  }
  function makeLeader(c,stage,foe,announce){
@@ -958,7 +963,10 @@ window.LeafFinale=(()=>{
   const {stage,chapter:c}=now().finale;
   if(stage&&stage<4)for(let i=0;i<mobs.length;i++){
    const m=mobs[i];if(!m.alive&&m.t<=0){
-    const fresh=mobs[i]=monster(now(),m.home,m.base,i);
+    // Pulls may move the patrol anchor across floors. The next occupant
+    // still belongs to the map's original slot, including its elite rank.
+    const seat=m.fieldSlot??i,[x,y]=now().finale.slots[seat];
+    const fresh=mobs[i]=monster(now(),x,y,seat);
     if(waitingLeader?.mobs===mobs&&waitingLeader.base===fresh.base&&waitingLeader.c===c&&waitingLeader.stage===stage){
      waitingLeader=null;
      if(!mobs.some(v=>v.alive&&v.echo))makeLeader(c,stage,fresh,true);
@@ -1109,7 +1117,9 @@ window.LeafFinale=(()=>{
   }
   drawKeeper(m,f.chapter);drawFireballBurn(m);
   const h=labelHeight(m);
-  drawMobHealth(m,h);
+  // Keep status stacks visible. The guardian's name, level and HP already
+  // share one fixed bar clear of the right-hand quest list.
+  if(!m.finaleBoss||m.cardStacks||m.darkMarks)drawMobHealth(m,h);
   if(m.alive&&m.echo)drawCrown(m,h);
   if(!m.boss||!m.alive)return;
   if(m.finaleBoss)window.LeafKeepers?.paint(ctx,m,artFor);
@@ -1117,7 +1127,7 @@ window.LeafFinale=(()=>{
   ctx.fillStyle='#180f24ed';ctx.fillRect(W/2-258,38,516,38);
   ctx.fillStyle='#a73150';ctx.fillRect(W/2-254,62,508*m.hp/m.maxHP,9);
   ctx.textAlign='center';ctx.font='bold 15px "Malgun Gothic",sans-serif';ctx.fillStyle='#ffefcb';
-  ctx.fillText((m.deep?m.elapsed.toFixed(1)+'초  ':'')+(m.barrier>time?'[기억의 갑옷]  ':'')+m.name+'  '+Math.ceil(m.hp/m.maxHP*100)+'%'+(m.warn?'  ·  '+['낙인','돌파','충격파 · 점프','세 갈래 메아리','여백으로 이동','양날 · 안쪽으로','거울 낙인'][m.warn.k]:''),W/2,56);
+  ctx.fillText((m.deep?m.elapsed.toFixed(1)+'초  ':'')+(m.barrier>time?'[기억의 갑옷]  ':'')+(m.finaleBoss&&m.level>0?'Lv.'+m.level+' ':'')+m.name+'  '+Math.ceil(m.hp/m.maxHP*100)+'%'+(m.warn?'  ·  '+['낙인','돌파','충격파 · 점프','세 갈래 메아리','여백으로 이동','양날 · 안쪽으로','거울 낙인'][m.warn.k]:''),W/2,56,498);
   window.LeafReturnRoad?.guide(ctx,m);
   ctx.restore();
  }

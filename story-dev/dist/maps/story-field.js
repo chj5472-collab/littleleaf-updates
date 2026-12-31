@@ -94,7 +94,7 @@ const StoryField=(()=>{
  });
  // Match the bar's local coordinates and keep the status icons between bar and name.
  function drawMonsterName(g,m,height,bar){
-  if(m.road||m.mossback||m.trialTarget)return;
+  if(m.road||m.mossback||m.trialTarget||m.finaleBoss)return;
   const left=StoryCamera.left();
   if(m.x<left-100||m.x>left+W+100)return;
   const name=monsters[m.monsterId]||m.name||MAPS[p.map]?.mob;

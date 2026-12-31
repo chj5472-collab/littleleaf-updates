@@ -63,9 +63,8 @@ window.LeafReunion=(()=>{
  // stale input cannot first mutate the object and then pass a reference check.
  function write(c,mark){
   if(!valid(c))return;
-  c.book.reunion=mark;
-  trace=null;
-  save();hud();
+  if(!LeafJobChapters.saveHandoff(c.book,'reunion',mark,0,[],'진행을 저장하지 못했어요. 같은 자리에서 다시 시도해 주세요.'))return;
+  trace=null;hud();
   return current();
  }
  const unarmed=()=>!!p.equipment&&!p.equipment.weapon&&(p.job==='archer'||p.job==='mage');
