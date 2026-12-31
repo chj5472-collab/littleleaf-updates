@@ -406,3 +406,19 @@ test('협력 던전의 궁극기 수련과 보고는 실제 출구만 안내한�
   g.p.x=m.width-150;assert(f.portal());assert.equal(g.MAPS[g.p.map],at(0));
  }
 });
+
+test('the journal keeps the first practical lesson when the next objective becomes a passage',async()=>{
+ const {g,f,go,book}=world();
+ g.p.x=650;assert(f.talk());await flush();go('finale_0_1');
+ book().first=f.goal(0,1)-1;const foe=g.mobs[0];foe.alive=false;f.killed(foe);
+ assert.equal(book().step,2);
+ const next=f.log().at(-1);
+ assert.match(next.description,/마지막으로 통과한 곳/);
+ g.LeafPractice={hint:()=>({heading:'R · 홀리 소드',detail:'정면을 베어요',reward:'혼합 물약 8개'})};
+ const active=f.log().at(-1);
+ assert.equal(active.map,next.map);assert.deepEqual(active.objectives,next.objectives);
+ assert(active.description.startsWith(next.description));assert.match(active.description,/첫 실전 · R · 홀리 소드/);
+ assert.equal(active.description.split('혼합 물약 8개').length,2);
+ g.LeafPractice.hint=()=>undefined;
+ assert.equal(f.log().at(-1).description,next.description);
+});
