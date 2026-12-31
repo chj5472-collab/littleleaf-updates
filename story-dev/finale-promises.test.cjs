@@ -33,6 +33,7 @@ test('첫 원정의 린에게 13개 전직별로 대답한다. 배운 기술과 
   assert(at>0);assert.equal(lines[at].npcId,'lin');assert.equal(lines[at+1].npcId,'player');
   const answer=lines[at+1].line;assert(answer.includes(sign),second);answers.add(answer);
   assert.equal(lines[at+2].npcId,'lin');assert.match(lines[at+2].line,/세 번/);
+  assert.equal(lines[at+3].npcId,'lin');assert.match(lines[at+3].line,/오른쪽 샘/);
   assert.equal(book.step,1);assert.equal(book.first,0);assert.equal(g.p.xp,0);
   if(job==='warrior'){
    assert.match(lines[0].line,/잿빛 관문.*아르덴 경의 갑옷 틈.*살아 계시/);
@@ -40,6 +41,14 @@ test('첫 원정의 린에게 13개 전직별로 대답한다. 배운 기술과 
   }
  }
  assert.equal(answers.size,13);
+});
+test('이미 등록한 종나루 샘 안내만 생략하고 종소리와 파도 경고를 유지한다',async()=>{
+ const g=game('archer','shadowArcher');
+ g.p.story.springs={last:g.MAPS[g.p.map].spring.id};
+ const lines=await g.speak();
+ assert(!lines.some(r=>r.line.includes('오른쪽 샘')));
+ assert(lines.some(r=>r.npcId==='lin'&&/종이 세 번.*파도/.test(r.line)));
+ assert.equal(g.p.story.journal.finale.books[0].step,1);
 });
 test('구버전 전직 식별자는 공통 조사 답변을 유지하고 다음 장의 말을 바꾸지 않는다',async()=>{
  const g=game('mage','chosen'),s=g.p.story.journal.finale;

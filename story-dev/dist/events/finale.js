@@ -1628,7 +1628,7 @@ window.LeafFinale=(()=>{
     const echo=c===0&&window.LeafJobChapters?.pledgeEcho?.('arrival');
     const rest=c===0&&now().spring&&p.story.springs?.last!==now().spring.id&&
      '린 떠나기 전에 오른쪽 샘에 손을 담그고 가요. 안개 속에서 쓰러져도 이 나루로 돌아올 수 있게요.';
-    const briefing=[echo&&'나 '+echo,prior,r.begin,c<5?clue:null,rest,r.guide+' '+warnings[c]].filter(Boolean);
+    const briefing=[echo&&'나 '+echo,prior,r.begin,c<5?clue:null,r.guide+' '+warnings[c],rest].filter(Boolean);
     const passage=window.LeafPassage?.scene(c,'brief');
     void play([dialogue(briefing.join('|')),...(passage?.steps||[])],()=>{
      const episode=window.LeafEpisodes?.begin(c);
