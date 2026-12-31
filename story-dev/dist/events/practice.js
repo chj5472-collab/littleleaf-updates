@@ -69,26 +69,70 @@ window.LeafPractice=(()=>{
       (typeof secondJobTestVisit!=='undefined'&&secondJobTestVisit))return;
   const area=MAPS[p.map]?.finale,journey=p.story?.journal?.finale,book=journey?.books?.[0];
   if(!area||area.grove||area.chapter!==0||area.stage!==1||journey?.chapter!==0||journey.ended||
-     !book||book.step<1||book.step>4||book.practice||!Object.hasOwn(tips,p.secondJob))return;
+     !Number.isInteger(book?.step)||book.step<1||book.step>5||book.practice||!Object.hasOwn(tips,p.secondJob))return;
   return book;
  }
  function room(){
   return Number.isSafeInteger(p.potions)&&p.potions>=0&&p.potions+quantity<=(window.LeafConsumables?.catalog?.().mixed_potion?.maxStack??999);
  }
+ // Match the action actually dispatched by the keyboard, including saved
+ // legacy slots. Never reserve a key or replace an intentional unbinding.
+ function label(control){
+  if(!control||typeof bindings==='undefined'||typeof controlOnKey!=='function')return '';
+  const k=Object.values(bindings).find(k=>k&&controlOnKey(k)===control);
+  return k?keyName(k):'';
+ }
+ function skillKey(id){
+  return p.jobSkills?.[id]>0&&typeof keyboardControl==='function'?label(keyboardControl(id)):'';
+ }
+ function ignition(){
+  return ['emberBloom','fireball','meteor'].find(id=>skillKey(id));
+ }
+ function summoned(){
+  return typeof fox!=='undefined'&&fox||typeof goblin!=='undefined'&&goblin||typeof crow!=='undefined'&&crow;
+ }
+ function usable(id){
+  if(!skillKey(id))return false;
+  if(id==='foxGather')return !!summoned();
+  if(id==='foxSummon'&&typeof fox!=='undefined'&&fox)return !skillKey('foxGather');
+  if(id==='elementBurst')return !!ignition();
+  if(id==='cardSnap')return !!label('basic')||typeof mobs!=='undefined'&&mobs.some(m=>m.alive&&m.cardStacks>0);
+  return true;
+ }
+ function tip(id){
+  if(id==='foxSummon'&&typeof fox!=='undefined'&&fox)return '다시 눌러 돌려보낸 뒤 새로 소환해요';
+  if(id==='cardSnap'){
+   const key=label('basic');
+   if(key)return '기본 공격('+key+')으로 카드를 꽂고 터뜨려요';
+  }
+  if(id==='emberBloom'){
+   const key=skillKey('elementBurst');
+   return key?'점화 후 3초 안에 원소 폭발('+key+')':'적을 향해 불꽃을 터뜨려요';
+  }
+  if(id==='elementBurst'){
+   const first=ignition();
+   if(first)return JOB_SKILLS[first].name+'('+skillKey(first)+') 후 불붙은 적을 향해 사용';
+   return '앞에 있는 적에게 먼저 화상을 입혀요';
+  }
+  if(id==='shadowEnchant'||id==='siegeMode'){
+   const key=label('basic');
+   if(key)return id==='siegeMode'?'활을 고정한 뒤 기본 공격('+key+')':'먼저 켜고 기본 공격('+key+')으로 다른 적도 맞혀요';
+  }
+  return tips[p.secondJob][id]||'사냥터에서 새 기술을 사용해 보세요';
+ }
  function hint(){
   if(!opportunity())return;
   const table=tips[p.secondJob],learned=advancementSkills().filter(id=>p.jobSkills?.[id]>0&&JOB_SKILLS[id]?.type==='active');
   const ordered=[...new Set([...Object.keys(table).filter(id=>learned.includes(id)),...learned])];
-  const key=id=>{
-   const action=keyboardControl(id);
-   return Object.values(bindings).find(k=>k&&controlOnKey(k)===action);
-  };
-  const id=ordered.find(key)||ordered[0];
-  const name=id?JOB_SKILLS[id].name:'2차 스킬',code=id&&key(id);
-  const heading=code?keyName(code)+' · '+name: name+(id?' 키 배정':' 배우기');
-  const detail=!code?'스킬 창에서 '+(id?'단축키를 정해요':'액티브 기술을 골라요'):table[id]||'사냥터에서 새 기술을 사용해 보세요';
-  const reward='혼합 물약 '+quantity+'개';
-  return {heading,detail,reward:room()?reward:'물약 칸을 비운 뒤 사용'};
+  const id=ordered.find(usable)||ordered[0],code=id&&skillKey(id),name=id?JOB_SKILLS[id].name:'2차 스킬';
+  let heading=code?code+' · '+name:name+(id?' 키 배정':' 배우기');
+  let detail;
+  if(!code){
+   detail=(label('skills')||'스킬 창')+' → 2차 직업 → '+(id?'퀵슬롯 배치':'액티브 스킬 배우기');
+  }else if(id==='cardSnap'&&!usable(id)){
+   heading='기본 공격 키 배정';detail='Esc → 단축키 → 기본 공격';
+  }else detail=tip(id);
+  return {heading,detail,reward:room()?'혼합 물약 '+quantity+'개':'물약 '+quantity+'개가 들어갈 자리를 비워요'};
  }
  function eligible(){
   return !!opportunity()&&!window.leafLoading&&!menuOpen&&!Story.paused&&room();
@@ -96,8 +140,16 @@ window.LeafPractice=(()=>{
  function credit(id){
   const book=opportunity();
   if(!book||!room())return;
+  // This is a reward for a real cast. Undo only the reward if storage
+  // declines it, leaving the cast, mana and cooldown alone.
+  const before=p.potions,old=book.practice;
   book.practice={skill:id,amount:quantity};p.potions+=quantity;
-  save();hud();msg('첫 실전 · '+JOB_SKILLS[id].name+' 성공!  혼합 물약 '+quantity+'개 획득');
+  if(save()===false){
+   p.potions=before;
+   if(old===undefined)delete book.practice;else book.practice=old;
+   hud();msg('첫 실전 보상 저장 실패 · 저장 공간을 확보하고 2차 스킬을 다시 써 주세요.');return;
+  }
+  hud();msg('첫 실전 · '+JOB_SKILLS[id].name+' 성공!  혼합 물약 '+quantity+'개 획득');
  }
  const original=castJobSkill;
  castJobSkill=function(id){
@@ -156,6 +208,12 @@ window.LeafPractice=(()=>{
     return '식물이 공격하기 시작하면 비를 내려 보세요. 6초 동안 더 자주 공격해요.';
    return '함께 공격할 식물이 있을 때 효과를 발휘해요. 비 자체는 적을 공격하지 않아요.';
   }
+  if(id==='elementBurst'){
+   const first=ignition();
+   if(first)return JOB_SKILLS[first].name+'('+skillKey(first)+')으로 불을 붙이고 그 적을 향해 사용하세요.';
+   if(p.jobSkills.emberBloom>0)return '익스플로젼에 단축키를 배정한 뒤 불이 붙은 적을 바라보고 사용하세요.';
+  }
+  if(id==='cardSnap'&&!label('basic')&&!skillKey('cardSpin'))return 'Esc 설정에서 기본 공격 키를 정하고 적에게 카드를 먼저 꽂으세요.';
   if(Object.hasOwn(fieldNotes,id))return fieldNotes[id];
   const table=tips[p.secondJob];
   return Object.hasOwn(table,id)?table[id]+'.':'';

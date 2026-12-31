@@ -1,0 +1,62 @@
+name: LittleLeaf isolated review
+on:
+  push:
+    branches: [review/windows-finale]
+permissions:
+  contents: read
+jobs:
+  review:
+    name: Troubleshoot ${{ matrix.job }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ['yokai elementalMaster wildcard', '1 2 5']
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare the verified offline resources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git -c core.autocrlf=false restore --source=HEAD --worktree -- story-dev overlay/dist/fighter.js overlay/dist/druid-link.js overlay/dist/druid-garden.js art-source/story/gear/first-jobs prototypes/LittleLeaf-UI.html
+          $base = Join-Path $env:RUNNER_TEMP 'leaf675.exe'
+          Invoke-WebRequest 'https://github.com/chj5472-collab/littleleaf-updates/releases/download/v1.0.675/LittleLeaf-Setup-1.0.675-x64.exe' -OutFile $base
+          if ((Get-FileHash $base).Hash -ne 'cfaaa771bc3fe6e3923d2464345387c8d51845a7a1348d52e31a0f982457a488') {throw 'Wrong installer'}
+          $dir = Join-Path $env:RUNNER_TEMP 'leaf675'
+          $p=Start-Process $base -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode) {throw 'Base install failed'}
+          if (!(Test-Path "$dir/resources/dist/game.js")) {throw 'Missing runtime'}
+          if (!(Test-Path "$dir/LittleLeaf.exe")) {
+            $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -NotMatch '^(Uninstall|unins|elevate|chrome)' | Select-Object -First 1
+            Copy-Item $exe.FullName "$dir/LittleLeaf.exe"
+          }
+          npm install --no-save --ignore-scripts playwright@1.56.1 @napi-rs/canvas@0.1.100
+          node -e "require('@napi-rs/canvas')"
+          $env:LEAF_TEST_DIST="$dir/resources/dist"
+          $env:GAME="$dir/resources/dist"
+          $env:CHROME="C:\Program Files\Google\Chrome\Application\chrome.exe"
+          $env:LITTLELEAF_OFFLINE='1'
+          $env:FAST='1'
+          $env:LIB=Join-Path $PWD 'story-dev/checks/continuity'
+          $env:OUTPUT=Join-Path $PWD 'guard-check'
+          $env:LEAF_DEFERRED='1'
+          Copy-Item story-dev/dist/* $env:GAME -Recurse -Force
+          node story-dev/patch.cjs $env:GAME $env:GAME
+          $PSNativeCommandUseErrorActionPreference=$false
+          node --test --test-reporter=spec story-dev/field-practice.test.cjs story-dev/passage.test.cjs story-dev/finale-guidance.test.cjs story-dev/finale-promises.test.cjs story-dev/starter-reset.test.cjs
+          $failed=$LASTEXITCODE
+          node story-dev/checks/continuity/practice-recovery.cjs ${{ matrix.job }}
+          if ($failed -or $LASTEXITCODE) {throw 'Recovery failed'}
+      - name: Review the first field
+        if: always()
+        shell: pwsh
+        run: |
+          node -e "const fs=require('fs');for(const file of fs.readdirSync('guard-check')){if(!/-(empty|denied|ready|fail)\.jpg$|^2-journal\.jpg$/.test(file))continue;const n=file.slice(0,-4),f='guard-check/'+file;if(!fs.existsSync(f))continue;const b=fs.readFileSync(f).toString('base64');console.log('CAPTURE_SIZE',n,b.length);for(let i=0;i<b.length;i+=3600)console.log('CAPTURE_JPG',n,i,b.slice(i,i+3600));}"
