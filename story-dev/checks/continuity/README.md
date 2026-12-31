@@ -1,5 +1,9 @@
 # 퀘스트와 저장을 이어서 확인한 기록
 
+[d8ffbe5d 13개 직업의 궁극기, 교관 보고와 복원, 마지막 샘, 최종전](MENTOR.md)
+
+[3df06de4 Windows 개발판, 첫 집과 상점, 궁극기, 여섯 탐험 경로와 저장 복구](CROSSINGS.md)
+
 [7f34133e Windows 개발판, 18개 무리 대장 기록, 여섯 동행로와 전투 비교](PATROL.md)
 
 [983cfb6f Windows 개발판, 마을 보고, 대장간과 궁극기](ROAD-REPORT.md)

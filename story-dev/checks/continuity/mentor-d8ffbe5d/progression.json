@@ -1,0 +1,158 @@
+{
+  "source": "c7cfb22aace277d14b67b3853e898cbafaa835ca",
+  "build": "d8ffbe5d",
+  "checks": [
+    {
+      "job": "warrior",
+      "career": "darkKnight",
+      "name": "다크나이트",
+      "title": "심연의 심판",
+      "id": "abyssJudgment",
+      "training": true,
+      "key": "KeyW",
+      "weapon": "greatsword"
+    },
+    {
+      "job": "warrior",
+      "career": "bladeDancer",
+      "name": "블레이드 댄서",
+      "title": "백섬검무",
+      "id": "hundredFlash",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "dualBlades"
+    },
+    {
+      "job": "warrior",
+      "career": "paladin",
+      "name": "성기사",
+      "title": "대천사 강림",
+      "id": "archangel",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "swordShield"
+    },
+    {
+      "job": "mage",
+      "career": "elementalMaster",
+      "name": "엘리멘탈 마스터",
+      "title": "원소의 용오름",
+      "id": "elementalVortex",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "distanceStaff"
+    },
+    {
+      "job": "mage",
+      "career": "druid",
+      "name": "드루이드",
+      "title": "세계수 강림",
+      "id": "druidWorldTree",
+      "training": true,
+      "key": "KeyW",
+      "weapon": "staff"
+    },
+    {
+      "job": "mage",
+      "career": "scholar",
+      "name": "마도학자",
+      "title": "마지막 별의 소원",
+      "id": "lastWish",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "broom"
+    },
+    {
+      "job": "mage",
+      "career": "yokai",
+      "name": "요괴술사",
+      "title": "백귀야행",
+      "id": "nightParade",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "orb"
+    },
+    {
+      "job": "archer",
+      "career": "shadowArcher",
+      "name": "그림자궁수",
+      "title": "그림자 군단",
+      "id": "shadowLegion",
+      "training": true,
+      "key": "KeyW",
+      "weapon": "shortbow"
+    },
+    {
+      "job": "archer",
+      "career": "heavyArcher",
+      "name": "헤비아쳐",
+      "title": "공성 행진",
+      "id": "siegeMarch",
+      "training": true,
+      "key": "KeyW",
+      "weapon": "longbow"
+    },
+    {
+      "job": "archer",
+      "career": "mechanic",
+      "name": "기계공",
+      "title": "무한궤도 라그나로크",
+      "id": "ragnarok",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "crossbow"
+    },
+    {
+      "job": "fighter",
+      "career": "qigong",
+      "name": "기공사",
+      "title": "원기옥",
+      "id": "spiritBomb",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "handWrap"
+    },
+    {
+      "job": "fighter",
+      "career": "wildcard",
+      "name": "와일드카드",
+      "title": "52연사",
+      "id": "cardBarrage",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "leatherFist"
+    },
+    {
+      "job": "fighter",
+      "career": "breaker",
+      "name": "브레이커",
+      "title": "제로 임팩트",
+      "id": "zeroImpact",
+      "training": false,
+      "key": "KeyH",
+      "weapon": "ironFist"
+    }
+  ],
+  "logs": [
+    "REFUND darkKnight 9 360 360",
+    "REFUND bladeDancer 9 360 360",
+    "FIELD darkKnight [ 20, 27, 50 ]",
+    "PASS bladeDancer hundredFlash KeyH dualBlades",
+    "PASS darkKnight abyssJudgment KeyW greatsword",
+    "REFUND paladin 9 360 360",
+    "PASS paladin archangel KeyH swordShield",
+    "PASS elementalMaster elementalVortex KeyH distanceStaff",
+    "FIELD druid [ 20, 27, 50 ]",
+    "PASS scholar lastWish KeyH broom",
+    "PASS druid druidWorldTree KeyW staff",
+    "PASS yokai nightParade KeyH orb",
+    "FIELD shadowArcher [ 20, 27, 50 ]",
+    "PASS shadowArcher shadowLegion KeyW shortbow",
+    "FIELD heavyArcher [ 20, 27, 50 ]",
+    "PASS heavyArcher siegeMarch KeyW longbow",
+    "PASS mechanic ragnarok KeyH crossbow",
+    "PASS qigong spiritBomb KeyH handWrap",
+    "PASS wildcard cardBarrage KeyH leatherFist",
+    "PASS breaker zeroImpact KeyH ironFist"
+  ]
+}

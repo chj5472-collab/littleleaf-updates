@@ -1,0 +1,114 @@
+[
+  {
+    "job": "bladeDancer",
+    "width": 960,
+    "tips": {
+      "bladeFlurry": "한 걸음 물러서서 정면을 여섯 번 베어요.",
+      "bladeStep": "베고 난 뒤 발판이 바뀌면 같은 층의 적부터 노리세요. 혼자 남은 보스에게는 검흔이 더 강해요.",
+      "moonGlaive": "적이 줄지어 있으면 칼날을 더 날려 보내세요. 적이 흩어지면 다시 눌러 칼날을 나누세요.",
+      "bladeRing": "월륜비검(J)을 먼저 던지고, 칼날이 돌아오는 동안 적 사이를 베며 이동하세요."
+    }
+  },
+  {
+    "job": "bladeDancer",
+    "width": 1280,
+    "tips": {
+      "bladeFlurry": "한 걸음 물러서서 정면을 여섯 번 베어요.",
+      "bladeStep": "베고 난 뒤 발판이 바뀌면 같은 층의 적부터 노리세요. 혼자 남은 보스에게는 검흔이 더 강해요.",
+      "moonGlaive": "적이 줄지어 있으면 칼날을 더 날려 보내세요. 적이 흩어지면 다시 눌러 칼날을 나누세요.",
+      "bladeRing": "월륜비검(J)을 먼저 던지고, 칼날이 돌아오는 동안 적 사이를 베며 이동하세요."
+    }
+  },
+  {
+    "job": "mechanic",
+    "width": 960,
+    "tips": {
+      "laserArm": "지상에 설치한 뒤 적을 일렬로 유인해요.",
+      "steamWalker": "맵 가장자리에서 반대편을 바라보고 보내면 더 멀리 걸어가요.",
+      "airship": "위아래 발판에 적이 흩어졌을 때 띄우세요. 비공선이 공격하는 동안 다른 적을 노릴 수 있어요.",
+      "royalTitan": "통통이가 싸우는 동안 다른 발판에서 적을 상대하세요."
+    }
+  },
+  {
+    "job": "darkKnight",
+    "width": 960,
+    "tips": {
+      "crossfire": "줄지은 적을 검기로 꿰뚫어요."
+    }
+  },
+  {
+    "job": "paladin",
+    "width": 960,
+    "tips": {
+      "holySword": "정면을 한 번 베어 3타를 맞혀요."
+    }
+  },
+  {
+    "job": "elementalMaster",
+    "width": 960,
+    "tips": {
+      "emberBloom": "점화 후 3초 안에 원소 폭발을 써요.",
+      "elementBurst": "익스플로젼으로 불을 붙인 뒤 그 적을 바라보고 사용하세요."
+    }
+  },
+  {
+    "job": "druid",
+    "width": 960,
+    "tips": {
+      "druidLinkBeam": "지상에서 두 적을 광선으로 이어요."
+    }
+  },
+  {
+    "job": "scholar",
+    "width": 960,
+    "tips": {
+      "constellation": "꾹 눌러 적을 더 잇고 떼면 공격해요.",
+      "broomFlight": "방향키로 날고 다시 눌러 내려요."
+    }
+  },
+  {
+    "job": "yokai",
+    "width": 960,
+    "tips": {
+      "foxSummon": "마나가 부족하면 다시 눌러 돌려보내요.",
+      "foxGather": "적을 바라보고 소환수를 모아요."
+    }
+  },
+  {
+    "job": "shadowArcher",
+    "width": 960,
+    "tips": {
+      "shadowEnchant": "먼저 켜고 기본 공격으로 다른 적도 맞혀요.",
+      "spiralVolley": "그림자 화살을 켠 뒤 회전사격해요."
+    }
+  },
+  {
+    "job": "heavyArcher",
+    "width": 960,
+    "tips": {
+      "siegeMode": "안전한 땅에 활을 고정해 피해를 높여요.",
+      "fiveVolley": "시즈모드에서 쏘면 피해가 50% 늘어요."
+    }
+  },
+  {
+    "job": "qigong",
+    "width": 960,
+    "tips": {
+      "qiWave": "땅을 딛고 줄지은 적 셋을 노려요."
+    }
+  },
+  {
+    "job": "wildcard",
+    "width": 960,
+    "tips": {
+      "cardSnap": "먼저 기본 공격으로 적에게 카드를 꽂으세요."
+    }
+  },
+  {
+    "job": "breaker",
+    "width": 960,
+    "tips": {
+      "deadBolt": "바짝 붙어 주먹과 폭발을 모두 맞혀요."
+    }
+  }
+]

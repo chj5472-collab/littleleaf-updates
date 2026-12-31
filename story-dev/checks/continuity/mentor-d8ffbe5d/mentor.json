@@ -1,0 +1,516 @@
+{
+  "runtime": "039216a8",
+  "before": {
+    "build": "3df06de4",
+    "failed": [
+      "FAILED darkKnight report {\"level\":60,\"second\":\"darkKnight\",\"xp\":0,\"sp\":91,\"map\":\"finale_5_0\",\"coins\":700,\"count\":20,\"status\":\"ready\",\"rank\":0,\"key\":null,\"owned\":0} ",
+      "FAILED druid report {\"level\":60,\"second\":\"druid\",\"xp\":0,\"sp\":91,\"map\":\"finale_5_0\",\"coins\":700,\"count\":20,\"status\":\"ready\",\"rank\":0,\"key\":null,\"owned\":0} ",
+      "FAILED heavyArcher report {\"level\":60,\"second\":\"heavyArcher\",\"xp\":0,\"sp\":91,\"map\":\"finale_5_0\",\"coins\":700,\"count\":20,\"status\":\"ready\",\"rank\":0,\"key\":null,\"owned\":0} ",
+      "FAILED shadowArcher report {\"level\":60,\"second\":\"shadowArcher\",\"xp\":0,\"sp\":91,\"map\":\"finale_5_0\",\"coins\":700,\"count\":20,\"status\":\"ready\",\"rank\":0,\"key\":null,\"owned\":0}"
+    ]
+  },
+  "data": {
+    "darkKnight": {
+      "pre": {
+        "level": 60,
+        "second": "darkKnight",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 19,
+        "status": "active",
+        "rank": 0,
+        "key": null,
+        "owned": 0
+      },
+      "grant": {
+        "level": 60,
+        "second": "darkKnight",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 20,
+        "status": "completed",
+        "rank": 1,
+        "key": "KeyH",
+        "owned": 1
+      },
+      "readyRow": {
+        "level": 60,
+        "second": "darkKnight",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_1",
+        "coins": 700,
+        "count": 20,
+        "status": "ready",
+        "rank": 0,
+        "key": null,
+        "owned": 0
+      },
+      "earned": {
+        "level": 60,
+        "second": "darkKnight",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 20,
+        "status": "completed",
+        "rank": 1,
+        "key": "KeyH",
+        "owned": 1
+      },
+      "before": 640,
+      "cast": {
+        "mp": 440,
+        "cd": 59.884,
+        "cost": 200
+      },
+      "skill": "abyssJudgment"
+    },
+    "druid": {
+      "pre": {
+        "level": 60,
+        "second": "druid",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 19,
+        "status": "active",
+        "rank": 0,
+        "key": null,
+        "owned": 0
+      },
+      "grant": {
+        "level": 60,
+        "second": "druid",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 20,
+        "status": "completed",
+        "rank": 1,
+        "key": "KeyH",
+        "owned": 1
+      },
+      "readyRow": {
+        "level": 60,
+        "second": "druid",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_1",
+        "coins": 700,
+        "count": 20,
+        "status": "ready",
+        "rank": 0,
+        "key": null,
+        "owned": 0
+      },
+      "earned": {
+        "level": 60,
+        "second": "druid",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 20,
+        "status": "completed",
+        "rank": 1,
+        "key": "KeyH",
+        "owned": 1
+      },
+      "before": 680,
+      "cast": {
+        "mp": 430,
+        "cd": 74.8507,
+        "cost": 250
+      },
+      "skill": "druidWorldTree"
+    },
+    "heavyArcher": {
+      "pre": {
+        "level": 60,
+        "second": "heavyArcher",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 19,
+        "status": "active",
+        "rank": 0,
+        "key": null,
+        "owned": 0
+      },
+      "grant": {
+        "level": 60,
+        "second": "heavyArcher",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 20,
+        "status": "completed",
+        "rank": 1,
+        "key": "KeyH",
+        "owned": 1
+      },
+      "readyRow": {
+        "level": 60,
+        "second": "heavyArcher",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_1",
+        "coins": 700,
+        "count": 20,
+        "status": "ready",
+        "rank": 0,
+        "key": null,
+        "owned": 0
+      },
+      "earned": {
+        "level": 60,
+        "second": "heavyArcher",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 20,
+        "status": "completed",
+        "rank": 1,
+        "key": "KeyH",
+        "owned": 1
+      },
+      "before": 640,
+      "cast": {
+        "mp": 580,
+        "cd": 74.9003,
+        "cost": 60
+      },
+      "skill": "siegeMarch"
+    },
+    "shadowArcher": {
+      "pre": {
+        "level": 60,
+        "second": "shadowArcher",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 19,
+        "status": "active",
+        "rank": 0,
+        "key": null,
+        "owned": 0
+      },
+      "grant": {
+        "level": 60,
+        "second": "shadowArcher",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 20,
+        "status": "completed",
+        "rank": 1,
+        "key": "KeyH",
+        "owned": 1
+      },
+      "readyRow": {
+        "level": 60,
+        "second": "shadowArcher",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_1",
+        "coins": 700,
+        "count": 20,
+        "status": "ready",
+        "rank": 0,
+        "key": null,
+        "owned": 0
+      },
+      "earned": {
+        "level": 60,
+        "second": "shadowArcher",
+        "xp": 0,
+        "sp": 91,
+        "map": "finale_5_0",
+        "coins": 700,
+        "count": 20,
+        "status": "completed",
+        "rank": 1,
+        "key": "KeyH",
+        "owned": 1
+      },
+      "before": 640,
+      "cast": {
+        "mp": 390,
+        "cd": 74.9333,
+        "cost": 250
+      },
+      "skill": "shadowLegion"
+    }
+  },
+  "save": [
+    "MENTOR_SAVE_PASS darkKnight accept 1",
+    "MENTOR_SAVE_PASS druid report 1"
+  ],
+  "edge": {
+    "build": "d8ffbe5d",
+    "at": 1115.25,
+    "samples": {
+      "darkKnight": {
+        "pre": {
+          "level": 60,
+          "second": "darkKnight",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 19,
+          "status": "active",
+          "rank": 0,
+          "key": null,
+          "owned": 0
+        },
+        "grant": {
+          "level": 60,
+          "second": "darkKnight",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 20,
+          "status": "completed",
+          "rank": 1,
+          "key": "KeyH",
+          "owned": 1
+        },
+        "readyRow": {
+          "level": 60,
+          "second": "darkKnight",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_1",
+          "coins": 700,
+          "count": 20,
+          "status": "ready",
+          "rank": 0,
+          "key": null,
+          "owned": 0
+        },
+        "earned": {
+          "level": 60,
+          "second": "darkKnight",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 20,
+          "status": "completed",
+          "rank": 1,
+          "key": "KeyH",
+          "owned": 1
+        },
+        "before": 640,
+        "cast": {
+          "mp": 440,
+          "cd": 59.9173,
+          "cost": 200
+        },
+        "skill": "abyssJudgment",
+        "talkAt": 1115.25
+      },
+      "druid": {
+        "pre": {
+          "level": 60,
+          "second": "druid",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 19,
+          "status": "active",
+          "rank": 0,
+          "key": null,
+          "owned": 0
+        },
+        "grant": {
+          "level": 60,
+          "second": "druid",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 20,
+          "status": "completed",
+          "rank": 1,
+          "key": "KeyH",
+          "owned": 1
+        },
+        "readyRow": {
+          "level": 60,
+          "second": "druid",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_1",
+          "coins": 700,
+          "count": 20,
+          "status": "ready",
+          "rank": 0,
+          "key": null,
+          "owned": 0
+        },
+        "earned": {
+          "level": 60,
+          "second": "druid",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 20,
+          "status": "completed",
+          "rank": 1,
+          "key": "KeyH",
+          "owned": 1
+        },
+        "before": 680,
+        "cast": {
+          "mp": 430,
+          "cd": 74.9333,
+          "cost": 250
+        },
+        "skill": "druidWorldTree",
+        "talkAt": 1115.25
+      },
+      "heavyArcher": {
+        "pre": {
+          "level": 60,
+          "second": "heavyArcher",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 19,
+          "status": "active",
+          "rank": 0,
+          "key": null,
+          "owned": 0
+        },
+        "grant": {
+          "level": 60,
+          "second": "heavyArcher",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 20,
+          "status": "completed",
+          "rank": 1,
+          "key": "KeyH",
+          "owned": 1
+        },
+        "readyRow": {
+          "level": 60,
+          "second": "heavyArcher",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_1",
+          "coins": 700,
+          "count": 20,
+          "status": "ready",
+          "rank": 0,
+          "key": null,
+          "owned": 0
+        },
+        "earned": {
+          "level": 60,
+          "second": "heavyArcher",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 20,
+          "status": "completed",
+          "rank": 1,
+          "key": "KeyH",
+          "owned": 1
+        },
+        "before": 640,
+        "cast": {
+          "mp": 580,
+          "cd": 74.917,
+          "cost": 60
+        },
+        "skill": "siegeMarch",
+        "talkAt": 1115.25
+      },
+      "shadowArcher": {
+        "pre": {
+          "level": 60,
+          "second": "shadowArcher",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 19,
+          "status": "active",
+          "rank": 0,
+          "key": null,
+          "owned": 0
+        },
+        "grant": {
+          "level": 60,
+          "second": "shadowArcher",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 20,
+          "status": "completed",
+          "rank": 1,
+          "key": "KeyH",
+          "owned": 1
+        },
+        "readyRow": {
+          "level": 60,
+          "second": "shadowArcher",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_1",
+          "coins": 700,
+          "count": 20,
+          "status": "ready",
+          "rank": 0,
+          "key": null,
+          "owned": 0
+        },
+        "earned": {
+          "level": 60,
+          "second": "shadowArcher",
+          "xp": 0,
+          "sp": 91,
+          "map": "finale_5_0",
+          "coins": 700,
+          "count": 20,
+          "status": "completed",
+          "rank": 1,
+          "key": "KeyH",
+          "owned": 1
+        },
+        "before": 640,
+        "cast": {
+          "mp": 390,
+          "cd": 74.8836,
+          "cost": 250
+        },
+        "skill": "shadowLegion",
+        "talkAt": 1115.25
+      }
+    }
+  }
+}

@@ -59,9 +59,9 @@ async function run(browser,url,second){
   const readyRow=await snapshot();assert.equal(readyRow.status,'ready');assert.equal(readyRow.rank,0);
   await t.waitForFunction(()=>!action&&p.hp>0);await shot('20');await travel('finale_5_0');await reload();
   assert.equal((await snapshot()).status,'ready');
-  step='report';await t.evaluate(()=>{
-   TerrainTraversal.detach();Object.assign(p,{x:1127,y:GROUND,vx:0,vy:0,dir:1,onGround:true});cam=cameraForPlayer();hud();
-  });await t.waitForTimeout(230);await key('Space');await t.waitForFunction(()=>StoryDialogue.active());
+  step='report';const talkAt=process.env.LEAF_HALF_STEP==='1'?1115.25:1127;await t.evaluate(x=>{
+   TerrainTraversal.detach();Object.assign(p,{x,y:GROUND,vx:0,vy:0,dir:1,onGround:true});cam=cameraForPlayer();hud();
+  },talkAt);await t.waitForTimeout(230);assert.equal(await t.evaluate(()=>p.x),talkAt);await key('Space');await t.waitForFunction(()=>StoryDialogue.active());
   await t.waitForTimeout(350);await shot('report');
   for(let i=0;i<8&&await t.evaluate(()=>StoryDialogue.active()||StoryEvents.active());i++){
    await key('Space');await t.waitForTimeout(290);
@@ -74,7 +74,7 @@ async function run(browser,url,second){
   const before=await t.evaluate(()=>p.mp);await key(earned.key);await t.waitForFunction(skill=>jobCooldowns[skill]>0,skill);
   const cast=await t.evaluate(skill=>({mp:p.mp,cd:jobCooldowns[skill],cost:JOB_SKILLS[skill].mp}),skill);
   assert.equal(before-cast.mp,cast.cost);assert.deepEqual(errors,[]);await t.waitForTimeout(455);await shot('cast');
-  console.log('MENTOR_PASS',JSON.stringify({pre,grant,readyRow,earned,before,cast,skill}));
+  console.log('MENTOR_PASS',JSON.stringify({pre,grant,readyRow,earned,before,cast,skill,talkAt}));
  }catch(e){
   console.error('FAILED',second,step,JSON.stringify(await snapshot().catch(()=>null)),JSON.stringify(errors),e);
   await shot('fail').catch(()=>{});process.exitCode=1;

@@ -1,0 +1,126 @@
+{
+  "build": "d8ffbe5d",
+  "data": {
+    "BEFORE_RETRY": {
+      "map": "finale_5_4",
+      "job": "shadowArcher",
+      "place": "finale_5_4",
+      "hp": 515,
+      "mp": 640,
+      "x": 994.3060000000014,
+      "dx": null,
+      "weapon": "shortbow",
+      "boss": 1,
+      "step": 5,
+      "guardian": 0,
+      "trophy": {
+        "itemId": "trail_archer_60_pants",
+        "lines": 3
+      },
+      "info": [
+        "right",
+        "수호자 장비 가까이 이동",
+        1120,
+        439,
+        "",
+        true
+      ],
+      "size": 0,
+      "kills": 1,
+      "spring": null,
+      "max": 515,
+      "last": "spring_finale_5_0",
+      "cd": {}
+    },
+    "REVIVED": {
+      "map": "finale_5_0",
+      "job": "shadowArcher",
+      "place": "finale_5_0",
+      "hp": 515,
+      "mp": 640,
+      "x": 1040,
+      "dx": null,
+      "weapon": "shortbow",
+      "boss": 1,
+      "step": 5,
+      "guardian": 0,
+      "trophy": {
+        "itemId": "trail_archer_60_pants",
+        "lines": 3
+      },
+      "size": 0,
+      "kills": 1,
+      "spring": {
+        "id": "spring_finale_5_0",
+        "mapId": "finale_5_0",
+        "x": 1040,
+        "y": 574,
+        "state": "revive",
+        "active": true,
+        "near": true
+      },
+      "max": 515,
+      "last": "spring_finale_5_0",
+      "cd": {}
+    },
+    "AFTER_RETRY": {
+      "claimed": {
+        "map": "finale_5_4",
+        "job": "shadowArcher",
+        "place": "finale_5_4",
+        "hp": 515,
+        "mp": 640,
+        "x": 1077.1159999999995,
+        "dx": null,
+        "weapon": "shortbow",
+        "boss": 1,
+        "step": 5,
+        "guardian": 0,
+        "size": 1,
+        "kills": 1,
+        "spring": null,
+        "max": 515,
+        "last": "spring_finale_5_0",
+        "cd": {}
+      },
+      "item": {
+        "uid": "g1",
+        "itemId": "trail_archer_60_pants",
+        "enhance": 0,
+        "options": [
+          {
+            "walkPct": 1
+          },
+          {
+            "attackPct": 3
+          },
+          {
+            "critChancePct": 5
+          }
+        ]
+      }
+    },
+    "RETRY_PASS": {
+      "map": "finale_5_4",
+      "job": "shadowArcher",
+      "place": "finale_5_4",
+      "hp": 515,
+      "mp": 640,
+      "x": 220,
+      "dx": null,
+      "weapon": "shortbow",
+      "boss": 1,
+      "step": 5,
+      "guardian": 0,
+      "size": 1,
+      "kills": 1,
+      "spring": null,
+      "max": 690,
+      "last": "spring_finale_5_0",
+      "worn": {
+        "pants": "g1"
+      },
+      "cd": {}
+    }
+  }
+}

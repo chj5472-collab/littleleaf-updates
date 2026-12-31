@@ -1,0 +1,757 @@
+{
+  "build": "039216a8",
+  "source": "06a99a3fb4d24bce0587d955ebb9e9ae42967b91",
+  "paired": [
+    {
+      "action": "INITIAL",
+      "slots": [
+        {
+          "id": "druid",
+          "name": "가람숲",
+          "lv": 49,
+          "xp": 43,
+          "coins": 2300,
+          "rank": 0,
+          "count": null,
+          "saved": null
+        },
+        {
+          "id": "shadowArcher",
+          "name": "가람달",
+          "lv": 57,
+          "xp": 179,
+          "coins": 2301,
+          "rank": 0,
+          "count": 7,
+          "saved": null
+        }
+      ]
+    },
+    {
+      "action": "GRANT 0",
+      "slots": [
+        {
+          "id": "druid",
+          "name": "가람숲",
+          "lv": 50,
+          "xp": 0,
+          "coins": 2300,
+          "rank": 1,
+          "count": 20,
+          "saved": "가람숲"
+        },
+        {
+          "id": "shadowArcher",
+          "name": "가람달",
+          "lv": 57,
+          "xp": 179,
+          "coins": 2301,
+          "rank": 0,
+          "count": 7,
+          "saved": null
+        }
+      ]
+    },
+    "BACKUP_REFUSED",
+    {
+      "action": "GRANT 1",
+      "slots": [
+        {
+          "id": "druid",
+          "name": "가람숲",
+          "lv": 50,
+          "xp": 0,
+          "coins": 2300,
+          "rank": 1,
+          "count": 20,
+          "saved": "가람숲"
+        },
+        {
+          "id": "shadowArcher",
+          "name": "가람달",
+          "lv": 57,
+          "xp": 179,
+          "coins": 2301,
+          "rank": 1,
+          "count": 20,
+          "saved": "가람달"
+        }
+      ]
+    },
+    {
+      "action": "UNDO 0",
+      "slots": [
+        {
+          "id": "druid",
+          "name": "가람숲",
+          "lv": 49,
+          "xp": 43,
+          "coins": 2300,
+          "rank": 0,
+          "count": null,
+          "saved": null
+        },
+        {
+          "id": "shadowArcher",
+          "name": "가람달",
+          "lv": 57,
+          "xp": 179,
+          "coins": 2301,
+          "rank": 1,
+          "count": 20,
+          "saved": "가람달"
+        }
+      ]
+    },
+    {
+      "action": "UNDO 1",
+      "slots": [
+        {
+          "id": "druid",
+          "name": "가람숲",
+          "lv": 49,
+          "xp": 43,
+          "coins": 2300,
+          "rank": 0,
+          "count": null,
+          "saved": null
+        },
+        {
+          "id": "shadowArcher",
+          "name": "가람달",
+          "lv": 57,
+          "xp": 179,
+          "coins": 2301,
+          "rank": 0,
+          "count": 7,
+          "saved": null
+        }
+      ]
+    },
+    "TWO_SLOTS_PASS"
+  ],
+  "fights": {
+    "darkKnight": {
+      "skill": "abyssJudgment",
+      "key": "KeyE",
+      "gear": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 투구",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 대검",
+          "grade": 2
+        }
+      ],
+      "bindings": {
+        "crossfire": "KeyA",
+        "shadowBlade": "KeyS",
+        "deathRoar": "KeyD",
+        "abyssGrasp": "KeyF",
+        "ironGuard": "KeyG",
+        "doubleAttack": "KeyH",
+        "earthQuake": "KeyJ"
+      },
+      "victory": {
+        "seconds": 113,
+        "usedHP": 16,
+        "usedMP": 18,
+        "price": 340,
+        "mp": 370.48500000001513,
+        "hp": 735,
+        "abilities": {
+          "abyssJudgment": 2,
+          "crossfire": 27,
+          "shadowBlade": 11,
+          "deathRoar": 4,
+          "abyssGrasp": 11,
+          "ironGuard": 7,
+          "doubleAttack": 30
+        },
+        "signals": [
+          3,
+          5,
+          6,
+          4,
+          1,
+          2
+        ]
+      },
+      "returned": true
+    },
+    "shadowArcher": {
+      "skill": "shadowLegion",
+      "key": "KeyE",
+      "gear": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 단궁",
+          "grade": 2
+        }
+      ],
+      "bindings": {
+        "fanShot": "KeyA",
+        "shadowEnchant": "KeyS",
+        "spiralVolley": "KeyD",
+        "crowStrike": "KeyF",
+        "moonHunt": "KeyG",
+        "piercingShot": "KeyH",
+        "keenEye": "KeyJ",
+        "twinShot": "KeyL"
+      },
+      "victory": {
+        "seconds": 74,
+        "usedHP": 11,
+        "usedMP": 10,
+        "price": 210,
+        "mp": 283.79499999999894,
+        "hp": 595,
+        "abilities": {
+          "shadowLegion": 1,
+          "fanShot": 12,
+          "shadowEnchant": 5,
+          "spiralVolley": 7,
+          "crowStrike": 4,
+          "moonHunt": 4,
+          "piercingShot": 15,
+          "keenEye": 3,
+          "twinShot": 12,
+          "basic": 19
+        },
+        "signals": [
+          3,
+          5,
+          6,
+          4,
+          1,
+          2
+        ]
+      },
+      "returned": true
+    },
+    "heavyArcher": {
+      "skill": "siegeMarch",
+      "key": "KeyE",
+      "gear": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 깃털모자",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 장궁",
+          "grade": 2
+        }
+      ],
+      "bindings": {
+        "fanShot": "KeyA",
+        "fiveVolley": "KeyS",
+        "lockOn": "KeyD",
+        "skyBomb": "KeyF",
+        "fragmentBloom": "KeyG",
+        "chargeShot": "KeyH",
+        "piercingShot": "KeyJ",
+        "keenEye": "KeyL",
+        "twinShot": "KeyU"
+      },
+      "victory": {
+        "seconds": 73,
+        "usedHP": 11,
+        "usedMP": 21,
+        "price": 320,
+        "mp": 313.2254999999911,
+        "hp": 595,
+        "abilities": {
+          "siegeMarch": 1,
+          "fanShot": 12,
+          "fiveVolley": 14,
+          "lockOn": 8,
+          "skyBomb": 3,
+          "fragmentBloom": 6,
+          "chargeShot": 9,
+          "piercingShot": 14,
+          "keenEye": 4,
+          "twinShot": 8,
+          "basic": 3
+        },
+        "signals": [
+          3,
+          5,
+          6,
+          4,
+          1,
+          2
+        ]
+      },
+      "returned": true
+    },
+    "druid": {
+      "skill": "druidWorldTree",
+      "key": "KeyE",
+      "gear": [
+        {
+          "slot": "hat",
+          "name": "새벽의 불꽃 화관",
+          "grade": 2
+        },
+        {
+          "slot": "shirt",
+          "name": "새벽의 불꽃 상의",
+          "grade": 2
+        },
+        {
+          "slot": "pants",
+          "name": "새벽의 불꽃 하의",
+          "grade": 2
+        },
+        {
+          "slot": "gloves",
+          "name": "새벽의 불꽃 장갑",
+          "grade": 2
+        },
+        {
+          "slot": "boots",
+          "name": "새벽의 불꽃 신발",
+          "grade": 2
+        },
+        {
+          "slot": "cape",
+          "name": "새벽의 불꽃 망토",
+          "grade": 2
+        },
+        {
+          "slot": "weapon",
+          "name": "새벽의 불꽃 지팡이",
+          "grade": 2
+        }
+      ],
+      "bindings": {
+        "lightningChain": "KeyA",
+        "druidLinkBeam": "KeyS",
+        "druidThorn": "KeyD",
+        "druidSun": "KeyF",
+        "druidRain": "KeyG",
+        "fireball": "KeyH",
+        "magicBolt": "KeyJ"
+      },
+      "victory": {
+        "seconds": 53,
+        "usedHP": 1,
+        "usedMP": 6,
+        "price": 70,
+        "mp": 402.6490000000041,
+        "hp": 921,
+        "abilities": {
+          "druidWorldTree": 1,
+          "lightningChain": 8,
+          "druidLinkBeam": 7,
+          "druidThorn": 6,
+          "druidSun": 2,
+          "druidRain": 3,
+          "fireball": 2,
+          "magicBolt": 2
+        },
+        "signals": [
+          3,
+          5,
+          6,
+          4,
+          2,
+          1
+        ]
+      },
+      "returned": true,
+      "craft": [
+        "START_DEEP 220400",
+        "READY [true,49.7,2,6,true,null,7,{\"gather_9_ore\":8,\"gather_9_crystal\":6,\"gather_wood\":2}]",
+        "PIECE [true,49.7,2,6,false,\"trail_mage_60_hat\",0,{\"gather_9_ore\":4,\"gather_9_crystal\":3,\"gather_wood\":1}]",
+        "DEEP_PASS [true,49.7,2,6,false,\"trail_mage_60_hat\",0,{\"gather_9_ore\":4,\"gather_9_crystal\":3,\"gather_wood\":1}]"
+      ]
+    }
+  },
+  "arrival": [
+    {
+      "job": "warrior",
+      "id": "bladeDancer",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    },
+    {
+      "job": "warrior",
+      "id": "darkKnight",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "abyssJudgment"
+    },
+    {
+      "job": "warrior",
+      "id": "paladin",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    },
+    {
+      "job": "mage",
+      "id": "elementalMaster",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    },
+    {
+      "job": "mage",
+      "id": "scholar",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    },
+    {
+      "job": "mage",
+      "id": "druid",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "druidWorldTree"
+    },
+    {
+      "job": "mage",
+      "id": "yokai",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    },
+    {
+      "job": "archer",
+      "id": "shadowArcher",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "shadowLegion"
+    },
+    {
+      "job": "archer",
+      "id": "heavyArcher",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "siegeMarch"
+    },
+    {
+      "job": "archer",
+      "id": "mechanic",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    },
+    {
+      "job": "fighter",
+      "id": "qigong",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    },
+    {
+      "job": "fighter",
+      "id": "wildcard",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    },
+    {
+      "job": "fighter",
+      "id": "breaker",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ],
+      "skill": "disabled"
+    }
+  ]
+}

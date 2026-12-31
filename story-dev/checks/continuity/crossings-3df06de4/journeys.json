@@ -1,0 +1,1280 @@
+{
+  "ci": {
+    "smoke": {
+      "id": 52868313460,
+      "sha": "80f3225a400c5f0913ef50be01a4043916752710",
+      "result": "failure"
+    },
+    "path": {
+      "id": 52868492436,
+      "sha": "1edef7fb1ce047e1429639aa359769f913af590b",
+      "result": "success"
+    },
+    "decks": {
+      "id": 52869869391,
+      "sha": "800174a3fadd3bbfbe374e58ad3c184ec83fc9cd",
+      "result": "success"
+    },
+    "keys": {
+      "id": 52869525404,
+      "sha": "3562acaa02852095fa28588d8918186667afc437",
+      "result": "failure"
+    },
+    "shops": {
+      "id": 52870052254,
+      "sha": "2f17b811f55de47402d9eea5999014e5a474ff6b",
+      "result": "success"
+    },
+    "market": {
+      "id": 52870564153,
+      "sha": "34bcaa8438690c2ac27cd6eca8d3b3257f78e78b",
+      "result": "success"
+    },
+    "label": {
+      "id": 52870998747,
+      "sha": "c26dd54d1ebb7430548509eb319e92741b669343",
+      "result": "success"
+    }
+  },
+  "travel": [
+    {
+      "job": "mage",
+      "c": 3,
+      "active": false,
+      "walk": true,
+      "id": "meteor",
+      "level": 29,
+      "name": "자음의 둑",
+      "title": "입장권 뒷면",
+      "key": "vowelspring",
+      "moments": [
+        [
+          "종이 귀",
+          "lift",
+          1231
+        ],
+        [
+          "나무 받침",
+          "place",
+          1156
+        ],
+        [
+          "작은 종",
+          "strike",
+          1658
+        ]
+      ],
+      "ms": 61007
+    },
+    {
+      "job": "archer",
+      "c": 3,
+      "active": false,
+      "walk": true,
+      "id": "arrowRain",
+      "level": 29,
+      "name": "새벽 해협",
+      "title": "돛 하나의 너비",
+      "key": "nightpine",
+      "moments": [
+        [
+          "뱃줄 고리",
+          "lift",
+          1232
+        ],
+        [
+          "줄감개",
+          "place",
+          1211
+        ],
+        [
+          "돛 그림자",
+          "talk",
+          1093
+        ]
+      ],
+      "ms": 68464
+    },
+    {
+      "job": "mage",
+      "c": 3,
+      "active": true,
+      "walk": true,
+      "id": "meteor",
+      "level": 29,
+      "name": "자음의 둑",
+      "title": "입장권 뒷면",
+      "key": "vowelspring",
+      "moments": [
+        [
+          "반사판",
+          "strike",
+          1815
+        ],
+        [
+          "물에 비친 원",
+          "down",
+          1517
+        ],
+        [
+          "입장권",
+          "talk",
+          1162
+        ]
+      ],
+      "ms": 49349
+    },
+    {
+      "job": "fighter",
+      "c": 3,
+      "active": false,
+      "walk": true,
+      "id": "skybreaker",
+      "level": 29,
+      "name": "북가죽 다리",
+      "title": "북이 쉬는 자리",
+      "key": "openhand",
+      "moments": [
+        [
+          "북채 받침",
+          "lift",
+          1172
+        ],
+        [
+          "울림판",
+          "strike",
+          1784
+        ],
+        [
+          "얇은 흙판",
+          "place",
+          1822
+        ]
+      ],
+      "ms": 60335
+    },
+    {
+      "job": "fighter",
+      "c": 3,
+      "active": true,
+      "walk": true,
+      "id": "skybreaker",
+      "level": 29,
+      "name": "북가죽 다리",
+      "title": "북이 쉬는 자리",
+      "key": "openhand",
+      "moments": [
+        [
+          "찻잔",
+          "lift",
+          1279
+        ],
+        [
+          "찻물 자국",
+          "talk",
+          1261
+        ],
+        [
+          "작은 받침",
+          "place",
+          1145
+        ]
+      ],
+      "ms": 49953
+    },
+    {
+      "job": "archer",
+      "c": 3,
+      "active": true,
+      "walk": true,
+      "id": "arrowRain",
+      "level": 29,
+      "name": "새벽 해협",
+      "title": "돛 하나의 너비",
+      "key": "nightpine",
+      "moments": [
+        [
+          "평형추",
+          "strike",
+          2203
+        ],
+        [
+          "작은 돛",
+          "down",
+          1411
+        ],
+        [
+          "망원경",
+          "talk",
+          1454
+        ]
+      ],
+      "ms": 58872
+    }
+  ],
+  "retry": [
+    "mage 입장권 뒷면",
+    "archer 돛 하나의 너비",
+    "fighter 북이 쉬는 자리"
+  ],
+  "card": [
+    {
+      "hidden": false,
+      "top": "64%",
+      "label": "빛날 때 기본 공격",
+      "key": "X",
+      "y": 226
+    }
+  ],
+  "buy": [
+    {
+      "job": "warrior",
+      "id": "bladeDancer",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "warrior",
+      "id": "darkKnight",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "warrior",
+      "id": "paladin",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "elementalMaster",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "scholar",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "druid",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "mage",
+      "id": "yokai",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "archer",
+      "id": "shadowArcher",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "archer",
+      "id": "heavyArcher",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "archer",
+      "id": "mechanic",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "fighter",
+      "id": "qigong",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "fighter",
+      "id": "wildcard",
+      "width": 960,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    },
+    {
+      "job": "fighter",
+      "id": "breaker",
+      "width": 1280,
+      "receipts": [
+        [
+          400,
+          "right"
+        ],
+        [
+          1530,
+          "left"
+        ]
+      ],
+      "coins": -50,
+      "qty": 10,
+      "near": [
+        "talk",
+        "신호수 린 만나기",
+        650
+      ]
+    }
+  ],
+  "ult": [
+    "bladeDancer disabled",
+    "darkKnight abyssJudgment",
+    "paladin disabled",
+    "elementalMaster disabled",
+    "scholar disabled",
+    "druid druidWorldTree",
+    "yokai disabled",
+    "shadowArcher shadowLegion",
+    "heavyArcher siegeMarch",
+    "mechanic disabled",
+    "qigong disabled",
+    "wildcard disabled",
+    "breaker disabled"
+  ],
+  "routes": [
+    {
+      "second": "darkKnight",
+      "steps": [
+        [
+          "arrive",
+          {
+            "name": "finale_0_0",
+            "x": 520,
+            "y": 574,
+            "level": 30,
+            "second": "darkKnight",
+            "step": 0,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+            "hint": [
+              "right",
+              "신호수 린 만나기",
+              650,
+              326,
+              "",
+              true
+            ],
+            "card": "✦\n→\n신호수 린 만나기",
+            "key": "→"
+          }
+        ],
+        [
+          "rejoin",
+          {
+            "name": "finale_0_0",
+            "x": 520,
+            "y": 574,
+            "level": 30,
+            "second": "darkKnight",
+            "step": 0,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+            "hint": [
+              "right",
+              "신호수 린 만나기",
+              650,
+              326,
+              "",
+              true
+            ],
+            "card": "✦\n→\n신호수 린 만나기",
+            "key": "→"
+          }
+        ],
+        [
+          "speak",
+          {
+            "name": "finale_0_0",
+            "x": 610.8960000000009,
+            "y": 574,
+            "level": 30,
+            "second": "darkKnight",
+            "step": 0,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+            "hint": [
+              "talk",
+              "신호수 린 만나기",
+              650,
+              326,
+              "",
+              true
+            ],
+            "card": "✦\nSPACE\n신호수 린 만나기",
+            "key": "SPACE"
+          }
+        ],
+        [
+          "accept",
+          {
+            "name": "finale_0_0",
+            "x": 556,
+            "y": 574,
+            "level": 30,
+            "second": "darkKnight",
+            "step": 1,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+            "hint": [
+              "right",
+              "물잠긴 이정표 이동",
+              2070,
+              308,
+              "",
+              true
+            ],
+            "card": "✦\n→\n물잠긴 이정표 이동",
+            "key": "→"
+          }
+        ],
+        [
+          "portal",
+          {
+            "name": "finale_0_0",
+            "x": 2024.6619999999848,
+            "y": 574,
+            "level": 30,
+            "second": "darkKnight",
+            "step": 1,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+            "hint": [
+              "dropThrough",
+              "물잠긴 이정표 이동",
+              2070,
+              308,
+              "",
+              true
+            ],
+            "card": "✦\n↓\n물잠긴 이정표 이동",
+            "key": "↓"
+          }
+        ],
+        [
+          "hunt",
+          {
+            "name": "finale_0_1",
+            "x": 310,
+            "y": 574,
+            "level": 30,
+            "second": "darkKnight",
+            "step": 1,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · R · 흑염십자참\n줄지은 적을 검기로 꿰뚫어요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최대 20점)",
+            "hint": [],
+            "card": "",
+            "key": null
+          }
+        ],
+        [
+          "return",
+          {
+            "name": "finale_0_0",
+            "x": 1890,
+            "y": 574,
+            "level": 30,
+            "second": "darkKnight",
+            "step": 1,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+            "hint": [
+              "right",
+              "물잠긴 이정표 이동",
+              2070,
+              308,
+              "",
+              true
+            ],
+            "card": "✦\n→\n물잠긴 이정표 이동",
+            "key": "→"
+          }
+        ]
+      ]
+    },
+    {
+      "second": "druid",
+      "steps": [
+        [
+          "arrive",
+          {
+            "name": "finale_0_0",
+            "x": 520,
+            "y": 574,
+            "level": 30,
+            "second": "druid",
+            "step": 0,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+            "hint": [
+              "right",
+              "신호수 린 만나기",
+              650,
+              326,
+              "",
+              true
+            ],
+            "card": "✦\n→\n신호수 린 만나기",
+            "key": "→"
+          }
+        ],
+        [
+          "rejoin",
+          {
+            "name": "finale_0_0",
+            "x": 520,
+            "y": 574,
+            "level": 30,
+            "second": "druid",
+            "step": 0,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+            "hint": [
+              "right",
+              "신호수 린 만나기",
+              650,
+              326,
+              "",
+              true
+            ],
+            "card": "✦\n→\n신호수 린 만나기",
+            "key": "→"
+          }
+        ],
+        [
+          "speak",
+          {
+            "name": "finale_0_0",
+            "x": 610.8180000000004,
+            "y": 574,
+            "level": 30,
+            "second": "druid",
+            "step": 0,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n물안개 종나루\n신호수 린 만나기\n0 / 1",
+            "hint": [
+              "talk",
+              "신호수 린 만나기",
+              650,
+              326,
+              "",
+              true
+            ],
+            "card": "✦\nSPACE\n신호수 린 만나기",
+            "key": "SPACE"
+          }
+        ],
+        [
+          "accept",
+          {
+            "name": "finale_0_0",
+            "x": 556,
+            "y": 574,
+            "level": 30,
+            "second": "druid",
+            "step": 1,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+            "hint": [
+              "right",
+              "물잠긴 이정표 이동",
+              2070,
+              308,
+              "",
+              true
+            ],
+            "card": "✦\n→\n물잠긴 이정표 이동",
+            "key": "→"
+          }
+        ],
+        [
+          "portal",
+          {
+            "name": "finale_0_0",
+            "x": 2028.5879999999866,
+            "y": 574,
+            "level": 30,
+            "second": "druid",
+            "step": 1,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+            "hint": [
+              "dropThrough",
+              "물잠긴 이정표 이동",
+              2070,
+              308,
+              "",
+              true
+            ],
+            "card": "✦\n↓\n물잠긴 이정표 이동",
+            "key": "↓"
+          }
+        ],
+        [
+          "hunt",
+          {
+            "name": "finale_0_1",
+            "x": 310,
+            "y": 574,
+            "level": 30,
+            "second": "druid",
+            "step": 1,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n첫 실전 · R · 태양꽃 광선\n지상에서 두 적을 광선으로 이어요\n선택 보상 · 혼합 물약 8개\n선택 · 베티 · 피난길 돕기 (최대 20점)",
+            "hint": [],
+            "card": "",
+            "key": null
+          }
+        ],
+        [
+          "return",
+          {
+            "name": "finale_0_0",
+            "x": 1890,
+            "y": 574,
+            "level": 30,
+            "second": "druid",
+            "step": 1,
+            "pinned": "lastleaf:0",
+            "panel": true,
+            "main": "메인 퀘스트\n물길에 쓴 이름\n오른쪽 → 포탈 · 물잠긴 이정표\n나루토끼 토벌\n0 / 95점\n일반 1점 · 무리 대장 3점\n선택 · 베티에게 부탁 받기 ›",
+            "hint": [
+              "right",
+              "물잠긴 이정표 이동",
+              2070,
+              308,
+              "",
+              true
+            ],
+            "card": "✦\n→\n물잠긴 이정표 이동",
+            "key": "→"
+          }
+        ]
+      ]
+    }
+  ],
+  "cities": [
+    {
+      "job": "mage",
+      "n": "keys",
+      "places": [
+        "retry-pledge stillwater_hall 441 null undefined",
+        "changed stillwater_hall 441 mage vow:stillwater:0",
+        "square-gate stillwater_hall 155 mage vow:stillwater:0",
+        "smith stillwater_market 482 mage vow:stillwater:1",
+        "weapon stillwater_market 975 mage vow:stillwater:1",
+        "armor stillwater_market 1504 mage vow:stillwater:1",
+        "general stillwater_market 2010 mage vow:stillwater:1",
+        "scroll stillwater_market 2010 mage vow:stillwater:1",
+        "returned stillwater 690 mage vow:stillwater:1",
+        "resumed stillwater 288 mage vow:stillwater:1"
+      ]
+    },
+    {
+      "job": "archer",
+      "n": "keys",
+      "places": [
+        "retry-pledge pinewatch_hall 629 null undefined",
+        "changed pinewatch_hall 441 archer vow:pinewatch:0",
+        "square-gate pinewatch_hall 148 archer vow:pinewatch:0",
+        "smith pinewatch_market 470 archer vow:pinewatch:1",
+        "weapon pinewatch_market 979 archer vow:pinewatch:1",
+        "armor pinewatch_market 1499 archer vow:pinewatch:1",
+        "general pinewatch_market 2010 archer vow:pinewatch:1",
+        "scroll pinewatch_market 2010 archer vow:pinewatch:1",
+        "returned pinewatch 690 archer vow:pinewatch:1",
+        "resumed pinewatch 288 archer vow:pinewatch:1"
+      ]
+    },
+    {
+      "job": "fighter",
+      "n": "market",
+      "places": [
+        "retry-pledge emberstep_hall 629 null undefined",
+        "changed emberstep_hall 441 fighter vow:emberstep:0",
+        "square-gate emberstep_hall 155 fighter vow:emberstep:0",
+        "smith emberstep_market 474 fighter vow:emberstep:1",
+        "weapon emberstep_market 980 fighter vow:emberstep:1",
+        "armor emberstep_market 1499 fighter vow:emberstep:1",
+        "general emberstep_market 2009 fighter vow:emberstep:1",
+        "scroll emberstep_market 2009 fighter vow:emberstep:1",
+        "returned emberstep 690 fighter vow:emberstep:1",
+        "resumed emberstep 288 fighter vow:emberstep:1"
+      ]
+    }
+  ],
+  "combat": {
+    "darkKnight": [
+      {
+        "changed": [
+          [
+            0,
+            500,
+            574,
+            true
+          ],
+          [
+            1,
+            500,
+            574,
+            true
+          ],
+          [
+            13,
+            500,
+            574,
+            true
+          ],
+          [
+            14,
+            500,
+            574,
+            true
+          ]
+        ],
+        "returned": [
+          [
+            560,
+            574
+          ],
+          [
+            777,
+            574
+          ],
+          [
+            567,
+            461
+          ],
+          [
+            920,
+            461
+          ]
+        ]
+      },
+      {
+        "first": {
+          "home": 1120,
+          "base": 574,
+          "hp": 152000,
+          "held": false,
+          "cd": 0.6013999999999932,
+          "warning": 0
+        },
+        "during": {
+          "home": 1120,
+          "base": 574,
+          "hp": 151708.4736,
+          "held": false,
+          "cd": -0.015200000000005195,
+          "warning": 1.1966999999999997
+        },
+        "end": {
+          "home": 1120,
+          "base": 574,
+          "hp": 151416.9472,
+          "held": false,
+          "cd": -0.015200000000005195,
+          "warning": 0.5971000000000011
+        },
+        "label": "Lv.60 기록관 이안  100%"
+      }
+    ],
+    "breaker": [
+      {
+        "before": {
+          "id": "breaker",
+          "x": 220,
+          "hp": 585,
+          "mp": 640,
+          "area": "finale_5_4",
+          "cd": {},
+          "buttons": [
+            [
+              "KeyD",
+              ""
+            ],
+            [
+              "KeyF",
+              ""
+            ],
+            [
+              "KeyG",
+              ""
+            ]
+          ],
+          "plants": [],
+          "food": 0,
+          "guardian": [
+            [
+              1127.9528510626753,
+              1120,
+              152000
+            ]
+          ],
+          "time": 0.13229999999999972
+        },
+        "upper": {
+          "id": "breaker",
+          "x": 1064.6565796590066,
+          "hp": 585,
+          "mp": 575.4114999999977,
+          "area": "finale_5_4",
+          "action": "groundUpper",
+          "cd": {
+            "ironGrab": 2.917700000000002,
+            "groundUpper": 6
+          },
+          "buttons": [
+            [
+              "KeyD",
+              "2.9"
+            ],
+            [
+              "KeyF",
+              "6.0"
+            ],
+            [
+              "KeyG",
+              ""
+            ]
+          ],
+          "plants": [],
+          "food": 0,
+          "guardian": [
+            [
+              1160.7641350081963,
+              1120,
+              151709.515
+            ]
+          ],
+          "time": 1.2313000000000003
+        }
+      },
+      {
+        "after": {
+          "id": "breaker",
+          "x": 1103.1841350081963,
+          "hp": 585,
+          "mp": 580.139499999996,
+          "area": "finale_5_4",
+          "cd": {
+            "ironGrab": 1.9721000000000042,
+            "groundUpper": 5.054399999999989
+          },
+          "buttons": [
+            [
+              "KeyD",
+              "2.0"
+            ],
+            [
+              "KeyF",
+              "5.1"
+            ],
+            [
+              "KeyG",
+              ""
+            ]
+          ],
+          "plants": [],
+          "food": 0,
+          "guardian": [
+            [
+              1160.7641350081963,
+              1120,
+              150478.30550000005
+            ]
+          ],
+          "time": 2.1769
+        }
+      },
+      {
+        "label": "발사",
+        "title": "레드라인 · G · 다시 눌러 대못 발사",
+        "mp": 462.1194999999962,
+        "at": 2.572899999999999
+      },
+      {
+        "label": "강타",
+        "title": "레드라인 · G · 다시 눌러 세 번째 대못 발사",
+        "mp": 465.7809999999968,
+        "at": 3.3051999999999992
+      }
+    ],
+    "druid": [
+      {
+        "d": 63,
+        "defeated": true,
+        "credited": true,
+        "food": 1,
+        "repeated": false
+      },
+      {
+        "id": "druid",
+        "x": 220,
+        "hp": 678,
+        "mp": 1180,
+        "area": "finale_5_3",
+        "cd": {},
+        "buttons": [
+          [
+            "KeyD",
+            ""
+          ],
+          [
+            "KeyF",
+            ""
+          ],
+          [
+            "KeyG",
+            "·"
+          ]
+        ],
+        "plants": [
+          [
+            "flower",
+            1
+          ],
+          [
+            "waiting",
+            0
+          ]
+        ],
+        "food": 0,
+        "guardian": [],
+        "time": 7.246100000000034
+      },
+      [
+        248.62032000000005,
+        10,
+        3,
+        2
+      ],
+      [
+        [
+          0,
+          false,
+          372.93048000001
+        ],
+        [
+          1,
+          false,
+          372.93048000001
+        ],
+        [
+          2,
+          false,
+          372.93048000001
+        ],
+        [
+          3,
+          false,
+          372.93048000001
+        ],
+        [
+          4,
+          false,
+          372.93048000001
+        ],
+        [
+          5,
+          false,
+          372.93048000001
+        ],
+        [
+          6,
+          false,
+          372.93048000001
+        ],
+        [
+          7,
+          false,
+          372.93048000001
+        ],
+        [
+          8,
+          false,
+          372.93048000001
+        ],
+        [
+          10,
+          true,
+          2113.272720000008
+        ]
+      ]
+    ],
+    "qigong": [
+      {
+        "label": "방출",
+        "title": "에너지파 · D · 다시 눌러 연속 기공파 방출",
+        "mp": 571.1649999999995,
+        "at": 0.33239999999999875
+      },
+      {
+        "label": "흡입",
+        "title": "흑류기공 · F · 다시 눌러 적 끌어당기기",
+        "mp": 539.833499999993,
+        "at": 4.0661000000000005
+      }
+    ]
+  },
+  "shadow": {
+    "build": "5f41ae54",
+    "size": [
+      960,
+      540
+    ],
+    "method": "별도 슬롯 Lv.54 수련 7마리에서 시작. 화면을 보며 마우스와 키보드 입력을 전달. 린 대화는 Esc로 진행.",
+    "before": {
+      "level": 54,
+      "xp": 43,
+      "rank": 0,
+      "training": 7,
+      "coins": 1777
+    },
+    "grant": {
+      "level": 54,
+      "xp": 43,
+      "rank": 1,
+      "training": 20,
+      "coins": 1777,
+      "binding": "H"
+    },
+    "bought": {
+      "small_hp_potion": 5,
+      "coins": 1752
+    },
+    "field": {
+      "id": "finale_0_1",
+      "cast": "shadowLegion",
+      "afterBasicAttack": 3,
+      "reward": "혼합 물약 8개"
+    },
+    "resumed": {
+      "level": 54,
+      "xp": 55,
+      "rank": 1,
+      "training": 20,
+      "coins": 1752,
+      "binding": "H",
+      "score": 6,
+      "need": 95
+    },
+    "firstRestore": {
+      "level": 54,
+      "xp": 43,
+      "rank": 0,
+      "training": 7,
+      "coins": 1777
+    }
+  }
+}
