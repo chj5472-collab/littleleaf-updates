@@ -196,7 +196,7 @@ window.LeafFinale=(()=>{
    if(!stage){
     m.npcs=[{x:400,y:GROUND,npcId:'otto',npcName:'원정 대장간'},{x:650,y:GROUND,npcId:r.speaker[0],npcName:r.speaker[1]},{x:850,y:GROUND,npcId:letters[c][0],npcName:letters[c][1]}];
     window.LeafExpeditionShop?.install(m);
-    m.spring={id:'spring_'+key,x:1040,y:GROUND,rangeX:90,rangeY:25,art:'roots',name:r.places[0]+' 생명의 샘',regionId:key,baseY:GROUND,soundRangeX:740};
+    m.spring={id:'spring_'+key,x:1040,y:GROUND,rangeX:c>=4?75:90,rangeY:25,art:'roots',name:r.places[0]+' 생명의 샘',regionId:key,baseY:GROUND,soundRangeX:740};
     Windhaven.data.springs[m.spring.id]=m.spring;
    }
    if(stage||c)m.localLinks.push({x:150,to:stage?id(c,stage-1):id(c-1,4),dir:-1,arrival:stage===1?1890:stage?maps[ids[id(c,stage-1)]].width-310:1400});

@@ -386,17 +386,35 @@ window.LeafJobChapters=(()=>{
   void play(report?[[m.who,'돌아왔구나. 이번엔 어땠니?'],['모험가',reply[0]],[m.who,reply[1]]]:
    [[m.who,m.line],[m.who,'새벽지기 야영지나 마지막 샘 주변에서 몬스터 스무 마리를 쓰러뜨리고 내게 와. '+m.name+' 기술을 가르쳐 줄게.']],()=>{
     const q=mastery();if(!q?.here||q.id!==m.id||q.status!==m.status)return;
-    (p.story.journal.mastery??={})[m.id]=report?20:0;
+    const journal=p.story.journal,changed=[];
+    const progress={...journal.mastery,[m.id]:report?20:0};
     let shortcut='';
     if(report){
-     (p.jobSkills??={})[m.id]=1;p[m.legacy]=null;
+     // Learn and bind in the same write as the lesson. Clone both arrays
+     // before learnedQuickSkill adds or replaces a slot on the live bar.
+     changed.push([p,'jobSkills',{...p.jobSkills,[m.id]:1}],[p,m.legacy,null]);
+     if(typeof quickConfig!=='undefined'){
+      changed.push([quickConfig,'rows',quickConfig.rows]);
+      for(const k of ['slots','learned'])changed.push([quickConfig,k,quickConfig[k].slice()]);
+     }
+     if(p.directKeys){
+      const key=keyboardControl(m.id);
+      changed.push([bindings,key,bindings[key]]);
+     }
+    }
+    const notice='수련을 저장하지 못했어요. 저장 공간을 확인하고 교관에게 다시 말을 걸어 주세요.';
+    const ok=saveHandoff(journal,'mastery',progress,0,changed,notice,report?()=>{
      learnedQuickSkill(m.id);
      const key=bindMastery(m.id);
      if(p.directKeys)shortcut=key?' · 단축키 '+keyName(key):' · 스킬창에서 퀵슬롯 배치';
-     if(m.id==='druidWorldTree'&&typeof worldTreeAssets==='function')worldTreeAssets();
+    }:null);
+    if(report){
+     if(ok&&m.id==='druidWorldTree'&&typeof worldTreeAssets==='function')worldTreeAssets();
+     if(!ok&&typeof renderExtraSlots==='function')renderExtraSlots();
      refreshMenus();
     }
-    save();hud();msg(m.name+(report?' 습득 완료'+shortcut:' 수련 시작 · 원정지 몬스터 20마리 토벌'));
+    if(!ok)return;
+    hud();msg(m.name+(report?' 습득 완료'+shortcut:' 수련 시작 · 원정지 몬스터 20마리 토벌'));
    });
   return true;
  }
@@ -494,7 +512,7 @@ window.LeafJobChapters=(()=>{
  }
  // Swap in an isolated receipt and save it together with the XP. The normal
  // gainXP call saves itself, so defer that write until both updates are ready.
- function saveHandoff(owner,key,next,xp=0,related=[],notice='저장하지 못했어요. 저장 공간을 확인한 뒤 다시 말을 걸어 주세요.'){
+ function saveHandoff(owner,key,next,xp=0,related=[],notice='저장하지 못했어요. 저장 공간을 확인한 뒤 다시 말을 걸어 주세요.',prepare=null){
   const hero=p,writes=[[owner,key,next],...related];
   const rollback=writes.map(([object,id])=>[object,id,Object.hasOwn(object,id),object[id]]);
   const stats=xp&&{level:hero.level,xp:hero.xp,hp:hero.hp,mp:hero.mp};
@@ -502,6 +520,7 @@ window.LeafJobChapters=(()=>{
   if(Number.isInteger(activeCharacterSlot)&&activeCharacterSlot>=0&&!window.LeafFieldReaction?.active?.()){
    try{
     for(const [object,id,value] of writes)object[id]=value;
+    if(prepare)prepare();
     if(xp)gainXP(xp,false);
     if(save()!==false)return true;
    }catch{}

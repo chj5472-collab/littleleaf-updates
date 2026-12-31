@@ -26,12 +26,14 @@ test('real development patches: one match per rule, combat and first lesson use 
  assert.match(game,/if\(m.road\)amount=LeafRoads.damage/);
  const c=engine();
  const chunk=game.slice(game.indexOf('function damageMob('),game.indexOf('function launchRock('));
- const before=chunk.slice(chunk.indexOf('const roadBasic='),chunk.indexOf('const critical='));
- const attack=c.run('(m,kind,amount,twin=false)=>{'+before+'return amount}');
+ const before=chunk.slice(chunk.indexOf('const hitKind='),chunk.indexOf('const critical='));
+ const attack=c.run('(m,kind,amount,twin=false,rescueSkill=null,rescueArrow=null)=>{'+before+'return amount}');
  c.p={job:'archer',level:18,equipment:{weapon:'crossbow'},jobSkills:{}};
  const m={road:true,armorPct:3};
  assert.ok(attack(m,'arrow',100)>100);
  assert.equal(attack(m,'arrow',100,true),97);
+ assert.equal(attack(m,'arrow',100,false,'siegeMode'),97);
+ assert.equal(attack(m,'arrow',100,false,null,'shadowLegion'),97);
  assert.equal(attack(m,'piercing',100),97);
  assert.equal(attack({},'basic',100),100);
 });
