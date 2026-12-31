@@ -32,7 +32,7 @@ function world(job){
   Math:Object.assign(Object.create(Math),{random:()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}),
   document:{body:new Node(),createElement:t=>t==='dialog'?sheet:new Node()},$:id=>ui[id]??=new Node(),
   bindings:{pickup:'KeyZ'},keys:new Set(),keyName:x=>x,controlOnKey:noop,
-  msg:noop,save(){c.saved=JSON.stringify(c.p)},hud:noop,refreshMenus:noop,clearHeldInputs:noop,addEventListener:noop,advanceJob:noop,
+  msg:noop,save(){c.saved=JSON.stringify(c.p);return true},hud:noop,refreshMenus:noop,clearHeldInputs:noop,addEventListener:noop,advanceJob:noop,
   jobCooldowns:{},jobEvents:[],jobFX:[],guardTime:0,skillTab:'',closeMenu(){c.menuOpen=null},prepareChangedPlayerArt:noop,
   nearbyMentor:()=>job,JOB_ITEMS:{[job]:{}},advancementStarted:null,StoryRewards:{show:noop},StoryPrologue:{outside:no},
   maxHP:()=>500,maxMP:()=>200,skillBudget:zero,jobBudget:zero,advancementPoints:zero,

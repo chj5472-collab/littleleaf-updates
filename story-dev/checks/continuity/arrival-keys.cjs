@@ -110,10 +110,39 @@ async function arrival(page,job,{capture=nothing,reopen}={}){
    await capture('resumed-trial');
   }
  }
- await stage(6);await talk(535,'pledge');await ready(hall);
+ await stage(6);
+ if(process.env.OATH_RETRY==='1'){
+  await page.evaluate(()=>{
+   const put=Storage.prototype.setItem,id=characterSlotKey(activeCharacterSlot);
+   let rejected=0;
+   Storage.prototype.setItem=function(k,v){
+    if(k===id&&JSON.parse(v).p?.story?.journal?.firstOath?.stage===7){
+     rejected++;throw new DOMException('test quota','QuotaExceededError');
+    }
+    return put.apply(this,arguments);
+   };
+   window.retryPromotion=()=>{
+    Storage.prototype.setItem=put;
+    const old=JSON.parse(localStorage.getItem(id)).p;
+    return [rejected,old.story.journal.firstOath.stage,old.job||''];
+   };
+  });
+  await talk(535,'blocked-pledge');await ready(hall);await stage(6);
+  const [n,step,role]=await page.evaluate(()=>retryPromotion());assert(n>0&&step===6&&!role);
+  await capture('retry-pledge');
+  if(reopen){await reopen(hall);await stage(6)}
+ }
+ await talk(535,'pledge');await ready(hall);
  const changed=await read();owner(changed);
  assert.equal(changed.job,job);assert.equal(changed.weapon,weapon);assert(!changed.plan);
  assert.equal(changed.task,'vow:'+town+':0');await capture('changed');
+ if(process.env.OATH_RETRY==='1'){
+  const guidance=()=>page.evaluate(()=>LeafRoads.guidance().slice(0,3));
+  const [side,label,x]=await guidance();
+  assert.equal(side,'left');assert.equal(x,150);await walk(150);
+  assert.equal((await guidance())[0],'dropThrough');await capture('square-gate');
+  console.log('OATH_RETRY',job,side,label,x,changed.weapon);
+ }
  await portal(town,150,'promoted-square');
  const result=await read();owner(result);
  assert.equal(result.task,changed.task);assert.equal(result.target,town);

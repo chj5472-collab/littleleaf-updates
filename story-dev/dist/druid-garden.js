@@ -281,6 +281,9 @@ function advanceDruidGardenPlant(plant, dt, settings) {
   return;
  }
  if (plant.state !== 'flower') return;
+ // The 0.8 s animation used to hold the next shot past the 0.7 s rain
+ // interval. Only the attack cycle speeds up, never the plant's lifetime.
+ const attackDt = dt / (typeof rainFactor === 'function' ? rainFactor() : 1);
  if (!plant.attack && plant.cooldown <= 1e-8) {
   const target = druidGardenTarget(plant, settings);
   if (target) {
@@ -290,14 +293,14 @@ function advanceDruidGardenPlant(plant, dt, settings) {
   }
  }
  if (plant.attack) {
-  plant.attack.age += dt;
+  plant.attack.age += attackDt;
   if (!plant.attack.fired && plant.attack.age >= druidGardenDuration('attack', 0, 4) - 1e-8) {
    plant.attack.fired = true;
    fireDruidGardenFlower(plant, settings);
   }
   if (plant.attack.age >= druidGardenDuration('attack') - 1e-8) plant.attack = null;
  }
- plant.cooldown = Math.max(0, plant.cooldown - dt/(typeof rainFactor==="function"?rainFactor():1));
+ plant.cooldown = Math.max(0, plant.cooldown - attackDt);
 }
 
 function updateDruidGarden(dt) {
